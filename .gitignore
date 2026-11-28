@@ -1,0 +1,33 @@
+# deps
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# PWA (sinh tự động bởi @ducanh2912/next-pwa khi build)
+public/sw.js
+public/sw.js.map
+public/workbox-*.js
+public/workbox-*.js.map
+public/swe-worker-*.js
+public/swe-worker-*.js.map
+public/fallback-*.js
+
+# capacitor (native project sinh bằng `npx cap add android` — Giai đoạn 2)
+android/app/build/
+android/.gradle/
+android/local.properties
+
+# env
+.env
+.env.*
+!.env.example
+
+# misc
+.DS_Store
+*.log
+coverage/
+.vercel
