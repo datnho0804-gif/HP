@@ -1,0 +1,134 @@
+{
+  "company": {
+    "legalName": "Công ty TNHH Thiết bị Công nghệ Hợp Phát",
+    "shortName": "Hợp Phát",
+    "address": "163 Nguyễn Thị Thập, KĐT Him Lam, P. Tân Hưng, TP. HCM",
+    "taxCode": "0314484873",
+    "hotline": "0832 093 093",
+    "hotlineTel": "tel:0832093093",
+    "website": "hopphattech.vn",
+    "websiteUrl": "https://hopphattech.vn",
+    "email": "info@hopphattech.vn"
+  },
+  "soGhiChuHp": {
+    "title": "Sổ ghi chú kỹ thuật Hợp Phát (NotebookLM)",
+    "url": "https://gemini.google.com/notebook/4393f83f-301f-4da8-9327-3d15f66dfc4d",
+    "internalOnly": true
+  },
+  "baseLinks": [
+    { "key": "mo-may", "label": "Mở máy", "slug": "momayhp-996", "kind": "workflow", "url": null },
+    { "key": "giao-chay-thu-nghiem-thu", "label": "Giao – Chạy thử – Nghiệm thu máy mới", "slug": "giaochaythunghiemthumaymoihp-818", "kind": "workflow", "url": null },
+    { "key": "kiem-tra-bao-duong", "label": "Kiểm tra / Bảo dưỡng máy", "slug": "amkiemtramaybaoduongmayhp-886", "kind": "workflow", "url": null },
+    { "key": "khac-phuc-su-co", "label": "Khắc phục sự cố", "slug": "amkhacphucsucohp-940", "kind": "workflow", "url": null },
+    { "key": "xuat-lenh", "label": "Xuất lệnh vật tư", "slug": "xuatlenhcotbdphp-6107", "kind": "workflow", "url": null },
+    { "key": "hrm", "label": "Base HRM / Request", "slug": "hopphat.base.vn/me", "kind": "hrm", "url": "https://hopphat.base.vn/me", "requestUrl": "https://request.base.vn" }
+  ],
+  "hsttRules2026": {
+    "format": "[LoaiDeNghi]/HPT/[MaNV]/26mmdd",
+    "types": [
+      { "code": "ĐNTT", "label": "Đề nghị thanh toán trực tiếp" },
+      { "code": "ĐNTU-CTP", "label": "Đề nghị tạm ứng công tác phí" },
+      { "code": "ĐNTTTU-CTP", "label": "Đề nghị thanh toán hoàn ứng công tác phí" },
+      { "code": "ĐNTU-OH", "label": "Đề nghị tạm ứng mua hộ / chi hộ" },
+      { "code": "ĐNTTTU-OH", "label": "Đề nghị thanh toán hoàn ứng mua hộ / chi hộ" }
+    ],
+    "otTitleFormat": "[OT] [MaNV] - [HoTen] - [KhachHang/DiaDiem] - [dd/mm/2026]",
+    "leaveTitleFormat": "[NGHI-PHEP] [MaNV] - [HoTen] - [SoNgay] ngày ([TuNgay] - [DenNgay])",
+    "travelExpenseChecklist": [
+      "Lệnh điều động / Xác nhận lịch công tác trên Base Request trước khi xuất phát",
+      "Hoá đơn GTGT hợp lệ ghi đúng MST Hợp Phát 0314484873 & địa chỉ 163 Nguyễn Thị Thập, KĐT Him Lam, P. Tân Hưng, TP. HCM",
+      "Hình ảnh biên bản hiện trường có chữ ký khách hàng (Khảo sát / Giao máy / Chạy thử / Nghiệm thu)",
+      "Bảng kê chi tiết tiền xăng xe / vé cầu đường / lưu trú theo định mức Quy chế tài chính HPT",
+      "Nộp hồ sơ hoàn ứng ĐNTTTU-CTP đúng hạn sau khi kết thúc chuyến công tác"
+    ]
+  },
+  "fieldReportTemplates": [
+    {
+      "reportType": "khao-sat",
+      "title": "Biên bản Khảo sát mặt bằng & Hạ tầng",
+      "baseSlug": "giaochaythunghiemthumaymoihp-818",
+      "fields": [
+        { "id": "dienNguon", "label": "Nguồn điện nhà xưởng (380V/220V & Ổn áp)", "type": "text" },
+        { "id": "mayNenKhi", "label": "Công suất máy nén khí & Máy sấy khí hiện có", "type": "text" },
+        { "id": "sanThaoTac", "label": "Chiều cao sàn thao tác dự kiến (400 / 600 / 1800 mm)", "type": "text" },
+        { "id": "heThongCapLieu", "label": "Hệ thống cấp liệu (Gàu tải / Băng tải) & Hút bụi", "type": "text" },
+        { "id": "ketLuanKhaoSat", "label": "Đề xuất chuẩn bị trước khi giao máy", "type": "textarea" }
+      ]
+    },
+    {
+      "reportType": "giao-may",
+      "title": "Biên bản Giao nhận máy & Phụ kiện",
+      "baseSlug": "giaochaythunghiemthumaymoihp-818",
+      "fields": [
+        { "id": "tinhTrangNgoaiQuan", "label": "Tình trạng thùng máy & ngoại quan", "type": "text" },
+        { "id": "phuKienDiKem", "label": "Danh mục phụ kiện, phễu, máng, bộ lọc đi kèm", "type": "textarea" },
+        { "id": "taiLieuBanGiao", "label": "Tài liệu hướng dẫn bàn giao", "type": "text" }
+      ]
+    },
+    {
+      "reportType": "tiep-dia",
+      "title": "Biên bản Kiểm tra An toàn Tiếp địa (< 4 Ω)",
+      "baseSlug": "giaochaythunghiemthumaymoihp-818",
+      "fields": [
+        { "id": "soCocTiepDia", "label": "Quy cách cọc tiếp địa riêng cho máy bắn màu", "type": "text" },
+        { "id": "dienTroDoDuoc", "label": "Điện trở tiếp địa đo thực tế (Ω, yêu cầu < 4 Ω)", "type": "text" },
+        { "id": "dienApTrungTinhDat", "label": "Điện áp N–PE kiểm tra (V)", "type": "text" },
+        { "id": "ketQuaTiepDia", "label": "Kết luận an toàn điện & chống nhiễu CCD", "type": "text" }
+      ]
+    },
+    {
+      "reportType": "kiem-tra-truoc-vh",
+      "title": "Checklist Kiểm tra trước vận hành (RC / BS / BF / NY3)",
+      "baseSlug": "momayhp-996",
+      "fields": [
+        { "id": "apSuatKhiMpa", "label": "Áp suất khí nén sau lọc 1 µm (0,6–0,8 MPa)", "type": "text" },
+        { "id": "songNenRgb", "label": "Sóng nền Đỏ / Lục / Lam (chuẩn 64–192)", "type": "text" },
+        { "id": "canhBienPixel", "label": "Canh biên Pixel (RC/BS: 25–35 & 989–999; BF: 512/513)", "type": "text" },
+        { "id": "lauKinhVaBoRung", "label": "Hành trình cần gạt lau kính & độ đều bộ rung", "type": "text" }
+      ]
+    },
+    {
+      "reportType": "chay-thu",
+      "title": "Biên bản Chạy thử công nghệ ngành điều",
+      "baseSlug": "giaochaythunghiemthumaymoihp-818",
+      "fields": [
+        { "id": "nguyenLieuChayThu", "label": "Chủng loại hạt điều chạy thử (W240 / W320 / Nhân sống...)", "type": "text" },
+        { "id": "congThucLuu", "label": "Ô nhớ Cđ bộ nhớ (1–40) / Tên Cấu hình HMI", "type": "text" },
+        { "id": "sachThanhPhamPct", "label": "% Sạch thành phẩm đạt được", "type": "text" },
+        { "id": "lanHatTotPhePct", "label": "% Hạt tốt lẫn trong phế", "type": "text" },
+        { "id": "tyLeThuHoiPct", "label": "% Tỷ lệ thu hồi toàn mẻ", "type": "text" },
+        { "id": "danhGiaChayThu", "label": "Nhận xét chất lượng phân loại", "type": "textarea" }
+      ]
+    },
+    {
+      "reportType": "luu-mau",
+      "title": "Biên bản Niêm phong & Lưu mẫu đối chứng",
+      "baseSlug": "giaochaythunghiemthumaymoihp-818",
+      "fields": [
+        { "id": "maTuiMau", "label": "Mã niêm phong túi mẫu", "type": "text" },
+        { "id": "khoiLuongMauG", "label": "Khối lượng mẫu đối chứng (g)", "type": "text" },
+        { "id": "chiTieuDoiChung", "label": "Chỉ tiêu % Sạch / % Lẫn xác nhận", "type": "text" },
+        { "id": "noiLuuGiu", "label": "Bên giữ mẫu & vị trí bảo quản", "type": "text" }
+      ]
+    },
+    {
+      "reportType": "nghiem-thu",
+      "title": "Biên bản Bàn giao & Nghiệm thu đưa vào sử dụng",
+      "baseSlug": "giaochaythunghiemthumaymoihp-818",
+      "fields": [
+        { "id": "hangMucNghiemThu", "label": "Hạng mục thiết bị nghiệm thu hoàn thành", "type": "textarea" },
+        { "id": "daDaoTaoVanHanh", "label": "Xác nhận đã hướng dẫn vận hành & vệ sinh kính/lọc khí", "type": "text" },
+        { "id": "thoiHanBaoHanh", "label": "Thời hạn bảo hành & lịch bảo dưỡng định kỳ", "type": "text" },
+        { "id": "yKienKhachHang", "label": "Ý kiến xác nhận của Khách hàng", "type": "textarea" }
+      ]
+    }
+  ],
+  "guidedPhotoSlots": [
+    { "slotKey": "ToanCanhMay", "label": "1. Tổng thể máy & mặt bằng sàn thao tác", "hint": "Chụp rõ toàn bộ thân máy, phễu cấp liệu và sàn 400/600/1800 mm" },
+    { "slotKey": "TuDienOnAp", "label": "2. Đấu nối nguồn điện & Ổn áp", "hint": "Chụp rõ CB tổng, đầu cos pha và đồng hồ điện áp ổn áp" },
+    { "slotKey": "CocTiepDia", "label": "3. Cọc tiếp địa riêng & Đồng hồ đo Ω", "hint": "Bắt buộc thấy dây đồng vàng-xanh bắt chặt và trị số điện trở đất" },
+    { "slotKey": "MayNenLocKhi", "label": "4. Máy nén khí, máy sấy & Lọc tinh 1 µm", "hint": "Chụp đồng hồ áp suất 0,6–0,8 MPa và cốc lọc đường ống" },
+    { "slotKey": "ManHinhHmiSong", "label": "5. Màn hình thông số HMI & Sóng quang học", "hint": "Chụp rõ ô nhớ công thức và biểu đồ sóng nền 64–192" },
+    { "slotKey": "KhayMauKetQua", "label": "6. Khay mẫu Thành phẩm & Phế phẩm", "hint": "Đặt 2 khay cạnh nhau dưới ánh sáng trắng kèm thẻ mã dự án" }
+  ]
+}

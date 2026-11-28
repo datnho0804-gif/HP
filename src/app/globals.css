@@ -1,14 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --hp-blue: #0072ce;
-  --hp-blue-deep: #00559b;
-  --hp-blue-soft: #eaf3fc;
+  --hp-blue: #0b4ea2;
+  --hp-blue-deep: #083a7a;
+  --hp-blue-soft: #e8f1fc;
   --hp-blue-border: #8ec2f2;
 
-  --hp-canvas: #f2f5f8;
+  --hp-amber: #f59e0b;
+  --hp-green: #10b981;
+  --hp-red: #ef4444;
+
+  --hp-canvas: #f1f5f9;
   --hp-panel: #ffffff;
-  --hp-panel-subtle: #e8edf3;
+  --hp-subpanel: #f8fafc;
 
   --hp-ink: #0f172a;
   --hp-ink-secondary: #334155;
@@ -17,25 +21,27 @@
   --hp-border: #cbd5e1;
   --hp-border-strong: #94a3b8;
 
-  /* IEC 60073 / ANSI-ISA-101.01 semantic status colors (WCAG AA >= 4.5:1) */
-  --hp-err-bg: #fef2f2;
-  --hp-err-border: #fca5a5;
-  --hp-err-ink: #991b1b;
-
-  --hp-warn-bg: #fffbeb;
-  --hp-warn-border: #fcd34d;
-  --hp-warn-ink: #92400e;
-
-  --hp-ok-bg: #f0fdf4;
-  --hp-ok-border: #86efac;
-  --hp-ok-ink: #166534;
-
-  --hp-pending-bg: #f1f5f9;
-  --hp-pending-border: #94a3b8;
-  --hp-pending-ink: #334155;
-
   --hp-font-sans: "Segoe UI", Aptos, -apple-system, BlinkMacSystemFont, "Noto Sans", system-ui, sans-serif;
   --hp-font-mono: "Consolas", "SFMono-Regular", "Roboto Mono", ui-monospace, monospace;
+}
+
+html[data-theme="dark"] {
+  --hp-blue: #3b82f6;
+  --hp-blue-deep: #2563eb;
+  --hp-blue-soft: #1e293b;
+  --hp-blue-border: #3b82f6;
+
+  --hp-canvas: #0b1120;
+  --hp-panel: #111827;
+  --hp-subpanel: #1e293b;
+
+  --hp-ink: #f1f5f9;
+  --hp-ink-secondary: #cbd5e1;
+  --hp-muted: #94a3b8;
+
+  --hp-border: #334155;
+  --hp-border-strong: #475569;
+  color-scheme: dark;
 }
 
 html {
@@ -75,10 +81,10 @@ h4 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Minimum 44x44px touch target per WCAG / field usability */
+/* Industrial >= 48x48px gloved touch target */
 .hp-touch {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: 48px;
+  min-width: 48px;
 }
 
 /* Technical panel surface */
@@ -86,6 +92,42 @@ h4 {
   background-color: var(--hp-panel);
   border: 1px solid var(--hp-border);
   border-radius: 8px;
+  color: var(--hp-ink);
+}
+
+.hp-subpanel {
+  background-color: var(--hp-subpanel);
+  border: 1px solid var(--hp-border);
+  border-radius: 6px;
+}
+
+/* Factory Dark Mode surface harmonization */
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+html[data-theme="dark"] .hp-panel .bg-white,
+html[data-theme="dark"] .hp-panel .bg-\[\#f8fafc\],
+html[data-theme="dark"] .hp-panel .bg-\[\#f1f5f9\] {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .text-\[\#0f172a\] {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .text-\[\#334155\] {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .text-\[\#475569\] {
+  color: #94a3b8 !important;
 }
 
 /* High-visibility keyboard focus */

@@ -1,0 +1,362 @@
+{
+  "trees": [
+    {
+      "id": "bo-rung",
+      "title": "1. Sự cố Bộ rung cấp liệu",
+      "category": "classic-6",
+      "symptom": "Mâm rung không chạy, rung yếu hoặc dòng hạt chảy lệch một bên máng",
+      "rootNodeId": "r1",
+      "nodes": {
+        "r1": {
+          "id": "r1",
+          "prompt": "Tất cả các máng đều ngừng rung hay chỉ 1 máng bị lỗi?",
+          "checkDetail": "Bật nút Vận hành trên HMI và quan sát toàn bộ dãy mâm rung phía trên phễu.",
+          "options": [
+            { "label": "Tất cả các máng đều không rung", "nextNodeId": "r2_all" },
+            { "label": "Chỉ 1 máng không rung hoặc rung yếu", "nextNodeId": "r2_one" }
+          ]
+        },
+        "r2_all": {
+          "id": "r2_all",
+          "prompt": "Cầu chì F3–F4 và đèn nguồn trên Bo Mâm rung (Vibrator PCB) có sáng không?",
+          "checkDetail": "Mở tủ điện kiểm tra cầu chì nhánh mâm rung và tín hiệu RUN từ bo CKTXZJB-03.",
+          "options": [
+            { "label": "Đứt cầu chì / Mất áp 220 VAC", "nextNodeId": "leaf_fuse" },
+            { "label": "Có nguồn nhưng không nhận lệnh chạy", "nextNodeId": "leaf_ctrl" }
+          ]
+        },
+        "r2_one": {
+          "id": "r2_one",
+          "prompt": "Đo điện trở cuộn dây mâm rung của máng lỗi có thông mạch (~几十– vài trăm Ω) không?",
+          "checkDetail": "Ngắt CB tổng trước khi rút giắc đo cuộn coil mâm rung và kiểm tra lá nhíp cơ khí.",
+          "options": [
+            { "label": "Hở mạch / Chạm vỏ cuộn dây", "nextNodeId": "leaf_coil" },
+            { "label": "Cuộn dây tốt — chảy lệch / rung yếu cơ khí", "nextNodeId": "leaf_spring" }
+          ]
+        },
+        "leaf_fuse": {
+          "id": "leaf_fuse",
+          "prompt": "Xử lý mất nguồn cấp cụm mâm rung",
+          "checkDetail": "Kiểm tra chạm chập dây dẫn ra các đế rung trước khi thay ống chì F3–F4 đúng dòng định mức.",
+          "isLeaf": true,
+          "severity": "warning",
+          "resolution": "Đo cách điện từng đế rung với vỏ máy; thay cầu chì F3–F4 đúng trị số và siết chặt đế kẹp chì."
+        },
+        "leaf_ctrl": {
+          "id": "leaf_ctrl",
+          "prompt": "Kiểm tra thông số Tốc độ trên HMI & cáp điều khiển",
+          "checkDetail": "Xem mục Tốc độ trên HMI có đang đặt bằng 0 hoặc cáp J-IO từ CKTXZJB-03 sang Bo Mâm rung bị lỏng không.",
+          "isLeaf": true,
+          "severity": "normal",
+          "resolution": "Tăng thông số lưu lượng/Tốc độ trên HMI; cắm chặt giắc điều khiển từ CKTXZJB-03 sang Vibrator PCB."
+        },
+        "leaf_coil": {
+          "id": "leaf_coil",
+          "prompt": "Thay cuộn coil mâm rung & kiểm tra thyristor kênh tương ứng",
+          "checkDetail": "Cuộn coil chập thường làm chết linh kiện công suất trên Vibrator PCB.",
+          "isLeaf": true,
+          "severity": "danger",
+          "resolution": "Thay cuộn dây mâm rung và kiểm tra triac/thyristor kênh đó trên Bo Mâm rung trước khi cấp điện lại."
+        },
+        "leaf_spring": {
+          "id": "leaf_spring",
+          "prompt": "Canh chỉnh cơ khí lá nhíp & khe hở lõi từ mâm rung",
+          "checkDetail": "Bột điều kẹt vào khe từ hoặc ốc kẹp lá nhíp lỏng làm hạt chảy dồn một mép.",
+          "isLeaf": true,
+          "severity": "normal",
+          "resolution": "Thổi sạch bụi điều trong khe lõi sắt từ, kiểm tra lá nhíp nứt/gãy, canh khe hở đều và siết chặt ốc khoá."
+        }
+      }
+    },
+    {
+      "id": "lau-kinh",
+      "title": "2. Sự cố Cần gạt Lau kính",
+      "category": "classic-6",
+      "symptom": "Cần lau kính dừng giữa buồng quang (gây bắn loạn) hoặc không tự động gạt",
+      "rootNodeId": "w1",
+      "nodes": {
+        "w1": {
+          "id": "w1",
+          "prompt": "Bấm nút 'Thổi thủ công' / '1 lần' trên HMI thì rơ-le K4 / K5 trong tủ có nhảy đèn không?",
+          "checkDetail": "Quan sát cụm rơ-le trung gian K4 (chiều đi) và K5 (chiều về) khi kích lau thủ công.",
+          "options": [
+            { "label": "K4/K5 có sáng nhưng cần gạt đứng yên / kẹt giữa chừng", "nextNodeId": "w2_air" },
+            { "label": "K4/K5 không tác động", "nextNodeId": "w2_elec" }
+          ]
+        },
+        "w2_air": {
+          "id": "w2_air",
+          "prompt": "Áp suất khí cấp cho xi-lanh không trục & van tiết lưu hai đầu thế nào?",
+          "checkDetail": "Kiểm tra đồng hồ áp phụ cho xi-lanh gạt kính và độ mòn lưỡi cao su silicon.",
+          "options": [
+            { "label": "Áp khí thấp / Kẹt bụi đường trượt xi-lanh", "nextNodeId": "leaf_wiper_mech" },
+            { "label": "Đi hết hành trình nhưng không tự đảo chiều về", "nextNodeId": "leaf_wiper_sensor" }
+          ]
+        },
+        "w2_elec": {
+          "id": "w2_elec",
+          "prompt": "Kiểm tra cài đặt chu kỳ trên HMI & ngõ ra CKTXZJB-03",
+          "checkDetail": "Trên HMI Linux: kiểm tra Chu kỳ thổi (chuẩn 15 s) và Thời gian cách (chuẩn 8 phút).",
+          "isLeaf": true,
+          "severity": "normal",
+          "resolution": "Đặt lại Chu kỳ thổi = 15 s, Thời gian cách = 8 phút; kiểm tra nguồn +24VDC cấp cuộn hút rơ-le K4/K5."
+        },
+        "leaf_wiper_mech": {
+          "id": "leaf_wiper_mech",
+          "prompt": "Vệ sinh thanh dẫn hướng xi-lanh & chỉnh van tiết lưu",
+          "checkDetail": "Nhựa vỏ hạt điều bám làm nặng hành trình trượt.",
+          "isLeaf": true,
+          "severity": "warning",
+          "resolution": "Lau sạch thân xi-lanh không trục, chỉnh áp phụ ~0,4–0,5 MPa và thay lưỡi gạt cao su nếu chai cứng."
+        },
+        "leaf_wiper_sensor": {
+          "id": "leaf_wiper_sensor",
+          "prompt": "Kiểm tra cảm biến từ hành trình (Reed Switch) & rơ-le K5",
+          "checkDetail": "Nếu cảm biến cuối hành trình không báo hoặc tiếp điểm K5 dính, cần gạt sẽ nằm yên che camera.",
+          "isLeaf": true,
+          "severity": "warning",
+          "resolution": "Chỉnh lại vị trí cảm biến từ trên thân xi-lanh cho sáng đèn khi tới đầu cuối; thay thế rơ-le K5 nếu cháy tiếp điểm."
+        }
+      }
+    },
+    {
+      "id": "bang-tai",
+      "title": "3. Sự cố Băng tải & Biến tần (Err02–Err14)",
+      "category": "classic-6",
+      "symptom": "Băng tải dừng đột ngột, chạy giật hoặc biến tần Inovance nhấp nháy mã ErrXX",
+      "rootNodeId": "b1",
+      "nodes": {
+        "b1": {
+          "id": "b1",
+          "prompt": "Màn hình biến tần Inovance trong tủ điện đang hiển thị gì?",
+          "checkDetail": "Quan sát màn LED đỏ trên biến tần (tham chiếu manual dòng MD — đối chiếu đúng model lắp trên máy).",
+          "options": [
+            { "label": "Báo Err02 / Err03 / Err04 (Quá dòng)", "nextNodeId": "leaf_err_oc" },
+            { "label": "Báo Err09 (Thấp áp) hoặc Err12 (Mất pha)", "nextNodeId": "leaf_err_uv" },
+            { "label": "Báo Err10 / Err11 / Err14 (Quá tải / Quá nhiệt)", "nextNodeId": "leaf_err_oh" }
+          ]
+        },
+        "leaf_err_oc": {
+          "id": "leaf_err_oc",
+          "prompt": "Xử lý lỗi Quá dòng (Err02 / Err03 / Err04)",
+          "checkDetail": "Ngắt điện, quay thử rulo băng tải bằng tay xem có kẹt hạt điều/dị vật dưới gầm băng không.",
+          "isLeaf": true,
+          "severity": "danger",
+          "resolution": "Gỡ kẹt cơ khí rulo băng tải, đo cách điện cáp U–V–W và cuộn dây motor với vỏ đất, tăng nhẹ thời gian tăng/giảm tốc nếu cần."
+        },
+        "leaf_err_uv": {
+          "id": "leaf_err_uv",
+          "prompt": "Xử lý lỗi Nguồn vào (Err09 / Err12)",
+          "checkDetail": "Xưởng điều vùng xa thường sụt áp giờ cao điểm khi máy nén trục vít đề máy.",
+          "isLeaf": true,
+          "severity": "warning",
+          "resolution": "Đo điện áp nguồn vào sau ổn áp, siết lại toàn bộ đầu cos CB/KM và đảm bảo ổn áp đủ dung lượng kVA."
+        },
+        "leaf_err_oh": {
+          "id": "leaf_err_oh",
+          "prompt": "Xử lý Quá tải / Quá nhiệt mô-đun (Err10 / Err11 / Err14)",
+          "checkDetail": "Bụi lụa điều rất dễ bít kín cánh tản nhiệt biến tần và lưới lọc quạt tủ điện.",
+          "isLeaf": true,
+          "severity": "warning",
+          "resolution": "Xịt khí khô vệ sinh rãnh nhôm tản nhiệt biến tần, kiểm tra quạt làm mát biến tần & độ căng cân tâm dây băng tải."
+        }
+      }
+    },
+    {
+      "id": "do-den",
+      "title": "4. Sự cố Đỏ đèn bo mạch (TDB64 / CKTXZJB)",
+      "category": "classic-6",
+      "symptom": "Bo xử lý camera TDB64-02A hoặc bo trung tâm báo LED đỏ, mất hình 1 máng",
+      "rootNodeId": "d1",
+      "nodes": {
+        "d1": {
+          "id": "d1",
+          "prompt": "Đèn đỏ xuất hiện trên bo TDB64-02A sau khi thay bo hay phát sinh khi đang chạy?",
+          "checkDetail": "Quan sát dãy DIP Switch 1–8 và đo áp nguồn +15VDC / +5VDC tại giắc cấp nguồn bo.",
+          "options": [
+            { "label": "Vừa thay/lắp bo TDB64-02A cho camera mặt sau", "nextNodeId": "leaf_dip8" },
+            { "label": "Đang chạy tự nhiên báo đỏ / chập chờn", "nextNodeId": "leaf_cable_15v" }
+          ]
+        },
+        "leaf_dip8": {
+          "id": "leaf_dip8",
+          "prompt": "Kiểm tra quy tắc DIP Switch #8 trên bo TDB64-02A",
+          "checkDetail": "Quy chuẩn đã xác nhận: Camera mặt sau bắt buộc gạt DIP Switch #8 = ON.",
+          "isLeaf": true,
+          "severity": "warning",
+          "resolution": "Tắt nguồn, gạt DIP Switch #8 = ON cho bo TDB64-02A của camera mặt sau (lưu ý: trạng thái mặt trước chờ xác nhận Kỹ sư trưởng, đối chiếu bo cũ cùng vế)."
+        },
+        "leaf_cable_15v": {
+          "id": "leaf_cable_15v",
+          "prompt": "Kiểm tra nguồn +15VDC, USB Hub 14USB-HUB-04 & tiếp địa chống nhiễu",
+          "checkDetail": "Nhiễu tĩnh điện từ hạt điều ma sát trên máng không thoát đất sẽ làm treo bo camera.",
+          "isLeaf": true,
+          "severity": "danger",
+          "resolution": "Đo áp +15VDC trên SMPS (đúng 15,0 V ± 0,3 V), vệ sinh cắm chặt cáp USB về 14USB-HUB-04 và kiểm tra dây tiếp địa vỏ buồng quang < 4 Ω."
+        }
+      }
+    },
+    {
+      "id": "sung-hoi",
+      "title": "5. Sự cố Súng hơi & Áp suất khí (< 0,4 MPa)",
+      "category": "classic-6",
+      "symptom": "Súng hơi không bắn, bắn yếu, xì hơi liên tục hoặc báo lỗi áp suất thấp",
+      "rootNodeId": "p1",
+      "nodes": {
+        "p1": {
+          "id": "p1",
+          "prompt": "Đồng hồ áp suất khí trên máy đang chỉ bao nhiêu khi máy đang bắn?",
+          "checkDetail": "Áp vận hành chuẩn 0,6–0,8 MPa; dưới 0,4 MPa van đóng mở trễ làm lọt hạt lỗi.",
+          "options": [
+            { "label": "Tụt dưới 0,4 MPa khi vào tải", "nextNodeId": "leaf_low_air" },
+            { "label": "Áp đủ 0,6–0,8 MPa nhưng 1 van xì liên tục / không nổ", "nextNodeId": "leaf_single_valve" },
+            { "label": "Thứ tự van 1–8 bắn lệch vị trí hạt", "nextNodeId": "leaf_pinout_order" }
+          ]
+        },
+        "leaf_low_air": {
+          "id": "leaf_low_air",
+          "prompt": "Khắc phục tụt áp khí nén (< 0,4 MPa)",
+          "checkDetail": "Lõi lọc 1 µm nghẹt nước/dầu hoặc đường ống nhánh quá nhỏ là nguyên nhân số 1.",
+          "isLeaf": true,
+          "severity": "warning",
+          "resolution": "Xả nước bình tích áp & cốc lọc, thay lõi lọc tinh 1 µm nếu chênh áp lớn, kiểm tra công suất máy nén tối thiểu theo bảng Hạ tầng (10–60 HP)."
+        },
+        "leaf_single_valve": {
+          "id": "leaf_single_valve",
+          "prompt": "Kiểm tra van dòng LD (BS/BF) / LT (RC) & MOSFET trên JZDCF64QDB-01A",
+          "checkDetail": "Vào menu Kiểm tra van khí đơn (hoặc Kiểm tra nhanh 1→192 trên NY3) để cô lập đúng số van.",
+          "isLeaf": true,
+          "severity": "danger",
+          "resolution": "Đo MOSFET kênh đó trên bo JZDCF64QDB-01A trước (nếu chập MOSFET mà cắm van mới sẽ cháy tiếp van mới!). Chọn đúng dòng van LD cho máy BS/BF hoặc van LT cho máy RC."
+        },
+        "leaf_pinout_order": {
+          "id": "leaf_pinout_order",
+          "prompt": "Đối chiếu sơ đồ ống hơi cụm 8 van (Trực tiếp vs Ống 4 mm chữ U)",
+          "checkDetail": "Khi tháo vệ sinh bệ van rất dễ cắm nhầm thứ tự 1–8 giữa kiểu đấu thẳng và kiểu vòng chữ U.",
+          "isLeaf": true,
+          "severity": "normal",
+          "resolution": "Mở công cụ 'Sơ đồ chân súng hơi 1–8' ngay trong tab Canh chỉnh & Lỗi để đối chiếu chiều Trái → Phải hoặc vòng chữ U 4 mm."
+        }
+      }
+    },
+    {
+      "id": "ban-khong-dat",
+      "title": "6. Sự cố Bắn không đạt (Sót lỗi / Hao phế cao)",
+      "category": "classic-6",
+      "symptom": "Thành phẩm còn sót hạt sâu/chấm đen hoặc phế lẫn quá nhiều hạt trắng tốt",
+      "rootNodeId": "q1",
+      "nodes": {
+        "q1": {
+          "id": "q1",
+          "prompt": "Biểu đồ Sóng nền R/G/B và Canh biên Pixel đã nằm trong dải chuẩn chưa?",
+          "checkDetail": "Chuẩn sóng nền: 64–192. Chuẩn canh biên RC/BS: 25–35 & 989–999 (tổng 1024); BF: 512/513.",
+          "options": [
+            { "label": "Sóng nền lệch khỏi 64–192 hoặc biên Pixel sai", "nextNodeId": "leaf_realign_opt" },
+            { "label": "Sóng đẹp nhưng bắn sót lỗi / bắn nhầm hạt tốt", "nextNodeId": "q2_mode" }
+          ]
+        },
+        "q2_mode": {
+          "id": "q2_mode",
+          "prompt": "Hiện tượng chính ở khay hứng đang nghiêng về bên nào?",
+          "checkDetail": "Cân thử 500 g mẫu thành phẩm & 200 g mẫu phế trong tab Tính mẫu để định lượng chính xác.",
+          "options": [
+            { "label": "Thành phẩm còn sót hạt lỗi / sai kích cỡ", "nextNodeId": "leaf_miss_defect" },
+            { "label": "Phế lẫn quá nhiều hạt điều tốt", "nextNodeId": "leaf_over_eject" }
+          ]
+        },
+        "leaf_realign_opt": {
+          "id": "leaf_realign_opt",
+          "prompt": "Canh chỉnh lại Sóng nền & Biên Pixel trước khi chỉnh độ nhạy",
+          "checkDetail": "Không bao giờ tăng mù quáng độ nhạy khi mặt kính bẩn hoặc tấm nền lệch góc!",
+          "isLeaf": true,
+          "severity": "warning",
+          "resolution": "Vệ sinh mặt kính trước/sau, chỉnh vít (1),(2),(3) tấm nền đưa sóng Đỏ/Lục/Lam về 64–192 và canh lại biên 25–35 / 989–999."
+        },
+        "leaf_miss_defect": {
+          "id": "leaf_miss_defect",
+          "prompt": "Tối ưu bắt lỗi (Độ nhạy / Điểm / Kênh Xanh lam / Độ trễ súng)",
+          "checkDetail": "Nếu cần tách theo kích cỡ hoặc đốm vàng nhạt trên điều trắng, bắt buộc kiểm tra kênh Xanh lam.",
+          "isLeaf": true,
+          "severity": "normal",
+          "resolution": "Kiểm tra Kích cỡ/Kích thước chuẩn = 16; trên NY3 đối chiếu mốc Điểm ≈ 240 cho hạt điều; tinh chỉnh Độ trễ mới / Thời gian trễ khớp điểm rơi hạt trước đầu béc."
+        },
+        "leaf_over_eject": {
+          "id": "leaf_over_eject",
+          "prompt": "Giảm tỷ lệ hạt tốt văng theo phế",
+          "checkDetail": "Trên HMI Linux lưu ý kiểm tra xem có đang bật chế độ 'Sáng' (Bắn ngược) hay Lây nhiễm quá cao không.",
+          "isLeaf": true,
+          "severity": "normal",
+          "resolution": "Giảm nhẹ thời gian Mở mới / TG thổi, hạ thông số Lây nhiễm (0–16 trên Linux), giảm lưu lượng bộ rung nếu hạt rơi chồng lớp."
+        }
+      }
+    },
+    {
+      "id": "xray-fault",
+      "title": "7. Sự cố Máy dò tạp chất X-Ray (FX / KIX640 Pro)",
+      "category": "x-ray",
+      "symptom": "Không phát tia X, báo lỗi liên động cửa chắn chì hoặc báo giả liên tục",
+      "rootNodeId": "x1",
+      "nodes": {
+        "x1": {
+          "id": "x1",
+          "prompt": "Màn hình X-Ray báo Interlock / Door Open hay báo nhiễu dị vật giả?",
+          "checkDetail": "Tất cả model FX4805-BS / X4808-BS / FX4850-BS / KIX640 Pro đều có công tắc từ an toàn bức xạ (< 0,5 µSv/h).",
+          "options": [
+            { "label": "Báo lỗi Interlock / Không bật được tia X", "nextNodeId": "leaf_xray_interlock" },
+            { "label": "Bắn nhầm hạt tốt liên tục (báo giả)", "nextNodeId": "leaf_xray_calib" }
+          ]
+        },
+        "leaf_xray_interlock": {
+          "id": "leaf_xray_interlock",
+          "prompt": "Kiểm tra công tắc an toàn nắp buồng tia & chìa khoá X-Ray",
+          "checkDetail": "Tuyệt đối KHÔNG đấu tắt công tắc an toàn bức xạ trên nắp che và rèm chì!",
+          "isLeaf": true,
+          "severity": "danger",
+          "resolution": "Đóng khít nắp buồng dò, kiểm tra công tắc từ an toàn, xoay chìa khoá cho phép phát tia và nhả nút E-Stop."
+        },
+        "leaf_xray_calib": {
+          "id": "leaf_xray_calib",
+          "prompt": "Chạy hiệu chuẩn nền (Dark/Bright Calibration) khi băng tải trống",
+          "checkDetail": "Vụn điều hoặc dầu điều dính trên mặt băng tải làm tạo vệt tối cố định.",
+          "isLeaf": true,
+          "severity": "normal",
+          "resolution": "Lau sạch hai mặt dây băng tải X-Ray, chạy tự hiệu chuẩn nền trống rồi thử lại bằng thẻ chuẩn (bi inox > 0,4 mm, gốm/đá > 2 mm)."
+        }
+      }
+    },
+    {
+      "id": "lzb-vacuum",
+      "title": "8. Sự cố Cân hút chân không (LZB-120-M3 / LZB-150-M3/S)",
+      "category": "vacuum-lzb",
+      "symptom": "Bao điều sau đóng gói bị xì hơi, hút không chặt hoặc đường hàn nhăn/cháy",
+      "rootNodeId": "v1",
+      "nodes": {
+        "v1": {
+          "id": "v1",
+          "prompt": "Đồng hồ áp âm buồng hút có đạt mức chân không cài đặt không?",
+          "checkDetail": "Quan sát gioăng cao su nắp buồng hút và băng nhiệt teflon thanh hàn.",
+          "options": [
+            { "label": "Áp âm yếu, hút lâu không đạt", "nextNodeId": "leaf_lzb_pump" },
+            { "label": "Hút chặt nhưng để vài phút túi phồng lại", "nextNodeId": "leaf_lzb_seal" }
+          ]
+        },
+        "leaf_lzb_pump": {
+          "id": "leaf_lzb_pump",
+          "prompt": "Kiểm tra gioăng buồng hút, lọc bụi bơm chân không & dầu bơm",
+          "checkDetail": "Bột điều bị hút ngược vào đường ống dễ làm kẹt van một chiều bơm chân không.",
+          "isLeaf": true,
+          "severity": "warning",
+          "resolution": "Vệ sinh lọc bụi trước bơm chân không, kiểm tra mức/màu dầu bơm chân không và độ kín gioăng silicon quanh miệng buồng."
+        },
+        "leaf_lzb_seal": {
+          "id": "leaf_lzb_seal",
+          "prompt": "Chỉnh thời gian hàn nhiệt / làm nguội & thay vải chịu nhiệt Teflon",
+          "checkDetail": "Vải teflon rách hoặc bụi điều kẹt ở miệng túi làm hở mối ép nhiệt.",
+          "isLeaf": true,
+          "severity": "normal",
+          "resolution": "Thay băng vải chịu nhiệt Teflon phẳng sạch, kiểm tra dây điện trở hàn và tăng nhẹ thời gian ép nguội giữ mối hàn."
+        }
+      }
+    }
+  ]
+}

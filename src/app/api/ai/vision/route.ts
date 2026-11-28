@@ -35,9 +35,6 @@ export function OPTIONS(req: Request) {
 export async function POST(req: Request) {
   const denied = checkOptionalToken(req);
   if (denied) return denied;
-  if (!isAiConfigured()) {
-    return apiError(req, 503, "AI_NOT_CONFIGURED", "Chưa cấu hình ANTHROPIC_API_KEY — app vẫn chạy offline, chỉ tắt Vision.");
-  }
 
   const body = await readJsonBody(req, MAX_BODY);
   if (!body.ok) return body.response;
@@ -53,6 +50,11 @@ export async function POST(req: Request) {
   }
   if (Math.floor((imageBase64.length * 3) / 4) > MAX_IMAGE_BYTES) {
     return apiError(req, 413, "PAYLOAD_TOO_LARGE", "Ảnh vượt 5 MB — nén/thu nhỏ ảnh trước khi gửi.");
+  }
+
+  if (!isAiConfigured()) {
+    const { runLocalVisionFallback } = await import("@/lib/ai/local-rule-engine");
+    return json(req, runLocalVisionFallback({ imageBase64, mediaType, task, hint }));
   }
 
   const hintLines: string[] = [];
