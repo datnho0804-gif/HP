@@ -7,11 +7,12 @@ let fontRegistered = false;
 function ensureVietnameseFont() {
   if (fontRegistered) return;
   const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
   Font.register({
     family: "DejaVuVN",
     fonts: [
-      { src: `${origin}/fonts/DejaVuSans.ttf`, fontWeight: "normal" },
-      { src: `${origin}/fonts/DejaVuSans-Bold.ttf`, fontWeight: "bold" },
+      { src: `${origin}${basePath}/fonts/DejaVuSans.ttf`, fontWeight: "normal" },
+      { src: `${origin}${basePath}/fonts/DejaVuSans-Bold.ttf`, fontWeight: "bold" },
     ],
   });
   fontRegistered = true;
@@ -141,8 +142,8 @@ export async function generateFieldReportPdfBlob(
             Địa chỉ: {baseWorkflows.company.address}
           </Text>
           <Text style={styles.companyMeta}>
-            MST: {baseWorkflows.company.taxCode} · Hotline kỹ thuật: {baseWorkflows.company.hotline} · Website:{" "}
-            {baseWorkflows.company.website}
+            MST: {baseWorkflows.company.taxCode} · Website: {baseWorkflows.company.website} · Email:{" "}
+            {baseWorkflows.company.email}
           </Text>
         </View>
 

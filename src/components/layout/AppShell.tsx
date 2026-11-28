@@ -206,18 +206,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           ) : null}
         </div>
 
-        <div className="border-t border-[var(--hp-border)] p-4 space-y-2.5 bg-[var(--hp-subpanel)]">
+        <div className="border-t border-[var(--hp-border)] p-4 space-y-2 bg-[var(--hp-subpanel)]">
           <div className="flex items-center justify-between text-xs text-[var(--hp-muted)]">
             <span>Vai trò: <strong className="text-[var(--hp-ink)]">{ROLE_LABELS[role]}</strong></span>
             {technicianName && !isCustomer ? <span className="truncate max-w-32">{technicianName}</span> : null}
           </div>
-          <a
-            href={COMPANY.hotlineTel}
-            className="hp-touch flex w-full items-center justify-center gap-2 rounded-md bg-[#ef4444] px-3 py-2.5 text-sm font-bold text-white hover:bg-[#dc2626]"
-          >
-            <span aria-hidden="true">☎</span>
-            <span className="hp-num">SOS Kỹ thuật: {COMPANY.hotline}</span>
-          </a>
+          <div className="text-xs font-medium text-[var(--hp-muted)]">
+            {COMPANY.website} · v2.0
+          </div>
         </div>
       </aside>
 
@@ -302,17 +298,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
       </div>
-
-      {/* Floating SOS Button on Mobile (above bottom tab bar) */}
-      <a
-        href={COMPANY.hotlineTel}
-        id="floating-sos-btn"
-        aria-label={`SOS Gọi Hotline Hợp Phát ${COMPANY.hotline}`}
-        className="hp-touch fixed right-3 bottom-20 z-30 inline-flex items-center gap-1.5 rounded-full bg-[#ef4444] px-3.5 py-2.5 text-xs font-bold text-white shadow-lg hover:bg-[#dc2626] lg:hidden"
-      >
-        <span aria-hidden="true">☎</span>
-        <span className="hp-num">SOS {COMPANY.hotline}</span>
-      </a>
 
       {/* Mobile Fixed 5-Tab Bottom Bar */}
       <nav

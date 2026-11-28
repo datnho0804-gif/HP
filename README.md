@@ -1,11 +1,11 @@
 # Hopphat TechOps Pro
 
-Ứng dụng PWA **Offline-First** & đóng gói **Android APK (Capacitor)** dành cho kỹ sư dịch vụ hiện trường **Công ty TNHH Thiết bị Công nghệ Hợp Phát** (`163 Nguyễn Thị Thập, KĐT Him Lam, P. Tân Hưng, TP. HCM` · MST `0314484873` · Hotline `0832 093 093`).
+Ứng dụng PWA **Offline-First** & đóng gói **Android APK (Capacitor)** dành cho kỹ sư dịch vụ hiện trường **Công ty TNHH Thiết bị Công nghệ Hợp Phát** (`163 Nguyễn Thị Thập, KĐT Him Lam, P. Tân Hưng, TP. HCM` · MST `0314484873`).
 
 ## 5 Phân hệ nghiệp vụ chính
 
 1. **Tab 1 — Trang chủ (`/dashboard`, `/`) & Kho tri thức HP (`/settings/knowledge`):**
-   - Quét QR Machine Passport ngoại tuyến, cảnh báo bảo dưỡng theo `Giờ hđ`, 6 lối tắt Base.vn 1 chạm, nút mở **Sổ ghi chú HP** (ẩn tự động khi xem ở vai trò `customer`), đồng bộ 12 tệp Google Drive + 2 Web URLs, và nút khẩn cấp SOS `0832 093 093`.
+   - Quét QR Machine Passport ngoại tuyến, cảnh báo bảo dưỡng theo `Giờ hđ`, 6 lối tắt Base.vn 1 chạm, nút mở **Sổ ghi chú HP** (ẩn tự động khi xem ở vai trò `customer`), và đồng bộ 12 tệp Google Drive + 2 Web URLs.
 2. **Tab 2 — Thiết bị (`/machines`) & Hạ tầng (`/calculators`, `/tinh-mau`):**
    - Danh mục máy ngành điều & đa ngành (Cà phê, Lúa gạo, Nhựa `PA10-GV`, Hạt, Khoáng sản), bảng kênh HMI nội bộ `BS / BF / RC*64X`, video demo thực tế, gắn nhãn nguyên văn `[DISCREPANCY]` & `"Đang cập nhật từ Kỹ sư trưởng"`.
    - Công cụ tính hạ tầng đa máy (máy nén trục vít `10–60 HP`, áp `0,6–0,8 MPa`, ổn áp `kVA`, gàu tải `200–400 mm` vs băng tải `500–700 mm`, quạt hút bụi `5 HP 2 túi` / `10 HP 4 túi`, cảnh báo tiếp địa `< 4 Ω`) & tính mẫu chạy thử (`g → %`).

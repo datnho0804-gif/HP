@@ -33,7 +33,7 @@ export default function FieldLabPage() {
           id="customer-restricted-fieldlab-notice"
           className="rounded-lg border border-[#f59e0b] bg-[#f59e0b]/15 p-4 text-sm font-semibold text-[#92400e] dark:text-[#fcd34d]"
         >
-          🔒 <strong>Sơ đồ nguyên lý tủ điện</strong> và <strong>Máy tính mật khẩu kỹ thuật VNC nâng cao</strong> là tài sản kỹ thuật nội bộ của Hợp Phát — đã tự động ẩn ở chế độ Khách hàng. Liên hệ Hotline 0832 093 093 khi cần hỗ trợ chuyên sâu.
+          🔒 <strong>Sơ đồ nguyên lý tủ điện</strong> và <strong>Máy tính mật khẩu kỹ thuật VNC nâng cao</strong> là tài sản kỹ thuật nội bộ của Hợp Phát — đã tự động ẩn ở chế độ Khách hàng. Liên hệ bộ phận kỹ thuật Hợp Phát khi cần hỗ trợ chuyên sâu.
         </div>
       ) : (
         <>

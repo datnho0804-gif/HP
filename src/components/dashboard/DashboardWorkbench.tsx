@@ -135,15 +135,6 @@ export function DashboardWorkbench() {
             <span aria-hidden="true">⊞</span>
             <span>Quét QR Passport máy</span>
           </button>
-
-          <a
-            href={COMPANY.hotlineTel}
-            id="dashboard-sos-link"
-            className="hp-touch inline-flex items-center justify-center gap-1.5 rounded-md bg-[#ef4444] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#dc2626]"
-          >
-            <span aria-hidden="true">☎</span>
-            <span className="hp-num">SOS {COMPANY.hotline}</span>
-          </a>
         </div>
       </div>
 
