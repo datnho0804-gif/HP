@@ -1,0 +1,204 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { BASE_LINKS, COMPANY, PENDING, resolveBaseLinkUrl } from "@/data";
+import { APP_VERSION, DB_NAME, SETTING_KEYS, getDb, getDeviceId, getSetting, setSetting } from "@/lib/db";
+
+export default function SettingsPage() {
+  const [loaded, setLoaded] = useState(false);
+  const [deviceId, setDeviceId] = useState("");
+  const [technicianName, setTechnicianName] = useState("");
+  const [workflowPrefix, setWorkflowPrefix] = useState("");
+  const [apiBaseUrl, setApiBaseUrl] = useState("");
+  const [online, setOnline] = useState(true);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [copiedDevice, setCopiedDevice] = useState(false);
+
+  useEffect(() => {
+    setOnline(navigator.onLine);
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+
+    let active = true;
+    (async () => {
+      const db = getDb();
+      const [id, tech, prefix, apiBase] = await Promise.all([
+        getDeviceId(db),
+        getSetting<string>(db, SETTING_KEYS.technicianName, ""),
+        getSetting<string>(db, SETTING_KEYS.baseWorkflowUrlPrefix, ""),
+        getSetting<string>(db, SETTING_KEYS.apiBaseUrl, ""),
+      ]);
+      if (!active) return;
+      setDeviceId(id);
+      setTechnicianName(tech);
+      setWorkflowPrefix(prefix);
+      setApiBaseUrl(apiBase);
+      setLoaded(true);
+    })();
+
+    return () => {
+      active = false;
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    const db = getDb();
+    await Promise.all([
+      setSetting(db, SETTING_KEYS.technicianName, technicianName.trim()),
+      setSetting(db, SETTING_KEYS.baseWorkflowUrlPrefix, workflowPrefix.trim()),
+      setSetting(db, SETTING_KEYS.apiBaseUrl, apiBaseUrl.trim()),
+    ]);
+    setSavedNotice("Đã lưu cài đặt thiết bị vào bộ nhớ cục bộ (IndexedDB).");
+  }
+
+  async function copyDeviceId() {
+    if (!deviceId) return;
+    try {
+      await navigator.clipboard.writeText(deviceId);
+      setCopiedDevice(true);
+      window.setTimeout(() => setCopiedDevice(false), 2000);
+    } catch {
+      setCopiedDevice(false);
+    }
+  }
+
+  const sampleLink = BASE_LINKS[0];
+  const previewUrl = sampleLink ? resolveBaseLinkUrl(sampleLink, workflowPrefix) : null;
+
+  return (
+    <div className="space-y-6">
+      <div className="border-b border-[#cbd5e1] pb-4">
+        <h1 className="text-2xl font-bold text-[#0f172a] sm:text-3xl">Cài đặt thiết bị cá nhân</h1>
+        <p className="mt-1 text-base text-[#475569]">
+          Ứng dụng Single-User (không đăng nhập). Mọi thiết lập lưu trực tiếp trên thiết bị của bạn.
+        </p>
+      </div>
+
+      {!loaded ? (
+        <div className="hp-panel p-5 text-base font-medium text-[#475569]">Đang đọc cấu hình thiết bị…</div>
+      ) : (
+        <form onSubmit={handleSave} className="hp-panel p-4 sm:p-6 space-y-5">
+          {savedNotice ? (
+            <div role="status" className="rounded-md border border-[#86efac] bg-[#f0fdf4] px-3.5 py-2.5 text-base font-semibold text-[#166534]">
+              ✓ {savedNotice}
+            </div>
+          ) : null}
+
+          <div className="space-y-1.5">
+            <label htmlFor="setting-tech-name" className="block text-base font-bold text-[#0f172a]">
+              Họ tên kỹ thuật viên
+            </label>
+            <p className="text-sm text-[#475569]">
+              Tự động điền vào trường &ldquo;Kỹ thuật viên&rdquo; khi đẩy kết quả sang Biên bản Chạy thử hoặc Form lưu mẫu.
+            </p>
+            <input
+              id="setting-tech-name"
+              type="text"
+              value={technicianName}
+              onChange={(e) => {
+                setTechnicianName(e.target.value);
+                setSavedNotice(null);
+              }}
+              placeholder="Ví dụ: Nguyễn Văn An"
+              className="hp-touch w-full rounded-md border border-[#94a3b8] bg-white px-3.5 py-2.5 text-base text-[#0f172a]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="setting-base-prefix" className="block text-base font-bold text-[#0f172a]">
+              Tiền tố URL Base Workflow
+            </label>
+            <p className="text-sm text-[#475569]">
+              Hiện tại tiền tố chính thức: <strong>{PENDING}</strong>. Khi chưa cài, Trang chủ hiển thị nguyên văn mã{" "}
+              <code className="hp-mono">slug</code>.
+            </p>
+            <input
+              id="setting-base-prefix"
+              type="url"
+              value={workflowPrefix}
+              onChange={(e) => {
+                setWorkflowPrefix(e.target.value);
+                setSavedNotice(null);
+              }}
+              placeholder="Ví dụ: https://workflow.base.vn/open"
+              className="hp-touch hp-mono w-full rounded-md border border-[#94a3b8] bg-white px-3.5 py-2.5 text-base text-[#0f172a]"
+            />
+            <div className="rounded border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-sm text-[#334155]">
+              Xem trước lối tắt &ldquo;Mở máy&rdquo;:{" "}
+              <code className="hp-mono font-semibold text-[#0f172a] break-all">
+                {previewUrl ?? (sampleLink?.slug ?? "momayhp-996")}
+              </code>
+              {!previewUrl ? <span className="ml-1.5 text-xs text-[#475569]">(chưa ghép URL)</span> : null}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="setting-api-base" className="block text-base font-bold text-[#0f172a]">
+              Địa chỉ máy chủ API (tùy chọn cho bản Android APK)
+            </label>
+            <p className="text-sm text-[#475569]">
+              Bỏ trống trên bản Web PWA. Chỉ dùng cho tính năng AI Copilot/Vision và Đồng bộ sao lưu (
+              <span className="font-semibold">{online ? "Đang có mạng" : "Cần mạng"}</span>).
+            </p>
+            <input
+              id="setting-api-base"
+              type="url"
+              value={apiBaseUrl}
+              onChange={(e) => {
+                setApiBaseUrl(e.target.value);
+                setSavedNotice(null);
+              }}
+              placeholder="Bỏ trống nếu dùng trực tiếp trên Web"
+              className="hp-touch hp-mono w-full rounded-md border border-[#94a3b8] bg-white px-3.5 py-2.5 text-base text-[#0f172a]"
+            />
+          </div>
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              id="btn-save-settings"
+              className="hp-touch rounded-md bg-[#0072ce] px-5 py-2.5 text-base font-bold text-white hover:bg-[#00559b]"
+            >
+              Lưu thay đổi
+            </button>
+          </div>
+        </form>
+      )}
+
+      <section aria-labelledby="device-meta-heading" className="hp-panel p-4 sm:p-5 space-y-3">
+        <h2 id="device-meta-heading" className="text-lg font-bold text-[#0f172a]">
+          Thông tin thiết bị &amp; Cơ sở dữ liệu cục bộ
+        </h2>
+        <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <div className="rounded border border-[#e2e8f0] bg-[#f8fafc] p-3">
+            <dt className="text-[#475569]">Mã thiết bị (device.id)</dt>
+            <dd className="mt-1 flex items-center justify-between gap-2">
+              <code className="hp-mono truncate font-semibold text-[#0f172a]">{deviceId || "Đang khởi tạo…"}</code>
+              {deviceId ? (
+                <button
+                  type="button"
+                  onClick={copyDeviceId}
+                  className="hp-touch shrink-0 rounded border border-[#cbd5e1] bg-white px-2.5 py-1 text-xs font-semibold text-[#0f172a] hover:bg-[#eaf3fc]"
+                >
+                  {copiedDevice ? "✓ Đã chép" : "Sao chép"}
+                </button>
+              ) : null}
+            </dd>
+          </div>
+          <div className="rounded border border-[#e2e8f0] bg-[#f8fafc] p-3">
+            <dt className="text-[#475569]">Phiên bản &amp; Kho IndexedDB</dt>
+            <dd className="mt-1 hp-mono font-semibold text-[#0f172a]">
+              v{APP_VERSION} · {DB_NAME}
+            </dd>
+            <dd className="mt-1 text-xs text-[#475569]">{COMPANY.legalName}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  );
+}

@@ -90,13 +90,13 @@ Thiếu cổng ⇒ không merge; Lead Architect ghi cổng còn thiếu lên PR.
 - [x] Vai trò Lead Architect / Frontend & Visual QA Lead, Cổng merge, PR template
 
 ### Track B
-- [ ] `src/app/layout.tsx` + `src/app/globals.css` (Tailwind v4, màu #0072CE, lang="vi")
-- [ ] `public/manifest.json` + bộ icon PWA (192/512, maskable)
-- [ ] Trang chủ: 6 lối tắt Base.vn (hiển thị slug khi chưa cài tiền tố URL), hotline, thông tin công ty
-- [ ] Danh mục máy: lọc theo nhóm, hiện nguyên văn `PENDING` / `[DISCREPANCY]` / `[CẦN XÁC NHẬN]`
-- [ ] Wizard hiệu chỉnh: Windows (2 bước, nút & lệnh "xuất luôn") và Linux (4 bước)
-- [ ] Màn hình tính mẫu → đẩy sang BB Chạy thử / Form lưu mẫu
-- [ ] Visual QA 390×844 & 1280×800 (ghi kết quả vào PR)
+- [x] `src/app/layout.tsx` + `src/app/globals.css` (Tailwind v4, màu #0072CE, lang="vi")
+- [x] `public/manifest.json` + bộ icon PWA (192/512, maskable)
+- [x] Trang chủ: 6 lối tắt Base.vn (hiển thị slug khi chưa cài tiền tố URL), hotline, thông tin công ty
+- [x] Danh mục máy: lọc theo nhóm, hiện nguyên văn `PENDING` / `[DISCREPANCY]` / `[CẦN XÁC NHẬN]`
+- [x] Wizard hiệu chỉnh: Windows (2 bước, nút & lệnh "xuất luôn") và Linux (4 bước)
+- [x] Màn hình tính mẫu → đẩy sang BB Chạy thử / Form lưu mẫu
+- [x] Visual QA 390×844 & 1280×800 (ghi kết quả vào PR)
 
 ---
 
@@ -152,7 +152,14 @@ Thiếu cổng ⇒ không merge; Lead Architect ghi cổng còn thiếu lên PR.
 - Claude Code = **Chỉ huy kiến trúc (Lead Architect)**; Antigravity = **Đội trưởng Giao diện & Kiểm thử (Frontend & Visual QA Lead)**.
 - Lead Architect merge mọi PR vào `main` khi qua đủ **Cổng merge** (mục 2). Track B **không tự merge**.
 - PR Track B bắt buộc có bảng Visual QA + `QA sign-off: ĐẠT` (mẫu trong `.github/pull_request_template.md`).
-- **Trạng thái:** Mở — Track B xác nhận "Đã nhận" tại đây.
+- **Trạng thái:** Đã nhận — Track B (Antigravity) xác nhận vai trò Frontend & Visual QA Lead và tuân thủ Cổng merge.
+
+**[B→A] #006 · 28/11/2026 · Hoàn tất Giai đoạn 1 Track B + Báo cáo Visual QA (PR #3)**
+- Đã nhận bàn giao `#001`, `#002` (render động E-Form từ `EFORM_DEFINITIONS`, giữ nguyên văn `PENDING` / `[DISCREPANCY]` kèm đủ `alternatives` / `[CẦN XÁC NHẬN]`), `#005`; mục `#003` (`BarcodeDetector` + `QrFrameAssembler`) sẽ triển khai ở Giai đoạn 2.
+- Đã hoàn thiện toàn bộ vùng Track B Giai đoạn 1 trên nhánh `track-b/frontend` (đã `git merge origin/main` đồng bộ PR #2): `public/manifest.json` + bộ icon PWA (`192`, `512`, `maskable`), `src/app/layout.tsx`, `src/app/globals.css`, `AppShell`, Trang chủ (`/`) + Cài đặt (`/cai-dat`), Danh mục máy (`/may`), Wizard hiệu chỉnh Dual-HMI (`/hieu-chinh` — Windows 2 bước + nút/lệnh `"xuất luôn"` + 40 ô `Cđ bộ nhớ` + VNC; Linux 4 bước + cảnh báo `Sáng = Bắn ngược` + mốc `Điểm` + van `1→192`), và Tính mẫu (`/tinh-mau` → đẩy sang `BB Chạy thử` / `Form lưu mẫu` trong Dexie).
+- Cổng CI cục bộ xanh 5/5: `npx tsc --noEmit` (0 lỗi) · `npm test` (58/58 đạt) · `npm run build` · `npm run build:mobile`. Không chạm bất kỳ file nào thuộc quyền Track A; không thêm package.
+- **Visual QA (Playwright Chromium — `390×844` Mobile & `1280×800` Desktop):** tất cả màn hình Đạt (`overflowPx: 0`, không cắt chữ, vùng chạm ≥ 44×44px, 0 lỗi console, trạng thái rỗng/đang tải/offline đều có giao diện). **QA sign-off: ĐẠT**.
+- **Trạng thái:** Mở — mời Lead Architect (Claude Code) thực hiện Gate check và bấm Merge PR #3.
 
 ---
 
