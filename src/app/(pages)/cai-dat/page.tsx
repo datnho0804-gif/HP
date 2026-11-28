@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { BASE_LINKS, COMPANY, PENDING, resolveBaseLinkUrl } from "@/data";
 import { APP_VERSION, DB_NAME, SETTING_KEYS, getDb, getDeviceId, getSetting, setSetting } from "@/lib/db";
 import { AiProviderSettingsPanel } from "@/components/ai/AiProviderSettingsPanel";
+import { AppUpdatePanel } from "@/components/settings/AppUpdatePanel";
 
 export default function SettingsPage() {
   const [loaded, setLoaded] = useState(false);
@@ -79,6 +80,9 @@ export default function SettingsPage() {
           Ứng dụng Single-User (không đăng nhập). Mọi thiết lập &amp; API Key AI lưu trực tiếp trên thiết bị của bạn.
         </p>
       </div>
+
+      {/* Cập nhật ứng dụng tự động (Android APK + Web PWA) */}
+      <AppUpdatePanel />
 
       {/* Gắn API AI mọi hãng (Gemini, OpenAI, Claude, OpenRouter, DeepSeek, Groq, xAI, Mistral, Ollama...) */}
       <AiProviderSettingsPanel defaultExpanded />

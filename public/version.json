@@ -1,0 +1,10 @@
+{
+  "version": "2.2.0",
+  "versionCode": 9,
+  "publishedAt": "2026-11-28T22:45:00Z",
+  "releaseNotes": "Giao diện mới gọn gàng sắc nét; bổ sung 22 ảnh thật + bảng thông số kỹ thuật chuẩn cho toàn bộ 23 dòng máy Hợp Phát & PA10-GV; nâng cấp khung chữ ký 2x HiDPI; thêm cập nhật tự động ngay trong ứng dụng (Android APK & Web PWA).",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.2.0.apk",
+  "apkUrl": "",
+  "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
+  "mandatory": false
+}

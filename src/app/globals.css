@@ -2,64 +2,79 @@
 
 :root {
   --hp-blue: #0b4ea2;
-  --hp-blue-deep: #083a7a;
-  --hp-blue-soft: #e8f1fc;
-  --hp-blue-border: #8ec2f2;
+  --hp-blue-deep: #083b7c;
+  --hp-blue-soft: #eef5fd;
+  --hp-blue-border: #bdd7f6;
 
-  --hp-amber: #f59e0b;
-  --hp-green: #10b981;
-  --hp-red: #ef4444;
+  --hp-amber: #d97706;
+  --hp-green: #059669;
+  --hp-red: #dc2626;
 
-  --hp-canvas: #f1f5f9;
+  --hp-canvas: #f4f6f9;
   --hp-panel: #ffffff;
-  --hp-subpanel: #f8fafc;
+  --hp-subpanel: #f7f9fc;
 
   --hp-ink: #0f172a;
   --hp-ink-secondary: #334155;
-  --hp-muted: #475569;
+  --hp-muted: #64748b;
 
-  --hp-border: #cbd5e1;
-  --hp-border-strong: #94a3b8;
+  --hp-border: #e2e8f0;
+  --hp-border-strong: #cbd5e1;
 
-  --hp-font-sans: "Segoe UI", Aptos, -apple-system, BlinkMacSystemFont, "Noto Sans", system-ui, sans-serif;
-  --hp-font-mono: "Consolas", "SFMono-Regular", "Roboto Mono", ui-monospace, monospace;
+  --hp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --hp-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px -2px rgba(15, 23, 42, 0.04);
+  --hp-shadow-hover: 0 6px 20px -4px rgba(11, 78, 162, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+
+  --hp-font-sans: var(--font-be-vietnam), "Be Vietnam Pro", "Segoe UI", -apple-system, BlinkMacSystemFont, "Noto Sans", system-ui, sans-serif;
+  --hp-font-mono: var(--font-jetbrains-mono), "JetBrains Mono", "SFMono-Regular", ui-monospace, monospace;
 }
 
 html[data-theme="dark"] {
   --hp-blue: #3b82f6;
   --hp-blue-deep: #2563eb;
-  --hp-blue-soft: #1e293b;
-  --hp-blue-border: #3b82f6;
+  --hp-blue-soft: rgba(59, 130, 246, 0.14);
+  --hp-blue-border: rgba(59, 130, 246, 0.45);
+
+  --hp-amber: #f59e0b;
+  --hp-green: #10b981;
+  --hp-red: #ef4444;
 
   --hp-canvas: #0b1120;
-  --hp-panel: #111827;
-  --hp-subpanel: #1e293b;
+  --hp-panel: #111a2c;
+  --hp-subpanel: #192438;
 
   --hp-ink: #f1f5f9;
   --hp-ink-secondary: #cbd5e1;
   --hp-muted: #94a3b8;
 
-  --hp-border: #334155;
-  --hp-border-strong: #475569;
+  --hp-border: #243249;
+  --hp-border-strong: #364763;
+
+  --hp-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --hp-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --hp-shadow-hover: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
 
 html {
-  font-size: 16px;
+  font-size: 15.5px;
   -webkit-text-size-adjust: 100%;
   background-color: var(--hp-canvas);
   color: var(--hp-ink);
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
   font-family: var(--hp-font-sans);
-  font-size: 1rem;
+  font-size: 0.96875rem;
   line-height: 1.55;
   color: var(--hp-ink);
   background-color: var(--hp-canvas);
   overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 h1,
@@ -67,7 +82,7 @@ h2,
 h3,
 h4 {
   line-height: 1.28;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--hp-ink);
 }
 
@@ -81,41 +96,70 @@ h4 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Industrial >= 48x48px gloved touch target */
+/* Accessible touch target for field engineers */
 .hp-touch {
-  min-height: 48px;
-  min-width: 48px;
+  min-height: 44px;
+  min-width: 44px;
 }
 
-/* Technical panel surface */
+/* Refined technical card surface */
 .hp-panel {
   background-color: var(--hp-panel);
   border: 1px solid var(--hp-border);
-  border-radius: 8px;
+  border-radius: 14px;
+  box-shadow: var(--hp-shadow-card);
   color: var(--hp-ink);
+}
+
+.hp-panel-interactive {
+  transition: border-color 160ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.hp-panel-interactive:hover {
+  border-color: var(--hp-blue-border);
+  box-shadow: var(--hp-shadow-hover);
 }
 
 .hp-subpanel {
   background-color: var(--hp-subpanel);
   border: 1px solid var(--hp-border);
-  border-radius: 6px;
+  border-radius: 10px;
+}
+
+/* Clean studio stage for white-background product cutouts (works cleanly in Light & Dark) */
+.hp-photo-stage {
+  background: radial-gradient(circle at 50% 45%, #ffffff 62%, #f1f5f9 100%);
+}
+
+html[data-theme="dark"] .hp-photo-stage {
+  background: radial-gradient(circle at 50% 45%, #ffffff 74%, #e2e8f0 100%);
+}
+
+/* Scrollbar-free horizontal chip rail */
+.hp-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hp-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Factory Dark Mode surface harmonization */
 html[data-theme="dark"] input,
 html[data-theme="dark"] select,
 html[data-theme="dark"] textarea {
-  background-color: #0f172a !important;
+  background-color: #0e1626 !important;
   color: #f8fafc !important;
-  border-color: #475569 !important;
+  border-color: #364763 !important;
 }
 
-html[data-theme="dark"] .hp-panel .bg-white,
+html[data-theme="dark"] .hp-panel .bg-white:not(.hp-photo-stage),
 html[data-theme="dark"] .hp-panel .bg-\[\#f8fafc\],
 html[data-theme="dark"] .hp-panel .bg-\[\#f1f5f9\] {
-  background-color: #1e293b !important;
+  background-color: #192438 !important;
   color: #f1f5f9 !important;
-  border-color: #334155 !important;
+  border-color: #243249 !important;
 }
 
 html[data-theme="dark"] .text-\[\#0f172a\] {
@@ -132,7 +176,7 @@ html[data-theme="dark"] .text-\[\#475569\] {
 
 /* High-visibility keyboard focus */
 :focus-visible {
-  outline: 2.5px solid var(--hp-blue);
+  outline: 2px solid var(--hp-blue);
   outline-offset: 2px;
 }
 
