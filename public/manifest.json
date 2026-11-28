@@ -1,0 +1,20 @@
+{
+  "name": "Hopphat TechOps Pro",
+  "short_name": "TechOps Pro",
+  "description": "Ứng dụng cá nhân hỗ trợ kỹ sư dịch vụ Hợp Phát — hiệu chỉnh máy phân loại, tính mẫu, E-Form, vật tư, sao lưu ngoại tuyến.",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0072CE",
+  "background_color": "#F1F5F9",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

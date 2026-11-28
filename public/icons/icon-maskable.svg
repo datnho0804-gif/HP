@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0072CE"/>
+  <g transform="translate(76.8 76.8) scale(0.7)">
+    <g fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M128 168h128M320 168h64M128 256h48M240 256h144M128 344h176M368 344h16"/>
+      <circle cx="288" cy="168" r="32" fill="#0072CE"/>
+      <circle cx="208" cy="256" r="32" fill="#0072CE"/>
+      <circle cx="336" cy="344" r="32" fill="#0072CE"/>
+    </g>
+    <text x="256" y="462" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="700" fill="#ffffff">HP</text>
+  </g>
+</svg>

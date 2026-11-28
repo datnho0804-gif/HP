@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Corporate Modern — Hợp Phát */
+@theme {
+  --color-brand: #0072ce;
+  --color-brand-dark: #005ba4;
+  --color-brand-50: #eaf3fc;
+  --color-brand-100: #cfe3f7;
+  --font-sans: "Segoe UI", Aptos, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-slate-100 text-slate-900 antialiased;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Ô nhập thống nhất — vùng chạm ≥ 44px */
+.input {
+  @apply block w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400;
+  @apply focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30;
+}
+.input:disabled {
+  @apply bg-slate-100 text-slate-500;
+}
+.input[aria-invalid="true"] {
+  @apply border-red-600 ring-1 ring-red-600/30;
+}
+textarea.input {
+  @apply min-h-24;
+}
+
+.pb-safe {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 0.25rem);
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media print {
+  nav,
+  header {
+    display: none !important;
+  }
+}

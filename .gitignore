@@ -31,3 +31,6 @@ android/local.properties
 *.log
 coverage/
 .vercel
+
+# Visual QA (scripts/visual-qa.mjs)
+qa-screenshots/
