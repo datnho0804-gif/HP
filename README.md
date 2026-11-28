@@ -4,12 +4,12 @@
 
 ## Phát triển song song 2 AI
 
-| Track | Công cụ | Nhánh | Luật |
-|---|---|---|---|
-| A — Backend / Data / Engine | Claude Code | `track-a/backend` | [`CLAUDE.md`](CLAUDE.md) |
-| B — Frontend / UI | Antigravity | `track-b/frontend` | [`.antigravityrules`](.antigravityrules) |
+| Track | Vai trò | Công cụ | Nhánh | Luật |
+|---|---|---|---|---|
+| A — Backend / Data / Engine | Chỉ huy kiến trúc (Lead Architect) — review & merge PR vào `main` | Claude Code | `track-a/backend` | [`CLAUDE.md`](CLAUDE.md) |
+| B — Frontend / UI | Đội trưởng Giao diện & Kiểm thử (Frontend & Visual QA Lead) | Antigravity | `track-b/frontend` | [`.antigravityrules`](.antigravityrules) |
 
-Bảng phân quyền, checklist, hộp thư bàn giao: [`AGENT_BOARD.md`](AGENT_BOARD.md).
+Bảng phân quyền, cổng merge, checklist, hộp thư bàn giao: [`AGENT_BOARD.md`](AGENT_BOARD.md).
 
 ## Lệnh
 
