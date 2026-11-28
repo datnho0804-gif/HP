@@ -9,6 +9,7 @@ import { exportPdfFile, reshareSavedPdf, type PdfExportResult } from "@/lib/nati
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
 import { Tab5SubNav } from "@/components/reports/Tab5SubNav";
+import { HptHrmHsttWorkbench } from "@/components/reports/HptHrmHsttWorkbench";
 
 function todayCompact(): string {
   const d = new Date();
@@ -16,11 +17,6 @@ function todayCompact(): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}${m}${day}`;
-}
-
-function todayMmDd(): string {
-  const d = new Date();
-  return `${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 }
 
 async function compressPhotoToJpeg(file: File, maxDim = 1280): Promise<{
@@ -73,12 +69,6 @@ export default function ReportsAndPdfPage() {
   const [pdfBusy, setPdfBusy] = useState(false);
   const [reportNotice, setReportNotice] = useState<string | null>(null);
   const [pdfToast, setPdfToast] = useState<PdfExportResult | null>(null);
-
-  // Base HRM & HSTT Helper state
-  const [empCode, setEmpCode] = useState("NV084");
-  const [hsttType, setHsttType] = useState("ĐNTTTU-CTP");
-  const [checkedExpense, setCheckedExpense] = useState<Record<number, boolean>>({ 0: true, 1: true });
-  const [copiedHstt, setCopiedHstt] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -193,15 +183,6 @@ export default function ReportsAndPdfPage() {
       createdAt: nowIso(),
     };
     await getDb().guidedPhotos.put(photo);
-  }
-
-  const hsttCode = `${hsttType}/HPT/${empCode.trim() || "MaNV"}/26${todayMmDd()}`;
-  const otTitle = `[OT] ${empCode.trim() || "MaNV"} - ${technicianName} - ${customerName} - ${new Date().toLocaleDateString("vi-VN")}`;
-
-  async function copyCode(key: string, val: string) {
-    await navigator.clipboard.writeText(val);
-    setCopiedHstt(key);
-    window.setTimeout(() => setCopiedHstt((p) => (p === key ? null : p)), 2000);
   }
 
   return (
@@ -472,103 +453,16 @@ export default function ReportsAndPdfPage() {
         </div>
       </section>
 
-      {/* 3. BASE HRM & CÔNG TÁC PHÍ HELPER (HIDDEN FOR CUSTOMER ROLE!) */}
+      {/* 3. OFFICIAL HOPPHAT HRM & HSTT FORMS WORKBENCH (STRICTLY HIDDEN FOR CUSTOMER ROLE!) */}
       {!isCustomer ? (
-        <section
-          id="base-hrm-helper-section"
-          aria-labelledby="hrm-helper-heading"
-          className="hp-panel p-4 sm:p-5 space-y-4"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 id="hrm-helper-heading" className="text-xl font-bold">
-                3. Trợ lý Mã HSTT 2026, Tăng ca / Nghỉ phép &amp; Công tác phí (Base HRM)
-              </h2>
-              <p className="text-sm text-[var(--hp-muted)]">
-                Tạo đúng cú pháp hồ sơ thanh toán <code className="hp-mono">[Loai]/HPT/[MaNV]/26mmdd</code> theo Quy định HPT.
-              </p>
-            </div>
-            <span className="rounded bg-[#0b4ea2]/15 px-2.5 py-1 text-xs font-bold text-[#0b4ea2] dark:text-[#60a5fa]">
-              Nội bộ Nhân sự Hợp Phát
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="hrm-emp-code" className="mb-1 block text-xs font-bold">Mã nhân viên (MaNV):</label>
-              <input
-                id="hrm-emp-code"
-                type="text"
-                value={empCode}
-                onChange={(e) => setEmpCode(e.target.value)}
-                className="hp-touch hp-mono w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm font-bold"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="hrm-hstt-type" className="mb-1 block text-xs font-bold">Loại đề nghị HSTT:</label>
-              <select
-                id="hrm-hstt-type"
-                value={hsttType}
-                onChange={(e) => setHsttType(e.target.value)}
-                className="hp-touch w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm font-bold"
-              >
-                {baseWorkflows.hsttRules2026.types.map((t) => (
-                  <option key={t.code} value={t.code}>
-                    {t.code} — {t.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="hp-subpanel flex items-center justify-between gap-2 p-3">
-              <div className="min-w-0">
-                <span className="block text-xs text-[var(--hp-muted)]">Mã Hồ sơ thanh toán (HSTT):</span>
-                <code id="generated-hstt-code" className="hp-mono block truncate text-base font-bold text-[#0b4ea2] dark:text-[#60a5fa]">
-                  {hsttCode}
-                </code>
-              </div>
-              <button
-                type="button"
-                onClick={() => copyCode("hstt", hsttCode)}
-                className="hp-touch shrink-0 rounded bg-[#0b4ea2] px-3 py-1.5 text-xs font-bold text-white"
-              >
-                {copiedHstt === "hstt" ? "✓ Đã chép" : "Sao chép"}
-              </button>
-            </div>
-
-            <div className="hp-subpanel flex items-center justify-between gap-2 p-3">
-              <div className="min-w-0">
-                <span className="block text-xs text-[var(--hp-muted)]">Tiêu đề đề xuất OT công trường:</span>
-                <code className="hp-mono block truncate text-xs font-bold">{otTitle}</code>
-              </div>
-              <button
-                type="button"
-                onClick={() => copyCode("ot", otTitle)}
-                className="hp-touch shrink-0 rounded border border-[var(--hp-border-strong)] px-3 py-1.5 text-xs font-bold"
-              >
-                {copiedHstt === "ot" ? "✓ Đã chép" : "Sao chép"}
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <strong className="block text-sm font-bold">Checklist 5 chứng từ bắt buộc khi hoàn ứng Công tác phí:</strong>
-            {baseWorkflows.hsttRules2026.travelExpenseChecklist.map((item, idx) => (
-              <label key={idx} className="hp-touch hp-subpanel flex items-center gap-3 px-3 py-2 text-sm cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={Boolean(checkedExpense[idx])}
-                  onChange={(e) => setCheckedExpense((p) => ({ ...p, [idx]: e.target.checked }))}
-                  className="h-5 w-5 accent-[#10b981]"
-                />
-                <span>{item}</span>
-              </label>
-            ))}
-          </div>
-        </section>
+        <HptHrmHsttWorkbench
+          defaultEmployeeName={technicianName}
+          defaultProjectCode={projectCode}
+          defaultCustomerName={customerName}
+          defaultCustomerAddress={customerAddress}
+          sharedEngineerSignature={engSig}
+          onPdfExported={setPdfToast}
+        />
       ) : null}
 
       {/* Floating Toast Notification after PDF Save (Android Documents path + Zalo/PDF Share) */}

@@ -6,6 +6,7 @@ import type {
   EFormRecord,
   FieldReport,
   GuidedPhotoRecord,
+  HptOfficialFormRecord,
   KnowledgeSyncStatus,
   MachinePassport,
   Recipe,
@@ -19,7 +20,7 @@ import type {
  * Supabase chỉ là bản sao lưu / đồng bộ tùy chọn khi có mạng.
  */
 export const DB_NAME = "hopphat-techops-v2";
-export const APP_VERSION = "2.0.0";
+export const APP_VERSION = "2.1.4";
 
 export class TechOpsDB extends Dexie {
   passports!: EntityTable<MachinePassport, "id">;
@@ -34,6 +35,7 @@ export class TechOpsDB extends Dexie {
   knowledgeSync!: EntityTable<KnowledgeSyncStatus, "id">;
   knowledgeChunks!: EntityTable<KnowledgeChunk, "id">;
   aiInteractions!: EntityTable<AiInteraction, "id">;
+  hrmHsttRecords!: EntityTable<HptOfficialFormRecord, "id">;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -65,6 +67,11 @@ export class TechOpsDB extends Dexie {
       knowledgeChunks: "id, hash, origin, trust, *machineCodes, updatedAt",
       aiInteractions: "id, at, kind, rating, machineCode, updatedAt",
     });
+
+    // v4 — biểu mẫu chuẩn Công ty Hợp Phát (HSTT HPT-TCKT-QTTT001 & Base HRM 2026)
+    this.version(4).stores({
+      hrmHsttRecords: "id, formId, category, documentCode, employeeCode, updatedAt",
+    });
   }
 }
 
@@ -95,6 +102,12 @@ export const SETTING_KEYS = {
   deviceId: "device.id",
   technicianName: "user.technicianName",
   employeeCode: "user.employeeCode",
+  employeeDepartment: "user.department",
+  employeePosition: "user.positionTitle",
+  employeeJobLevel: "user.jobLevelId",
+  employeeBankAccountName: "user.bankAccountName",
+  employeeBankAccountNumber: "user.bankAccountNumber",
+  employeeBankName: "user.bankName",
   baseWorkflowUrlPrefix: "base.workflowUrlPrefix",
   apiBaseUrl: "api.baseUrl",
   apiToken: "api.token",
