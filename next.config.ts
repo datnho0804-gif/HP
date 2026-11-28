@@ -9,10 +9,13 @@ import type { NextConfig } from "next";
  *    APK gọi API qua NEXT_PUBLIC_API_BASE_URL. QUY ƯỚC: page/layout dùng .tsx, route handler dùng .ts.
  */
 const isCapacitor = process.env.BUILD_TARGET === "capacitor";
+const isStaticPages = process.env.BUILD_TARGET === "pages";
+const isStaticExport = isCapacitor || isStaticPages;
+const basePath = isStaticPages ? (process.env.NEXT_PUBLIC_BASE_PATH ?? "/HP") : "";
 
 const withPWA = withPWAInit({
   dest: "public",
-  disable: process.env.NODE_ENV === "development" || isCapacitor,
+  disable: process.env.NODE_ENV === "development" || isStaticExport,
   cacheOnFrontEndNav: true,
   aggressiveFrontEndNavCaching: true,
   reloadOnOnline: true,
@@ -23,10 +26,12 @@ const withPWA = withPWAInit({
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  ...(basePath ? { basePath, assetPrefix: `${basePath}/` } : {}),
   env: {
-    NEXT_PUBLIC_BUILD_TARGET: isCapacitor ? "capacitor" : "web",
+    NEXT_PUBLIC_BUILD_TARGET: isCapacitor ? "capacitor" : isStaticPages ? "pages" : "web",
+    NEXT_PUBLIC_BASE_PATH: basePath,
   },
-  ...(isCapacitor
+  ...(isStaticExport
     ? {
         output: "export",
         trailingSlash: true,

@@ -1,10 +1,12 @@
 /**
  * Client gọi API cho Track B (chạy phía trình duyệt / WebView Capacitor).
- * - Bản web (PWA): gọi cùng origin `/api/...`.
- * - Bản APK (static export): đặt NEXT_PUBLIC_API_BASE_URL hoặc setting "api.baseUrl".
- * Mọi hàm trả `ApiResult<T>` — KHÔNG ném lỗi mạng, để UI hiển thị trạng thái offline.
+ * - Bản web (PWA): gọi cùng origin `/api/...` (tự đính kèm cấu hình API AI đa hãng của người dùng nếu đã gắn).
+ * - Bản APK (static export): gọi trực tiếp API của hãng AI (Gemini / OpenAI / Anthropic / OpenRouter / Groq / DeepSeek / Ollama...)
+ *   hoặc qua NEXT_PUBLIC_API_BASE_URL.
+ * Mọi hàm trả `ApiResult<T>` — KHÔNG ném lỗi mạng, để UI hiển thị trạng thái offline / fallback nội bộ.
  */
 import type {
+  AiConnectionTestResult,
   ApiError,
   ApiResult,
   BackupBundle,
@@ -13,10 +15,12 @@ import type {
   SyncBackupGetResponse,
   SyncBackupListResponse,
   SyncBackupPostResponse,
+  UserAiConfig,
   VisionMediaType,
   VisionRequest,
   VisionResponse,
 } from "@/types/contracts";
+import { hasActiveUserAiConfig, loadUserAiConfig } from "@/lib/ai/user-config";
 
 export interface ApiClientOptions {
   /** Ghi đè base URL (vd. đọc từ setting "api.baseUrl") */
@@ -33,6 +37,11 @@ export function resolveApiBase(opts: ApiClientOptions = {}): string {
 
 export function isOnline(): boolean {
   return typeof navigator === "undefined" ? true : navigator.onLine;
+}
+
+function isStaticBuildWithoutServer(opts: ApiClientOptions): boolean {
+  const target = process.env.NEXT_PUBLIC_BUILD_TARGET;
+  return (target === "capacitor" || target === "pages") && !resolveApiBase(opts);
 }
 
 async function request<T>(path: string, init: RequestInit, opts: ApiClientOptions): Promise<ApiResult<T>> {
@@ -57,12 +66,129 @@ export function isApiError(r: ApiResult<unknown>): r is ApiError {
   return typeof r === "object" && r !== null && (r as ApiError).ok === false;
 }
 
-export function askCopilot(body: CopilotRequest, opts: ApiClientOptions = {}) {
-  return request<CopilotResponse>("/api/ai/copilot", { method: "POST", body: JSON.stringify(body) }, opts);
+function getEffectiveProviderConfig(explicit?: UserAiConfig): UserAiConfig | undefined {
+  if (explicit && hasActiveUserAiConfig(explicit)) return explicit;
+  if (typeof window === "undefined") return undefined;
+  const saved = loadUserAiConfig();
+  return hasActiveUserAiConfig(saved) ? saved : undefined;
 }
 
-export function analyzeImage(body: VisionRequest, opts: ApiClientOptions = {}) {
-  return request<VisionResponse>("/api/ai/vision", { method: "POST", body: JSON.stringify(body) }, opts);
+export async function askCopilot(body: CopilotRequest, opts: ApiClientOptions = {}): Promise<ApiResult<CopilotResponse>> {
+  if (!isOnline()) {
+    const { runLocalCopilotFallback } = await import("@/lib/ai/local-rule-engine");
+    return runLocalCopilotFallback(body);
+  }
+
+  const providerConfig = getEffectiveProviderConfig(body.providerConfig);
+
+  // Khi có gắn API AI riêng của người dùng:
+  if (providerConfig) {
+    // 1) Bản APK / Static Hosting không có server API → gọi trực tiếp tới hãng AI từ thiết bị
+    if (isStaticBuildWithoutServer(opts)) {
+      const { callUniversalCopilot } = await import("@/lib/ai/providers");
+      return callUniversalCopilot(body, providerConfig, opts.signal);
+    }
+    // 2) Bản Web PWA có Next.js server → chuyển qua /api/ai/copilot để tránh lỗi CORS cho mọi hãng
+    const payload: CopilotRequest = { ...body, providerConfig };
+    const relay = await request<CopilotResponse>("/api/ai/copilot", { method: "POST", body: JSON.stringify(payload) }, opts);
+    // Nếu không có server (vd. chạy file tĩnh), thử gọi trực tiếp từ trình duyệt
+    if (!relay.ok && (relay.message.includes("HTTP 404") || relay.message.includes("HTTP 405") || relay.message.includes("HTTP 501"))) {
+      const { callUniversalCopilot } = await import("@/lib/ai/providers");
+      return callUniversalCopilot(body, providerConfig, opts.signal);
+    }
+    return relay;
+  }
+
+  // Không gắn key riêng → gọi server mặc định; nếu chưa cấu hình / lỗi mạng thì chuyển Local Rule-Engine
+  if (isStaticBuildWithoutServer(opts)) {
+    const { runLocalCopilotFallback } = await import("@/lib/ai/local-rule-engine");
+    return runLocalCopilotFallback(body);
+  }
+
+  const res = await request<CopilotResponse>("/api/ai/copilot", { method: "POST", body: JSON.stringify(body) }, opts);
+  if (!res.ok && (res.error === "AI_NOT_CONFIGURED" || res.error === "UPSTREAM_ERROR")) {
+    const { runLocalCopilotFallback } = await import("@/lib/ai/local-rule-engine");
+    return runLocalCopilotFallback(body);
+  }
+  return res;
+}
+
+export async function analyzeImage(body: VisionRequest, opts: ApiClientOptions = {}): Promise<ApiResult<VisionResponse>> {
+  if (!isOnline()) {
+    const { runLocalVisionFallback } = await import("@/lib/ai/local-rule-engine");
+    return runLocalVisionFallback(body);
+  }
+
+  const providerConfig = getEffectiveProviderConfig(body.providerConfig);
+
+  if (providerConfig) {
+    if (isStaticBuildWithoutServer(opts)) {
+      const { callUniversalVision } = await import("@/lib/ai/providers");
+      return callUniversalVision(body, providerConfig, opts.signal);
+    }
+    const payload: VisionRequest = { ...body, providerConfig };
+    const relay = await request<VisionResponse>("/api/ai/vision", { method: "POST", body: JSON.stringify(payload) }, opts);
+    if (!relay.ok && (relay.message.includes("HTTP 404") || relay.message.includes("HTTP 405") || relay.message.includes("HTTP 501"))) {
+      const { callUniversalVision } = await import("@/lib/ai/providers");
+      return callUniversalVision(body, providerConfig, opts.signal);
+    }
+    return relay;
+  }
+
+  if (isStaticBuildWithoutServer(opts)) {
+    const { runLocalVisionFallback } = await import("@/lib/ai/local-rule-engine");
+    return runLocalVisionFallback(body);
+  }
+
+  const res = await request<VisionResponse>("/api/ai/vision", { method: "POST", body: JSON.stringify(body) }, opts);
+  if (!res.ok && (res.error === "AI_NOT_CONFIGURED" || res.error === "UPSTREAM_ERROR")) {
+    const { runLocalVisionFallback } = await import("@/lib/ai/local-rule-engine");
+    return runLocalVisionFallback(body);
+  }
+  return res;
+}
+
+export async function testAiProviderConnection(
+  config: UserAiConfig,
+  opts: ApiClientOptions = {},
+): Promise<AiConnectionTestResult> {
+  if (!isOnline()) {
+    const { resolveEffectiveAiConfig } = await import("@/lib/ai/providers");
+    const r = resolveEffectiveAiConfig(config);
+    return {
+      ok: false,
+      provider: r.provider,
+      providerLabel: r.preset.label,
+      model: r.model,
+      latencyMs: 0,
+      error: "Thiết bị đang ngoại tuyến (Offline) — cần kết nối mạng để kiểm tra API AI.",
+    };
+  }
+
+  if (isStaticBuildWithoutServer(opts)) {
+    const { testUniversalAiConnection } = await import("@/lib/ai/providers");
+    return testUniversalAiConnection(config, opts.signal);
+  }
+
+  try {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
+    const res = await fetch(`${resolveApiBase(opts)}/api/ai/test`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(config),
+      signal: opts.signal,
+    });
+    if (res.ok) {
+      const data = (await res.json().catch(() => null)) as AiConnectionTestResult | null;
+      if (data && typeof data === "object" && "ok" in data) return data;
+    }
+  } catch {
+    // Fallback sang kiểm tra trực tiếp phía trình duyệt
+  }
+
+  const { testUniversalAiConnection } = await import("@/lib/ai/providers");
+  return testUniversalAiConnection(config, opts.signal);
 }
 
 export function pushBackup(bundle: BackupBundle, opts: ApiClientOptions = {}) {

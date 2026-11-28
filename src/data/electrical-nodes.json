@@ -1,0 +1,213 @@
+{
+  "safetyBanner": "CẢNH BÁO AN TOÀN ĐIỆN: Ngắt CB tổng, khoá tủ và chờ tối thiểu 5 phút để tụ DC biến tần & nguồn +48V xả hết điện trước khi rút/cắm cáp bo mạch. Bắt buộc nối đất riêng < 4 Ω.",
+  "nodes": [
+    {
+      "id": "CB",
+      "code": "CB Tổng",
+      "title": "Aptomat nguồn tổng (Circuit Breaker)",
+      "category": "power",
+      "svgRect": { "x": 24, "y": 36, "w": 136, "h": 68 },
+      "voltageIn": "220 VAC / 380 VAC · 50 Hz (sau ổn áp)",
+      "voltageOut": "220 VAC cấp tới KM & Chống sét",
+      "pinout": ["L1 / L — Pha lửa vào", "N — Trung tính", "PE — Dây tiếp địa vàng-xanh (< 4 Ω)"],
+      "ledIndicators": ["Cần gạt cơ khí ON (Đỏ) / OFF (Xanh)"],
+      "commonFaults": [
+        "Nhảy CB ngay khi đóng: kiểm tra chạm chập bộ chống sét SPD hoặc nguồn xung SMPS",
+        "Sụt áp đầu vào khi máy nén khởi động chung đường dây: tách lộ nguồn qua ổn áp riêng"
+      ]
+    },
+    {
+      "id": "SURGE",
+      "code": "SPD Chống sét",
+      "title": "Bộ cắt lọc sét lan truyền (Surge Arrester)",
+      "category": "power",
+      "svgRect": { "x": 24, "y": 124, "w": 136, "h": 64 },
+      "voltageIn": "220 VAC song song sau CB",
+      "voltageOut": "Thoát xung quá áp xuống cọc PE",
+      "pinout": ["L — Đấu sau CB", "N — Trung tính", "PE — Dây tiếp địa tiết diện ≥ 4 mm²"],
+      "ledIndicators": ["Cửa sổ màu Xanh = Tốt", "Cửa sổ chuyển Đỏ = Hỏng khối varistor, cần thay thế"],
+      "commonFaults": [
+        "Cửa sổ báo Đỏ sau giông sét",
+        "Không nối dây PE làm mất hoàn toàn tác dụng thoát xung, dễ chết bo camera"
+      ]
+    },
+    {
+      "id": "KM",
+      "code": "KM Khởi động từ",
+      "title": "Contactor đóng cắt mạch lực (KM)",
+      "category": "power",
+      "svgRect": { "x": 192, "y": 36, "w": 144, "h": 68 },
+      "voltageIn": "220 VAC từ CB · Cuộn hút A1–A2",
+      "voltageOut": "220 VAC cấp cầu chì nhánh F1–F6 & Biến tần",
+      "pinout": ["1L1–3L2: Ngõ vào từ CB", "2T1–4T2: Ngõ ra tải", "A1–A2: Cuộn hút điều khiển qua nút Khẩn cấp & HMI"],
+      "ledIndicators": ["Chốt cơ khí tụt xuống khi cuộn hút có điện"],
+      "commonFaults": [
+        "KM không hút: nút Dừng khẩn cấp (E-Stop) đang bị nhấn khoá hoặc đứt cầu chì mạch điều khiển",
+        "Tiếp điểm KM rỗ gây mất áp chập chờn cho bộ nguồn xung"
+      ]
+    },
+    {
+      "id": "FUSES",
+      "code": "Cầu chì F1–F6",
+      "title": "Cụm cầu chì phân nhánh bảo vệ (F1–F6)",
+      "category": "power",
+      "svgRect": { "x": 192, "y": 124, "w": 144, "h": 64 },
+      "voltageIn": "220 VAC sau KM",
+      "voltageOut": "Chia nhánh: SMPS, Mâm rung, Đèn LED, Biến tần, Quạt tủ",
+      "pinout": ["F1: Nguồn điều khiển HMI", "F2: Nguồn SMPS +24V/+48V", "F3–F4: Bo mâm rung", "F5: Nguồn LED chiếu sáng"],
+      "ledIndicators": ["Đèn báo đứt chì sáng đỏ trên vỏ đế cầu chì (nếu có)"],
+      "commonFaults": [
+        "Đứt cầu chì nhánh mâm rung do chạm cuộn dây đế rung",
+        "Tiếp xúc lỏng đầu kẹp ống chì gây nóng chảy vỏ nhựa"
+      ]
+    },
+    {
+      "id": "INVERTER",
+      "code": "Biến tần MD",
+      "title": "Biến tần băng tải Inovance (Err02–Err14)",
+      "category": "drive",
+      "svgRect": { "x": 24, "y": 216, "w": 150, "h": 84 },
+      "voltageIn": "220 VAC / 380 VAC",
+      "voltageOut": "3 pha U–V–W ra motor băng tải",
+      "pinout": ["R/L1, S/L2, T/L3: Nguồn vào", "U, V, W: Ra motor băng tải", "DI1–COM: Lệnh chạy từ rơ-le điều khiển", "TA–TC: Tiếp điểm báo lỗi"],
+      "ledIndicators": ["Màn LED 7 đoạn hiển thị tần số Hz hoặc mã lỗi Err02–Err14"],
+      "commonFaults": [
+        "Err02/Err04: Quá dòng — kiểm tra kẹt băng tải hoặc chạm đất cáp motor",
+        "Err09: Thấp áp nguồn vào",
+        "Err14: Quá nhiệt tản nhiệt do bụi điều bám kín quạt biến tần"
+      ]
+    },
+    {
+      "id": "SMPS",
+      "code": "SMPS Đa nguồn",
+      "title": "Tổ hợp nguồn xung DC (+12V / +15V / +24V / +48V)",
+      "category": "power",
+      "svgRect": { "x": 372, "y": 36, "w": 180, "h": 152 },
+      "voltageIn": "220 VAC (L – N – PE)",
+      "voltageOut": "+12VDC (PC/HMI) · +15VDC (Camera analog) · +24VDC (Logic/Van/Rơ-le) · +48VDC (Lực kích súng hơi cao tốc)",
+      "pinout": [
+        "+12V / GND: Máy tính công nghiệp HMI & USB Hub",
+        "+15V / GND: Cấp bo xử lý camera TDB64-02A",
+        "+24V / GND: Cấp CKTXZJB-03, rơ-le K4/K5/K6, cảm biến hành trình lau kính",
+        "+48V / GND: Cấp áp xung đỉnh mở nhanh cuộn coil súng hơi trên JZDCF64QDB-01A"
+      ],
+      "ledIndicators": ["LED Xanh PWR trên từng bộ nguồn (+12V, +15V, +24V, +48V)"],
+      "commonFaults": [
+        "Mất nguồn +48V: súng hơi không nổ hoặc nổ rất yếu dù áp khí đủ 0,6 MPa",
+        "Sụt nguồn +15V: sóng nền R/G/B nhảy loạn hoặc tụt về 0 trên toàn máng"
+      ]
+    },
+    {
+      "id": "14USB-HUB-04",
+      "code": "14USB-HUB-04",
+      "title": "Bo tập trung giao tiếp USB Camera – HMI (14USB-HUB-04)",
+      "category": "control",
+      "svgRect": { "x": 588, "y": 36, "w": 176, "h": 68 },
+      "voltageIn": "+12VDC / +5VDC",
+      "voltageOut": "Kênh USB tốc độ cao nối máy tính HMI với các bo camera & bo trung tâm",
+      "pinout": ["USB-UP: Cáp gốc về máy tính HMI", "CH1–CH14: Cổng nhánh tới từng cụm camera trước/sau"],
+      "ledIndicators": ["LED xanh theo từng cổng USB kết nối thành công"],
+      "commonFaults": [
+        "HMI báo mất kết nối 1 camera: rút cắm lại cáp USB cổng tương ứng hoặc đổi sang cổng trống kiểm tra",
+        "Lỏng giắc nguồn phụ làm chập chờn toàn dãy camera khi máy rung"
+      ]
+    },
+    {
+      "id": "CKTXZJB-03",
+      "code": "CKTXZJB-03",
+      "title": "Bo trung chuyển điều khiển trung tâm (CKTXZJB-03)",
+      "category": "control",
+      "svgRect": { "x": 588, "y": 124, "w": 176, "h": 68 },
+      "voltageIn": "+24VDC & +5VDC",
+      "voltageOut": "Phân phối xung đồng bộ, điều khiển rơ-le K4/K5/K6, đèn LED, mâm rung",
+      "pinout": ["J-HMI: Cáp truyền thông từ HMI", "J-IO: Xuất lệnh đóng K4/K5/K6", "J-SYNC: Đồng bộ xung bắn tới bo camera/driver"],
+      "ledIndicators": ["LED RUN nhấp nháy đều (1 Hz) = Vi điều khiển chạy bình thường", "LED ERR đỏ = Lỗi truyền thông HMI"],
+      "commonFaults": [
+        "Đèn RUN đứng im: mất nguồn +24V/+5V hoặc treo giao tiếp từ HMI",
+        "Không xuất lệnh lau kính / chạy mâm rung dù trên HMI đã bật Vận hành"
+      ]
+    },
+    {
+      "id": "TDB64-02A",
+      "code": "TDB64-02A",
+      "title": "Bo xử lý tín hiệu Camera CCD 64 kênh (TDB64-02A)",
+      "category": "camera",
+      "svgRect": { "x": 372, "y": 216, "w": 196, "h": 92 },
+      "voltageIn": "+15VDC / +5VDC",
+      "voltageOut": "Xuất 64 kênh tín hiệu kích bắn sang bo công suất JZDCF64QDB-01A",
+      "pinout": [
+        "J-CCD: Cáp dẹt từ cảm biến CCD",
+        "DIP Switch 1–8: Định địa chỉ máng & hướng camera (Camera mặt sau: gạt DIP #8 = ON)",
+        "J-DRV64: Cáp bẹ 64 kênh sang bo kích van JZDCF64QDB-01A"
+      ],
+      "ledIndicators": ["LED Xanh nhấp nháy: Đang quét dòng điểm ảnh CCD", "LED Đỏ sáng: Lỗi đồng bộ hoặc sai cấu hình DIP Switch"],
+      "commonFaults": [
+        "Camera mặt sau bắn ngược thứ tự trái–phải: kiểm tra ngay DIP Switch #8 trên TDB64-02A phải ở vị trí ON",
+        "Đỏ đèn trên bo TDB64-02A: lỏng cáp bẹ hoặc mất áp +15VDC"
+      ]
+    },
+    {
+      "id": "JZDCF64QDB-01A",
+      "code": "JZDCF64QDB-01A",
+      "title": "Bo công suất kích 64 súng hơi (JZDCF64QDB-01A)",
+      "category": "pneumatic",
+      "svgRect": { "x": 600, "y": 216, "w": 196, "h": 92 },
+      "voltageIn": "+48VDC (xung mở nhanh) & +24VDC (duy trì)",
+      "voltageOut": "64 ngõ ra MOSFET kích cuộn dây van điện từ dòng LD / LT",
+      "pinout": [
+        "PWR +48V / +24V / GND: Cáp nguồn tiết diện lớn",
+        "IN-64: Cáp bẹ nhận lệnh từ TDB64-02A",
+        "OUT 1–8 (×8 giắc): Ra các cụm 8 súng hơi (lưu ý kiểu đấu Trực tiếp vs Ống 4mm chữ U)"
+      ],
+      "ledIndicators": ["LED nguồn +48V & +24V sáng xanh", "LED nháy theo từng cụm kênh khi kiểm tra van"],
+      "commonFaults": [
+        "1 van xì hơi liên tục hoặc cháy cuộn coil: chập MOSFET kênh tương ứng trên JZDCF64QDB-01A — đo nguội bằng đồng hồ thang diode trước khi cắm van mới!",
+        "Mất cả cụm 8 van: tuột giắc 8 chân hoặc đứt đường mạch nguồn chung cụm"
+      ]
+    },
+    {
+      "id": "LED-PCB",
+      "code": "Bo đèn LED",
+      "title": "Bo nguồn & điều sáng thanh LED nền / chiếu mặt (LED PCB)",
+      "category": "camera",
+      "svgRect": { "x": 200, "y": 216, "w": 144, "h": 84 },
+      "voltageIn": "+24VDC",
+      "voltageOut": "Dòng không đổi cấp thanh LED chiếu mặt trước/sau & đèn nền",
+      "pinout": ["DC24V IN", "LED-FRONT +/-", "LED-REAR +/-", "LED-BG +/- (Đèn nền)"],
+      "ledIndicators": ["LED báo nguồn +24V"],
+      "commonFaults": [
+        "Sóng nền R/G/B thấp dưới 64 toàn dải dù kính sạch: già hoá thanh LED hoặc sụt dòng trên LED PCB",
+        "Sóng nền 1 phía đầu/cuối tụt dốc: lỏng giắc thanh LED hoặc bụi phủ mặt kính buồng quang"
+      ]
+    },
+    {
+      "id": "VIBRATOR-PCB",
+      "code": "Bo Mâm rung",
+      "title": "Bo điều khiển biên độ Bộ rung cấp liệu (Vibrator PCB)",
+      "category": "drive",
+      "svgRect": { "x": 24, "y": 324, "w": 236, "h": 68 },
+      "voltageIn": "220 VAC qua cầu chì F3–F4",
+      "voltageOut": "Xung điều pha thyristor ra cuộn dây mâm rung từng máng",
+      "pinout": ["AC220V IN", "VIB-OUT 1..N: Ra cuộn mâm rung", "CTRL: Nhận mức Tốc độ / lưu lượng từ CKTXZJB-03"],
+      "ledIndicators": ["LED xung kích sáng theo mức phần trăm lưu lượng cài đặt"],
+      "commonFaults": [
+        "1 máng không rung: đứt cầu chì kênh đó hoặc hở cuộn dây mâm rung / gãy lá nhíp cơ khí",
+        "Hạt điều chảy dồn cục: khe hở lõi từ mâm rung sai lệch hoặc ốc khoá đế rung bị lỏng"
+      ]
+    },
+    {
+      "id": "RELAY-K456",
+      "code": "Rơ-le K4/K5/K6",
+      "title": "Cụm rơ-le trung gian K4 · K5 · K6 (Lau kính / Van khí / Báo động)",
+      "category": "pneumatic",
+      "svgRect": { "x": 292, "y": 324, "w": 260, "h": 68 },
+      "voltageIn": "Cuộn hút +24VDC từ CKTXZJB-03",
+      "voltageOut": "Tiếp điểm đóng van điện từ xi-lanh lau kính, van khí tổng, còi/đèn tháp",
+      "pinout": ["K4: Chiều đi cần gạt lau kính", "K5: Chiều về cần gạt lau kính", "K6: Mở van khí tổng / chạy băng tải"],
+      "ledIndicators": ["LED tích hợp trên chân rơ-le K4, K5, K6 sáng khi tác động"],
+      "commonFaults": [
+        "Cần lau kính đi ra không thu về (che khuất tầm nhìn camera làm bắn loạn): kẹt rơ-le K5, hỏng van đảo chiều khí nén hoặc hỏng cảm biến hành trình đầu máng"
+      ]
+    }
+  ]
+}

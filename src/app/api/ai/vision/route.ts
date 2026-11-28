@@ -15,6 +15,30 @@ export const maxDuration = 120;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_BODY = 7 * 1024 * 1024 + 64 * 1024;
 
+const ProviderConfigSchema = z
+  .object({
+    enabled: z.boolean(),
+    provider: z.enum([
+      "auto",
+      "gemini",
+      "vertex",
+      "openai",
+      "anthropic",
+      "openrouter",
+      "deepseek",
+      "groq",
+      "xai",
+      "mistral",
+      "perplexity",
+      "ollama",
+      "custom",
+    ]),
+    apiKey: z.string().max(512).default(""),
+    model: z.string().max(200).default(""),
+    baseUrl: z.string().max(512).default(""),
+  })
+  .optional();
+
 const VisionRequestSchema = z.object({
   imageBase64: z.string().min(16),
   mediaType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]),
@@ -26,6 +50,7 @@ const VisionRequestSchema = z.object({
       note: z.string().max(1000).optional(),
     })
     .optional(),
+  providerConfig: ProviderConfigSchema,
 });
 
 export function OPTIONS(req: Request) {
@@ -35,9 +60,6 @@ export function OPTIONS(req: Request) {
 export async function POST(req: Request) {
   const denied = checkOptionalToken(req);
   if (denied) return denied;
-  if (!isAiConfigured()) {
-    return apiError(req, 503, "AI_NOT_CONFIGURED", "Chưa cấu hình ANTHROPIC_API_KEY — app vẫn chạy offline, chỉ tắt Vision.");
-  }
 
   const body = await readJsonBody(req, MAX_BODY);
   if (!body.ok) return body.response;
@@ -45,7 +67,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return apiError(req, 400, "BAD_REQUEST", parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));
   }
-  const { mediaType, task = "auto", hint } = parsed.data;
+  const { mediaType, task = "auto", hint, providerConfig } = parsed.data;
   // Chấp nhận cả chuỗi có tiền tố data URL.
   const imageBase64 = parsed.data.imageBase64.replace(/^data:[^;]+;base64,/, "").replace(/\s+/g, "");
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(imageBase64)) {
@@ -53,6 +75,18 @@ export async function POST(req: Request) {
   }
   if (Math.floor((imageBase64.length * 3) / 4) > MAX_IMAGE_BYTES) {
     return apiError(req, 413, "PAYLOAD_TOO_LARGE", "Ảnh vượt 5 MB — nén/thu nhỏ ảnh trước khi gửi.");
+  }
+
+  // Nếu người dùng tự gắn API Key của bất kỳ hãng AI nào trong app → chạy qua Universal Adapter
+  if (providerConfig?.enabled) {
+    const { callUniversalVision } = await import("@/lib/ai/providers");
+    const universalRes = await callUniversalVision({ imageBase64, mediaType, task, hint }, providerConfig);
+    return json(req, universalRes, universalRes.ok ? 200 : 502);
+  }
+
+  if (!isAiConfigured()) {
+    const { runLocalVisionFallback } = await import("@/lib/ai/local-rule-engine");
+    return json(req, runLocalVisionFallback({ imageBase64, mediaType, task, hint }));
   }
 
   const hintLines: string[] = [];

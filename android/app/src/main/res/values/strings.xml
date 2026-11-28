@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hopphat TechOps Pro</string>
+    <string name="title_activity_main">Hopphat TechOps Pro</string>
+    <string name="package_name">vn.hopphattech.techops</string>
+    <string name="custom_url_scheme">vn.hopphattech.techops</string>
+</resources>

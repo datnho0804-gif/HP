@@ -11,6 +11,30 @@ export const maxDuration = 120;
 
 const MAX_BODY = 256 * 1024;
 
+const ProviderConfigSchema = z
+  .object({
+    enabled: z.boolean(),
+    provider: z.enum([
+      "auto",
+      "gemini",
+      "vertex",
+      "openai",
+      "anthropic",
+      "openrouter",
+      "deepseek",
+      "groq",
+      "xai",
+      "mistral",
+      "perplexity",
+      "ollama",
+      "custom",
+    ]),
+    apiKey: z.string().max(512).default(""),
+    model: z.string().max(200).default(""),
+    baseUrl: z.string().max(512).default(""),
+  })
+  .optional();
+
 const CopilotRequestSchema = z.object({
   question: z.string().trim().min(1).max(8000),
   history: z
@@ -25,6 +49,7 @@ const CopilotRequestSchema = z.object({
       screen: z.string().max(200).optional(),
     })
     .optional(),
+  providerConfig: ProviderConfigSchema,
 });
 
 export function OPTIONS(req: Request) {
@@ -34,9 +59,6 @@ export function OPTIONS(req: Request) {
 export async function POST(req: Request) {
   const denied = checkOptionalToken(req);
   if (denied) return denied;
-  if (!isAiConfigured()) {
-    return apiError(req, 503, "AI_NOT_CONFIGURED", "Chưa cấu hình ANTHROPIC_API_KEY — app vẫn chạy offline, chỉ tắt Copilot.");
-  }
 
   const body = await readJsonBody(req, MAX_BODY);
   if (!body.ok) return body.response;
@@ -44,7 +66,19 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return apiError(req, 400, "BAD_REQUEST", parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));
   }
-  const { question, history = [], context } = parsed.data;
+  const { question, history = [], context, providerConfig } = parsed.data;
+
+  // Nếu người dùng tự gắn API Key của bất kỳ hãng AI nào trong app → chạy qua Universal Adapter (tránh lỗi CORS trên Web)
+  if (providerConfig?.enabled) {
+    const { callUniversalCopilot } = await import("@/lib/ai/providers");
+    const universalRes = await callUniversalCopilot({ question, history, context }, providerConfig);
+    return json(req, universalRes, universalRes.ok ? 200 : 502);
+  }
+
+  if (!isAiConfigured()) {
+    const { runLocalCopilotFallback } = await import("@/lib/ai/local-rule-engine");
+    return json(req, runLocalCopilotFallback({ question, history, context }));
+  }
 
   // Ngữ cảnh thay đổi theo request đặt trong lượt user (sau prefix cache).
   const ctxLines: string[] = [];
