@@ -68,6 +68,7 @@ export const SETTING_KEYS = {
   baseWorkflowUrlPrefix: "base.workflowUrlPrefix",
   apiBaseUrl: "api.baseUrl",
   apiToken: "api.token",
+  lastBackupAt: "backup.lastExportAt",
 } as const;
 
 export async function getSetting<T>(db: TechOpsDB, key: string, fallback: T): Promise<T> {
