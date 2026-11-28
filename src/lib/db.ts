@@ -88,6 +88,7 @@ export const SETTING_KEYS = {
   baseWorkflowUrlPrefix: "base.workflowUrlPrefix",
   apiBaseUrl: "api.baseUrl",
   apiToken: "api.token",
+  lastBackupAt: "backup.lastExportAt",
   previewRole: "ui.previewRole",
   darkMode: "ui.darkMode",
   gdriveFolderId: "hp.gdriveFolderId",
