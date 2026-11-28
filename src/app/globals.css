@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+:root {
+  --hp-blue: #0072ce;
+  --hp-blue-deep: #00559b;
+  --hp-blue-soft: #eaf3fc;
+  --hp-blue-border: #8ec2f2;
+
+  --hp-canvas: #f2f5f8;
+  --hp-panel: #ffffff;
+  --hp-panel-subtle: #e8edf3;
+
+  --hp-ink: #0f172a;
+  --hp-ink-secondary: #334155;
+  --hp-muted: #475569;
+
+  --hp-border: #cbd5e1;
+  --hp-border-strong: #94a3b8;
+
+  /* IEC 60073 / ANSI-ISA-101.01 semantic status colors (WCAG AA >= 4.5:1) */
+  --hp-err-bg: #fef2f2;
+  --hp-err-border: #fca5a5;
+  --hp-err-ink: #991b1b;
+
+  --hp-warn-bg: #fffbeb;
+  --hp-warn-border: #fcd34d;
+  --hp-warn-ink: #92400e;
+
+  --hp-ok-bg: #f0fdf4;
+  --hp-ok-border: #86efac;
+  --hp-ok-ink: #166534;
+
+  --hp-pending-bg: #f1f5f9;
+  --hp-pending-border: #94a3b8;
+  --hp-pending-ink: #334155;
+
+  --hp-font-sans: "Segoe UI", Aptos, -apple-system, BlinkMacSystemFont, "Noto Sans", system-ui, sans-serif;
+  --hp-font-mono: "Consolas", "SFMono-Regular", "Roboto Mono", ui-monospace, monospace;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--hp-canvas);
+  color: var(--hp-ink);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--hp-font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--hp-ink);
+  background-color: var(--hp-canvas);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: var(--hp-ink);
+}
+
+/* Tabular numbers for measurements, slots, weights, and percentages */
+.hp-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.hp-mono {
+  font-family: var(--hp-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Minimum 44x44px touch target per WCAG / field usability */
+.hp-touch {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Technical panel surface */
+.hp-panel {
+  background-color: var(--hp-panel);
+  border: 1px solid var(--hp-border);
+  border-radius: 8px;
+}
+
+/* High-visibility keyboard focus */
+:focus-visible {
+  outline: 2.5px solid var(--hp-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

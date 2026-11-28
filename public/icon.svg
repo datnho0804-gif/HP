@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Hopphat TechOps Pro">
+  <rect width="512" height="512" rx="96" fill="#0072CE"/>
+  <rect x="28" y="28" width="456" height="456" rx="74" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="6"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="8" stroke-dasharray="28 16"/>
+  <line x1="256" y1="56" x2="256" y2="104" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+  <line x1="256" y1="408" x2="256" y2="456" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+  <line x1="56" y1="256" x2="104" y2="256" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+  <line x1="408" y1="256" x2="456" y2="256" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+  <path d="M148 172h42v64h52v-64h42v168h-42v-68h-52v68h-42V172zm160 0h76c36 0 60 22 60 55 0 34-24 56-60 56h-34v57h-42V172zm42 34v43h30c14 0 23-8 23-21 0-14-9-22-23-22h-30z" fill="#FFFFFF"/>
+</svg>

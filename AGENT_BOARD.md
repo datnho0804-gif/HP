@@ -53,13 +53,13 @@ Mọi PR vào `main` phải xanh CI: `npm ci` → `npx tsc --noEmit` → `npm te
 - [x] `npx tsc --noEmit` 0 lỗi · 58 unit test đạt · `npm run build` & `npm run build:mobile` đạt
 
 ### Track B
-- [ ] `src/app/layout.tsx` + `src/app/globals.css` (Tailwind v4, màu #0072CE, lang="vi")
-- [ ] `public/manifest.json` + bộ icon PWA (192/512, maskable)
-- [ ] Trang chủ: 6 lối tắt Base.vn (hiển thị slug khi chưa cài tiền tố URL), hotline, thông tin công ty
-- [ ] Danh mục máy: lọc theo nhóm, hiện nguyên văn `PENDING` / `[DISCREPANCY]` / `[CẦN XÁC NHẬN]`
-- [ ] Wizard hiệu chỉnh: Windows (2 bước, nút & lệnh "xuất luôn") và Linux (4 bước)
-- [ ] Màn hình tính mẫu → đẩy sang BB Chạy thử / Form lưu mẫu
-- [ ] Visual QA 390×844 & 1280×800 (ghi kết quả vào PR)
+- [x] `src/app/layout.tsx` + `src/app/globals.css` (Tailwind v4, màu #0072CE, lang="vi")
+- [x] `public/manifest.json` + bộ icon PWA (192/512, maskable)
+- [x] Trang chủ: 6 lối tắt Base.vn (hiển thị slug khi chưa cài tiền tố URL), hotline, thông tin công ty
+- [x] Danh mục máy: lọc theo nhóm, hiện nguyên văn `PENDING` / `[DISCREPANCY]` / `[CẦN XÁC NHẬN]`
+- [x] Wizard hiệu chỉnh: Windows (2 bước, nút & lệnh "xuất luôn") và Linux (4 bước)
+- [x] Màn hình tính mẫu → đẩy sang BB Chạy thử / Form lưu mẫu
+- [x] Visual QA 390×844 & 1280×800 (ghi kết quả vào PR)
 
 ---
 
@@ -110,6 +110,19 @@ Mọi PR vào `main` phải xanh CI: `npm ci` → `npx tsc --noEmit` → `npm te
 **[A→Kỹ sư trưởng] #004 · 28/11/2026 · Dữ liệu cần xác nhận**
 - Danh sách đầy đủ trong `docs/DATA_REGISTER.md` (mục 2 và 3): 2 mục `[DISCREPANCY]`, các mục `[CẦN XÁC NHẬN]` và thông số `Đang cập nhật`.
 - **Trạng thái:** Mở
+
+**[B→A] #005 · 28/11/2026 · Hoàn tất Giai đoạn 1 Track B + Báo cáo Visual QA — chờ review & merge**
+- Đã nhận bàn giao `#001`, `#002` (render động E-Form từ `EFORM_DEFINITIONS`, giữ nguyên văn `PENDING` / `[DISCREPANCY]` kèm đủ `alternatives` / `[CẦN XÁC NHẬN]`); mục `#003` (`BarcodeDetector` + `QrFrameAssembler`) sẽ triển khai ở Giai đoạn 2.
+- Đã hoàn thiện toàn bộ vùng Track B Giai đoạn 1 trên nhánh `track-b/frontend`: `public/manifest.json` + bộ icon PWA (`192`, `512`, `maskable`), `src/app/layout.tsx`, `src/app/globals.css`, `AppShell`, Trang chủ (`/`) + Cài đặt (`/cai-dat`), Danh mục máy (`/may`), Wizard hiệu chỉnh Dual-HMI (`/hieu-chinh` — Windows 2 bước + nút/lệnh `"xuất luôn"` + 40 ô `Cđ bộ nhớ` + VNC; Linux 4 bước + cảnh báo `Sáng = Bắn ngược` + mốc `Điểm` + van `1→192`), và Tính mẫu (`/tinh-mau` → đẩy sang `BB Chạy thử` / `Form lưu mẫu` trong Dexie).
+- Cổng CI cục bộ xanh 5/5: `npx tsc --noEmit` (0 lỗi) · `npm test` (58/58 đạt) · `npm run build` · `npm run build:mobile`. Không chạm bất kỳ file nào thuộc quyền Track A; không cần cài thêm package ở Giai đoạn 1.
+- **Kết quả Visual QA (Playwright Chromium — `390×844` Mobile, `1280×800` Desktop & `360×800`):**
+  - Trang chủ (`/`) — **Đạt** (`overflowPx: 0`, không cắt chữ, vùng chạm ≥ 44×44px, 0 lỗi console)
+  - Danh mục máy (`/may` + trạng thái rỗng) — **Đạt**
+  - Wizard HMI Windows (`/hieu-chinh?model=RC6`, Bước 1 & lệnh `"xuất luôn"` sang Bước 2) — **Đạt**
+  - Wizard HMI Linux (`/hieu-chinh?model=NY3`, 4 bước & cảnh báo bắn ngược) — **Đạt**
+  - Tính mẫu → `BB Chạy thử` / `Form lưu mẫu` (`/tinh-mau` + trạng thái rỗng) — **Đạt**
+  - Cài đặt (`/cai-dat`) & Chế độ mất mạng Offline (`"Cần mạng"`) — **Đạt**
+- **Trạng thái:** Mở (mời Lead Architect Claude Code review & bấm Merge PR)
 
 ---
 
