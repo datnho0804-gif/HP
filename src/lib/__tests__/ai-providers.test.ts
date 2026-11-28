@@ -59,7 +59,7 @@ describe("Universal Multi-Provider AI Adapter (Mọi hãng AI)", () => {
     });
     expect(resolved.provider).toBe("vertex");
     expect(resolved.baseUrl).toBe("https://aiplatform.googleapis.com/v1/publishers/google");
-    expect(resolved.model).toBe("gemini-2.5-flash");
+    expect(resolved.model).toBe("gemini-3.8-flash");
 
     // Ngay cả khi người dùng lỡ chọn "gemini" nhưng dán key AQ., vẫn tự route về Vertex AI!
     const mockFetch = vi.fn().mockResolvedValueOnce(
@@ -76,14 +76,14 @@ describe("Universal Multi-Provider AI Adapter (Mọi hãng AI)", () => {
       enabled: true,
       provider: "gemini",
       apiKey: "AQ.Ab8RNTestVertexKey",
-      model: "gemini-2.5-flash",
+      model: "gemini-3.8-flash",
       baseUrl: "https://generativelanguage.googleapis.com/v1beta",
     });
     expect(ping.ok).toBe(true);
     expect(ping.provider).toBe("vertex");
     const calledUrl = String(mockFetch.mock.calls[0]?.[0] ?? "");
     expect(calledUrl).toBe(
-      "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=AQ.Ab8RNTestVertexKey",
+      "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-3.8-flash:generateContent?key=AQ.Ab8RNTestVertexKey",
     );
   });
 
@@ -95,7 +95,7 @@ describe("Universal Multi-Provider AI Adapter (Mọi hãng AI)", () => {
     );
   });
 
-  it("tự resolve model & baseUrl khi chọn chế độ auto với key Google Gemini", () => {
+  it("tự resolve model & baseUrl mặc định gemini-3.8-flash và deepseek-flash", () => {
     const resolved = resolveEffectiveAiConfig({
       enabled: true,
       provider: "auto",
@@ -104,8 +104,18 @@ describe("Universal Multi-Provider AI Adapter (Mọi hãng AI)", () => {
       baseUrl: "",
     });
     expect(resolved.provider).toBe("gemini");
-    expect(resolved.model).toBe("gemini-2.5-flash");
+    expect(resolved.model).toBe("gemini-3.8-flash");
     expect(resolved.baseUrl).toContain("generativelanguage.googleapis.com");
+
+    const resolvedDeepSeek = resolveEffectiveAiConfig({
+      enabled: true,
+      provider: "deepseek",
+      apiKey: "sk-deepseek-key",
+      model: "",
+      baseUrl: "",
+    });
+    expect(resolvedDeepSeek.provider).toBe("deepseek");
+    expect(resolvedDeepSeek.model).toBe("deepseek-flash");
   });
 
   it("gọi đúng giao thức Google Gemini cho cả Copilot và Vision (tự gắn enrichVision)", async () => {
@@ -122,15 +132,15 @@ describe("Universal Multi-Provider AI Adapter (Mọi hãng AI)", () => {
 
     const copilot = await callUniversalCopilot(
       { question: "Lỗi Err04 là gì?" },
-      { enabled: true, provider: "gemini", apiKey: "AIzaTest", model: "gemini-2.5-flash", baseUrl: "" },
+      { enabled: true, provider: "gemini", apiKey: "AIzaTest", model: "gemini-3.8-flash", baseUrl: "" },
     );
     expect(copilot.ok).toBe(true);
     if (copilot.ok) {
       expect(copilot.answer).toContain("Err04");
-      expect(copilot.model).toBe("gemini:gemini-2.5-flash");
+      expect(copilot.model).toBe("gemini:gemini-3.8-flash");
     }
     const calledUrl = String(mockFetch.mock.calls[0]?.[0] ?? "");
-    expect(calledUrl).toContain("gemini-2.5-flash:generateContent?key=AIzaTest");
+    expect(calledUrl).toContain("gemini-3.8-flash:generateContent?key=AIzaTest");
 
     // Vision test on Gemini
     const mockVisionFetch = vi.fn().mockResolvedValueOnce(
@@ -164,7 +174,7 @@ describe("Universal Multi-Provider AI Adapter (Mọi hãng AI)", () => {
 
     const vision = await callUniversalVision(
       { imageBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB", mediaType: "image/png", task: "alarm" },
-      { enabled: true, provider: "gemini", apiKey: "AIzaTest", model: "gemini-2.5-flash", baseUrl: "" },
+      { enabled: true, provider: "gemini", apiKey: "AIzaTest", model: "gemini-3.8-flash", baseUrl: "" },
     );
     expect(vision.ok).toBe(true);
     if (vision.ok) {
@@ -177,7 +187,7 @@ describe("Universal Multi-Provider AI Adapter (Mọi hãng AI)", () => {
     const mockOpenAi = vi.fn().mockResolvedValueOnce(
       new Response(
         JSON.stringify({
-          model: "deepseek-chat",
+          model: "deepseek-flash",
           choices: [{ message: { content: "KẾT NỐI THÀNH CÔNG" } }],
           usage: { prompt_tokens: 10, completion_tokens: 4 },
         }),
@@ -190,11 +200,12 @@ describe("Universal Multi-Provider AI Adapter (Mọi hãng AI)", () => {
       enabled: true,
       provider: "deepseek",
       apiKey: "sk-deepseek-test",
-      model: "deepseek-chat",
+      model: "",
       baseUrl: "",
     });
     expect(ping.ok).toBe(true);
     expect(ping.provider).toBe("deepseek");
+    expect(ping.model).toBe("deepseek:deepseek-flash");
     expect(ping.reply).toContain("KẾT NỐI THÀNH CÔNG");
 
     // Anthropic direct call test
