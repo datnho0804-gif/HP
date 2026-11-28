@@ -39,7 +39,8 @@ export function isOnline(): boolean {
   return typeof navigator === "undefined" ? true : navigator.onLine;
 }
 
-function isStaticBuildWithoutServer(opts: ApiClientOptions): boolean {
+/** Bản APK / GitHub Pages không có máy chủ API (chưa cài NEXT_PUBLIC_API_BASE_URL hay api.baseUrl). */
+export function isStaticBuildWithoutServer(opts: ApiClientOptions): boolean {
   const target = process.env.NEXT_PUBLIC_BUILD_TARGET;
   return (target === "capacitor" || target === "pages") && !resolveApiBase(opts);
 }
@@ -73,7 +74,60 @@ function getEffectiveProviderConfig(explicit?: UserAiConfig): UserAiConfig | und
   return hasActiveUserAiConfig(saved) ? saved : undefined;
 }
 
+/**
+ * Hỏi Copilot. Trên thiết bị có IndexedDB:
+ *  1. tự truy xuất tri thức liên quan (ca hiện trường, công thức, kỹ sư sửa, tài liệu web đã thu thập) gửi kèm (RAG);
+ *  2. offline / chưa cài AI ⇒ câu trả lời nội bộ kèm trích đoạn tài liệu liên quan;
+ *  3. ghi nhật ký hỏi đáp để kỹ sư đánh giá / sửa ⇒ app học thêm.
+ */
 export async function askCopilot(body: CopilotRequest, opts: ApiClientOptions = {}): Promise<ApiResult<CopilotResponse>> {
+  const enriched: CopilotRequest = { ...body };
+  let db: import("@/lib/db").TechOpsDB | null = null;
+  if (typeof indexedDB !== "undefined") {
+    try {
+      const { SETTING_KEYS, getDb, getSetting } = await import("@/lib/db");
+      db = getDb();
+      // Học hằng ngày (tối đa 1 lần/ngày, chạy nền): ca hiện trường → kho tri thức; có mạng thì đồng bộ máy chủ.
+      const dbForDaily = db;
+      void import("@/lib/knowledge/daily")
+        .then(({ runDailyLearning }) => runDailyLearning(dbForDaily))
+        .catch(() => undefined);
+      if (!enriched.knowledge) {
+        const { retrieveForQuestion } = await import("@/lib/knowledge/store");
+        enriched.knowledge = (await retrieveForQuestion(db, body.question, { machineCode: body.context?.modelCode })).snippets;
+      }
+      enriched.webSearch ??= await getSetting<boolean>(db, SETTING_KEYS.aiWebSearch, true);
+      enriched.mode ??= await getSetting<"fast" | "deep">(db, SETTING_KEYS.aiMode, "fast");
+    } catch {
+      /* lỗi kho tri thức không được chặn câu hỏi */
+    }
+  }
+
+  let res = await askCopilotRaw(enriched, opts);
+  if (res.ok && res.model.startsWith("hopphat-local") && enriched.knowledge?.length && !res.sources?.length) {
+    const { withLocalKnowledge } = await import("@/lib/ai/rag");
+    res = withLocalKnowledge(res, enriched.knowledge);
+  }
+  if (res.ok && db) {
+    try {
+      const { recordInteraction } = await import("@/lib/knowledge/learning");
+      const it = await recordInteraction(db, {
+        kind: "copilot",
+        question: body.question,
+        answer: res.answer,
+        machineCode: body.context?.modelCode ?? null,
+        sources: res.sources ?? [],
+        model: res.model,
+      });
+      res = { ...res, interactionId: it.id };
+    } catch {
+      /* không ghi được nhật ký thì vẫn trả câu trả lời */
+    }
+  }
+  return res;
+}
+
+async function askCopilotRaw(body: CopilotRequest, opts: ApiClientOptions = {}): Promise<ApiResult<CopilotResponse>> {
   if (!isOnline()) {
     const { runLocalCopilotFallback } = await import("@/lib/ai/local-rule-engine");
     return runLocalCopilotFallback(body);

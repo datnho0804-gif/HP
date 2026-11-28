@@ -94,3 +94,11 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 - `src/data/base-workflows.json`: Bổ sung liên kết Sổ ghi chú HP, quy tắc mã HSTT 2026 (`ĐNTT`, `ĐNTU-CTP`, `ĐNTTTU-CTP`, `ĐNTU-OH`, `ĐNTTTU-OH` `/HPT/[MaNV]/26mmdd`), 7 mẫu biên bản PDF hiện trường và 6 khung chụp ảnh dẫn hướng.
 - `src/data/hp-sources-manifest.json`: Danh mục 12 Google Drive File IDs + 2 URL `hopphattech.vn` thuộc thư mục `1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL`.
 - `src/data/electrical-nodes.json` & `src/data/troubleshooting-tree.json`: 13 khối sơ đồ nguyên lý tủ điện và 8 cây chẩn đoán sự cố tương tác.
+
+## 7. Tri thức thu thập tự động (v2.1 — 28/11/2026)
+
+- Tài liệu web do `/api/knowledge/harvest` thu thập luôn gắn `trust: "reference"` (tham chiếu, **chưa xác minh**), lưu ở kho tri thức (`knowledge_chunks`), **không bao giờ ghi vào `src/data`**.
+- AI được hướng dẫn: dữ liệu chuẩn `src/data` > thực tế hiện trường > tham chiếu web. Khi tham chiếu web khác dữ liệu chuẩn, AI theo dữ liệu chuẩn và nêu chỗ khác.
+- Muốn đưa một thông số từ tài liệu web vào dữ liệu chuẩn: Kỹ sư trưởng xác nhận → Track A sửa `src/data` + cập nhật sổ này.
+- Bộ trả lời Vision nội bộ (offline) đã bỏ các "số đọc" cố định trước đây (Sóng nền 128, Canh biên 30/994, Err04, nameplate 220V/380V…) vì chúng không được đọc từ ảnh; bỏ cụm "Giới hạn độ sáng dưới = 10–20" vì không có nguồn trong dữ liệu.
+

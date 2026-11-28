@@ -72,3 +72,24 @@ export async function readJsonBody(
     return { ok: false, response: apiError(req, 400, "BAD_REQUEST", "Body không phải JSON hợp lệ.") };
   }
 }
+
+/**
+ * Bí mật BẮT BUỘC cho tác vụ tốn phí (vd. thu thập tri thức bằng AI + web search).
+ * Chấp nhận `Authorization: Bearer <CRON_SECRET>` (Vercel Cron) hoặc `<TECHOPS_API_TOKEN>`.
+ * Chưa đặt biến nào ⇒ từ chối, để người lạ không tiêu hạn mức AI của chủ app.
+ */
+export function checkRequiredSecret(req: Request): NextResponse | null {
+  const secrets = [process.env.CRON_SECRET, process.env.TECHOPS_API_TOKEN].map((s) => s?.trim()).filter((s): s is string => Boolean(s));
+  if (secrets.length === 0) {
+    return apiError(req, 503, "UNAUTHORIZED", "Chưa đặt CRON_SECRET hoặc TECHOPS_API_TOKEN — tác vụ tốn phí này bị khoá.");
+  }
+  const auth = req.headers.get("authorization");
+  const provided = (auth?.startsWith("Bearer ") ? auth.slice(7) : req.headers.get("x-techops-token"))?.trim() ?? "";
+  const a = Buffer.from(provided);
+  for (const s of secrets) {
+    const b = Buffer.from(s);
+    if (a.length === b.length && timingSafeEqual(a, b)) return null;
+  }
+  return apiError(req, 401, "UNAUTHORIZED", "Sai hoặc thiếu bí mật xác thực.");
+}
+

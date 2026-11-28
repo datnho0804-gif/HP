@@ -1,5 +1,7 @@
 import Dexie, { type EntityTable } from "dexie";
 import type {
+  AiInteraction,
+  KnowledgeChunk,
   CalibrationSession,
   EFormRecord,
   FieldReport,
@@ -30,6 +32,8 @@ export class TechOpsDB extends Dexie {
   fieldReports!: EntityTable<FieldReport, "id">;
   guidedPhotos!: EntityTable<GuidedPhotoRecord, "id">;
   knowledgeSync!: EntityTable<KnowledgeSyncStatus, "id">;
+  knowledgeChunks!: EntityTable<KnowledgeChunk, "id">;
+  aiInteractions!: EntityTable<AiInteraction, "id">;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -54,6 +58,12 @@ export class TechOpsDB extends Dexie {
       fieldReports: "id, reportType, projectCode, passportId, status, updatedAt",
       guidedPhotos: "id, projectCode, slotKey, createdAt",
       knowledgeSync: "id, syncedAt",
+    });
+
+    // v3 — kho tri thức tự học (chỉ thêm bảng, không đổi bảng cũ)
+    this.version(3).stores({
+      knowledgeChunks: "id, hash, origin, trust, *machineCodes, updatedAt",
+      aiInteractions: "id, at, kind, rating, machineCode, updatedAt",
     });
   }
 }
@@ -92,6 +102,11 @@ export const SETTING_KEYS = {
   previewRole: "ui.previewRole",
   darkMode: "ui.darkMode",
   gdriveFolderId: "hp.gdriveFolderId",
+  knowledgeLastDailyRunAt: "knowledge.lastDailyRunAt",
+  knowledgeLastPackSyncAt: "knowledge.lastPackSyncAt",
+  knowledgeLastContributeAt: "knowledge.lastContributeAt",
+  aiWebSearch: "ai.webSearch",
+  aiMode: "ai.mode",
 } as const;
 
 export async function getSetting<T>(db: TechOpsDB, key: string, fallback: T): Promise<T> {
