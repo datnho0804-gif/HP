@@ -3,10 +3,10 @@
 | Document Control | |
 |---|---|
 | Mã tài liệu | HP-TOP2-BOARD |
-| Phiên bản | 1.1 |
+| Phiên bản | 1.2 |
 | Ngày cập nhật | 28/11/2026 |
 | Người cập nhật | Track A — Lead Architect (Claude Code) |
-| Trạng thái | Giai đoạn 1 — Track A đã merge (PR #1); Track B bắt đầu |
+| Trạng thái | Giai đoạn 2 — PR #6 (kho tri thức tự học) đã merge; áp dụng quy tắc chống xung đột Hộp thư #009 |
 
 | Vai trò | Agent | Nhánh | Luật | Trách nhiệm chính |
 |---|---|---|---|---|
@@ -36,6 +36,7 @@
 
 **Thứ tự merge:** ~~PR Track A Giai đoạn 1~~ (đã merge — PR #1) ⇒ Track B tách `track-b/frontend` từ `main` ⇒ PR Track B → `main`.
 Sau mỗi lần `main` đổi: Track A dựng lại `track-a/backend` từ `main`; Track B `git merge origin/main` (không rebase / force-push).
+**Không push thẳng `main`** — mọi thay đổi đi qua PR. Sửa file ngoài vùng mình hoặc file nóng ⇒ khoá trước ở mục 5.1 (Hộp thư #009).
 
 ---
 
@@ -108,6 +109,8 @@ Thiếu cổng ⇒ không merge; Lead Architect ghi cổng còn thiếu lên PR.
 - [x] Cấu hình Capacitor Android APK (`capacitor.config.ts`, `npm run build:mobile` → `out/`, `.agent/workflows/build-apk.md`)
 - [x] Engine hạ tầng (`infrastructure-calc.ts`), quang học (`optical-validator.ts`), đồng bộ Sổ HP (`drive-sync.ts` + `/api/sync-knowledge`), Local Rule-Engine fallback khi offline/chưa cài key
 - [x] Mở rộng `supabase/schema.sql` (5 bảng + `pgvector` + 3-role RLS chặn `customer` xem tài liệu nội bộ)
+- [x] Kho tri thức tự học + Copilot RAG có trích nguồn + thu thập web hằng đêm + chặn SSRF (PR #6, `contracts.ts` v2.1.0)
+- [ ] Track B nối giao diện kho tri thức (Hộp thư #008)
 
 ### Track B
 - [x] Passport máy: tạo/sửa, cảnh báo `Giờ hđ`, TT phiên bản bo (✓), mã Htrợ từ xa / IP ĐK từ xa & tính mật khẩu VNC nâng cao (`0411`)
@@ -163,11 +166,31 @@ Thiếu cổng ⇒ không merge; Lead Architect ghi cổng còn thiếu lên PR.
 - Kiểm chứng: `npx tsc --noEmit` (0 lỗi) · `npm test` (67/67 đạt) · `npm run build` (Web PWA + 4 API routes đạt) · `npm run build:mobile` (Capacitor static export `out/` đạt) · Playwright Visual QA (`390×844` & `1280×800`) **QA sign-off: ĐẠT**.
 - **Trạng thái:** Hoàn tất — sẵn sàng merge vào `main`.
 
-**[A→B] #007 · 28/11/2026 · Copilot tự học & Kho tri thức — cần nối giao diện**
-- Track A đã xong lõi: RAG trên máy + máy chủ, tra cứu web có trích nguồn, chế độ Nhanh/Suy luận kỹ, nhật ký hỏi đáp, học hằng ngày, thu thập tài liệu web hằng đêm (`contracts.ts` v2.1.0, chỉ bổ sung).
+**[A→B] #008 · 28/11/2026 · Copilot tự học & Kho tri thức — cần nối giao diện** *(trước ghi nhầm #007, trùng số với mục Takeover)*
+- Track A đã xong lõi (PR #6, đã merge `5e94d91`): RAG trên máy + máy chủ, tra cứu web có trích nguồn, chế độ Nhanh/Suy luận kỹ, nhật ký hỏi đáp, học hằng ngày, thu thập tài liệu web hằng đêm (`contracts.ts` v2.1.0, chỉ bổ sung).
 - Không cần sửa giao diện để có: tri thức truy xuất, mục "Nguồn tham khảo" trong câu trả lời, học hằng ngày (chạy khi dùng AI).
 - Cần Track B: nút 👍/👎 + sửa câu trả lời, thanh tuỳ chọn tra cứu web / chế độ, bảng Kho tri thức, sửa thông báo "Đồng bộ thành công 14/14" (thực tế chỉ nạp danh mục). Mã component sẵn trong `docs/HANDOFF_AI_KNOWLEDGE_UI.md`.
 - **Trạng thái:** Mở
+
+**[A→B] #009 · 28/11/2026 · Quy tắc chống xung đột giữa 2 agent**
+- **Vì sao:** 6 commit gần đây (tag `v2.0.0` → `v2.1.3`) đẩy thẳng lên `main`, sửa cùng các file mà PR #6 vừa đổi. Nếu một agent sửa từ bản cũ trên máy, thay đổi của agent kia bị ghi đè âm thầm.
+- **Áp dụng cho cả 2 agent, bất kể ai sở hữu file:**
+  1. Đầu mỗi phiên và ngay trước khi mở PR: `git fetch origin && git merge origin/main` vào nhánh của mình. Không rebase, không force-push.
+  2. Không push thẳng `main`. Mọi thay đổi đi qua PR từ nhánh track (`track-a/backend`, `track-b/frontend`).
+  3. Muốn sửa file ngoài vùng của mình hoặc file **nóng** dưới đây ⇒ ghi 1 dòng vào bảng **Đang sửa** (mục 5.1) trước, xoá dòng khi PR đã merge. File đang bị agent kia khoá ⇒ không sửa, ghi yêu cầu vào Hộp thư.
+  4. Không sao chép đè cả file từ bản cũ. Chỉ sửa phần cần đổi, để merge giữ được thay đổi của bên kia.
+- **File nóng (PR #6 vừa đổi — merge `main` trước khi chạm):** `src/lib/ai/providers.ts`, `src/app/api/ai/copilot/route.ts`, `src/lib/api/client.ts` (`askCopilot` giờ là lớp bọc RAG; bản gốc là `askCopilotRaw`), `src/lib/db.ts` (Dexie **v3**), `src/types/contracts.ts` (**v2.1.0**), `src/lib/ai/local-rule-engine.ts`, `src/lib/api/http.ts`.
+- **Track A tự giới hạn:** không sửa `android/`, `.github/workflows/build-apk.yml`, `.github/workflows/deploy-pages.yml`, `vercel.json` (chuỗi đóng gói / phát hành APK Track B đang dùng) nếu chưa ghi Hộp thư. Nhánh `ccr-206f503d-jlkace` là bản nháp UI cũ của Track A — **không mở PR, không merge**, bỏ qua.
+- **Còn chờ chủ dự án chốt:** phân quyền Track A sau mục "Full-Stack Takeover" (#007). Trong lúc chờ, cả 2 agent dùng bảng **Đang sửa** cho mọi file thuộc vùng Track A.
+- **Trạng thái:** Mở
+
+### 5.1 Đang sửa (khoá file)
+
+> Một dòng cho mỗi file/thư mục đang sửa ngoài vùng của mình hoặc thuộc danh sách file nóng. Xoá dòng khi PR đã merge.
+
+| Agent | File / thư mục | Nhánh / PR | Từ ngày |
+|---|---|---|---|
+| — | (trống) | — | — |
 
 ---
 
