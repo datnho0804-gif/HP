@@ -32,7 +32,7 @@ import { TASK_PROMPTS, VisionAnalysisSchema, enrichVision } from "./vision";
 export const AI_PROVIDER_PRESETS: readonly AiProviderPreset[] = [
   {
     id: "gemini",
-    label: "Google Gemini",
+    label: "Google Gemini (AI Studio)",
     vendor: "Google",
     protocol: "gemini",
     defaultBaseUrl: "https://generativelanguage.googleapis.com/v1beta",
@@ -43,7 +43,22 @@ export const AI_PROVIDER_PRESETS: readonly AiProviderPreset[] = [
     requiresKey: true,
     supportsVision: true,
     docsUrl: "https://aistudio.google.com/apikey",
-    note: "Có gói miễn phí mạnh, hỗ trợ đọc ảnh HMI & tủ điện rất tốt, chạy trực tiếp trên APK không cần server trung gian.",
+    note: "Key bắt đầu bằng AIza... từ Google AI Studio — có gói miễn phí, đọc ảnh HMI & tủ điện rất tốt.",
+  },
+  {
+    id: "vertex",
+    label: "Google Vertex AI (Key AQ.)",
+    vendor: "Google Cloud",
+    protocol: "gemini",
+    defaultBaseUrl: "https://aiplatform.googleapis.com/v1/publishers/google",
+    defaultModel: "gemini-2.5-flash",
+    suggestedModels: ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"],
+    keyPlaceholder: "AQ.Ab8RN...",
+    keyPrefixHints: ["AQ."],
+    requiresKey: true,
+    supportsVision: true,
+    docsUrl: "https://console.cloud.google.com/vertex-ai/studio",
+    note: "Key bắt đầu bằng AQ. (Vertex AI Express Mode trên Google Cloud) — tự gọi đúng endpoint aiplatform.googleapis.com, hỗ trợ Chat + Vision.",
   },
   {
     id: "openai",
@@ -210,6 +225,7 @@ export function getAiProviderPreset(id: Exclude<AiProviderId, "auto">): AiProvid
 export function detectProviderFromKey(rawKey: string): Exclude<AiProviderId, "auto"> | null {
   const key = rawKey.trim();
   if (!key) return null;
+  if (key.startsWith("AQ.")) return "vertex";
   if (key.startsWith("AIza")) return "gemini";
   if (key.startsWith("sk-ant-")) return "anthropic";
   if (key.startsWith("sk-or-")) return "openrouter";
@@ -230,10 +246,20 @@ export interface ResolvedAiConfig {
 
 export function resolveEffectiveAiConfig(config: UserAiConfig): ResolvedAiConfig {
   const apiKey = config.apiKey.trim();
-  const resolvedProvider: Exclude<AiProviderId, "auto"> =
+  let resolvedProvider: Exclude<AiProviderId, "auto"> =
     config.provider === "auto" ? (detectProviderFromKey(apiKey) ?? "openai") : config.provider;
+
+  // Nếu chọn nhầm "Google Gemini" nhưng dán key Vertex AI Express Mode (AQ.), tự chuyển sang Vertex AI
+  if (resolvedProvider === "gemini" && apiKey.startsWith("AQ.")) {
+    resolvedProvider = "vertex";
+  }
+
   const preset = getAiProviderPreset(resolvedProvider);
-  const baseUrl = (config.baseUrl.trim() || preset.defaultBaseUrl).replace(/\/+$/, "");
+  const rawBase = config.baseUrl.trim().replace(/\/+$/, "");
+  const baseUrl =
+    resolvedProvider === "vertex" && (!rawBase || rawBase.includes("generativelanguage.googleapis.com"))
+      ? preset.defaultBaseUrl
+      : rawBase || preset.defaultBaseUrl;
   const model = config.model.trim() || preset.defaultModel;
   return { provider: resolvedProvider, preset, apiKey, model, baseUrl };
 }
@@ -296,14 +322,19 @@ async function runTextCompletion(
 
   try {
     if (preset.protocol === "gemini") {
-      const url = `${baseUrl}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const endpointBase = baseUrl.endsWith(":generateContent")
+        ? baseUrl
+        : `${baseUrl}/models/${encodeURIComponent(model)}:generateContent`;
+      const sep = endpointBase.includes("?") ? "&" : "?";
+      const url = `${endpointBase}${sep}key=${encodeURIComponent(apiKey)}`;
+
       const contents: Array<{ role: "user" | "model"; parts: Array<Record<string, unknown>> }> = [];
       for (const t of turns) {
         contents.push({ role: t.role === "assistant" ? "model" : "user", parts: [{ text: t.content }] });
       }
       const userParts: Array<Record<string, unknown>> = [];
       if (image) {
-        userParts.push({ inline_data: { mime_type: image.mediaType, data: image.base64 } });
+        userParts.push({ inlineData: { mimeType: image.mediaType, data: image.base64 } });
       }
       userParts.push({ text: userText });
       contents.push({ role: "user", parts: userParts });
@@ -312,7 +343,7 @@ async function runTextCompletion(
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemPrompt }] },
+          systemInstruction: { role: "system", parts: [{ text: systemPrompt }] },
           contents,
           generationConfig: { temperature: 0.2 },
         }),
@@ -329,11 +360,11 @@ async function runTextCompletion(
           ?.map((p) => p.text ?? "")
           .join("\n")
           .trim() || "";
-      if (!text) return { ok: false, status: 502, message: "Google Gemini trả về nội dung rỗng." };
+      if (!text) return { ok: false, status: 502, message: `${preset.label} trả về nội dung rỗng.` };
       return {
         ok: true,
         text,
-        model: `gemini:${model}`,
+        model: `${resolved.provider}:${model}`,
         inputTokens: data.usageMetadata?.promptTokenCount ?? 0,
         outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
       };

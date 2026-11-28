@@ -17,11 +17,12 @@ describe("Universal Multi-Provider AI Adapter (Mọi hãng AI)", () => {
     vi.restoreAllMocks();
   });
 
-  it("hỗ trợ đầy đủ 11 nhà cung cấp lớn & chuẩn OpenAI tùy chỉnh", () => {
+  it("hỗ trợ đầy đủ 12 nhà cung cấp lớn (gồm Google Vertex AI AQ.) & chuẩn OpenAI tùy chỉnh", () => {
     const ids = AI_PROVIDER_PRESETS.map((p) => p.id);
     expect(ids).toEqual(
       expect.arrayContaining([
         "gemini",
+        "vertex",
         "openai",
         "anthropic",
         "openrouter",
@@ -36,7 +37,8 @@ describe("Universal Multi-Provider AI Adapter (Mọi hãng AI)", () => {
     );
   });
 
-  it("tự động nhận diện chính xác hãng AI qua tiền tố API Key", () => {
+  it("tự động nhận diện chính xác hãng AI qua tiền tố API Key (gồm AQ. Vertex AI)", () => {
+    expect(detectProviderFromKey("AQ.Ab8RN6Lh0DVQTMap1CLlNfIl")).toBe("vertex");
     expect(detectProviderFromKey("AIzaSyD-example-gemini-key")).toBe("gemini");
     expect(detectProviderFromKey("sk-ant-api03-example-claude-key")).toBe("anthropic");
     expect(detectProviderFromKey("sk-or-v1-example-openrouter-key")).toBe("openrouter");
@@ -45,6 +47,44 @@ describe("Universal Multi-Provider AI Adapter (Mọi hãng AI)", () => {
     expect(detectProviderFromKey("pplx-example-perplexity-key")).toBe("perplexity");
     expect(detectProviderFromKey("sk-proj-example-openai-key")).toBe("openai");
     expect(detectProviderFromKey("")).toBeNull();
+  });
+
+  it("tự chuyển đúng endpoint Vertex AI Express Mode khi dùng key AQ.", async () => {
+    const resolved = resolveEffectiveAiConfig({
+      enabled: true,
+      provider: "auto",
+      apiKey: "AQ.Ab8RNTestVertexKey",
+      model: "",
+      baseUrl: "",
+    });
+    expect(resolved.provider).toBe("vertex");
+    expect(resolved.baseUrl).toBe("https://aiplatform.googleapis.com/v1/publishers/google");
+    expect(resolved.model).toBe("gemini-2.5-flash");
+
+    // Ngay cả khi người dùng lỡ chọn "gemini" nhưng dán key AQ., vẫn tự route về Vertex AI!
+    const mockFetch = vi.fn().mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: "KẾT NỐI THÀNH CÔNG" }] } }],
+        }),
+        { status: 200 },
+      ),
+    );
+    globalThis.fetch = mockFetch as unknown as typeof fetch;
+
+    const ping = await testUniversalAiConnection({
+      enabled: true,
+      provider: "gemini",
+      apiKey: "AQ.Ab8RNTestVertexKey",
+      model: "gemini-2.5-flash",
+      baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+    });
+    expect(ping.ok).toBe(true);
+    expect(ping.provider).toBe("vertex");
+    const calledUrl = String(mockFetch.mock.calls[0]?.[0] ?? "");
+    expect(calledUrl).toBe(
+      "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=AQ.Ab8RNTestVertexKey",
+    );
   });
 
   it("chuẩn hoá đúng endpoint /chat/completions cho mọi Base URL OpenAI-compatible", () => {

@@ -70,15 +70,14 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
     setTestResult(null);
     const detected = detectProviderFromKey(raw);
     setConfig((prev) => {
-      // Nếu đang để "Tự động nhận diện", tự điền model & endpoint của hãng vừa nhận diện
       if (prev.provider === "auto" && detected) {
         const preset = getAiProviderPreset(detected);
         return {
           ...prev,
           apiKey: raw,
           enabled: true,
-          model: prev.model || preset.defaultModel,
-          baseUrl: prev.baseUrl || preset.defaultBaseUrl,
+          model: preset.defaultModel,
+          baseUrl: preset.defaultBaseUrl,
         };
       }
       return {
@@ -159,7 +158,7 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
             </span>
           </div>
           <p className="text-sm text-[var(--hp-muted)]">
-            Hỗ trợ <strong>Google Gemini, OpenAI (ChatGPT), Anthropic Claude, OpenRouter, DeepSeek, Groq, xAI Grok, Mistral, Perplexity, Ollama</strong> và mọi API chuẩn OpenAI.
+            Hỗ trợ <strong>Google Gemini (AIza), Google Vertex AI (AQ.), OpenAI (ChatGPT), Anthropic Claude, OpenRouter, DeepSeek, Groq, xAI Grok, Mistral, Perplexity, Ollama</strong> và mọi API chuẩn OpenAI.
           </p>
         </div>
 
@@ -196,9 +195,9 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
               ))}
             </select>
 
-            {/* Quick vendor pills for top 6 popular providers */}
+            {/* Quick vendor pills for top popular providers */}
             <div className="flex flex-wrap gap-1.5 pt-1">
-              {(["gemini", "openai", "anthropic", "openrouter", "deepseek", "groq", "ollama", "custom"] as const).map((pid) => {
+              {(["gemini", "vertex", "openai", "anthropic", "openrouter", "deepseek", "groq", "ollama", "custom"] as const).map((pid) => {
                 const p = getAiProviderPreset(pid);
                 const selected = resolved.provider === pid && config.provider !== "auto";
                 return (
@@ -213,7 +212,7 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
                         : "border-[var(--hp-border)] bg-[var(--hp-subpanel)] hover:border-[#0b4ea2]"
                     }`}
                   >
-                    {p.label.split(" ")[0] === "Tùy" ? "Chuẩn OpenAI khác" : p.label}
+                    {pid === "custom" ? "Chuẩn OpenAI khác" : p.label}
                   </button>
                 );
               })}
@@ -322,8 +321,8 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
                 placeholder={activePreset.defaultBaseUrl}
                 className="hp-touch hp-mono w-full rounded-md border border-[var(--hp-border-strong)] px-3 py-2 text-sm font-semibold"
               />
-              <p className="text-xs text-[var(--hp-muted)]">
-                Để trống để dùng mặc định (<code className="hp-mono">{activePreset.defaultBaseUrl}</code>). Hỗ trợ proxy nội bộ, Azure, Qwen, Ollama...
+              <p className="text-xs text-[var(--hp-muted)] break-words">
+                Để trống để dùng mặc định (<code className="hp-mono break-all">{activePreset.defaultBaseUrl}</code>). Hỗ trợ proxy nội bộ, Azure, Qwen, Ollama...
               </p>
             </div>
           </div>
@@ -339,7 +338,7 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
             <div
               role="status"
               id="ai-provider-saved-banner"
-              className="rounded-md border border-[#10b981] bg-[#10b981]/10 px-3.5 py-2.5 text-sm font-semibold text-[#047857] dark:text-[#34d399]"
+              className="rounded-md border border-[#10b981] bg-[#10b981]/10 px-3.5 py-2.5 text-sm font-semibold text-[#047857] dark:text-[#34d399] break-words [overflow-wrap:anywhere]"
             >
               {savedBanner}
             </div>
@@ -349,7 +348,7 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
             <div
               role="status"
               id="ai-provider-test-result"
-              className={`rounded-md border px-3.5 py-2.5 text-sm font-semibold ${
+              className={`rounded-md border px-3.5 py-2.5 text-sm font-semibold break-words [overflow-wrap:anywhere] ${
                 testResult.ok
                   ? "border-[#10b981] bg-[#10b981]/10 text-[#047857] dark:text-[#34d399]"
                   : "border-[#ef4444] bg-[#ef4444]/10 text-[#b91c1c] dark:text-[#fca5a5]"

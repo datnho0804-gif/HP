@@ -17,6 +17,7 @@ const ProviderConfigSchema = z
     provider: z.enum([
       "auto",
       "gemini",
+      "vertex",
       "openai",
       "anthropic",
       "openrouter",

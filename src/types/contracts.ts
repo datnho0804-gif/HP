@@ -624,6 +624,7 @@ export interface ChatTurn {
 export type AiProviderId =
   | "auto"
   | "gemini"
+  | "vertex"
   | "openai"
   | "anthropic"
   | "openrouter"

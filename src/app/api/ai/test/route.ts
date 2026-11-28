@@ -11,6 +11,7 @@ const TestSchema = z.object({
   provider: z.enum([
     "auto",
     "gemini",
+    "vertex",
     "openai",
     "anthropic",
     "openrouter",
