@@ -1,0 +1,89 @@
+import Dexie, { type EntityTable } from "dexie";
+import type {
+  CalibrationSession,
+  EFormRecord,
+  MachinePassport,
+  Recipe,
+  SettingEntry,
+  SparePartItem,
+  SparePartMovement,
+} from "@/types/contracts";
+
+/**
+ * IndexedDB (Dexie) — nguồn dữ liệu CHÍNH của app (Offline-First, Single-User).
+ * Supabase chỉ là bản sao lưu tùy chọn qua /api/sync-backup.
+ */
+export const DB_NAME = "hopphat-techops-v2";
+export const APP_VERSION = "2.0.0";
+
+export class TechOpsDB extends Dexie {
+  passports!: EntityTable<MachinePassport, "id">;
+  recipes!: EntityTable<Recipe, "id">;
+  eforms!: EntityTable<EFormRecord, "id">;
+  sparePartItems!: EntityTable<SparePartItem, "id">;
+  sparePartMovements!: EntityTable<SparePartMovement, "id">;
+  calibrationSessions!: EntityTable<CalibrationSession, "id">;
+  settings!: EntityTable<SettingEntry, "key">;
+
+  constructor(name: string = DB_NAME) {
+    super(name);
+    this.version(1).stores({
+      passports: "id, serial, modelCode, customerName, updatedAt",
+      recipes: "id, passportId, hmiSystem, slot, name, updatedAt",
+      eforms: "id, type, passportId, status, createdAt, updatedAt",
+      sparePartItems: "id, &code, updatedAt",
+      sparePartMovements: "id, itemId, kind, at, passportId, exportedToXuatLenhAt, updatedAt",
+      calibrationSessions: "id, passportId, system, startedAt, updatedAt",
+      settings: "key",
+    });
+  }
+}
+
+let instance: TechOpsDB | null = null;
+
+/** Singleton DB phía trình duyệt. Gọi trong Client Component / effect, KHÔNG gọi khi SSR. */
+export function getDb(): TechOpsDB {
+  if (typeof indexedDB === "undefined") {
+    throw new Error("IndexedDB không khả dụng (đang chạy SSR?) — chỉ gọi getDb() phía client.");
+  }
+  instance ??= new TechOpsDB();
+  return instance;
+}
+
+export function newId(): string {
+  return globalThis.crypto.randomUUID();
+}
+
+export function nowIso(): string {
+  return new Date().toISOString();
+}
+
+// ---------------------------------------------------------------------------
+// Settings (key-value)
+// ---------------------------------------------------------------------------
+
+export const SETTING_KEYS = {
+  deviceId: "device.id",
+  technicianName: "user.technicianName",
+  baseWorkflowUrlPrefix: "base.workflowUrlPrefix",
+  apiBaseUrl: "api.baseUrl",
+  apiToken: "api.token",
+} as const;
+
+export async function getSetting<T>(db: TechOpsDB, key: string, fallback: T): Promise<T> {
+  const row = await db.settings.get(key);
+  return row === undefined ? fallback : (row.value as T);
+}
+
+export async function setSetting(db: TechOpsDB, key: string, value: unknown): Promise<void> {
+  await db.settings.put({ key, value, updatedAt: nowIso() });
+}
+
+/** ID thiết bị ổn định (sinh 1 lần) — gắn vào mỗi bản backup. */
+export async function getDeviceId(db: TechOpsDB): Promise<string> {
+  const existing = await getSetting<string | null>(db, SETTING_KEYS.deviceId, null);
+  if (existing) return existing;
+  const id = newId();
+  await setSetting(db, SETTING_KEYS.deviceId, id);
+  return id;
+}
