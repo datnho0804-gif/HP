@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import type { ChatTurn, VisionResponse, VisionTask } from "@/types/contracts";
 import { analyzeImage, askCopilot, blobToBase64, isApiError } from "@/lib/api/client";
 import { buildStep2HmiGuide, proposeStep1Calibration } from "@/lib/calibration-engine";
+import { AiProviderSettingsPanel } from "@/components/ai/AiProviderSettingsPanel";
 
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
@@ -230,6 +231,9 @@ function AiCopilotWorkbench() {
           {voiceReadout ? "🔊 Đọc giọng nói vi-VN: BẬT" : "🔈 Đọc giọng nói vi-VN: TẮT"}
         </button>
       </div>
+
+      {/* UNIVERSAL MULTI-PROVIDER AI API CONNECTOR (BYOK) */}
+      <AiProviderSettingsPanel />
 
       {/* STRICT 2-STEP CALIBRATION WIZARD */}
       <section aria-labelledby="strict-2step-heading" className="hp-panel p-4 sm:p-5 space-y-5">

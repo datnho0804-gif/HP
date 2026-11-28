@@ -621,6 +621,57 @@ export interface ChatTurn {
   content: string;
 }
 
+export type AiProviderId =
+  | "auto"
+  | "gemini"
+  | "openai"
+  | "anthropic"
+  | "openrouter"
+  | "deepseek"
+  | "groq"
+  | "xai"
+  | "mistral"
+  | "perplexity"
+  | "ollama"
+  | "custom";
+
+export type AiProtocol = "gemini" | "anthropic" | "openai-compat";
+
+export interface AiProviderPreset {
+  id: Exclude<AiProviderId, "auto">;
+  label: string;
+  vendor: string;
+  protocol: AiProtocol;
+  defaultBaseUrl: string;
+  defaultModel: string;
+  suggestedModels: readonly string[];
+  keyPlaceholder: string;
+  keyPrefixHints: readonly string[];
+  requiresKey: boolean;
+  supportsVision: boolean;
+  docsUrl: string;
+  note: string;
+}
+
+export interface UserAiConfig {
+  enabled: boolean;
+  provider: AiProviderId;
+  apiKey: string;
+  model: string;
+  baseUrl: string;
+  updatedAt?: string;
+}
+
+export interface AiConnectionTestResult {
+  ok: boolean;
+  provider: Exclude<AiProviderId, "auto">;
+  providerLabel: string;
+  model: string;
+  latencyMs: number;
+  reply?: string;
+  error?: string;
+}
+
 export interface CopilotRequest {
   question: string;
   /** Tối đa 20 lượt gần nhất */
@@ -633,6 +684,8 @@ export interface CopilotRequest {
     /** Màn hình/menu HMI đang thao tác */
     screen?: string;
   };
+  /** Cấu hình API AI đa hãng do người dùng gắn trực tiếp trong app (BYOK) */
+  providerConfig?: UserAiConfig;
 }
 
 export interface AiUsage {
@@ -659,6 +712,8 @@ export interface VisionRequest {
   mediaType: VisionMediaType;
   task?: VisionTask;
   hint?: { modelCode?: string; hmiSystem?: HmiSystem; note?: string };
+  /** Cấu hình API AI đa hãng do người dùng gắn trực tiếp trong app (BYOK) */
+  providerConfig?: UserAiConfig;
 }
 
 export interface VisionReading {

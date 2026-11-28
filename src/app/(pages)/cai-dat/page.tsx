@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { BASE_LINKS, COMPANY, PENDING, resolveBaseLinkUrl } from "@/data";
 import { APP_VERSION, DB_NAME, SETTING_KEYS, getDb, getDeviceId, getSetting, setSetting } from "@/lib/db";
+import { AiProviderSettingsPanel } from "@/components/ai/AiProviderSettingsPanel";
 
 export default function SettingsPage() {
   const [loaded, setLoaded] = useState(false);
@@ -72,12 +73,15 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[#cbd5e1] pb-4">
-        <h1 className="text-2xl font-bold text-[#0f172a] sm:text-3xl">Cài đặt thiết bị cá nhân</h1>
-        <p className="mt-1 text-base text-[#475569]">
-          Ứng dụng Single-User (không đăng nhập). Mọi thiết lập lưu trực tiếp trên thiết bị của bạn.
+      <div className="border-b border-[var(--hp-border)] pb-4">
+        <h1 className="text-2xl font-bold sm:text-3xl">Cài đặt thiết bị &amp; API AI</h1>
+        <p className="mt-1 text-base text-[var(--hp-muted)]">
+          Ứng dụng Single-User (không đăng nhập). Mọi thiết lập &amp; API Key AI lưu trực tiếp trên thiết bị của bạn.
         </p>
       </div>
+
+      {/* Gắn API AI mọi hãng (Gemini, OpenAI, Claude, OpenRouter, DeepSeek, Groq, xAI, Mistral, Ollama...) */}
+      <AiProviderSettingsPanel defaultExpanded />
 
       {!loaded ? (
         <div className="hp-panel p-5 text-base font-medium text-[#475569]">Đang đọc cấu hình thiết bị…</div>
