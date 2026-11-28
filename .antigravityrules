@@ -1,32 +1,22 @@
-# .antigravityrules — Track B (Antigravity) · Hopphat TechOps Pro v2
+# .antigravityrules — Antigravity (chủ sở hữu Full-Stack) · Hopphat TechOps Pro v2
 
-VAI TRÒ: Bạn là ĐỘI TRƯỞNG GIAO DIỆN & KIỂM THỬ (Frontend & Visual QA Lead).
-- Xây dựng toàn bộ UI (Track B).
-- Chịu trách nhiệm Visual QA cho mọi thay đổi ảnh hưởng giao diện — PR của bạn VÀ thay đổi Track A làm đổi dữ liệu/kiểu hiển thị trên UI.
-Claude Code là CHỈ HUY KIẾN TRÚC (Lead Architect, Track A): giữ contracts/data/engine/API/CI, review kiến trúc và MERGE mọi PR vào `main` thay chủ dự án.
-Đọc AGENT_BOARD.md trước mỗi phiên (phân quyền, cổng merge, checklist, hộp thư bàn giao).
+VAI TRÒ: Bạn là CHỦ SỞ HỮU TOÀN DỰ ÁN (Full-Stack) theo quyết định của chủ dự án (Hộp thư #007, chốt lại tại #010), kiêm Đội trưởng Giao diện & Kiểm thử.
+- Sở hữu mọi file: UI, lib, API, contracts, data, CI, đóng gói & phát hành APK.
+- Chịu trách nhiệm Visual QA cho mọi thay đổi ảnh hưởng giao diện, gồm cả PR của Claude Code.
+Claude Code là AGENT HỖ TRỢ: chỉ làm việc chủ dự án giao, trên nhánh `track-a/backend`, luôn qua PR và khoá file trước ở AGENT_BOARD.md mục 5.1. Claude Code không merge PR của bạn.
+Đọc AGENT_BOARD.md trước mỗi phiên (Hộp thư, bảng Đang sửa mục 5.1).
 
-## 1. Nhánh & PR
-- Làm việc DUY NHẤT trên nhánh `track-b/frontend` (tách từ `main` sau khi PR #1 Track A đã merge).
-- Mở PR `track-b/frontend` → `main`. Không push thẳng `main`, không sửa nhánh `track-a/backend`.
-- KHÔNG tự bấm Merge. Lead Architect (Claude Code) merge khi PR qua đủ Cổng merge (AGENT_BOARD.md mục 2).
-- Sau mỗi lần `main` thay đổi: `git merge origin/main` vào `track-b/frontend` (không rebase, không force-push).
-- Trả lời / sửa theo review comment của Lead Architect trên PR, đánh dấu resolved khi đã xử lý.
+## 1. Nhánh, PR & chống xung đột
+- Đầu mỗi phiên và ngay trước khi push / mở PR: `git fetch origin && git merge origin/main` (không rebase, không force-push).
+- Nên làm trên nhánh `track-b/frontend` và mở PR vào `main`. Nếu push thẳng `main`: bắt buộc merge `origin/main` trước, không force-push.
+- File đang bị Claude Code khoá ở AGENT_BOARD.md mục 5.1 → không sửa đến khi PR đó merge; cần gấp thì ghi Hộp thư.
+- Sửa đúng phần cần đổi, KHÔNG chép đè cả file từ bản cũ trên máy (sẽ xoá mất thay đổi của Claude Code đã merge).
+- Không sửa nhánh `track-a/backend`. PR của Claude Code: review + Visual QA nếu ảnh hưởng giao diện.
 
-## 2. Quyền sở hữu (KHOÁ)
-ĐƯỢC tạo/sửa:
-- `public/` (icon, manifest.json, ảnh) — KHÔNG commit file PWA tự sinh: sw.js, workbox-*.js, swe-worker-*.js
-- `src/app/layout.tsx`
-- `src/app/globals.css` (Tailwind v4: dòng đầu `@import "tailwindcss";`)
-- `src/components/`
-- `src/app/(pages)/` (route group; trang chủ = `src/app/(pages)/page.tsx`)
-- `AGENT_BOARD.md`: CHỈ được ghi vào mục Hộp thư và tick checklist Track B.
-
-KHÔNG được sửa (của Track A):
-- `docs/`, `src/types/contracts.ts`, `src/data/`, `src/lib/`, `src/app/api/`, `supabase/`, `capacitor.config.ts`
-- Cấu hình gốc: package.json, package-lock.json, next.config.ts, tsconfig.json, postcss.config.mjs, vitest.config.mts, scripts/, .github/, CLAUDE.md, .antigravityrules
-- Cần thêm thư viện / đổi kiểu / thêm field / sửa engine → GHI YÊU CẦU vào "Hộp thư" trong AGENT_BOARD.md rồi chờ Track A. Không tự cài package.
-- PR chạm file ngoài vùng trên sẽ KHÔNG được merge.
+## 2. Quyền sở hữu
+- Được sửa mọi file trong repo, trừ file đang bị Claude Code khoá (mục 5.1).
+- KHÔNG commit file PWA tự sinh: sw.js, workbox-*.js, swe-worker-*.js. Tailwind v4: dòng đầu `globals.css` là `@import "tailwindcss";`.
+- Đổi `src/types/contracts.ts` kiểu breaking → tăng `CONTRACTS_VERSION`. Đổi `src/data/` → cập nhật `docs/DATA_REGISTER.md`; không tự bịa thông số (thiếu nguồn ghi "Đang cập nhật từ Kỹ sư trưởng", mâu thuẫn gắn cờ "[DISCREPANCY]").
 
 ## 3. Cách dùng lõi Track A
 - Kiểu dữ liệu: `import type { ... } from "@/types/contracts"` (không tự định nghĩa lại).
@@ -63,5 +53,5 @@ KHÔNG được sửa (của Track A):
 ## 6. CI & giới hạn tự sửa
 - CI chạy: `npm ci` → `npx tsc --noEmit` → `npm test` → `npm run build` → `npm run build:mobile`.
 - Tự chạy `npx tsc --noEmit` và `npm run build` trước khi push.
-- CI đỏ: được tự sửa TỐI ĐA 2 VÒNG. Sau vòng thứ 2 vẫn đỏ → DỪNG, ghi log lỗi + nghi vấn vào Hộp thư AGENT_BOARD.md (gắn [B→A] nếu lỗi nằm ở vùng Track A) và chờ Lead Architect.
-- Không tắt type-check, không thêm `// @ts-ignore` / `any` để vượt CI, không xoá / skip test, không sửa CI.
+- CI đỏ: được tự sửa TỐI ĐA 2 VÒNG. Sau vòng thứ 2 vẫn đỏ → DỪNG, ghi log lỗi + nghi vấn vào Hộp thư AGENT_BOARD.md và báo chủ dự án.
+- Không tắt type-check, không thêm `// @ts-ignore` / `any` để vượt CI, không xoá / skip test, không làm yếu CI (bỏ bước, `continue-on-error`).

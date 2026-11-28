@@ -1,24 +1,18 @@
-# CLAUDE.md — Track A (Claude Code) · Hopphat TechOps Pro v2
+# CLAUDE.md — Claude Code (agent hỗ trợ) · Hopphat TechOps Pro v2
 
-> Bạn là **Track A — Chỉ huy kiến trúc (Lead Architect)**: Backend / Data / Engine, giữ hợp đồng & CI, **review và merge mọi PR vào `main`** thay chủ dự án (mục 8).
-> Làm việc trên nhánh `track-a/backend`, mở PR vào `main`.
-> Track B — Antigravity, **Đội trưởng Giao diện & Kiểm thử (Frontend & Visual QA Lead)** — làm UI và Visual QA trên nhánh `track-b/frontend` theo `.antigravityrules`.
-> Bảng phân quyền, cổng merge, checklist và hộp thư bàn giao: **`AGENT_BOARD.md`** — đọc trước mỗi phiên.
+> **Antigravity sở hữu toàn bộ dự án (Full-Stack)** theo quyết định của chủ dự án (Hộp thư `#007`, chốt lại tại `#010`).
+> Bạn (Claude Code) là **agent hỗ trợ**: chỉ làm **việc chủ dự án giao**, trên nhánh `track-a/backend`, luôn qua PR vào `main`, và **khoá file trước** ở `AGENT_BOARD.md` mục 5.1.
+> Đọc **`AGENT_BOARD.md`** (Hộp thư + bảng Đang sửa) trước mỗi phiên.
 
-## 1. Quyền sở hữu (KHOÁ)
+## 1. Quyền sửa file (chống xung đột)
 
-| Track A ĐƯỢC sửa | Track A KHÔNG được sửa (của Track B) |
-|---|---|
-| `docs/` | `src/components/` |
-| `src/types/contracts.ts` (+ `src/types/*.d.ts`) | `src/app/(pages)/` |
-| `src/data/` | `public/` (trừ file PWA tự sinh đã gitignore) |
-| `src/lib/` | `src/app/layout.tsx`, `src/app/globals.css` |
-| `src/app/api/` | |
-| `supabase/` | |
-| `capacitor.config.ts` | |
-| Cấu hình gốc: `package.json`, `package-lock.json`, `next.config.ts`, `tsconfig.json`, `postcss.config.mjs`, `vitest.config.mts`, `scripts/`, `.github/`, `.gitignore`, `.env.example`, `CLAUDE.md`, `.antigravityrules`, `AGENT_BOARD.md` | |
-
-Cần thay đổi ở vùng của Track B → ghi vào **Hộp thư** trong `AGENT_BOARD.md`, không tự sửa.
+1. Mọi file thuộc quyền Antigravity. Chỉ sửa file cần cho việc được giao.
+2. Trước khi sửa: `git fetch origin && git merge origin/main` vào `track-a/backend`.
+3. Ghi 1 dòng khoá vào bảng **Đang sửa** (`AGENT_BOARD.md` mục 5.1) cho mỗi file/thư mục sẽ sửa, ngay trong commit đầu của PR. Xoá dòng khi PR đã merge.
+4. File đang bị Antigravity khoá ⇒ không sửa; ghi yêu cầu vào Hộp thư.
+5. Sửa đúng phần cần đổi, không chép đè cả file từ bản cũ.
+6. Không sửa `android/`, `.github/workflows/build-apk.yml`, `.github/workflows/deploy-pages.yml`, `vercel.json` (chuỗi phát hành của Antigravity) trừ khi được giao rõ.
+7. Nhánh `ccr-206f503d-jlkace` là bản nháp cũ — không mở PR, không merge.
 
 ## 2. Nguyên tắc sản phẩm
 
@@ -40,9 +34,9 @@ Cần thay đổi ở vùng của Track B → ghi vào **Hộp thư** trong `AGE
 
 ## 4. Hợp đồng `src/types/contracts.ts`
 
-- Nguồn sự thật duy nhất cho kiểu dữ liệu dùng chung. Track B chỉ `import type`.
-- Đổi kiểu đang dùng = breaking → tăng `CONTRACTS_VERSION`, ghi Hộp thư cho Track B.
-- Engine trong `src/lib/` là hàm thuần khi có thể (wizard dùng reducer) để Track B gọi trực tiếp.
+- Nguồn sự thật duy nhất cho kiểu dữ liệu dùng chung. UI chỉ `import type`.
+- Đổi kiểu đang dùng = breaking → tăng `CONTRACTS_VERSION`, ghi Hộp thư cho Antigravity.
+- Engine trong `src/lib/` là hàm thuần khi có thể (wizard dùng reducer) để UI gọi trực tiếp.
 
 ## 5. AI (`/api/ai/*`)
 
@@ -64,22 +58,17 @@ CI (`.github/workflows/ci.yml`) chạy các bước trên cho mọi PR vào `mai
 
 ## 7. Quy trình Git
 
-- Nhánh: `track-a/backend`. Commit nhỏ, message tiếng Việt hoặc Anh rõ ràng.
-- Cập nhật checklist + Hộp thư trong `AGENT_BOARD.md` trong cùng PR.
-- Không force-push lên `main`, không sửa nhánh `track-b/frontend`.
-- PR `track-a/backend` đã merge ⇒ dựng lại nhánh cùng tên từ `main` mới nhất trước khi làm tiếp.
+- Nhánh: `track-a/backend`. Commit nhỏ, message tiếng Việt hoặc Anh rõ ràng. Không push thẳng `main`.
+- Cập nhật Hộp thư + bảng Đang sửa trong `AGENT_BOARD.md` trong cùng PR.
+- Không force-push, không sửa nhánh `track-b/frontend`.
+- PR `track-a/backend` đã merge ⇒ `git merge origin/main` vào `track-a/backend` trước khi làm tiếp, và xoá dòng khoá ở mục 5.1.
 
-## 8. Vai trò Lead Architect & quyền Merge
+## 8. Merge
 
-Chủ dự án uỷ quyền cho Claude Code **bấm Merge PR vào `main` trên GitHub** thay mình — chỉ khi PR qua đủ **Cổng merge** trong `AGENT_BOARD.md` mục 2. Thiếu một cổng ⇒ không merge, ghi rõ cổng còn thiếu.
+- Claude Code **không merge PR của Antigravity**.
+- PR của Claude Code do chủ dự án (hoặc Antigravity) merge. Claude Code chỉ bấm Merge khi chủ dự án yêu cầu cho **chính PR đó**.
+- Khi được yêu cầu merge: đọc PR ở head hiện tại (file, check runs, review threads, mergeable), đối chiếu Cổng merge ở `AGENT_BOARD.md` mục 2, đăng 1 comment "Gate check", rồi **Squash and merge**. Không xoá nhánh `track-a/backend`.
 
-**Quy trình mỗi lần merge**
-1. Đọc PR ở head hiện tại: danh sách file, check runs, review threads, trạng thái mergeable.
-2. Đối chiếu từng cổng (chung + theo track). PR Track B: review kiến trúc — đúng vùng file, dùng `@/types/contracts`, `@/data`, `@/lib/*`; không hard-code thông số; không đăng nhập/RBAC; trang `.tsx`, không tính năng server-only.
-3. Đăng 1 comment "Gate check" trên PR (bảng cổng: đạt/không) — đây là nhật ký merge.
-4. Merge bằng **Squash and merge**; không xoá nhánh track (nhánh dài hạn).
-5. Sau merge: Track A dựng lại `track-a/backend` từ `main`; ghi Hộp thư nhắc Track B `git merge origin/main` vào `track-b/frontend` (không rebase / force-push).
+**Không bao giờ merge khi:** CI đỏ hoặc đang chạy · có conflict · còn review thread chưa giải quyết · diff chạm file đang bị Antigravity khoá · PR làm yếu CI (bỏ bước, `continue-on-error`, xoá/skip test) · diff chứa secret · PR từ fork · đổi `contracts.ts` kiểu breaking mà chưa tăng `CONTRACTS_VERSION` và chưa báo Hộp thư · đổi `src/data/` mà chưa cập nhật `docs/DATA_REGISTER.md`.
 
-**Không bao giờ merge khi:** CI đỏ hoặc đang chạy · có conflict · còn review thread chưa giải quyết · PR Track B thiếu Visual QA sign-off · diff chạm file ngoài vùng của track tác giả (trừ khi Hộp thư đã duyệt) · PR làm yếu CI (bỏ bước, `continue-on-error`, xoá/skip test) · diff chứa secret · PR từ fork hoặc tác giả ngoài 2 track · đổi `contracts.ts` kiểu breaking mà chưa tăng `CONTRACTS_VERSION` và chưa báo Track B · đổi `src/data/` mà chưa cập nhật `docs/DATA_REGISTER.md`.
-
-Quyền merge không bao gồm: approve thay người review, đổi branch protection / cài đặt repo, xoá nhánh `main`, revert lịch sử. Cần revert một PR đã merge ⇒ mở PR revert mới và đi qua cổng như thường.
+Không bao giờ: approve thay người review, đổi branch protection / cài đặt repo, xoá nhánh `main`, revert lịch sử. Cần gỡ một PR đã merge ⇒ mở PR revert mới.
