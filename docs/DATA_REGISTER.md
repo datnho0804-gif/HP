@@ -1,0 +1,89 @@
+# Sổ dữ liệu — PENDING / DISCREPANCY / CẦN XÁC NHẬN
+
+| Document Control | |
+|---|---|
+| Mã tài liệu | HP-TOP2-DATA-REG |
+| Phiên bản | 1.0 |
+| Ngày | 28/11/2026 |
+| Người soạn | Track A (Claude Code) |
+| Người duyệt | Kỹ sư trưởng — *chưa duyệt* |
+| Trạng thái | Chờ Kỹ sư trưởng xác nhận |
+
+Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt kê mọi điểm chưa chốt để Kỹ sư trưởng trả lời. Khi có câu trả lời: sửa `src/data/`, chạy `npm test`, cập nhật bảng dưới.
+
+## 1. Quy ước
+
+| Cờ | Ý nghĩa | Trong code |
+|---|---|---|
+| `Đang cập nhật từ Kỹ sư trưởng` | Chưa có nguồn — giá trị `null`, không bịa | `PENDING`, `status: "pending"` |
+| `[DISCREPANCY]` | Các nguồn mâu thuẫn — giữ mọi giá trị, không chọn hộ | `discrepancyFlag()`, `status: "discrepancy"`, `alternatives` |
+| `[CẦN XÁC NHẬN]` | Có giá trị nhưng ngữ cảnh/cách hiểu cần xác nhận | `verifyFlag()` |
+| tham chiếu hãng | Lấy từ tài liệu hãng, phải đối chiếu đúng model thiết bị | `status: "reference"` |
+
+## 2. `[DISCREPANCY]` — nguồn mâu thuẫn
+
+| # | Model | Thông số | Giá trị mâu thuẫn | File |
+|---|---|---|---|---|
+| D1 | KIX640 Pro (X-Ray) | Số súng | **128** vs **64** | `src/data/machines.ts` |
+| D2 | LZB-120-M3 (Cân chân không) | Năng suất | **70–120** vs **80–120** túi/h | `src/data/machines.ts` |
+
+## 3. `[CẦN XÁC NHẬN]` — cách hiểu cần chốt
+
+| # | Mục | Vấn đề (grill-me) | Giả định hiện tại trong code |
+|---|---|---|---|
+| V1 | NY3 — "2.2 kW, 20 HP" | 20 HP ≈ 14,9 kW ≠ 2,2 kW ⇒ không thể cùng là công suất điện của máy. 20 HP thuộc thiết bị nào (máy nén khí cấp khí?) | 2,2 kW = công suất máy (verified); 20 HP lưu riêng, `status: pending` |
+| V2 | Mã X-Ray `X4808-BS` | Thiếu tiền tố "F" so với `FX4805-BS`, `FX4850-BS` — lỗi chép hay mã thật? | Giữ nguyên văn `X4808-BS` |
+| V3 | % Tỷ lệ thu hồi | Định nghĩa chuẩn Hợp Phát? | = hạt tốt ở thành phẩm / tổng hạt tốt (thành phẩm + phế), cần khối lượng toàn mẻ |
+| V4 | Ngưỡng cảnh báo tính mẫu | Sai lệch cân bằng khối lượng & chênh % lỗi cho phép bao nhiêu? | Tham số app `tolerancePct = 2` điểm % (chỉnh được) |
+| V5 | Wizard Windows | Nội dung từng bước | Bước 1 = Cài đặt thông số (Chế độ bắn, Kích cỡ: 16, C.kim, Độ trễ/Mở/Giữ mới); Bước 2 = Phân tích thông minh, Sóng nền, Canh biên, lưu Cđ bộ nhớ; "xuất luôn" bỏ qua Bước 1 |
+| V6 | Wizard Linux | Quy trình chuẩn NY3 | 4 bước đề xuất theo thứ tự menu: Độ nhạy → Tốc độ & Súng hơi → Thổi bụi → Cấu hình |
+| V7 | Canh biên BF 512/513 | 512/513 là cặp (đầu/cuối) hay mép ghép giữa 2 nửa cảm biến? | Máy BF: "Canh biên (đầu)" tham chiếu 512, "(cuối)" 513, chỉ báo mức info |
+| V8 | Bảng Inovance Err02–Err14 | Máy dùng dòng biến tần nào (MD290 / MD380 / MD500…)? | Nội dung theo manual dòng MD, `status: reference`; Err08 để `pending` (khác nhau giữa các dòng) |
+| V9 | 7 E-Form | Danh sách & trường chính thức | Mở máy · BB Chạy thử · BB Giao–Nghiệm thu · Form lưu mẫu · Kiểm tra/Bảo dưỡng · Khắc phục sự cố · Xuất lệnh vật tư (khung đề xuất) |
+| V10 | Slug Base.vn | `amkiemtramaybaoduongmayhp-886`, `amkhacphucsucohp-940` bắt đầu bằng "am" | Giữ nguyên văn |
+
+## 4. `Đang cập nhật từ Kỹ sư trưởng` — còn thiếu
+
+### 4.1 Danh mục máy (`src/data/machines.ts`)
+| Nhóm | Model | Thiếu |
+|---|---|---|
+| Băng tải nhân trắng | P-LQL5, P-LQS4, LQ4, LMS4 | Toàn bộ thông số; hệ HMI |
+| Nhân sống | LM1, LM2, LM4 | Toàn bộ thông số; hệ HMI |
+| Máng trượt | RC1–RC12 | Thông số kỹ thuật (đã có: HMI Windows, van LT) |
+| Máng trượt | NY3 | Dòng van/phụ tùng súng hơi; V1 |
+| HMI BS/BF | BS300DY-FX … BF1200CJ-2FX | Danh sách mã đầy đủ giữa 2 đầu dải |
+| X-Ray | FX4805-BS, X4808-BS, FX4850-BS, KIX640 Pro | Thông số kỹ thuật (KIX640 Pro: D1) |
+| Cân chân không | LZB-120-M3, LZB-150-M3/S, CS-AP3/S | Thông số (LZB-120-M3: D2) |
+| Máy nén khí | ACOMP | Model & thông số |
+
+### 4.2 HMI (`src/data/hmi-profiles.ts`)
+| Hệ | Control | Thiếu |
+|---|---|---|
+| Windows | Chế độ bắn | Danh sách chế độ |
+| Windows | C.kim | Ý nghĩa, dải giá trị |
+| Windows | Độ trễ mới / Mở mới / Giữ mới | Dải & đơn vị |
+| Linux | Điểm | Dải min/max (đã có mốc 100 ≈ hạt tiêu, 240 ≈ hạt điều) |
+| Linux | Cắt cạnh | Dải giá trị |
+| Linux | Thời gian trễ / TG thổi | Dải & đơn vị |
+| Linux | Nặng | Kiểu giá trị & ý nghĩa |
+| Linux | Trạng thái → Khí áp | Ngưỡng khí áp vận hành, đơn vị |
+| Linux | Cài cảnh báo | Danh mục cảnh báo |
+
+### 4.3 Chẩn đoán & phụ tùng (`src/data/diagnostics.ts`)
+- DIP #8 cho **camera mặt trước** (bo TDB64-02A) — không suy luận OFF.
+- Mã phụ tùng van **LD** (BS/BF) và **LT** (RC) đầy đủ.
+- Err08 — tên lỗi theo đúng dòng biến tần; quy trình xử lý nội bộ cho Err02–Err14.
+
+### 4.4 Khác
+- Tiền tố URL Base Workflow (hiện app chỉ có slug; người dùng cài `base.workflowUrlPrefix`).
+- Mẫu E-Form chính thức; đơn vị "Khí áp" trên form.
+
+## 5. Đã xác nhận (theo dữ liệu Kỹ sư trưởng cung cấp)
+
+- Công ty: Công ty TNHH Thiết bị Công nghệ Hợp Phát — 163 Nguyễn Thị Thập, Him Lam, P. Tân Hưng, TP.HCM — MST 0314484873 — Hotline 0832 093 093 — hopphattech.vn.
+- 6 link Base.vn (slug nguyên văn) và Base HRM `hopphat.base.vn/me`.
+- NY3: 3 máng, 192 van, 2,2 kW; HMI Linux.
+- Windows: Kích cỡ: 16 · Cđ bộ nhớ 40 ô · Sóng nền 64–192 · Canh biên 25–35 / 989–999 (BF: 512/513) · Htrợ từ xa VNC 4 số cuối · "xuất luôn" bỏ qua Bước 1.
+- Linux: Kích thước: 16 · Điểm 100 ≈ hạt tiêu, 240 ≈ hạt điều · Sáng = bắn ngược · Tốc độ Theo số lần / Độc lập · Chu kỳ thổi 15 s · Thời gian cách 8 phút · Kiểm tra nhanh 1→192 · Lây nhiễm 0–16 · ĐK từ xa 192.168.1.100 / 0000.
+- DIP Switch #8 = ON cho camera mặt sau (TDB64-02A).
+- Van LD cho máy BS/BF, van LT cho máy RC.

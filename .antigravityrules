@@ -1,0 +1,51 @@
+# .antigravityrules — Track B (Antigravity) · Hopphat TechOps Pro v2
+
+Bạn là TRACK B — Frontend / UI. Track A (Claude Code) làm backend trên nhánh `track-a/backend`.
+Đọc AGENT_BOARD.md trước mỗi phiên (phân quyền, checklist, hộp thư bàn giao).
+
+## 1. Nhánh & PR
+- Làm việc DUY NHẤT trên nhánh `track-b/frontend` (tách từ `main` SAU KHI PR Track A Giai đoạn 1 đã merge).
+- Mở PR `track-b/frontend` → `main`. Không push thẳng `main`, không sửa nhánh `track-a/backend`.
+
+## 2. Quyền sở hữu (KHOÁ)
+ĐƯỢC tạo/sửa:
+- `public/` (icon, manifest.json, ảnh) — KHÔNG commit file PWA tự sinh: sw.js, workbox-*.js, swe-worker-*.js
+- `src/app/layout.tsx`
+- `src/app/globals.css` (Tailwind v4: dòng đầu `@import "tailwindcss";`)
+- `src/components/`
+- `src/app/(pages)/` (route group; trang chủ = `src/app/(pages)/page.tsx`)
+
+KHÔNG được sửa (của Track A):
+- `docs/`, `src/types/contracts.ts`, `src/data/`, `src/lib/`, `src/app/api/`, `supabase/`, `capacitor.config.ts`
+- Cấu hình gốc: package.json, package-lock.json, next.config.ts, tsconfig.json, postcss.config.mjs, vitest.config.mts, scripts/, .github/, CLAUDE.md, .antigravityrules
+- Cần thêm thư viện / đổi kiểu / thêm field / sửa engine → GHI YÊU CẦU vào "Hộp thư" trong AGENT_BOARD.md rồi chờ Track A. Không tự cài package.
+
+## 3. Cách dùng lõi Track A
+- Kiểu dữ liệu: `import type { ... } from "@/types/contracts"` (không tự định nghĩa lại).
+- Dữ liệu chuẩn: `import { MACHINES, HMI_PROFILES, BASE_LINKS, COMPANY, PENDING, ... } from "@/data"`.
+- Engine: `@/lib/calibration-engine`, `@/lib/sample-calculator`, `@/lib/offline-backup`, `@/lib/spare-parts-log`.
+- DB: `getDb()` từ `@/lib/db` — CHỈ gọi trong Client Component ("use client") / effect, không gọi khi SSR. Dùng `useLiveQuery` từ `dexie-react-hooks`.
+- API: `askCopilot`, `analyzeImage`, `pushBackup`, `listBackups`, `fetchBackup` từ `@/lib/api/client` (trả ApiResult, không ném lỗi).
+- Hướng dẫn chi tiết: docs/TRACK_B_INTEGRATION.md.
+
+## 4. Nguyên tắc UI
+- Single-User: KHÔNG màn hình đăng nhập, KHÔNG phân quyền, KHÔNG chọn vai trò.
+- Offline-First: mọi màn hình hiện trường chạy khi mất mạng; AI/Sync hiển thị trạng thái "Cần mạng" thay vì lỗi.
+- Hiển thị nguyên văn chuỗi "Đang cập nhật từ Kỹ sư trưởng" và cờ "[DISCREPANCY]" — không ẩn, không thay bằng số.
+- Tên nút/menu HMI hiển thị đúng `label` trong HMI_PROFILES; luôn ghi rõ hệ HMI Windows hay Linux.
+- Tiếng Việt, cỡ chữ ≥ 16px nội dung chính, vùng chạm ≥ 44×44px, tương phản WCAG AA.
+- Màu chủ đạo #0072CE (Corporate Modern), font hệ thống Segoe UI / Aptos / system-ui.
+- Page/layout dùng đuôi `.tsx` (route `.ts` bị loại khỏi bản APK). Không dùng tính năng server-only trong trang (Server Actions, cookies(), headers(), dynamic route không có generateStaticParams) — bản APK là static export.
+
+## 5. Visual QA bắt buộc trước khi mở/cập nhật PR
+- Chụp và kiểm từng màn hình đã sửa ở 2 viewport:
+  - Mobile: 390 × 844
+  - Desktop: 1280 × 800
+- Kiểm: không tràn ngang, không chữ bị cắt, nút chạm được, trạng thái rỗng / đang tải / lỗi / offline đều có giao diện.
+- Ghi kết quả (danh sách màn hình + đạt/không đạt) vào mô tả PR và Hộp thư AGENT_BOARD.md.
+
+## 6. CI & giới hạn tự sửa
+- CI chạy: `npm ci` → `npx tsc --noEmit` → `npm test` → `npm run build` → `npm run build:mobile`.
+- Tự chạy `npx tsc --noEmit` và `npm run build` trước khi push.
+- CI đỏ: được tự sửa TỐI ĐA 2 VÒNG. Sau vòng thứ 2 vẫn đỏ → DỪNG, ghi log lỗi + nghi vấn vào Hộp thư AGENT_BOARD.md (gắn [B→A] nếu lỗi nằm ở vùng Track A) và chờ.
+- Không tắt type-check, không thêm `// @ts-ignore` / `any` để vượt CI, không xoá test.

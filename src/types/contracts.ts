@@ -1,0 +1,731 @@
+/**
+ * Hopphat TechOps Pro v2 — HỢP ĐỒNG DỮ LIỆU DÙNG CHUNG (Track A ↔ Track B)
+ *
+ * Owner: Track A. Track B chỉ `import type { ... } from "@/types/contracts"`, KHÔNG sửa file này.
+ * Cần thêm/đổi field → ghi yêu cầu vào Hộp thư bàn giao trong AGENT_BOARD.md.
+ *
+ * Quy ước:
+ *  - Mọi mốc thời gian là chuỗi ISO 8601 (`new Date().toISOString()`).
+ *  - Mọi `id` là chuỗi (UUID v4 từ `newId()` trong `@/lib/db`).
+ *  - Thông số chưa có nguồn: giá trị `null` + status "pending" + ghi chú "Đang cập nhật từ Kỹ sư trưởng".
+ *  - Thông số mâu thuẫn giữa các nguồn: status "discrepancy" + DataFlag kind "DISCREPANCY".
+ */
+
+export const CONTRACTS_VERSION = "2.0.0" as const;
+
+// ============================================================================
+// 1. Trạng thái dữ liệu
+// ============================================================================
+
+/**
+ * verified    — theo dữ liệu Kỹ sư trưởng / tài liệu nội bộ đã cung cấp.
+ * pending     — chưa có nguồn: "Đang cập nhật từ Kỹ sư trưởng".
+ * discrepancy — các nguồn mâu thuẫn, KHÔNG được tự chọn một giá trị.
+ * reference   — tham chiếu tài liệu hãng (vd. manual biến tần), cần đối chiếu đúng model trên máy.
+ */
+export type DataStatus = "verified" | "pending" | "discrepancy" | "reference";
+
+export type DataFlagKind = "DISCREPANCY" | "PENDING" | "VERIFY";
+
+export interface DataFlag {
+  kind: DataFlagKind;
+  /** Đã bao gồm tiền tố, vd "[DISCREPANCY] 128 vs 64 súng" */
+  message: string;
+  /** key của SpecEntry / field liên quan */
+  field?: string;
+  /** Các giá trị mâu thuẫn, giữ nguyên văn nguồn */
+  values?: string[];
+}
+
+export interface SpecEntry {
+  key: string;
+  label: string;
+  value: string | number | null;
+  unit?: string;
+  status: DataStatus;
+  note?: string;
+  /** Các giá trị thay thế khi status = "discrepancy" */
+  alternatives?: string[];
+}
+
+// ============================================================================
+// 2. Công ty & liên kết Base.vn
+// ============================================================================
+
+export interface CompanyInfo {
+  legalName: string;
+  shortName: string;
+  address: string;
+  addressParts: { street: string; area: string; ward: string; city: string };
+  taxCode: string;
+  hotline: string;
+  /** Dạng href `tel:` */
+  hotlineTel: string;
+  website: string;
+  websiteUrl: string;
+}
+
+export type BaseLinkKey =
+  | "mo-may"
+  | "giao-chay-thu-nghiem-thu"
+  | "kiem-tra-bao-duong"
+  | "khac-phuc-su-co"
+  | "xuat-lenh"
+  | "hrm";
+
+export interface BaseLink {
+  key: BaseLinkKey;
+  label: string;
+  kind: "workflow" | "hrm";
+  /** Giữ nguyên văn nguồn */
+  slug: string;
+  /** URL đầy đủ nếu đã xác nhận; null ⇒ dùng `resolveBaseLinkUrl(link, prefix)` với tiền tố người dùng cài */
+  url: string | null;
+  status: DataStatus;
+  note?: string;
+}
+
+// ============================================================================
+// 3. Danh mục máy
+// ============================================================================
+
+export type HmiSystem = "windows" | "linux";
+
+export type MachineFamily =
+  | "bang-tai-nhan-trang"
+  | "nhan-song"
+  | "mang-truot"
+  | "x-ray"
+  | "can-chan-khong"
+  | "may-nen-khi";
+
+export type ValveSeries = "LD" | "LT";
+
+export interface MachineModel {
+  code: string;
+  family: MachineFamily;
+  familyLabel: string;
+  industry: "dieu";
+  /** null ⇒ chưa xác nhận hệ HMI */
+  hmiSystem: HmiSystem | null;
+  valveSeries: ValveSeries | null;
+  specs: SpecEntry[];
+  flags: DataFlag[];
+  status: DataStatus;
+  note?: string;
+}
+
+export interface HmiCodeRange {
+  from: string;
+  to: string;
+  prefixes: string[];
+  hmiSystem: HmiSystem;
+  status: DataStatus;
+  note: string;
+}
+
+// ============================================================================
+// 4. HMI — cây menu & hiệu chỉnh (Dual-HMI)
+// ============================================================================
+
+export type CalibrationValue = number | string | boolean;
+/** key = HmiControl.id */
+export type CalibrationValues = Record<string, CalibrationValue>;
+
+export type HmiControlKind =
+  | "menu"
+  | "number"
+  | "enum"
+  | "toggle"
+  | "action"
+  | "info"
+  | "text"
+  | "list";
+
+export interface HmiOption {
+  value: string;
+  /** Nhãn đúng nguyên văn trên HMI */
+  label: string;
+  note?: string;
+}
+
+export interface HmiReference {
+  value: number | string;
+  label: string;
+}
+
+export interface HmiControl {
+  /** id ổn định, kebab-case */
+  id: string;
+  /** Nhãn đúng nguyên văn trên màn hình HMI */
+  label: string;
+  kind: HmiControlKind;
+  default?: CalibrationValue;
+  unit?: string;
+  range?: { min: number; max: number };
+  /** Mức cảnh báo khi vượt range: "error" = giá trị không hợp lệ; "warning" = lệch dải khuyến nghị */
+  rangeLevel?: "error" | "warning";
+  integer?: boolean;
+  options?: HmiOption[];
+  references?: HmiReference[];
+  note?: string;
+  status: DataStatus;
+  children?: HmiControl[];
+}
+
+export interface WizardStepDef {
+  /** 1-based */
+  index: number;
+  id: string;
+  title: string;
+  description: string;
+  controlIds: string[];
+}
+
+export interface WizardSkipCommand {
+  /** Cụm lệnh nguyên văn, vd "xuất luôn" (so khớp không dấu, không phân biệt hoa thường) */
+  phrase: string;
+  fromStep: number;
+  toStep: number;
+  note: string;
+}
+
+export interface WizardDef {
+  steps: WizardStepDef[];
+  skipCommands: WizardSkipCommand[];
+  status: DataStatus;
+  note?: string;
+}
+
+export type HmiMemoryDef =
+  | { kind: "slots"; label: string; count: number }
+  | { kind: "named-list"; label: string; addLabel: string };
+
+export type RemoteSupportDef =
+  | { kind: "vnc"; buttonLabel: string; codeDigits: number; note: string }
+  | { kind: "lan"; menuLabel: string; defaultIp: string; defaultPassword: string; note: string };
+
+export interface HmiProfile {
+  system: HmiSystem;
+  title: string;
+  appliesTo: string;
+  controls: HmiControl[];
+  wizard: WizardDef;
+  memory: HmiMemoryDef;
+  remote: RemoteSupportDef;
+}
+
+export type IssueLevel = "error" | "warning" | "info";
+
+export interface ValidationIssue {
+  level: IssueLevel;
+  message: string;
+  controlId?: string;
+  field?: string;
+}
+
+export interface WizardContext {
+  modelCode: string | null;
+  /** Số van/súng hơi của máy (Linux "Kiểm tra nhanh" 1→N) */
+  valveCount: number | null;
+}
+
+export interface WizardState {
+  system: HmiSystem;
+  context: WizardContext;
+  /** 1-based */
+  currentStep: number;
+  totalSteps: number;
+  completedSteps: number[];
+  skippedSteps: number[];
+  values: CalibrationValues;
+  issues: ValidationIssue[];
+  finished: boolean;
+  /** Nhật ký hành động (không có timestamp để reducer thuần) */
+  log: string[];
+}
+
+export type WizardAction =
+  | { type: "SET_VALUE"; controlId: string; value: CalibrationValue }
+  | { type: "UNSET_VALUE"; controlId: string }
+  | { type: "NEXT" }
+  | { type: "BACK" }
+  | { type: "GOTO"; step: number }
+  | { type: "XUAT_LUON" }
+  | { type: "COMMAND"; text: string }
+  | { type: "FINISH" }
+  | { type: "RESET" };
+
+export interface CalibrationSession {
+  id: string;
+  passportId: string | null;
+  system: HmiSystem;
+  modelCode: string | null;
+  values: CalibrationValues;
+  skippedSteps: number[];
+  issues: ValidationIssue[];
+  recipeId: string | null;
+  notes?: string;
+  startedAt: string;
+  finishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ============================================================================
+// 5. Passport máy & Recipe
+// ============================================================================
+
+export type PassportEventKind =
+  | "lap-dat"
+  | "mo-may"
+  | "chay-thu"
+  | "nghiem-thu"
+  | "bao-duong"
+  | "su-co"
+  | "thay-vat-tu"
+  | "hieu-chinh"
+  | "khac";
+
+export interface PassportEvent {
+  id: string;
+  at: string;
+  kind: PassportEventKind;
+  summary: string;
+  eformId?: string | null;
+}
+
+export interface MachinePassport {
+  id: string;
+  modelCode: string;
+  family: MachineFamily | null;
+  hmiSystem: HmiSystem | null;
+  serial: string;
+  customerName: string;
+  customerAddress?: string;
+  customerContact?: string;
+  installDate?: string | null;
+  warrantyUntil?: string | null;
+  /** Windows: 4 số cuối mã "Htrợ từ xa" (VNC) */
+  remoteSupportCode?: string | null;
+  /** Linux: IP "ĐK từ xa" nếu khác mặc định */
+  lanIp?: string | null;
+  /** Linux "TT phiên bản": ghi nhận từng bo đã ✓ */
+  boardVersions?: { board: string; ok: boolean; version?: string }[];
+  notes?: string;
+  events: PassportEvent[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Recipe {
+  id: string;
+  passportId: string | null;
+  hmiSystem: HmiSystem;
+  /** Windows: ô "Cđ bộ nhớ" 1..40. Linux: null */
+  slot: number | null;
+  /** Linux: tên trong danh sách "Cấu hình" (Add Model). Windows: nhãn gợi nhớ */
+  name: string;
+  product?: string;
+  values: CalibrationValues;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ============================================================================
+// 6. Tính mẫu (sample-calculator)
+// ============================================================================
+
+export interface SampleInput {
+  /** Mẫu đầu vào: khối lượng mẫu & khối lượng hạt lỗi nhặt được (g) */
+  feed?: { sampleG: number; defectG: number };
+  /** Mẫu thành phẩm (cửa hạt tốt): khối lượng mẫu & hạt lỗi còn sót (g) */
+  accept: { sampleG: number; defectG: number };
+  /** Mẫu phế (cửa bắn): khối lượng mẫu & hạt tốt lẫn vào (g) */
+  reject: { sampleG: number; goodG: number };
+  /** Khối lượng toàn mẻ chạy thử (g) — cần để tính % Tỷ lệ thu hồi & cân bằng khối lượng */
+  batch?: { feedG?: number; acceptG: number; rejectG: number };
+  product?: string;
+  note?: string;
+}
+
+export interface SampleResult {
+  /** % Lỗi đầu vào */
+  loiDauVaoPct: number | null;
+  loiDauVaoSource: "mau-dau-vao" | "can-bang-khoi-luong" | null;
+  /** % Sạch thành phẩm */
+  sachThanhPhamPct: number;
+  /** % Lẫn hạt tốt trong phế */
+  lanHatTotTrongPhePct: number;
+  /** % Tỷ lệ thu hồi (null nếu thiếu khối lượng mẻ) */
+  tyLeThuHoiPct: number | null;
+  /** % sai lệch cân bằng khối lượng mẻ (null nếu thiếu batch.feedG) */
+  massBalanceErrorPct: number | null;
+  warnings: ValidationIssue[];
+}
+
+export type SampleCalcOutcome =
+  | { ok: true; result: SampleResult }
+  | { ok: false; issues: ValidationIssue[] };
+
+// ============================================================================
+// 7. E-Forms (7 biểu mẫu)
+// ============================================================================
+
+export type EFormType =
+  | "phieu-mo-may"
+  | "bb-chay-thu"
+  | "bb-giao-nghiem-thu"
+  | "form-luu-mau"
+  | "phieu-kiem-tra-bao-duong"
+  | "phieu-khac-phuc-su-co"
+  | "phieu-xuat-lenh-vat-tu";
+
+export type EFormFieldType =
+  | "text"
+  | "textarea"
+  | "number"
+  | "percent"
+  | "date"
+  | "datetime"
+  | "select"
+  | "checkbox"
+  | "signature-name";
+
+export type EFormFieldSource = "sample-calculator" | "passport" | "spare-parts" | "settings" | "calibration";
+
+export interface EFormFieldDef {
+  id: string;
+  label: string;
+  type: EFormFieldType;
+  required?: boolean;
+  unit?: string;
+  options?: string[];
+  /** Field được tự điền từ engine nào */
+  source?: EFormFieldSource;
+  note?: string;
+}
+
+export interface EFormDefinition {
+  type: EFormType;
+  title: string;
+  shortTitle: string;
+  baseLinkKey: BaseLinkKey | null;
+  description: string;
+  fields: EFormFieldDef[];
+  status: DataStatus;
+  note?: string;
+}
+
+export type EFormFieldValue = string | number | boolean | null;
+
+export type EFormStatus = "nhap" | "hoan-tat" | "da-gui-base";
+
+export interface EFormRecord {
+  id: string;
+  type: EFormType;
+  passportId: string | null;
+  status: EFormStatus;
+  values: Record<string, EFormFieldValue>;
+  submittedToBaseAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ============================================================================
+// 8. Vật tư mang theo xe (spare-parts-log)
+// ============================================================================
+
+export interface SparePartItem {
+  id: string;
+  code: string;
+  name: string;
+  unit: string;
+  series: ValveSeries | null;
+  /** Tồn tối thiểu mong muốn trên xe (người dùng tự đặt) */
+  minOnVehicle: number | null;
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** nap-xe: lấy từ kho lên xe; xuat-dung: dùng cho máy khách; tra-kho: trả về kho; dieu-chinh: kiểm kê (+/-) */
+export type SparePartMovementKind = "nap-xe" | "xuat-dung" | "tra-kho" | "dieu-chinh";
+
+export interface SparePartMovement {
+  id: string;
+  itemId: string;
+  kind: SparePartMovementKind;
+  /** > 0 cho nap-xe/xuat-dung/tra-kho; ≠ 0 (có dấu) cho dieu-chinh */
+  qty: number;
+  at: string;
+  passportId: string | null;
+  customerName?: string;
+  machineSerial?: string;
+  reason?: string;
+  eformId?: string | null;
+  /** Đã copy sang quy trình "Xuất lệnh" Base.vn lúc nào */
+  exportedToXuatLenhAt: string | null;
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VehicleStockLine {
+  item: SparePartItem;
+  onHand: number;
+  loaded: number;
+  used: number;
+  returned: number;
+  adjusted: number;
+  belowMin: boolean;
+  negative: boolean;
+}
+
+// ============================================================================
+// 9. Chẩn đoán phần cứng
+// ============================================================================
+
+export interface InverterFault {
+  /** "Err02" … "Err14" */
+  code: string;
+  name: string;
+  causes: string[];
+  checks: string[];
+  status: DataStatus;
+  note?: string;
+}
+
+export interface DipSwitchRule {
+  board: string;
+  switchNo: number;
+  position: "ON" | "OFF";
+  appliesTo: "camera-mat-sau" | "camera-mat-truoc";
+  meaning: string;
+  status: DataStatus;
+  note?: string;
+}
+
+export interface ValvePartRule {
+  series: ValveSeries;
+  /** Tiền tố mã máy áp dụng, vd ["BS","BF"] */
+  appliesToPrefixes: string[];
+  label: string;
+  /** Mã phụ tùng đầy đủ — rỗng khi chưa có nguồn */
+  partNumbers: string[];
+  status: DataStatus;
+  note?: string;
+}
+
+// ============================================================================
+// 10. Sao lưu ngoại tuyến (offline-backup)
+// ============================================================================
+
+export const BACKUP_FORMAT = "hopphat-techops-backup" as const;
+export const BACKUP_SCHEMA_VERSION = 1 as const;
+
+export type BackupCollection =
+  | "passports"
+  | "recipes"
+  | "eforms"
+  | "sparePartItems"
+  | "sparePartMovements"
+  | "calibrationSessions"
+  | "settings";
+
+export interface SettingEntry {
+  key: string;
+  /** JSON-serializable */
+  value: unknown;
+  updatedAt: string;
+}
+
+export interface BackupData {
+  passports?: MachinePassport[];
+  recipes?: Recipe[];
+  eforms?: EFormRecord[];
+  sparePartItems?: SparePartItem[];
+  sparePartMovements?: SparePartMovement[];
+  calibrationSessions?: CalibrationSession[];
+  settings?: SettingEntry[];
+}
+
+export interface BackupBundle {
+  format: typeof BACKUP_FORMAT;
+  schemaVersion: typeof BACKUP_SCHEMA_VERSION;
+  appVersion: string;
+  exportedAt: string;
+  deviceId: string;
+  collections: BackupCollection[];
+  counts: Partial<Record<BackupCollection, number>>;
+  data: BackupData;
+  /** SHA-256 hex của canonical JSON của `data` */
+  checksum: string;
+}
+
+export type ImportStrategy = "merge" | "replace";
+
+export interface ImportReport {
+  strategy: ImportStrategy;
+  inserted: Partial<Record<BackupCollection, number>>;
+  updated: Partial<Record<BackupCollection, number>>;
+  skipped: Partial<Record<BackupCollection, number>>;
+  errors: string[];
+}
+
+export interface QrFrame {
+  transferId: string;
+  /** 1-based */
+  index: number;
+  total: number;
+  payload: string;
+}
+
+export interface QrAssemblyProgress {
+  transferId: string | null;
+  received: number;
+  total: number | null;
+  missing: number[];
+  complete: boolean;
+}
+
+// ============================================================================
+// 11. API contracts (/api/ai/copilot, /api/ai/vision, /api/sync-backup)
+// ============================================================================
+
+export type ApiErrorCode =
+  | "BAD_REQUEST"
+  | "UNAUTHORIZED"
+  | "NOT_FOUND"
+  | "PAYLOAD_TOO_LARGE"
+  | "CHECKSUM_MISMATCH"
+  | "AI_NOT_CONFIGURED"
+  | "SUPABASE_NOT_CONFIGURED"
+  | "RATE_LIMITED"
+  | "REFUSED"
+  | "UPSTREAM_ERROR";
+
+export interface ApiError {
+  ok: false;
+  error: ApiErrorCode;
+  message: string;
+}
+
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface CopilotRequest {
+  question: string;
+  /** Tối đa 20 lượt gần nhất */
+  history?: ChatTurn[];
+  context?: {
+    modelCode?: string;
+    hmiSystem?: HmiSystem;
+    /** Tóm tắt passport/hiện trường do UI tự soạn */
+    passportSummary?: string;
+    /** Màn hình/menu HMI đang thao tác */
+    screen?: string;
+  };
+}
+
+export interface AiUsage {
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number | null;
+}
+
+export interface CopilotResponse {
+  ok: true;
+  answer: string;
+  model: string;
+  stopReason: string | null;
+  usage: AiUsage;
+}
+
+export type VisionTask = "auto" | "hmi-screen" | "nameplate" | "alarm" | "product-sample";
+
+export type VisionMediaType = "image/jpeg" | "image/png" | "image/webp" | "image/gif";
+
+export interface VisionRequest {
+  /** base64 thuần (không có tiền tố data:) */
+  imageBase64: string;
+  mediaType: VisionMediaType;
+  task?: VisionTask;
+  hint?: { modelCode?: string; hmiSystem?: HmiSystem; note?: string };
+}
+
+export interface VisionReading {
+  label: string;
+  value: string;
+  unit: string | null;
+  confidence: "high" | "medium" | "low";
+}
+
+export interface VisionNameplate {
+  brand: string | null;
+  model: string | null;
+  serial: string | null;
+  voltage: string | null;
+  power: string | null;
+  manufactureDate: string | null;
+}
+
+export interface VisionAnalysis {
+  detectedType: "hmi-windows" | "hmi-linux" | "nameplate" | "alarm-screen" | "product-sample" | "other";
+  hmiSystem: HmiSystem | null;
+  screenTitle: string | null;
+  readings: VisionReading[];
+  nameplate: VisionNameplate | null;
+  alarmCodes: string[];
+  summary: string;
+  uncertainties: string[];
+}
+
+export interface VisionEnrichment {
+  matchedModel: MachineModel | null;
+  inverterFaults: InverterFault[];
+  readingIssues: ValidationIssue[];
+}
+
+export interface VisionResponse {
+  ok: true;
+  analysis: VisionAnalysis;
+  enrichment: VisionEnrichment;
+  model: string;
+  usage: AiUsage;
+}
+
+export interface SyncBackupPostResponse {
+  ok: true;
+  id: string;
+  checksum: string;
+  storedAt: string;
+  deduplicated: boolean;
+}
+
+export interface SyncBackupListItem {
+  id: string;
+  deviceId: string;
+  checksum: string;
+  exportedAt: string;
+  storedAt: string;
+  sizeBytes: number;
+  counts: Partial<Record<BackupCollection, number>>;
+}
+
+export interface SyncBackupListResponse {
+  ok: true;
+  items: SyncBackupListItem[];
+}
+
+export interface SyncBackupGetResponse {
+  ok: true;
+  id: string;
+  storedAt: string;
+  bundle: BackupBundle;
+}
+
+export type ApiResult<T> = T | ApiError;
