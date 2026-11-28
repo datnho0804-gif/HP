@@ -1,0 +1,43 @@
+name: Knowledge harvest
+
+# Hằng đêm 03:17 giờ Việt Nam: gọi API thu thập tài liệu web về các máy Hợp Phát phân phối.
+# Cần cấu hình trong repo (Settings → Secrets and variables → Actions):
+#   - Variable TECHOPS_API_URL  = địa chỉ bản web đã deploy (vd. https://techops.example.vn)
+#   - Secret   TECHOPS_API_TOKEN = trùng với biến môi trường TECHOPS_API_TOKEN trên máy chủ
+# Chưa có TECHOPS_API_URL ⇒ job tự bỏ qua (không lỗi).
+
+on:
+  schedule:
+    - cron: "17 20 * * *"
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: "Số mã máy mỗi lần (1–5)"
+        required: false
+        default: "2"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: knowledge-harvest
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    if: ${{ vars.TECHOPS_API_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Gọi /api/knowledge/harvest
+        env:
+          API_URL: ${{ vars.TECHOPS_API_URL }}
+          API_TOKEN: ${{ secrets.TECHOPS_API_TOKEN }}
+          BATCH: ${{ github.event.inputs.batch || '2' }}
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 600 \
+            -X POST "${API_URL%/}/api/knowledge/harvest" \
+            -H "Authorization: Bearer ${API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{\"batch\": ${BATCH}}" | tee harvest-report.json

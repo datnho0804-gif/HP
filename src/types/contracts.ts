@@ -11,7 +11,7 @@
  *  - Thông số mâu thuẫn giữa các nguồn: status "discrepancy" + DataFlag kind "DISCREPANCY".
  */
 
-export const CONTRACTS_VERSION = "2.0.0" as const;
+export const CONTRACTS_VERSION = "2.1.0" as const;
 
 // ============================================================================
 // 1. Trạng thái dữ liệu
@@ -687,6 +687,12 @@ export interface CopilotRequest {
   };
   /** Cấu hình API AI đa hãng do người dùng gắn trực tiếp trong app (BYOK) */
   providerConfig?: UserAiConfig;
+  /** Đoạn tri thức truy xuất trên máy (RAG) gửi kèm — tối đa 8 đoạn */
+  knowledge?: KnowledgeSnippet[];
+  /** Cho phép AI tra cứu web trực tiếp khi trả lời (cần mạng, chỉ đường Claude) */
+  webSearch?: boolean;
+  /** "fast": trả lời nhanh (effort thấp) · "deep": suy luận kỹ (effort cao). Mặc định "fast". */
+  mode?: "fast" | "deep";
 }
 
 export interface AiUsage {
@@ -701,6 +707,9 @@ export interface CopilotResponse {
   model: string;
   stopReason: string | null;
   usage: AiUsage;
+  /** Nguồn đã dùng: tri thức trên máy, ca hiện trường, trang web tra cứu */
+  sources?: AiSource[];  /** Id nhật ký hỏi đáp trên thiết bị (để kỹ sư đánh giá / sửa câu trả lời) */
+  interactionId?: string;
 }
 
 export type VisionTask = "auto" | "hmi-screen" | "nameplate" | "alarm" | "product-sample";
@@ -1000,5 +1009,99 @@ export interface KnowledgeSyncResponse {
   ok: true;
   status: KnowledgeSyncStatus;
   sources: (KnowledgeSourceItem & { synced: boolean; sizeHint?: string })[];
+}
+
+// ============================================================================
+// 13. Kho tri thức tự học (Knowledge base & learning) — v2.1.0
+// ============================================================================
+
+/**
+ * Nguồn gốc một đoạn tri thức:
+ *  - web-harvest: thu thập tự động từ web theo mã máy (tham chiếu, CHƯA xác minh)
+ *  - field-case: ca sự cố / bảo dưỡng / biên bản đã hoàn tất trên máy
+ *  - calibration: công thức hiệu chỉnh đã lưu
+ *  - engineer-correction: kỹ sư sửa câu trả lời AI
+ *  - manual-import: nhập tay từ gói tri thức
+ */
+export type KnowledgeOrigin = "web-harvest" | "field-case" | "calibration" | "engineer-correction" | "manual-import";
+
+/**
+ * Mức tin cậy:
+ *  - verified: Kỹ sư trưởng đã xác nhận
+ *  - field-verified: từ thực tế hiện trường do kỹ sư ghi nhận
+ *  - reference: tham chiếu (web/tài liệu hãng), chưa xác minh — không ghi đè src/data
+ */
+export type KnowledgeTrust = "verified" | "field-verified" | "reference";
+
+export interface KnowledgeChunk {
+  id: string;
+  /** SHA-256 hex của nội dung đã chuẩn hoá — khử trùng */
+  hash: string;
+  title: string;
+  content: string;
+  sourceUrl: string | null;
+  origin: KnowledgeOrigin;
+  trust: KnowledgeTrust;
+  /** Mã máy liên quan (chuẩn hoá viết hoa), rỗng = chung */
+  machineCodes: string[];
+  fetchedAt: string;
+  updatedAt: string;
+}
+
+/** Đoạn tri thức gửi kèm câu hỏi AI */
+export interface KnowledgeSnippet {
+  title: string;
+  content: string;
+  sourceUrl: string | null;
+  origin: KnowledgeOrigin;
+  trust: KnowledgeTrust;
+}
+
+export interface AiSource {
+  title: string;
+  url: string | null;
+  origin: KnowledgeOrigin | "web-live" | "static-data";
+  trust: KnowledgeTrust;
+}
+
+export const KNOWLEDGE_PACK_FORMAT = "hopphat-knowledge-pack" as const;
+
+export interface KnowledgePack {
+  format: typeof KNOWLEDGE_PACK_FORMAT;
+  version: 1;
+  generatedAt: string;
+  chunks: KnowledgeChunk[];
+  /** SHA-256 hex của canonical JSON phần chunks */
+  checksum: string;
+}
+
+export interface AiInteraction {
+  id: string;
+  at: string;
+  kind: "copilot" | "vision";
+  question: string;
+  answer: string;
+  machineCode: string | null;
+  sources: AiSource[];
+  model: string | null;
+  rating: "up" | "down" | null;
+  /** Câu trả lời đúng do kỹ sư sửa — trở thành tri thức field-verified */
+  correction: string | null;
+  updatedAt: string;
+}
+
+export interface KnowledgeHarvestReport {
+  ok: true;
+  ranAt: string;
+  models: string[];
+  inserted: number;
+  skipped: number;
+  errors: string[];
+}
+
+export interface KnowledgeContributeResponse {
+  ok: true;
+  inserted: number;
+  skipped: number;
 }
 

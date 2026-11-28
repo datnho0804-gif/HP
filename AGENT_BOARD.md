@@ -163,6 +163,12 @@ Thiếu cổng ⇒ không merge; Lead Architect ghi cổng còn thiếu lên PR.
 - Kiểm chứng: `npx tsc --noEmit` (0 lỗi) · `npm test` (67/67 đạt) · `npm run build` (Web PWA + 4 API routes đạt) · `npm run build:mobile` (Capacitor static export `out/` đạt) · Playwright Visual QA (`390×844` & `1280×800`) **QA sign-off: ĐẠT**.
 - **Trạng thái:** Hoàn tất — sẵn sàng merge vào `main`.
 
+**[A→B] #007 · 28/11/2026 · Copilot tự học & Kho tri thức — cần nối giao diện**
+- Track A đã xong lõi: RAG trên máy + máy chủ, tra cứu web có trích nguồn, chế độ Nhanh/Suy luận kỹ, nhật ký hỏi đáp, học hằng ngày, thu thập tài liệu web hằng đêm (`contracts.ts` v2.1.0, chỉ bổ sung).
+- Không cần sửa giao diện để có: tri thức truy xuất, mục "Nguồn tham khảo" trong câu trả lời, học hằng ngày (chạy khi dùng AI).
+- Cần Track B: nút 👍/👎 + sửa câu trả lời, thanh tuỳ chọn tra cứu web / chế độ, bảng Kho tri thức, sửa thông báo "Đồng bộ thành công 14/14" (thực tế chỉ nạp danh mục). Mã component sẵn trong `docs/HANDOFF_AI_KNOWLEDGE_UI.md`.
+- **Trạng thái:** Mở
+
 ---
 
 ## 6. Sổ dữ liệu (tóm tắt)

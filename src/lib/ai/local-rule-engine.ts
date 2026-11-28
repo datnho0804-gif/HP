@@ -124,54 +124,38 @@ export function runLocalVisionFallback(req: VisionRequest): VisionResponse {
       detectedType: "alarm-screen",
       hmiSystem: hmi,
       screenTitle: "Chẩn đoán Tủ điện / Biến tần (Engine nội bộ)",
-      readings: [
-        { label: "Nguồn SMPS", value: "+12V / +15V / +24V / +48V", unit: "VDC", confidence: "medium" },
-      ],
-      nameplate: { brand: "Hợp Phát", model: modelCode, serial: null, voltage: "220V/380V", power: null, manufactureDate: null },
-      alarmCodes: ["Err04"],
+      readings: [],
+      nameplate: null,
+      alarmCodes: [],
       summary:
         "Đang chạy chế độ Chẩn đoán nội bộ (chưa cài API Key hoặc đang Offline). Hãy kiểm tra đèn LED trên bo TDB64-02A (DIP #8 = ON cho camera sau), nguồn +48VDC kích súng trên JZDCF64QDB-01A và mã lỗi Err02–Err14 trên biến tần Inovance.",
-      uncertainties: ["Chế độ Engine nội bộ không OCR trực tiếp điểm ảnh — đối chiếu số đọc thực tế trên đồng hồ VOM."],
+      uncertainties: ["Chưa phân tích ảnh: chế độ nội bộ (offline hoặc chưa cài API AI) không đọc số từ ảnh — chỉ đưa hướng dẫn kiểm tra và mốc chuẩn để đối chiếu với máy.", "Đối chiếu số đọc thực tế trên đồng hồ VOM."],
     };
   } else if (task === "product-sample") {
     analysis = {
       detectedType: "product-sample",
       hmiSystem: hmi,
       screenTitle: "Đánh giá Khay hạt mẫu (Engine nội bộ)",
-      readings: [
-        { label: "Kích cỡ chuẩn", value: "16", unit: null, confidence: "high" },
-      ],
+      readings: [],
       nameplate: null,
       alarmCodes: [],
       summary:
         "Với mẫu khay hạt lỗi / thành phẩm: nếu còn sót hạt bể hoặc sai cỡ, bắt buộc bật kênh Xanh lam; nếu phế lẫn hạt điều trắng tốt, giảm nhẹ Mở mới / Lây nhiễm và cân định lượng trong công cụ Tính mẫu (g → %).",
-      uncertainties: ["Cân thực tế mẫu 500 g thành phẩm & 200 g phế để xuất Biên bản Chạy thử chính xác."],
+      uncertainties: ["Chưa phân tích ảnh: chế độ nội bộ (offline hoặc chưa cài API AI) không đọc số từ ảnh — chỉ đưa hướng dẫn kiểm tra và mốc chuẩn để đối chiếu với máy.", "Cân thực tế mẫu thành phẩm và phế để xuất Biên bản Chạy thử chính xác."],
     };
   } else {
     analysis = {
       detectedType: hmi === "linux" ? "hmi-linux" : "hmi-windows",
       hmiSystem: hmi,
       screenTitle: hmi === "linux" ? "Màn hình HMI Linux (NY3)" : "Màn hình HMI Windows (RC/BS/BF)",
-      readings:
-        hmi === "linux"
-          ? [
-              { label: "Kích thước", value: "16", unit: null, confidence: "high" },
-              { label: "Điểm", value: "240", unit: null, confidence: "high" },
-              { label: "Chu kỳ thổi", value: "15", unit: "s", confidence: "high" },
-            ]
-          : [
-              { label: "Kích cỡ", value: "16", unit: null, confidence: "high" },
-              { label: "Sóng nền", value: "128", unit: null, confidence: "high" },
-              { label: "Canh biên (đầu)", value: "30", unit: null, confidence: "high" },
-              { label: "Canh biên (cuối)", value: "994", unit: null, confidence: "high" },
-            ],
-      nameplate: { brand: "Hợp Phát", model: modelCode, serial: null, voltage: null, power: null, manufactureDate: null },
+      readings: [],
+      nameplate: null,
       alarmCodes: [],
       summary:
         hmi === "linux"
           ? "Đối chiếu chuẩn HMI Linux (NY3): Kích thước = 16, Điểm ≈ 240 (hạt điều), Chu kỳ thổi = 15 s, Thời gian cách = 8 phút, Lây nhiễm 0–16."
-          : "Đối chiếu chuẩn HMI Windows (RC/BS/BF): Kích cỡ = 16, Giới hạn độ sáng dưới = 10–20, Sóng nền 64–192, Canh biên 25–35 & 989–999 (BF: 512/513).",
-      uncertainties: ["Chế độ Engine nội bộ hiển thị bộ mốc chuẩn để đối chiếu trực tiếp với màn hình máy."],
+          : "Đối chiếu chuẩn HMI Windows (RC/BS/BF): Kích cỡ = 16, Sóng nền 64–192, Canh biên 25–35 & 989–999 (BF: 512/513).",
+      uncertainties: ["Chưa phân tích ảnh: chế độ nội bộ (offline hoặc chưa cài API AI) không đọc số từ ảnh — chỉ đưa hướng dẫn kiểm tra và mốc chuẩn để đối chiếu với máy."],
     };
   }
 

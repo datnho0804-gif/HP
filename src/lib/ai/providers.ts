@@ -27,6 +27,8 @@ import type {
 } from "@/types/contracts";
 import { buildHmiLabelHints, buildKnowledgeBase } from "./knowledge";
 import { COPILOT_INSTRUCTIONS, VISION_INSTRUCTIONS } from "./prompts";
+import { appendSourcesSection, buildKnowledgeBlock, snippetSources } from "./rag";
+import { checkServerProviderUrl } from "./url-guard";
 import { TASK_PROMPTS, VisionAnalysisSchema, enrichVision } from "./vision";
 
 export const AI_PROVIDER_PRESETS: readonly AiProviderPreset[] = [
@@ -277,9 +279,8 @@ function buildCopilotContextPrefix(req: CopilotRequest): string {
   if (req.context?.hmiSystem) ctxLines.push(`Hệ HMI: ${req.context.hmiSystem}`);
   if (req.context?.screen) ctxLines.push(`Đang ở màn hình/menu: ${req.context.screen}`);
   if (req.context?.passportSummary) ctxLines.push(`Passport/hiện trường: ${req.context.passportSummary}`);
-  return ctxLines.length
-    ? `<ngu_canh_hien_truong>\n${ctxLines.join("\n")}\n</ngu_canh_hien_truong>\n\n${req.question}`
-    : req.question;
+  const ctx = ctxLines.length ? `<ngu_canh_hien_truong>\n${ctxLines.join("\n")}\n</ngu_canh_hien_truong>\n\n` : "";
+  return `${ctx}${buildKnowledgeBlock(req.knowledge ?? [])}${req.question}`;
 }
 
 function extractErrorDetail(status: number, bodyText: string): string {
@@ -319,6 +320,12 @@ async function runTextCompletion(
 
   if (preset.requiresKey && !apiKey) {
     return { ok: false, status: 400, message: `Vui lòng nhập API Key cho ${preset.label}.` };
+  }
+
+  // Chạy trên máy chủ ⇒ chặn SSRF: chỉ chuyển tiếp tới host mặc định của hãng (trình duyệt/APK gọi thẳng thì không cần).
+  if (typeof window === "undefined") {
+    const blocked = checkServerProviderUrl(baseUrl, preset.defaultBaseUrl);
+    if (blocked) return { ok: false, status: 400, message: blocked };
   }
 
   try {
@@ -518,9 +525,10 @@ export async function callUniversalCopilot(
     };
   }
 
+  const sources = snippetSources(req.knowledge ?? []);
   return {
     ok: true,
-    answer: out.text,
+    answer: appendSourcesSection(out.text, sources),
     model: out.model,
     stopReason: "end_turn",
     usage: {
@@ -528,6 +536,7 @@ export async function callUniversalCopilot(
       outputTokens: out.outputTokens,
       cacheReadTokens: null,
     },
+    sources,
   };
 }
 

@@ -187,3 +187,26 @@ create policy customer_completed_reports_only on public.field_reports
     public.current_app_role() = 'customer'
     and status = 'hoan-tat'
   );
+
+-- ============================================================================
+-- v2.1 — Kho tri thức tự học (bổ sung cột, chạy lại không lỗi)
+-- Ghi bởi /api/knowledge/harvest (tài liệu web theo mã máy, trust = 'reference')
+-- và /api/knowledge/contribute (ca hiện trường, công thức, phần kỹ sư sửa).
+-- Truy cập qua service role phía server; dữ liệu web KHÔNG ghi đè src/data.
+-- ============================================================================
+alter table public.knowledge_chunks add column if not exists chunk_id      text;
+alter table public.knowledge_chunks add column if not exists content_hash  text;
+alter table public.knowledge_chunks add column if not exists source_url    text;
+alter table public.knowledge_chunks add column if not exists origin        text;
+alter table public.knowledge_chunks add column if not exists trust         text;
+alter table public.knowledge_chunks add column if not exists machine_codes text[] not null default '{}';
+alter table public.knowledge_chunks add column if not exists fetched_at    timestamptz;
+
+create unique index if not exists knowledge_chunks_chunk_id_key on public.knowledge_chunks (chunk_id);
+create index if not exists knowledge_chunks_hash_idx on public.knowledge_chunks (content_hash);
+create index if not exists knowledge_chunks_machine_codes_idx on public.knowledge_chunks using gin (machine_codes);
+create index if not exists knowledge_chunks_updated_idx on public.knowledge_chunks (updated_at desc);
+
+alter table public.knowledge_chunks drop constraint if exists knowledge_chunks_trust_check;
+alter table public.knowledge_chunks add constraint knowledge_chunks_trust_check
+  check (trust is null or trust in ('verified', 'field-verified', 'reference'));

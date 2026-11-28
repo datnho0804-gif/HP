@@ -120,3 +120,33 @@ Xem `.env.example`. Bỏ trống toàn bộ ⇒ app vẫn chạy offline; AI/Syn
 | K3 | TypeScript 5.9 | TypeScript 7 (bản native) chưa chắc tương thích API type-check của Next/Vitest |
 | K4 | Engine thuần + reducer | Track B dùng trực tiếp với `useReducer`, test không cần DOM |
 | K5 | Checksum SHA-256 canonical JSON | Phát hiện file/QR hỏng hoặc bị sửa; khử trùng snapshot trên Supabase |
+
+## 11. Kho tri thức tự học & AI (v2.1)
+
+**Mục tiêu:** AI trả lời nhanh, đúng, có trích nguồn; app "thông minh hơn" mỗi ngày nhờ kho tri thức lớn dần — **không** huấn luyện lại mô hình.
+
+| Nguồn tri thức | Cách vào kho | Mức tin cậy |
+|---|---|---|
+| Dữ liệu chuẩn `src/data` | Nằm trong system prompt (cache) | Chuẩn — ưu tiên cao nhất |
+| Ca sự cố / bảo dưỡng / chạy thử đã hoàn tất, biên bản đã ký | `indexFieldLearning()` trên máy, mỗi ngày | `field-verified` |
+| Công thức hiệu chỉnh đã lưu | như trên | `field-verified` |
+| Kỹ sư sửa câu trả lời AI | `rateInteraction()` | `field-verified` |
+| Tài liệu web về các máy Hợp Phát phân phối | `/api/knowledge/harvest` hằng đêm (Claude + web search/fetch) → Supabase | `reference` (chưa xác minh) |
+
+**Luồng hỏi đáp** (`askCopilot` → `/api/ai/copilot`):
+1. Thiết bị truy xuất 6 đoạn liên quan nhất bằng BM25 tiếng Việt không dấu (`src/lib/knowledge/retrieve.ts`, chạy offline), ưu tiên đúng mã máy và nguồn tin cậy hơn.
+2. Máy chủ bổ sung đoạn từ kho Supabase (nếu cấu hình), gộp tối đa 8 đoạn vào lượt user dạng `<tri_thuc_truy_xuat>` đánh số `[n]`.
+3. Claude `claude-opus-5-5`: chế độ **Nhanh** = effort `low`, **Suy luận kỹ** = effort `high`; system prompt + cơ sở tri thức chuẩn được cache. Bật tra cứu web ⇒ `web_search_20260209` (≤ 3 lần) + `web_fetch_20260209` (≤ 2 lần), tự tiếp tục khi `pause_turn`.
+4. Câu trả lời kèm mục "Nguồn tham khảo" và `sources[]`; thiết bị ghi `aiInteractions` để kỹ sư đánh giá/sửa.
+5. Offline / chưa cài AI: bộ trả lời nội bộ + trích đoạn tài liệu liên quan trong máy.
+
+**Thu thập hằng đêm:** `.github/workflows/knowledge-harvest.yml` (03:17 giờ VN) gọi `POST /api/knowledge/harvest` — xoay vòng danh mục máy, mặc định 2 mã/đêm. Mỗi mã: bước nghiên cứu có web search → bước trích xuất structured output, **chỉ giữ URL thật sự xuất hiện trong kết quả tìm kiếm** (chống bịa nguồn). Cần: biến repo `TECHOPS_API_URL`, secret `TECHOPS_API_TOKEN`, và trên máy chủ `ANTHROPIC_API_KEY`, Supabase, `TECHOPS_API_TOKEN` hoặc `CRON_SECRET`.
+
+**Đồng bộ:** thiết bị chạy `runDailyLearning()` tối đa 1 lần/ngày khi dùng AI: học từ dữ liệu hiện trường (offline được), tải gói tri thức mới (`GET /api/knowledge/pack`), gửi ca hiện trường lên (`POST /api/knowledge/contribute` — máy chủ không nhận `verified` hay `web-harvest` từ thiết bị).
+
+**Dexie v3:** thêm bảng `knowledgeChunks` (`id, hash, origin, trust, *machineCodes, updatedAt`) và `aiInteractions`. **Supabase:** bổ sung cột cho `knowledge_chunks` (chunk_id, content_hash, source_url, origin, trust, machine_codes, fetched_at) — chạy lại `supabase/schema.sql`.
+
+**An toàn:** máy chủ chuyển tiếp API AI của người dùng (BYOK) chỉ tới host mặc định của hãng qua HTTPS, chặn IP nội bộ (`src/lib/ai/url-guard.ts`). Thu thập web là tác vụ tốn phí nên bắt buộc bí mật.
+
+**Giới hạn hiện tại:** chưa đọc nội dung file Google Drive nội bộ (cần Google API credentials); truy xuất dùng BM25, chưa dùng embedding — đủ nhanh cho vài nghìn đoạn trên điện thoại.
+
