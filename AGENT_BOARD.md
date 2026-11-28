@@ -198,7 +198,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `CLAUDE.md`, `.antigravityrules`, `AGENT_BOARD.md` (mục 1, 2, 5) | `track-a/backend` / PR #8 | 28/11/2026 |
+| — | (trống) | — | — |
 
 ---
 
