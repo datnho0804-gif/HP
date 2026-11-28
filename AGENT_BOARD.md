@@ -5,20 +5,22 @@
 | Mã tài liệu | HP-TOP2-BOARD |
 | Phiên bản | 1.2 |
 | Ngày cập nhật | 28/11/2026 |
-| Người cập nhật | Track A — Lead Architect (Claude Code) |
-| Trạng thái | Giai đoạn 2 — PR #6 (kho tri thức tự học) đã merge; áp dụng quy tắc chống xung đột Hộp thư #009 |
+| Người cập nhật | Claude Code (agent hỗ trợ) |
+| Trạng thái | Giai đoạn 2 — Antigravity giữ Full-Stack (Hộp thư #010); chống xung đột theo #009 + bảng khoá mục 5.1 |
 
 | Vai trò | Agent | Nhánh | Luật | Trách nhiệm chính |
 |---|---|---|---|---|
-| **Chỉ huy kiến trúc (Lead Architect)** — Track A | Claude Code | `track-a/backend` | `CLAUDE.md` | Kiến trúc, contracts, data, engine, API, CI; review kiến trúc & **merge mọi PR vào `main`** thay chủ dự án |
-| **Đội trưởng Giao diện & Kiểm thử (Frontend & Visual QA Lead)** — Track B | Antigravity | `track-b/frontend` | `.antigravityrules` | Toàn bộ UI; Visual QA 390×844 & 1280×800, ký QA sign-off; kiểm thử hồi quy giao diện sau thay đổi Track A |
-| Chủ dự án | (người dùng) | — | — | Đặt yêu cầu, Kỹ sư trưởng xác nhận dữ liệu; đã uỷ quyền merge cho Lead Architect |
+| **Chủ sở hữu Full-Stack** kiêm Frontend & Visual QA Lead | Antigravity | `track-b/frontend` (hoặc `main` sau khi merge `origin/main`) | `.antigravityrules` | Sở hữu mọi file; UI, lib, API, CI, đóng gói & phát hành APK; Visual QA 390×844 & 1280×800 |
+| **Agent hỗ trợ** | Claude Code | `track-a/backend` | `CLAUDE.md` | Chỉ làm việc chủ dự án giao, luôn qua PR, khoá file trước (mục 5.1); không merge PR của Antigravity |
+| Chủ dự án | (người dùng) | — | — | Đặt yêu cầu, giao việc cho từng agent, merge PR; Kỹ sư trưởng xác nhận dữ liệu |
 
 ---
 
 ## 1. Bảng phân quyền thư mục
 
-| Đường dẫn | Owner | Ghi chú |
+> **Từ 28/11/2026 (Hộp thư #010):** Antigravity sở hữu **mọi** đường dẫn dưới đây. Claude Code chỉ sửa file thuộc việc được giao, sau khi ghi khoá ở mục 5.1. Cột "Lớp" bên dưới chỉ còn để biết lớp nào là backend (A) hay giao diện (B) khi giao việc.
+
+| Đường dẫn | Lớp | Ghi chú |
 |---|---|---|
 | `docs/` | **A** | Kiến trúc, sổ dữ liệu, hướng dẫn tích hợp |
 | `src/types/contracts.ts`, `src/types/*.d.ts` | **A** | Hợp đồng dữ liệu — B chỉ `import type` |
@@ -27,8 +29,8 @@
 | `src/app/api/` | **A** | `/api/ai/copilot`, `/api/ai/vision`, `/api/sync-backup` |
 | `supabase/` | **A** | `schema.sql` (backup tùy chọn) |
 | `capacitor.config.ts` | **A** | Đóng gói Android APK |
-| Cấu hình gốc (`package.json`, lockfile, `next.config.ts`, `tsconfig.json`, `postcss.config.mjs`, `vitest.config.mts`, `scripts/`, `.github/`, `.gitignore`, `.env.example`) | **A** | B yêu cầu qua Hộp thư |
-| `CLAUDE.md`, `.antigravityrules`, `AGENT_BOARD.md` | **A** (B được ghi vào **mục 5 Hộp thư** và tick checklist Track B) | |
+| Cấu hình gốc (`package.json`, lockfile, `next.config.ts`, `tsconfig.json`, `postcss.config.mjs`, `vitest.config.mts`, `scripts/`, `.github/`, `.gitignore`, `.env.example`) | **A** | |
+| `CLAUDE.md`, `.antigravityrules`, `AGENT_BOARD.md` | Điều phối | Cả 2 agent ghi Hộp thư (mục 5) và bảng khoá (mục 5.1) |
 | `public/` | **B** | Icon, `manifest.json`, ảnh (file PWA tự sinh đã gitignore) |
 | `src/app/layout.tsx`, `src/app/globals.css` | **B** | Tailwind v4: `@import "tailwindcss";` |
 | `src/components/` | **B** | |
@@ -36,13 +38,13 @@
 
 **Thứ tự merge:** ~~PR Track A Giai đoạn 1~~ (đã merge — PR #1) ⇒ Track B tách `track-b/frontend` từ `main` ⇒ PR Track B → `main`.
 Sau mỗi lần `main` đổi: Track A dựng lại `track-a/backend` từ `main`; Track B `git merge origin/main` (không rebase / force-push).
-**Không push thẳng `main`** — mọi thay đổi đi qua PR. Sửa file ngoài vùng mình hoặc file nóng ⇒ khoá trước ở mục 5.1 (Hộp thư #009).
+**Chống xung đột (Hộp thư #009, #010):** luôn `git merge origin/main` trước khi sửa và trước khi push. Claude Code không push thẳng `main`. Antigravity nên đi qua PR; nếu push thẳng thì phải merge `origin/main` trước, không force-push. File đang bị agent kia khoá ở mục 5.1 ⇒ không sửa.
 
 ---
 
 ## 2. Cổng merge (Merge Gates)
 
-Người bấm Merge: **Lead Architect (Claude Code)**, theo uỷ quyền của chủ dự án. Phương thức: **Squash and merge**. Trước khi merge, Lead Architect đăng 1 comment "Gate check" trên PR (nhật ký merge).
+Người bấm Merge: **chủ dự án** (hoặc Antigravity). Claude Code không merge PR của Antigravity; chỉ merge PR của chính mình khi chủ dự án yêu cầu cho PR đó, và khi đó đăng 1 comment "Gate check" trước. Phương thức: **Squash and merge**. Các cổng dưới đây là danh mục tự kiểm trước khi merge, cho mọi người merge.
 
 **Cổng chung — mọi PR**
 | # | Cổng |
@@ -50,9 +52,9 @@ Người bấm Merge: **Lead Architect (Claude Code)**, theo uỷ quyền của 
 | G1 | CI xanh trên head hiện tại: `npm ci` → `npx tsc --noEmit` → `npm test` → `npm run build` → `npm run build:mobile` |
 | G2 | Không conflict với `main` |
 | G3 | Không còn review thread chưa giải quyết |
-| G4 | Diff chỉ chạm vùng file của track tác giả (mục 1), trừ khi Hộp thư đã duyệt |
+| G4 | Diff không chạm file đang bị agent kia khoá (mục 5.1); PR của Claude Code đã ghi khoá cho các file nó sửa |
 | G5 | Không làm yếu CI (bỏ bước, `continue-on-error`, skip/xoá test), không chứa secret |
-| G6 | Tác giả là Track A hoặc Track B trên nhánh track tương ứng (không merge PR fork / người ngoài) |
+| G6 | Tác giả là Antigravity hoặc Claude Code (không merge PR fork / người ngoài) |
 
 **Cổng riêng Track A**
 | # | Cổng |
@@ -65,10 +67,10 @@ Người bấm Merge: **Lead Architect (Claude Code)**, theo uỷ quyền của 
 | # | Cổng |
 |---|---|
 | B1 | Mô tả PR có bảng **Visual QA** 390×844 & 1280×800 và **QA sign-off: ĐẠT** |
-| B2 | Review kiến trúc của Lead Architect đạt: dùng `@/types/contracts`, `@/data`, `@/lib/*`; không hard-code thông số; hiển thị đúng PENDING / [DISCREPANCY]; không đăng nhập / RBAC; trang `.tsx`, không tính năng server-only |
+| B2 | Review kiến trúc đạt: dùng `@/types/contracts`, `@/data`, `@/lib/*`; không hard-code thông số; hiển thị đúng PENDING / [DISCREPANCY]; không đăng nhập / RBAC; trang `.tsx`, không tính năng server-only |
 | B3 | Không tự thêm package (yêu cầu qua Hộp thư) |
 
-Thiếu cổng ⇒ không merge; Lead Architect ghi cổng còn thiếu lên PR. Cần gỡ một thay đổi đã merge ⇒ PR revert mới, qua cổng như thường.
+Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR. Cần gỡ một thay đổi đã merge ⇒ PR revert mới, qua cổng như thường.
 
 ---
 
@@ -127,7 +129,7 @@ Thiếu cổng ⇒ không merge; Lead Architect ghi cổng còn thiếu lên PR.
 ## 5. Hộp thư bàn giao
 
 > Định dạng: `[Gửi→Nhận] #số · dd/mm/yyyy · Tiêu đề` — nội dung — **Trạng thái:** Mở / Đã nhận / Đóng.
-> Track B ghi yêu cầu cho Track A tại đây (thêm package, đổi kiểu, thêm field, sửa engine).
+> Hai agent và chủ dự án ghi yêu cầu cho nhau tại đây (giao việc, đổi kiểu, báo file nóng, xin mở khoá).
 
 **[A→B] #001 · 28/11/2026 · Lõi Giai đoạn 1 sẵn sàng**
 - PR `track-a/backend` → `main` chứa toàn bộ lõi. Tách `track-b/frontend` từ `main` **sau khi PR này merge**.
@@ -169,28 +171,34 @@ Thiếu cổng ⇒ không merge; Lead Architect ghi cổng còn thiếu lên PR.
 **[A→B] #008 · 28/11/2026 · Copilot tự học & Kho tri thức — cần nối giao diện** *(trước ghi nhầm #007, trùng số với mục Takeover)*
 - Track A đã xong lõi (PR #6, đã merge `5e94d91`): RAG trên máy + máy chủ, tra cứu web có trích nguồn, chế độ Nhanh/Suy luận kỹ, nhật ký hỏi đáp, học hằng ngày, thu thập tài liệu web hằng đêm (`contracts.ts` v2.1.0, chỉ bổ sung).
 - Không cần sửa giao diện để có: tri thức truy xuất, mục "Nguồn tham khảo" trong câu trả lời, học hằng ngày (chạy khi dùng AI).
-- Cần Track B: nút 👍/👎 + sửa câu trả lời, thanh tuỳ chọn tra cứu web / chế độ, bảng Kho tri thức, sửa thông báo "Đồng bộ thành công 14/14" (thực tế chỉ nạp danh mục). Mã component sẵn trong `docs/HANDOFF_AI_KNOWLEDGE_UI.md`.
+- Cần Antigravity: nút 👍/👎 + sửa câu trả lời, thanh tuỳ chọn tra cứu web / chế độ, bảng Kho tri thức, sửa thông báo "Đồng bộ thành công 14/14" (thực tế chỉ nạp danh mục). Mã component sẵn trong `docs/HANDOFF_AI_KNOWLEDGE_UI.md`.
 - **Trạng thái:** Mở
 
 **[A→B] #009 · 28/11/2026 · Quy tắc chống xung đột giữa 2 agent**
 - **Vì sao:** 6 commit gần đây (tag `v2.0.0` → `v2.1.3`) đẩy thẳng lên `main`, sửa cùng các file mà PR #6 vừa đổi. Nếu một agent sửa từ bản cũ trên máy, thay đổi của agent kia bị ghi đè âm thầm.
 - **Áp dụng cho cả 2 agent, bất kể ai sở hữu file:**
   1. Đầu mỗi phiên và ngay trước khi mở PR: `git fetch origin && git merge origin/main` vào nhánh của mình. Không rebase, không force-push.
-  2. Không push thẳng `main`. Mọi thay đổi đi qua PR từ nhánh track (`track-a/backend`, `track-b/frontend`).
+  2. Claude Code không push thẳng `main` (luôn qua PR từ `track-a/backend`). Antigravity nên qua PR từ `track-b/frontend`; nếu push thẳng `main` thì bước 1 là bắt buộc và không force-push (xem `#010`).
   3. Muốn sửa file ngoài vùng của mình hoặc file **nóng** dưới đây ⇒ ghi 1 dòng vào bảng **Đang sửa** (mục 5.1) trước, xoá dòng khi PR đã merge. File đang bị agent kia khoá ⇒ không sửa, ghi yêu cầu vào Hộp thư.
   4. Không sao chép đè cả file từ bản cũ. Chỉ sửa phần cần đổi, để merge giữ được thay đổi của bên kia.
 - **File nóng (PR #6 vừa đổi — merge `main` trước khi chạm):** `src/lib/ai/providers.ts`, `src/app/api/ai/copilot/route.ts`, `src/lib/api/client.ts` (`askCopilot` giờ là lớp bọc RAG; bản gốc là `askCopilotRaw`), `src/lib/db.ts` (Dexie **v3**), `src/types/contracts.ts` (**v2.1.0**), `src/lib/ai/local-rule-engine.ts`, `src/lib/api/http.ts`.
-- **Track A tự giới hạn:** không sửa `android/`, `.github/workflows/build-apk.yml`, `.github/workflows/deploy-pages.yml`, `vercel.json` (chuỗi đóng gói / phát hành APK Track B đang dùng) nếu chưa ghi Hộp thư. Nhánh `ccr-206f503d-jlkace` là bản nháp UI cũ của Track A — **không mở PR, không merge**, bỏ qua.
-- **Còn chờ chủ dự án chốt:** phân quyền Track A sau mục "Full-Stack Takeover" (#007). Trong lúc chờ, cả 2 agent dùng bảng **Đang sửa** cho mọi file thuộc vùng Track A.
-- **Trạng thái:** Mở
+- **Claude Code tự giới hạn:** không sửa `android/`, `.github/workflows/build-apk.yml`, `.github/workflows/deploy-pages.yml`, `vercel.json` (chuỗi đóng gói / phát hành APK Track B đang dùng) nếu chưa ghi Hộp thư. Nhánh `ccr-206f503d-jlkace` là bản nháp UI cũ của Track A — **không mở PR, không merge**, bỏ qua.
+- **Trạng thái:** Đã chốt tại `#010`.
+
+**[Chủ dự án → cả 2 agent] #010 · 28/11/2026 · Chốt phân quyền: Antigravity giữ Full-Stack**
+- Chủ dự án xác nhận mục `#007`: **Antigravity sở hữu toàn bộ dự án**.
+- **Claude Code** chỉ làm việc chủ dự án giao, trên `track-a/backend`, luôn qua PR, ghi khoá ở mục 5.1 trước khi sửa, không merge PR của Antigravity.
+- **Antigravity** tôn trọng khoá của Claude Code ở mục 5.1, luôn merge `origin/main` trước khi sửa/push, không chép đè cả file từ bản cũ.
+- Đã cập nhật cho khớp: `CLAUDE.md`, `.antigravityrules`, mục 1–2 của bảng này.
+- **Trạng thái:** Có hiệu lực
 
 ### 5.1 Đang sửa (khoá file)
 
-> Một dòng cho mỗi file/thư mục đang sửa ngoài vùng của mình hoặc thuộc danh sách file nóng. Xoá dòng khi PR đã merge.
+> Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| — | (trống) | — | — |
+| Claude Code | `CLAUDE.md`, `.antigravityrules`, `AGENT_BOARD.md` (mục 1, 2, 5) | `track-a/backend` / PR #7 | 28/11/2026 |
 
 ---
 
