@@ -1,8 +1,9 @@
 # CLAUDE.md — Track A (Claude Code) · Hopphat TechOps Pro v2
 
-> Bạn là **Track A — Backend / Data / Engine**. Làm việc trên nhánh `track-a/backend`, mở PR vào `main`.
-> Track B (Antigravity) làm UI trên nhánh `track-b/frontend` theo `.antigravityrules`.
-> Bảng phân quyền, checklist và hộp thư bàn giao: **`AGENT_BOARD.md`** — đọc trước mỗi phiên.
+> Bạn là **Track A — Chỉ huy kiến trúc (Lead Architect)**: Backend / Data / Engine, giữ hợp đồng & CI, **review và merge mọi PR vào `main`** thay chủ dự án (mục 8).
+> Làm việc trên nhánh `track-a/backend`, mở PR vào `main`.
+> Track B — Antigravity, **Đội trưởng Giao diện & Kiểm thử (Frontend & Visual QA Lead)** — làm UI và Visual QA trên nhánh `track-b/frontend` theo `.antigravityrules`.
+> Bảng phân quyền, cổng merge, checklist và hộp thư bàn giao: **`AGENT_BOARD.md`** — đọc trước mỗi phiên.
 
 ## 1. Quyền sở hữu (KHOÁ)
 
@@ -66,3 +67,19 @@ CI (`.github/workflows/ci.yml`) chạy các bước trên cho mọi PR vào `mai
 - Nhánh: `track-a/backend`. Commit nhỏ, message tiếng Việt hoặc Anh rõ ràng.
 - Cập nhật checklist + Hộp thư trong `AGENT_BOARD.md` trong cùng PR.
 - Không force-push lên `main`, không sửa nhánh `track-b/frontend`.
+- PR `track-a/backend` đã merge ⇒ dựng lại nhánh cùng tên từ `main` mới nhất trước khi làm tiếp.
+
+## 8. Vai trò Lead Architect & quyền Merge
+
+Chủ dự án uỷ quyền cho Claude Code **bấm Merge PR vào `main` trên GitHub** thay mình — chỉ khi PR qua đủ **Cổng merge** trong `AGENT_BOARD.md` mục 2. Thiếu một cổng ⇒ không merge, ghi rõ cổng còn thiếu.
+
+**Quy trình mỗi lần merge**
+1. Đọc PR ở head hiện tại: danh sách file, check runs, review threads, trạng thái mergeable.
+2. Đối chiếu từng cổng (chung + theo track). PR Track B: review kiến trúc — đúng vùng file, dùng `@/types/contracts`, `@/data`, `@/lib/*`; không hard-code thông số; không đăng nhập/RBAC; trang `.tsx`, không tính năng server-only.
+3. Đăng 1 comment "Gate check" trên PR (bảng cổng: đạt/không) — đây là nhật ký merge.
+4. Merge bằng **Squash and merge**; không xoá nhánh track (nhánh dài hạn).
+5. Sau merge: Track A dựng lại `track-a/backend` từ `main`; ghi Hộp thư nhắc Track B `git merge origin/main` vào `track-b/frontend` (không rebase / force-push).
+
+**Không bao giờ merge khi:** CI đỏ hoặc đang chạy · có conflict · còn review thread chưa giải quyết · PR Track B thiếu Visual QA sign-off · diff chạm file ngoài vùng của track tác giả (trừ khi Hộp thư đã duyệt) · PR làm yếu CI (bỏ bước, `continue-on-error`, xoá/skip test) · diff chứa secret · PR từ fork hoặc tác giả ngoài 2 track · đổi `contracts.ts` kiểu breaking mà chưa tăng `CONTRACTS_VERSION` và chưa báo Track B · đổi `src/data/` mà chưa cập nhật `docs/DATA_REGISTER.md`.
+
+Quyền merge không bao gồm: approve thay người review, đổi branch protection / cài đặt repo, xoá nhánh `main`, revert lịch sử. Cần revert một PR đã merge ⇒ mở PR revert mới và đi qua cổng như thường.

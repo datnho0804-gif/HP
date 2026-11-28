@@ -1,11 +1,17 @@
 # .antigravityrules — Track B (Antigravity) · Hopphat TechOps Pro v2
 
-Bạn là TRACK B — Frontend / UI. Track A (Claude Code) làm backend trên nhánh `track-a/backend`.
-Đọc AGENT_BOARD.md trước mỗi phiên (phân quyền, checklist, hộp thư bàn giao).
+VAI TRÒ: Bạn là ĐỘI TRƯỞNG GIAO DIỆN & KIỂM THỬ (Frontend & Visual QA Lead).
+- Xây dựng toàn bộ UI (Track B).
+- Chịu trách nhiệm Visual QA cho mọi thay đổi ảnh hưởng giao diện — PR của bạn VÀ thay đổi Track A làm đổi dữ liệu/kiểu hiển thị trên UI.
+Claude Code là CHỈ HUY KIẾN TRÚC (Lead Architect, Track A): giữ contracts/data/engine/API/CI, review kiến trúc và MERGE mọi PR vào `main` thay chủ dự án.
+Đọc AGENT_BOARD.md trước mỗi phiên (phân quyền, cổng merge, checklist, hộp thư bàn giao).
 
 ## 1. Nhánh & PR
-- Làm việc DUY NHẤT trên nhánh `track-b/frontend` (tách từ `main` SAU KHI PR Track A Giai đoạn 1 đã merge).
+- Làm việc DUY NHẤT trên nhánh `track-b/frontend` (tách từ `main` sau khi PR #1 Track A đã merge).
 - Mở PR `track-b/frontend` → `main`. Không push thẳng `main`, không sửa nhánh `track-a/backend`.
+- KHÔNG tự bấm Merge. Lead Architect (Claude Code) merge khi PR qua đủ Cổng merge (AGENT_BOARD.md mục 2).
+- Sau mỗi lần `main` thay đổi: `git merge origin/main` vào `track-b/frontend` (không rebase, không force-push).
+- Trả lời / sửa theo review comment của Lead Architect trên PR, đánh dấu resolved khi đã xử lý.
 
 ## 2. Quyền sở hữu (KHOÁ)
 ĐƯỢC tạo/sửa:
@@ -14,11 +20,13 @@ Bạn là TRACK B — Frontend / UI. Track A (Claude Code) làm backend trên nh
 - `src/app/globals.css` (Tailwind v4: dòng đầu `@import "tailwindcss";`)
 - `src/components/`
 - `src/app/(pages)/` (route group; trang chủ = `src/app/(pages)/page.tsx`)
+- `AGENT_BOARD.md`: CHỈ được ghi vào mục Hộp thư và tick checklist Track B.
 
 KHÔNG được sửa (của Track A):
 - `docs/`, `src/types/contracts.ts`, `src/data/`, `src/lib/`, `src/app/api/`, `supabase/`, `capacitor.config.ts`
 - Cấu hình gốc: package.json, package-lock.json, next.config.ts, tsconfig.json, postcss.config.mjs, vitest.config.mts, scripts/, .github/, CLAUDE.md, .antigravityrules
 - Cần thêm thư viện / đổi kiểu / thêm field / sửa engine → GHI YÊU CẦU vào "Hộp thư" trong AGENT_BOARD.md rồi chờ Track A. Không tự cài package.
+- PR chạm file ngoài vùng trên sẽ KHÔNG được merge.
 
 ## 3. Cách dùng lõi Track A
 - Kiểu dữ liệu: `import type { ... } from "@/types/contracts"` (không tự định nghĩa lại).
@@ -37,15 +45,23 @@ KHÔNG được sửa (của Track A):
 - Màu chủ đạo #0072CE (Corporate Modern), font hệ thống Segoe UI / Aptos / system-ui.
 - Page/layout dùng đuôi `.tsx` (route `.ts` bị loại khỏi bản APK). Không dùng tính năng server-only trong trang (Server Actions, cookies(), headers(), dynamic route không có generateStaticParams) — bản APK là static export.
 
-## 5. Visual QA bắt buộc trước khi mở/cập nhật PR
+## 5. Visual QA bắt buộc (bạn là người ký QA)
 - Chụp và kiểm từng màn hình đã sửa ở 2 viewport:
   - Mobile: 390 × 844
   - Desktop: 1280 × 800
-- Kiểm: không tràn ngang, không chữ bị cắt, nút chạm được, trạng thái rỗng / đang tải / lỗi / offline đều có giao diện.
-- Ghi kết quả (danh sách màn hình + đạt/không đạt) vào mô tả PR và Hộp thư AGENT_BOARD.md.
+- Kiểm: không tràn ngang, không chữ bị cắt, nút chạm được, trạng thái rỗng / đang tải / lỗi / offline đều có giao diện, hiển thị đúng PENDING / [DISCREPANCY].
+- Ghi vào mô tả PR theo mẫu (thiếu mục này ⇒ PR không được merge):
+
+  ### Visual QA (Antigravity)
+  | Màn hình | 390×844 | 1280×800 | Ghi chú |
+  |---|---|---|---|
+  | ... | Đạt / Lỗi | Đạt / Lỗi | ... |
+  **QA sign-off: ĐẠT** (hoặc KHÔNG ĐẠT + danh sách lỗi)
+
+- Kiểm thử hồi quy: khi Hộp thư báo Track A đã merge thay đổi contracts/data ảnh hưởng UI, chạy lại Visual QA các màn hình liên quan trên `main` và ghi kết quả vào Hộp thư ([B→A]).
 
 ## 6. CI & giới hạn tự sửa
 - CI chạy: `npm ci` → `npx tsc --noEmit` → `npm test` → `npm run build` → `npm run build:mobile`.
 - Tự chạy `npx tsc --noEmit` và `npm run build` trước khi push.
-- CI đỏ: được tự sửa TỐI ĐA 2 VÒNG. Sau vòng thứ 2 vẫn đỏ → DỪNG, ghi log lỗi + nghi vấn vào Hộp thư AGENT_BOARD.md (gắn [B→A] nếu lỗi nằm ở vùng Track A) và chờ.
-- Không tắt type-check, không thêm `// @ts-ignore` / `any` để vượt CI, không xoá test.
+- CI đỏ: được tự sửa TỐI ĐA 2 VÒNG. Sau vòng thứ 2 vẫn đỏ → DỪNG, ghi log lỗi + nghi vấn vào Hộp thư AGENT_BOARD.md (gắn [B→A] nếu lỗi nằm ở vùng Track A) và chờ Lead Architect.
+- Không tắt type-check, không thêm `// @ts-ignore` / `any` để vượt CI, không xoá / skip test, không sửa CI.
