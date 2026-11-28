@@ -5,6 +5,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import baseWorkflows from "@/data/base-workflows.json";
 import type { FieldReport, GuidedPhotoRecord, HopphatReportType } from "@/types/contracts";
 import { SETTING_KEYS, getDb, getSetting, newId, nowIso } from "@/lib/db";
+import { exportPdfFile, reshareSavedPdf, type PdfExportResult } from "@/lib/native-pdf-export";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
 import { Tab5SubNav } from "@/components/reports/Tab5SubNav";
@@ -71,6 +72,7 @@ export default function ReportsAndPdfPage() {
   const [custSig, setCustSig] = useState<string | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [reportNotice, setReportNotice] = useState<string | null>(null);
+  const [pdfToast, setPdfToast] = useState<PdfExportResult | null>(null);
 
   // Base HRM & HSTT Helper state
   const [empCode, setEmpCode] = useState("NV084");
@@ -132,24 +134,45 @@ export default function ReportsAndPdfPage() {
   async function handleExportPdf() {
     setPdfBusy(true);
     setReportNotice(null);
+    setPdfToast(null);
     try {
       const record = buildCurrentReportObject();
       await getDb().fieldReports.put(record);
       const { generateFieldReportPdfBlob } = await import("@/lib/pdf-report");
       const blob = await generateFieldReportPdfBlob(record, activeTemplate.fields);
-      const fileName = `${record.projectCode}_${record.reportType}_${todayCompact()}.pdf`;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      a.click();
-      URL.revokeObjectURL(url);
-      setReportNotice(`✓ Đã kết xuất PDF tiếng Việt có chữ ký: ${fileName} (${Math.round(blob.size / 1024)} KB).`);
+
+      const exported = await exportPdfFile(blob, {
+        modelCode: record.modelCode || record.projectCode,
+        title: record.title,
+        subtitle: `${record.customerName} · S/N ${record.serial}`,
+        onSaved: (savedInfo) => {
+          setPdfToast(savedInfo);
+          setReportNotice(
+            `✓ Đã kết xuất PDF tiếng Việt có chữ ký tại: ${savedInfo.displayPath} (${savedInfo.sizeKb} KB).`,
+          );
+        },
+      });
+
+      setPdfToast(exported);
+      if (exported.shareWarning) {
+        setReportNotice(
+          `✓ Đã lưu PDF tại: ${exported.displayPath} (${exported.sizeKb} KB). Mở chia sẻ không thành công: ${exported.shareWarning}`,
+        );
+      }
     } catch (err) {
-      setReportNotice(`[!] Lỗi tạo PDF: ${err instanceof Error ? err.message : "Không xác định"}`);
+      setReportNotice(`[!] Lỗi tạo / lưu file PDF: ${err instanceof Error ? err.message : "Không xác định"}`);
     } finally {
       setPdfBusy(false);
     }
+  }
+
+  async function handleReshareToastPdf() {
+    if (!pdfToast?.uri) return;
+    await reshareSavedPdf(
+      pdfToast.uri,
+      pdfToast.fileName,
+      `${activeTemplate.title} — ${modelCode} (${customerName})\nĐã lưu tại: ${pdfToast.displayPath}`,
+    );
   }
 
   async function handleGuidedPhotoCapture(slotKey: string, slotLabel: string, file: File | null) {
@@ -546,6 +569,49 @@ export default function ReportsAndPdfPage() {
             ))}
           </div>
         </section>
+      ) : null}
+
+      {/* Floating Toast Notification after PDF Save (Android Documents path + Zalo/PDF Share) */}
+      {pdfToast ? (
+        <div
+          id="pdf-export-toast"
+          role="status"
+          aria-live="polite"
+          className="fixed right-3 bottom-20 left-3 z-50 mx-auto max-w-md rounded-lg border-2 border-[#10b981] bg-[#064e3b] p-4 text-white shadow-2xl lg:left-auto lg:right-6 lg:bottom-6"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 space-y-1">
+              <p className="text-sm font-bold text-[#6ee7b7]">
+                ✓ Đã lưu file PDF thành công ({pdfToast.sizeKb} KB)
+              </p>
+              <p className="text-xs text-slate-200">Đường dẫn tệp vừa lưu:</p>
+              <code className="hp-mono block break-all rounded bg-black/30 px-2 py-1 text-xs font-bold text-white">
+                {pdfToast.displayPath}
+              </code>
+            </div>
+            <button
+              type="button"
+              id="btn-close-pdf-toast"
+              onClick={() => setPdfToast(null)}
+              aria-label="Đóng thông báo"
+              className="hp-touch shrink-0 rounded bg-white/15 px-2.5 py-1 text-xs font-bold text-white hover:bg-white/25"
+            >
+              ✕
+            </button>
+          </div>
+          {pdfToast.uri ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                id="btn-reshare-pdf-toast"
+                onClick={handleReshareToastPdf}
+                className="hp-touch flex-1 rounded-md bg-[#10b981] px-3 py-2 text-xs font-bold text-slate-950 hover:bg-[#34d399]"
+              >
+                📤 Chia sẻ qua Zalo / Mở xem PDF
+              </button>
+            </div>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

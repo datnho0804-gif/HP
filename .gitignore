@@ -19,6 +19,7 @@ public/fallback-*.js
 # capacitor (native project sinh bằng `npx cap add android` — Giai đoạn 2)
 android/app/build/
 android/.gradle/
+android/.kotlin/
 android/local.properties
 
 # env
