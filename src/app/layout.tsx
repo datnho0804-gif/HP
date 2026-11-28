@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
+import { UiPreferencesProvider } from "@/components/providers/UiPreferencesContext";
 
 export const metadata: Metadata = {
   title: {
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
     template: "%s | Hopphat TechOps Pro",
   },
   description:
-    "Ứng dụng kỹ thuật hiện trường cá nhân (Single-User, Offline-First) hỗ trợ kỹ sư dịch vụ Công ty TNHH Thiết bị Công nghệ Hợp Phát — hiệu chỉnh HMI Windows & Linux, tính mẫu chạy thử ngành điều, E-Form Base.vn.",
+    "Ứng dụng PWA Offline-First & Android APK cho kỹ sư dịch vụ Công ty TNHH Thiết bị Công nghệ Hợp Phát — hiệu chỉnh máy bắn màu, sơ đồ điện & sóng quang học, tính hạ tầng và biên bản PDF ký tay.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0072CE",
+  themeColor: "#0B4EA2",
   width: "device-width",
   initialScale: 1,
 };
@@ -37,9 +38,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi">
+    <html lang="vi" suppressHydrationWarning>
       <body>
-        <AppShell>{children}</AppShell>
+        <UiPreferencesProvider>
+          <AppShell>{children}</AppShell>
+        </UiPreferencesProvider>
       </body>
     </html>
   );

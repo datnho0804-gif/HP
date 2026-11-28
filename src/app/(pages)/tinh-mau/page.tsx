@@ -14,6 +14,7 @@ import {
 import { formatDateVi } from "@/lib/text";
 import { ValidationIssueList } from "@/components/ui/DataStatusPrimitives";
 import { DynamicEFormEditor } from "@/components/eforms/DynamicEFormEditor";
+import { Tab2SubNav } from "@/components/machines/Tab2SubNav";
 
 function parseWeight(raw: string): number | null {
   const cleaned = raw.trim().replace(",", ".");
@@ -240,11 +241,12 @@ export default function SampleCalculatorPage() {
 
   return (
     <div className="space-y-6">
+      <Tab2SubNav />
       {/* Page Header */}
-      <div className="flex flex-col gap-3 border-b border-[#cbd5e1] pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[var(--hp-border)] pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#0f172a] sm:text-3xl">Tính mẫu chạy thử ngành điều</h1>
-          <p className="mt-1 text-base text-[#475569]">
+          <h1 className="text-2xl font-bold sm:text-3xl">Tính mẫu chạy thử ngành điều</h1>
+          <p className="mt-1 text-base text-[var(--hp-muted)]">
             Cân khối lượng mẫu bằng gam (<code className="hp-mono">g</code>) → tính tự động % chất lượng → đẩy thẳng sang{" "}
             <strong>BB Chạy thử</strong> &amp; <strong>Form lưu mẫu</strong>.
           </p>

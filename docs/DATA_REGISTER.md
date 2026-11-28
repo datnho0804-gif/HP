@@ -87,3 +87,10 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 - Linux: Kích thước: 16 · Điểm 100 ≈ hạt tiêu, 240 ≈ hạt điều · Sáng = bắn ngược · Tốc độ Theo số lần / Độc lập · Chu kỳ thổi 15 s · Thời gian cách 8 phút · Kiểm tra nhanh 1→192 · Lây nhiễm 0–16 · ĐK từ xa 192.168.1.100 / 0000.
 - DIP Switch #8 = ON cho camera mặt sau (TDB64-02A).
 - Van LD cho máy BS/BF, van LT cho máy RC.
+
+## 6. Bộ JSON Offline Seeds bổ sung (`src/data/*.json` — 28/11/2026)
+
+- `src/data/machines.json`: Bổ sung thông số catalog từ 12 tài liệu Google Drive Sổ HP & `hopphattech.vn` (`LQ4`, `LMS4`, `LM4`, `RC1–RC12`, `NY3`, bảng kênh nội bộ `BS300DY-FX`..`BF1200CJ-2FX`, độ nhạy X-Ray `< 0,5 µSv/h`, các tab mở rộng Cà phê / Lúa gạo / Nhựa `PA10-GV` / Đậu hạt / Khoáng sản). Các model `P-LQL5`, `P-LQS4` (thông số công suất/kích thước), `CS-AP3/S` (model 2026) giữ nguyên `"Đang cập nhật từ Kỹ sư trưởng"`; `KIX640 Pro` (128 vs 64 van) và `LZB-120-M3` (70–120 vs 80–120 túi/h) giữ nguyên cờ `[DISCREPANCY]`.
+- `src/data/base-workflows.json`: Bổ sung liên kết Sổ ghi chú HP, quy tắc mã HSTT 2026 (`ĐNTT`, `ĐNTU-CTP`, `ĐNTTTU-CTP`, `ĐNTU-OH`, `ĐNTTTU-OH` `/HPT/[MaNV]/26mmdd`), 7 mẫu biên bản PDF hiện trường và 6 khung chụp ảnh dẫn hướng.
+- `src/data/hp-sources-manifest.json`: Danh mục 12 Google Drive File IDs + 2 URL `hopphattech.vn` thuộc thư mục `1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL`.
+- `src/data/electrical-nodes.json` & `src/data/troubleshooting-tree.json`: 13 khối sơ đồ nguyên lý tủ điện và 8 cây chẩn đoán sự cố tương tác.

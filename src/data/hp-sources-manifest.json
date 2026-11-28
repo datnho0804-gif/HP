@@ -1,0 +1,130 @@
+{
+  "defaultFolderId": "1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
+  "notebookUrl": "https://gemini.google.com/notebook/4393f83f-301f-4da8-9327-3d15f66dfc4d",
+  "sources": [
+    {
+      "id": "drv-tai-lieu-hp",
+      "title": "TÀI LIỆU HỢP PHÁT.pdf",
+      "kind": "gdrive",
+      "driveFileId": "1ZZIcVqICFLIvqWLMb8UIVt8bqgRjHy8U",
+      "url": "https://drive.google.com/file/d/1ZZIcVqICFLIvqWLMb8UIVt8bqgRjHy8U/view",
+      "category": "ky-thuat",
+      "internalOnly": true
+    },
+    {
+      "id": "drv-may-nganh-dieu",
+      "title": "Máy Hợp Phát cho ngành hạt điều — Hình ảnh & Thông số.md",
+      "kind": "gdrive",
+      "driveFileId": "10IVi1Oat3-ktLUHC-5Uu1jWSbWg5tEKt",
+      "url": "https://drive.google.com/file/d/10IVi1Oat3-ktLUHC-5Uu1jWSbWg5tEKt/view",
+      "category": "ky-thuat",
+      "internalOnly": false
+    },
+    {
+      "id": "drv-so-tri-thuc-vanhanh",
+      "title": "Tài liệu kỹ thuật bổ sung Sổ HP (ID 1SG6aCygy...)",
+      "kind": "gdrive",
+      "driveFileId": "1SG6aCygyRCsvZQaiQeF_76BD_uV3CRN_",
+      "url": "https://drive.google.com/file/d/1SG6aCygyRCsvZQaiQeF_76BD_uV3CRN_/view",
+      "category": "ky-thuat",
+      "internalOnly": true
+    },
+    {
+      "id": "drv-hpt-1-noi-quy",
+      "title": "1. HPT_Nội quy lao động.pdf",
+      "kind": "gdrive",
+      "driveFileId": "1a0tffUREPbaN6Kq0NCzAggH5NAMd0bW3",
+      "url": "https://drive.google.com/file/d/1a0tffUREPbaN6Kq0NCzAggH5NAMd0bW3/view",
+      "category": "quy-che",
+      "internalOnly": true
+    },
+    {
+      "id": "drv-hpt-2-tai-chinh",
+      "title": "2. HPT_Quy chế tài chính.pdf",
+      "kind": "gdrive",
+      "driveFileId": "19P7MUldv6sZLo9mHnwggvr2gdTk3W_UK",
+      "url": "https://drive.google.com/file/d/19P7MUldv6sZLo9mHnwggvr2gdTk3W_UK/view",
+      "category": "quy-che",
+      "internalOnly": true
+    },
+    {
+      "id": "drv-hpt-3-ung-xu",
+      "title": "3. HPT_Bộ Quy tắc ứng xử.pdf",
+      "kind": "gdrive",
+      "driveFileId": "1_jXL1NJxhmNQgUVR9Rz-JQdpwwPBru-p",
+      "url": "https://drive.google.com/file/d/1_jXL1NJxhmNQgUVR9Rz-JQdpwwPBru-p/view",
+      "category": "quy-che",
+      "internalOnly": true
+    },
+    {
+      "id": "drv-hpt-4-cham-cong",
+      "title": "4. HPT_Quy định chấm công & nghỉ phép.pdf",
+      "kind": "gdrive",
+      "driveFileId": "1Eb6US1So7CTXCtu495OSSCtGyd3BKB5q",
+      "url": "https://drive.google.com/file/d/1Eb6US1So7CTXCtu495OSSCtGyd3BKB5q/view",
+      "category": "quy-che",
+      "internalOnly": true
+    },
+    {
+      "id": "drv-hpt-5-cai-dat",
+      "title": "5. HPT_Hướng dẫn cài đặt ứng dụng nội bộ.pdf",
+      "kind": "gdrive",
+      "driveFileId": "1Dcg-eLZtyVit4Gkf9Nf9eMg2GvX_9JjS",
+      "url": "https://drive.google.com/file/d/1Dcg-eLZtyVit4Gkf9Nf9eMg2GvX_9JjS/view",
+      "category": "quy-che",
+      "internalOnly": true
+    },
+    {
+      "id": "drv-hpt-6-chu-ky",
+      "title": "6. HPT_Mẫu chữ ký Outlook.docx",
+      "kind": "gdrive",
+      "driveFileId": "1c9LaQKWC1KVYqc6G1NvocCKXVU92KfLY",
+      "url": "https://drive.google.com/file/d/1c9LaQKWC1KVYqc6G1NvocCKXVU92KfLY/view",
+      "category": "quy-che",
+      "internalOnly": true
+    },
+    {
+      "id": "drv-hpt-7-thanh-toan",
+      "title": "7. HPT_Quy định hồ sơ thanh toán (HSTT).pdf",
+      "kind": "gdrive",
+      "driveFileId": "1PPf6EL_VAmxP-0SXtl-5Km8JILSBTXwc",
+      "url": "https://drive.google.com/file/d/1PPf6EL_VAmxP-0SXtl-5Km8JILSBTXwc/view",
+      "category": "quy-che",
+      "internalOnly": true
+    },
+    {
+      "id": "drv-hp-mtm-1",
+      "title": "hp-mtm (Manual Trichromatic Color Sorter ref)",
+      "kind": "gdrive",
+      "driveFileId": "17zGUVw6pDJoIdgT8VBamXplex_RIpPpE",
+      "url": "https://drive.google.com/file/d/17zGUVw6pDJoIdgT8VBamXplex_RIpPpE/view",
+      "category": "ky-thuat",
+      "internalOnly": true
+    },
+    {
+      "id": "drv-mtm-txt-2",
+      "title": "mtm.txt (Optical Sorter Reference Manual link)",
+      "kind": "gdrive",
+      "driveFileId": "1j5sGIeT9v_8GVeMVBcnZRrBtq1Xudaib",
+      "url": "https://drive.google.com/file/d/1j5sGIeT9v_8GVeMVBcnZRrBtq1Xudaib/view",
+      "category": "ky-thuat",
+      "internalOnly": true
+    },
+    {
+      "id": "web-hp-may-tach-mau",
+      "title": "Danh mục Máy tách màu Hợp Phát (hopphattech.vn)",
+      "kind": "web",
+      "url": "https://hopphattech.vn/may-tach-mau/",
+      "category": "web-san-pham",
+      "internalOnly": false
+    },
+    {
+      "id": "web-hp-rc10-caphe",
+      "title": "Máy tách màu cà phê nhân RC10 (hopphattech.vn)",
+      "kind": "web",
+      "url": "https://hopphattech.vn/san-pham/may-tach-mau-ca-phe-nhan-rc10/",
+      "category": "web-san-pham",
+      "internalOnly": false
+    }
+  ]
+}

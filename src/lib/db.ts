@@ -2,6 +2,9 @@ import Dexie, { type EntityTable } from "dexie";
 import type {
   CalibrationSession,
   EFormRecord,
+  FieldReport,
+  GuidedPhotoRecord,
+  KnowledgeSyncStatus,
   MachinePassport,
   Recipe,
   SettingEntry,
@@ -10,8 +13,8 @@ import type {
 } from "@/types/contracts";
 
 /**
- * IndexedDB (Dexie) — nguồn dữ liệu CHÍNH của app (Offline-First, Single-User).
- * Supabase chỉ là bản sao lưu tùy chọn qua /api/sync-backup.
+ * IndexedDB (Dexie) — nguồn dữ liệu CHÍNH của app (Offline-First).
+ * Supabase chỉ là bản sao lưu / đồng bộ tùy chọn khi có mạng.
  */
 export const DB_NAME = "hopphat-techops-v2";
 export const APP_VERSION = "2.0.0";
@@ -24,6 +27,9 @@ export class TechOpsDB extends Dexie {
   sparePartMovements!: EntityTable<SparePartMovement, "id">;
   calibrationSessions!: EntityTable<CalibrationSession, "id">;
   settings!: EntityTable<SettingEntry, "key">;
+  fieldReports!: EntityTable<FieldReport, "id">;
+  guidedPhotos!: EntityTable<GuidedPhotoRecord, "id">;
+  knowledgeSync!: EntityTable<KnowledgeSyncStatus, "id">;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -35,6 +41,19 @@ export class TechOpsDB extends Dexie {
       sparePartMovements: "id, itemId, kind, at, passportId, exportedToXuatLenhAt, updatedAt",
       calibrationSessions: "id, passportId, system, startedAt, updatedAt",
       settings: "key",
+    });
+
+    this.version(2).stores({
+      passports: "id, serial, modelCode, customerName, updatedAt",
+      recipes: "id, passportId, hmiSystem, slot, name, updatedAt",
+      eforms: "id, type, passportId, status, createdAt, updatedAt",
+      sparePartItems: "id, &code, updatedAt",
+      sparePartMovements: "id, itemId, kind, at, passportId, exportedToXuatLenhAt, updatedAt",
+      calibrationSessions: "id, passportId, system, startedAt, updatedAt",
+      settings: "key",
+      fieldReports: "id, reportType, projectCode, passportId, status, updatedAt",
+      guidedPhotos: "id, projectCode, slotKey, createdAt",
+      knowledgeSync: "id, syncedAt",
     });
   }
 }
@@ -65,9 +84,13 @@ export function nowIso(): string {
 export const SETTING_KEYS = {
   deviceId: "device.id",
   technicianName: "user.technicianName",
+  employeeCode: "user.employeeCode",
   baseWorkflowUrlPrefix: "base.workflowUrlPrefix",
   apiBaseUrl: "api.baseUrl",
   apiToken: "api.token",
+  previewRole: "ui.previewRole",
+  darkMode: "ui.darkMode",
+  gdriveFolderId: "hp.gdriveFolderId",
 } as const;
 
 export async function getSetting<T>(db: TechOpsDB, key: string, fallback: T): Promise<T> {

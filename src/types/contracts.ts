@@ -306,6 +306,10 @@ export interface MachinePassport {
   customerContact?: string;
   installDate?: string | null;
   warrantyUntil?: string | null;
+  /** Số giờ hoạt động thực tế ("Giờ hđ") để cảnh báo bảo trì định kỳ */
+  operatingHours?: number | null;
+  /** Mốc giờ bảo trì kế tiếp (mặc định 1500 giờ nếu chưa đặt) */
+  nextMaintenanceHours?: number | null;
   /** Windows: 4 số cuối mã "Htrợ từ xa" (VNC) */
   remoteSupportCode?: string | null;
   /** Linux: IP "ĐK từ xa" nếu khác mặc định */
@@ -729,3 +733,216 @@ export interface SyncBackupGetResponse {
 }
 
 export type ApiResult<T> = T | ApiError;
+
+// ============================================================================
+// 12. Mở rộng Full-Stack Field Lab, Hạ tầng, Troubleshooting, PDF & Kho HP
+// ============================================================================
+
+/** Vai trò dùng cho Role Preview Switcher & phân quyền bảo mật dữ liệu nội bộ */
+export type UserRole = "field_engineer" | "admin" | "customer";
+
+export type CalibrationRecipe = Recipe;
+
+// --- Tính toán hạ tầng nhà máy (Infrastructure Calculator) ---
+export type CashewProcessStage = "nhan-song" | "nhan-trang";
+export type PlatformHeightMm = 400 | 600 | 1800;
+
+export interface InfrastructureMachineSelection {
+  modelCode: string;
+  qty: number;
+}
+
+export interface InfrastructureCalcInput {
+  machines: InfrastructureMachineSelection[];
+  stage: CashewProcessStage;
+  platformHeightMm: PlatformHeightMm;
+  includeDustSuction: boolean;
+}
+
+export interface InfrastructureCalcResult {
+  totalMachinePowerKw: number;
+  minCompressorHp: number;
+  recommendedCompressorTierHp: 10 | 15 | 20 | 30 | 40 | 50 | 60;
+  airPressureMpaRange: string;
+  lowPressureAlarmMpa: number;
+  stabilizerKva: number;
+  conveyorRecommendation: string;
+  elevatorBeltWidthMm: string;
+  dustSystemRecommendation: string;
+  platformNote: string;
+  groundingWarning: string;
+  warnings: string[];
+}
+
+// --- Strict 2-Step AI/Rule Calibration Proposal & HMI Guide ---
+export interface CalibrationStep1Input {
+  modelCode: string;
+  keepProduct: string;
+  rejectDefect: string;
+  sortBySize: boolean;
+  xuatLuon: boolean;
+}
+
+export interface CalibrationConfirmQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  defaultAnswer: string;
+}
+
+export interface CalibrationStep1Proposal {
+  modelCode: string;
+  hmiSystem: HmiSystem;
+  nuocBan: string;
+  colorChannel: "Xanh lam" | "Trắng" | "Đỏ + Xanh lục";
+  colorChannelReason: string;
+  suggestedModes: string[];
+  confirmQuestions: CalibrationConfirmQuestion[];
+  bypassedStep1: boolean;
+}
+
+export interface CalibrationStep2Item {
+  stepNo: number;
+  buttonPath: string[];
+  parameterSummary: string;
+  detail: string;
+}
+
+export interface CalibrationStep2Guide {
+  modelCode: string;
+  hmiSystem: HmiSystem;
+  steps: CalibrationStep2Item[];
+  safetyNotes: string[];
+}
+
+// --- Optical Wave & Pixel Boundary Validator ---
+export interface OpticalCheckInput {
+  series: "RC-BS" | "BF";
+  redWave: number;
+  greenWave: number;
+  blueWave: number;
+  pixelLeft: number;
+  pixelRight: number;
+}
+
+export interface OpticalCheckResult {
+  passed: boolean;
+  waveStatus: "pass" | "fail";
+  pixelStatus: "pass" | "fail";
+  activePixelSpan: number;
+  pixelSumCheck: number;
+  issues: ValidationIssue[];
+  screwInstructions: string[];
+}
+
+// --- Interactive Electrical Schematic ---
+export interface ElectricalNode {
+  id: string;
+  code: string;
+  title: string;
+  category: "power" | "control" | "camera" | "pneumatic" | "drive";
+  svgRect: { x: number; y: number; w: number; h: number };
+  voltageIn: string;
+  voltageOut: string;
+  pinout: string[];
+  ledIndicators: string[];
+  commonFaults: string[];
+  safetyNote?: string;
+}
+
+// --- Interactive Troubleshooting Decision Tree ---
+export interface TroubleshootingOption {
+  label: string;
+  nextNodeId: string;
+}
+
+export interface TroubleshootingNode {
+  id: string;
+  prompt: string;
+  checkDetail: string;
+  isLeaf?: boolean;
+  resolution?: string;
+  severity?: "normal" | "warning" | "danger";
+  options?: TroubleshootingOption[];
+}
+
+export interface TroubleshootingTree {
+  id: string;
+  title: string;
+  category: "classic-6" | "x-ray" | "vacuum-lzb";
+  symptom: string;
+  rootNodeId: string;
+  nodes: Record<string, TroubleshootingNode>;
+}
+
+// --- 7 Hopphat Field Reports (Signed PDF) & Guided Photos ---
+export type HopphatReportType =
+  | "khao-sat"
+  | "giao-may"
+  | "tiep-dia"
+  | "kiem-tra-truoc-vh"
+  | "chay-thu"
+  | "luu-mau"
+  | "nghiem-thu";
+
+export interface FieldReport {
+  id: string;
+  reportType: HopphatReportType;
+  title: string;
+  projectCode: string;
+  passportId: string | null;
+  customerName: string;
+  customerAddress: string;
+  modelCode: string;
+  serial: string;
+  technicianName: string;
+  customerRepName: string;
+  date: string;
+  values: Record<string, string | number | boolean | null>;
+  engineerSignatureDataUrl: string | null;
+  customerSignatureDataUrl: string | null;
+  status: "nhap" | "hoan-tat";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GuidedPhotoRecord {
+  id: string;
+  projectCode: string;
+  slotKey: string;
+  slotLabel: string;
+  fileName: string;
+  dataUrl: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  createdAt: string;
+}
+
+// --- Sổ ghi chú HP / Google Drive Knowledge Sync ---
+export interface KnowledgeSourceItem {
+  id: string;
+  title: string;
+  kind: "gdrive" | "web";
+  driveFileId?: string;
+  url: string;
+  category: "ky-thuat" | "quy-che" | "web-san-pham";
+  internalOnly: boolean;
+}
+
+export interface KnowledgeSyncStatus {
+  id: string;
+  folderId: string;
+  syncedAt: string | null;
+  totalSources: number;
+  verifiedCount: number;
+  mode: "live-gdrive" | "offline-manifest";
+  note: string;
+}
+
+export interface KnowledgeSyncResponse {
+  ok: true;
+  status: KnowledgeSyncStatus;
+  sources: (KnowledgeSourceItem & { synced: boolean; sizeHint?: string })[];
+}
+

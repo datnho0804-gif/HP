@@ -581,3 +581,220 @@ export function matchReadingsToControls(
 export function isWindowsBsBf(modelCode: string): boolean {
   return isBsBfCode(modelCode);
 }
+
+// ============================================================================
+// Strict 2-Step AI/Rule Calibration Proposal & 5-Step HMI Guide
+// ============================================================================
+
+import type {
+  CalibrationStep1Input,
+  CalibrationStep1Proposal,
+  CalibrationStep2Guide,
+} from "@/types/contracts";
+
+export function proposeStep1Calibration(input: CalibrationStep1Input): CalibrationStep1Proposal {
+  const cleanedCode = input.modelCode.trim() ? normalizeModelCode(input.modelCode) : "RC6";
+  const hmiSystem: HmiSystem = inferHmiSystem(cleanedCode) ?? "windows";
+
+  const defectNorm = normalizeVi(input.rejectDefect);
+  const keepNorm = normalizeVi(input.keepProduct);
+  const isSizeTask =
+    input.sortBySize ||
+    defectNorm.includes("co") ||
+    defectNorm.includes("kich thuoc") ||
+    defectNorm.includes("be") ||
+    defectNorm.includes("manh") ||
+    defectNorm.includes("tam");
+
+  const colorChannel: CalibrationStep1Proposal["colorChannel"] = isSizeTask
+    ? "Xanh lam"
+    : defectNorm.includes("vang") || defectNorm.includes("lua") || keepNorm.includes("trang")
+      ? "Trắng"
+      : "Đỏ + Xanh lục";
+
+  const colorChannelReason = isSizeTask
+    ? "BẮT BUỘC chọn kênh Xanh lam khi phân loại theo kích cỡ / hạt bể mảnh để tạo tương phản biên dạng cao nhất trên tấm nền."
+    : colorChannel === "Trắng"
+      ? "Chọn phổ Trắng tổng hợp để tách hạt điều nhân trắng sạch khỏi đốm vàng, xém lụa và chấm đen."
+      : "Kết hợp Đỏ + Xanh lục tăng độ nhạy tách vỏ lụa sẫm và hạt sâu trên nhân sống.";
+
+  const nuocBan =
+    keepNorm.includes("song") || defectNorm.includes("vo")
+      ? "Nước 1 — Tách thô nhân sống / vỏ lụa"
+      : isSizeTask
+        ? "Nước 2 — Tách tinh & phân cỡ hạt"
+        : "Nước 1 chuẩn — Giữ nhân điều sạch, bắn tạp chất & hạt chấm";
+
+  const suggestedModes =
+    hmiSystem === "linux"
+      ? ["Chính trước + Chính sau", "Tối (bắn hạt sẫm) / Sáng (bắn ngược khi tỷ lệ lỗi cao)", "Màu / Chọn hình"]
+      : [
+          "Chế độ bắn khác màu (Tối hơn nền)",
+          isSizeTask ? "Kết hợp lọc hình dạng / Kích cỡ: 16" : "Phân tích thông minh đa điểm",
+        ];
+
+  return {
+    modelCode: cleanedCode,
+    hmiSystem,
+    nuocBan,
+    colorChannel,
+    colorChannelReason,
+    suggestedModes,
+    bypassedStep1: input.xuatLuon,
+    confirmQuestions: [
+      {
+        id: "q-ty-le-loi",
+        question: "1. Tỷ lệ hạt phế đầu vào ước tính đang ở mức nào?",
+        options: ["Dưới 8% (bắn thuận chuẩn)", "8% – 20% (giảm nhẹ tốc độ rung)", "Trên 25% (cân nhắc bắn ngược / 2 nước)"],
+        defaultAnswer: "Dưới 8% (bắn thuận chuẩn)",
+      },
+      {
+        id: "q-do-am-bui",
+        question: "2. Tình trạng bụi lụa & độ khô bề mặt hạt điều?",
+        options: ["Hạt khô sạch, ít bụi", "Nhiều bụi bột lụa (tăng chu kỳ lau kính / hút bụi)"],
+        defaultAnswer: "Hạt khô sạch, ít bụi",
+      },
+      {
+        id: "q-ap-khi",
+        question: "3. Áp suất khí nén thực tế tại đồng hồ máy đã đạt 0,6–0,8 MPa chưa?",
+        options: ["Đã đạt 0,6–0,8 MPa", "Đang hơi yếu (~0,45–0,55 MPa)"],
+        defaultAnswer: "Đã đạt 0,6–0,8 MPa",
+      },
+    ],
+  };
+}
+
+export function buildStep2HmiGuide(
+  input: CalibrationStep1Input,
+  proposal: CalibrationStep1Proposal,
+  answers: Record<string, string> = {},
+): CalibrationStep2Guide {
+  const dusty = (answers["q-do-am-bui"] ?? "").includes("bụi");
+  const lowAir = (answers["q-ap-khi"] ?? "").includes("yếu");
+
+  if (proposal.hmiSystem === "linux") {
+    return {
+      modelCode: proposal.modelCode,
+      hmiSystem: "linux",
+      steps: [
+        {
+          stepNo: 1,
+          buttonPath: ["Độ nhạy", "Chính trước/sau", "Tối / Sáng"],
+          parameterSummary: `Chọn Chính trước/sau · Chế độ Tối · Kênh ưu tiên: ${proposal.colorChannel}`,
+          detail: `Kiểm tra camera mặt sau (bo TDB64-02A DIP #8 = ON). Lưu ý nếu chuyển sang "Sáng" máy sẽ chạy Bắn ngược.`,
+        },
+        {
+          stepNo: 2,
+          buttonPath: ["Độ nhạy", "Kích thước: 16", "Điểm"],
+          parameterSummary: "Kích thước: 16 · Điểm ≈ 240 (chuẩn hạt điều)",
+          detail: `Giữ Kích thước: 16; đặt Điểm khởi đầu quanh 240 (100 ≈ hạt tiêu, 240 ≈ hạt điều) để tách "${input.rejectDefect || "hạt lỗi"}" khỏi "${input.keepProduct || "nhân điều tốt"}".`,
+        },
+        {
+          stepNo: 3,
+          buttonPath: ["Tốc độ", "Súng hơi", "Lây nhiễm"],
+          parameterSummary: "Tốc độ: Theo số lần · Lây nhiễm: 0–16",
+          detail: `Chạy "Kiểm tra nhanh" (1 → 192 van) xác nhận không nghẹt béc; chỉnh Thời gian trễ & TG thổi khớp tâm rơi hạt.`,
+        },
+        {
+          stepNo: 4,
+          buttonPath: ["Thổi bụi", "Chu kỳ thổi", "Thời gian cách"],
+          parameterSummary: dusty ? "Chu kỳ thổi: 15 s · Thời gian cách: 5 phút · Lau Eject On" : "Chu kỳ thổi: 15 s · Thời gian cách: 8 phút",
+          detail: dusty
+            ? "Nguyên liệu nhiều bụi lụa: rút ngắn Thời gian cách và bật Lau Eject On để giữ sạch mặt kính."
+            : "Giữ thông số chuẩn Hợp Phát: Chu kỳ thổi 15 s, Thời gian cách 8 phút.",
+        },
+        {
+          stepNo: 5,
+          buttonPath: ["Cấu hình", "Add Model", "Vận hành/Tắt"],
+          parameterSummary: `Lưu tên Cấu hình "${input.keepProduct || "Dieu-W320"}"`,
+          detail: `Bấm "Add Model" lưu công thức mới, sau đó bật "Vận hành/Tắt" chạy lấy mẫu 500 g kiểm chứng.`,
+        },
+      ],
+      safetyNotes: [
+        ...(lowAir ? ["Áp khí đang dưới 0,6 MPa — xả nước bình tích áp và kiểm tra lọc 1 µm trước khi chốt nghiệm thu!"] : []),
+        "Luôn cân đối chứng mẫu Thành phẩm & Phế phẩm trong công cụ Tính mẫu trước khi bàn giao.",
+      ],
+    };
+  }
+
+  return {
+    modelCode: proposal.modelCode,
+    hmiSystem: "windows",
+    steps: [
+      {
+        stepNo: 1,
+        buttonPath: ["Cài đặt thông số", "Chế độ bắn", "Chế độ"],
+        parameterSummary: `${proposal.nuocBan} · Kênh màu: ${proposal.colorChannel}`,
+        detail: `${proposal.colorChannelReason} Mở menu Cài đặt thông số → Chế độ bắn → chọn đúng Chế độ phân loại cho "${input.keepProduct || "Nhân điều"}" / loại "${input.rejectDefect || "Phế phẩm"}".`,
+      },
+      {
+        stepNo: 2,
+        buttonPath: ["Cài đặt thông số", "Kích cỡ: 16", "C.kim", "Giới hạn độ sáng dưới: 10–20"],
+        parameterSummary: "Kích cỡ: 16 · Giới hạn độ sáng dưới: 10–20 · Tinh chỉnh C.kim",
+        detail:
+          "Đặt chuẩn Kích cỡ: 16 và Giới hạn độ sáng dưới: 10–20 để khử nhiễu bóng rìa hạt; điều chỉnh C.kim vừa đủ bắt đốm lỗi mà không kéo hạt trắng tốt theo phế.",
+      },
+      {
+        stepNo: 3,
+        buttonPath: ["Phân tích thông minh", "Sóng nền", "Canh biên"],
+        parameterSummary: isBsBfCode(proposal.modelCode) && /^BF/.test(proposal.modelCode)
+          ? "Sóng nền: 64–192 · Canh biên BF: 512 / 513"
+          : "Sóng nền: 64–192 · Canh biên RC/BS: 25–35 & 989–999",
+        detail:
+          "Cho nguyên liệu chảy thực tế qua máng và bấm Phân tích thông minh để khóa vùng màu hạt lỗi; kiểm tra Sóng nền nằm gọn trong 64–192.",
+      },
+      {
+        stepNo: 4,
+        buttonPath: ["Cài đặt thông số", "Độ trễ mới / Mở mới / Giữ mới"],
+        parameterSummary: lowAir
+          ? "Kiểm tra Độ trễ mới & tăng nhẹ Mở mới bù áp khí thấp"
+          : "Tinh chỉnh Độ trễ mới / Mở mới / Giữ mới theo quỹ đạo hạt rơi",
+        detail:
+          "Quan sát khay phế: nếu bắn trễ vào đuôi hạt thì giảm Độ trễ mới; nếu phế kéo theo nhiều hạt tốt thì giảm nhẹ Mở mới / Giữ mới.",
+      },
+      {
+        stepNo: 5,
+        buttonPath: ["Cđ bộ nhớ"],
+        parameterSummary: "Lưu vào ô nhớ trống (1–40) trong Cđ bộ nhớ",
+        detail:
+          "Chọn 1 ô trong 40 ô Cđ bộ nhớ để lưu cố định công thức, ghi lại số ô nhớ vào Passport máy & Biên bản Chạy thử.",
+      },
+    ],
+    safetyNotes: [
+      ...(proposal.bypassedStep1 ? ['Đang bật chế độ "Xuất luôn" — đã bỏ qua bước hỏi xác nhận, vào thẳng quy trình thao tác nút HMI.'] : []),
+      ...(dusty ? ["Nguyên liệu nhiều bụi lụa: kiểm tra gạt lau kính & quạt hút bụi 5 HP / 10 HP trước khi khóa độ nhạy."] : []),
+      ...(lowAir ? ["CẢNH BÁO: Áp khí dưới 0,6 MPa dễ làm hụt hơi khi bắn loạt — kiểm tra máy nén & lọc tinh 1 µm!"] : []),
+    ],
+  };
+}
+
+/**
+ * Máy tính mật khẩu kỹ thuật nâng cao & 4 số cuối VNC ("Htrợ từ xa").
+ * Ví dụ chuẩn: mã hiển thị "6010-0784-1291-0301"
+ *  - 4 số cuối VNC: "0301"
+ *  - Mật khẩu nâng cao (+0110 mod 10000): (0301 + 110) = "0411"
+ */
+export function computeVncAdvancedPassword(rawInput: string): {
+  valid: boolean;
+  rawLast4: string | null;
+  advancedPassword: string | null;
+  error?: string;
+} {
+  const digits = rawInput.replace(/\D/g, "");
+  if (digits.length < 4) {
+    return {
+      valid: false,
+      rawLast4: null,
+      advancedPassword: null,
+      error: "Nhập tối thiểu 4 chữ số cuối trên màn hình HMI (ví dụ: 6010-0784-1291-0301).",
+    };
+  }
+  const rawLast4 = digits.slice(-4);
+  const computed = (Number.parseInt(rawLast4, 10) + 110) % 10000;
+  return {
+    valid: true,
+    rawLast4,
+    advancedPassword: String(computed).padStart(4, "0"),
+  };
+}
+

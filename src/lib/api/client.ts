@@ -57,12 +57,30 @@ export function isApiError(r: ApiResult<unknown>): r is ApiError {
   return typeof r === "object" && r !== null && (r as ApiError).ok === false;
 }
 
-export function askCopilot(body: CopilotRequest, opts: ApiClientOptions = {}) {
-  return request<CopilotResponse>("/api/ai/copilot", { method: "POST", body: JSON.stringify(body) }, opts);
+export async function askCopilot(body: CopilotRequest, opts: ApiClientOptions = {}): Promise<ApiResult<CopilotResponse>> {
+  if (!isOnline()) {
+    const { runLocalCopilotFallback } = await import("@/lib/ai/local-rule-engine");
+    return runLocalCopilotFallback(body);
+  }
+  const res = await request<CopilotResponse>("/api/ai/copilot", { method: "POST", body: JSON.stringify(body) }, opts);
+  if (!res.ok && (res.error === "AI_NOT_CONFIGURED" || res.error === "UPSTREAM_ERROR")) {
+    const { runLocalCopilotFallback } = await import("@/lib/ai/local-rule-engine");
+    return runLocalCopilotFallback(body);
+  }
+  return res;
 }
 
-export function analyzeImage(body: VisionRequest, opts: ApiClientOptions = {}) {
-  return request<VisionResponse>("/api/ai/vision", { method: "POST", body: JSON.stringify(body) }, opts);
+export async function analyzeImage(body: VisionRequest, opts: ApiClientOptions = {}): Promise<ApiResult<VisionResponse>> {
+  if (!isOnline()) {
+    const { runLocalVisionFallback } = await import("@/lib/ai/local-rule-engine");
+    return runLocalVisionFallback(body);
+  }
+  const res = await request<VisionResponse>("/api/ai/vision", { method: "POST", body: JSON.stringify(body) }, opts);
+  if (!res.ok && (res.error === "AI_NOT_CONFIGURED" || res.error === "UPSTREAM_ERROR")) {
+    const { runLocalVisionFallback } = await import("@/lib/ai/local-rule-engine");
+    return runLocalVisionFallback(body);
+  }
+  return res;
 }
 
 export function pushBackup(bundle: BackupBundle, opts: ApiClientOptions = {}) {
