@@ -37,6 +37,7 @@ import { computeVncAdvancedPassword } from "../calibration-engine";
 import { calculateInfrastructure } from "../infrastructure-calc";
 import { normalizeVi } from "../text";
 import { getKbV1MachineCodes, searchKbV1Sync } from "../knowledge/kb-v1-seed";
+import { searchCashewKbSync } from "../knowledge/cashew-kb-seed";
 import { solveEngineeringCalculations } from "./reasoning-calc";
 
 export interface AgentToolExecution {
@@ -223,6 +224,10 @@ export function buildAgentGroundingContext(question: string, fallbackModelCode?:
   const kbHits = searchKbV1Sync(question, { machineCode: codes[0] ?? null, k: 2 });
   for (const hit of kbHits) {
     blocks.push(`[KB_V1 ${hit.title}] ${hit.content.slice(0, 700).replace(/\n+/g, " | ")}`);
+  }
+
+  for (const hit of searchCashewKbSync(question, 2)) {
+    blocks.push(`[LOI_HAT_DIEU ${hit.title}] ${hit.content.slice(0, 900).replace(/\n+/g, " | ")}`);
   }
 
   return blocks.join("\n");

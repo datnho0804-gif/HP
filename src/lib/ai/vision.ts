@@ -3,6 +3,7 @@ import { z } from "zod";
 import { extractInverterCodes, findInverterFault, findMachine, inferHmiSystem, normalizeInverterCode } from "@/data";
 import type { HmiSystem, InverterFault, VisionAnalysis, VisionEnrichment, VisionRequest } from "@/types/contracts";
 import { matchReadingsToControls } from "../calibration-engine";
+import { buildCashewVisionGuide } from "../knowledge/cashew-kb-seed";
 
 export const VisionAnalysisSchema = z.object({
   detectedType: z.enum(["hmi-windows", "hmi-linux", "nameplate", "alarm-screen", "product-sample", "other"]),
@@ -41,7 +42,11 @@ export const TASK_PROMPTS: Record<NonNullable<VisionRequest["task"]>, string> = 
   "hmi-screen": "Đây là ảnh màn hình HMI máy phân loại. Xác định hệ HMI, tên màn hình/menu, và chép mọi cặp nhãn–giá trị nhìn thấy.",
   nameplate: "Đây là ảnh nhãn thông số thiết bị. Đọc hãng, model, số serial, điện áp, công suất, ngày sản xuất.",
   alarm: "Đây là ảnh màn hình báo lỗi (HMI hoặc biến tần). Chép mã lỗi và nội dung cảnh báo nhìn thấy.",
-  "product-sample": "Đây là ảnh mẫu sản phẩm. Mô tả loại hạt và các khuyết tật nhìn thấy; không ước lượng phần trăm nếu không đếm được rõ.",
+  "product-sample": [
+    "Đây là ảnh mẫu sản phẩm (thường là khay nhân hạt điều). Mô tả loại hạt và các khuyết tật nhìn thấy; không ước lượng phần trăm nếu không đếm được rõ.",
+    "Gọi tên lỗi đúng theo bảng dưới, đếm số hạt mỗi lỗi nếu đếm được (ghi vào readings: label = tên lỗi, value = số hạt), nêu cấp vỡ (W/WS/B/LP/SP/B-B) và cỡ hạt ước lượng kèm độ tin cậy.",
+    buildCashewVisionGuide(),
+  ].join("\n"),
 };
 
 export function enrichVision(analysis: VisionAnalysis, hint?: VisionRequest["hint"]): VisionEnrichment {

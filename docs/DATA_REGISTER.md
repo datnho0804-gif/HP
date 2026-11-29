@@ -124,3 +124,9 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
   - **Mới, gắn `[CẦN XÁC NHẬN]`:** sơ đồ nguồn PS01-15VDC / PS02-24VDC / PS03-12VDC / PS06-48VDC / PS07-48VDC, CB tổng 20 A / 32 A, relay K1 (KM3, Fuse 4) / K2 (KM2, Fuse 2); máy nén ~22 kW (30 HP) cho LQ4 / LM4 (4 máng, 256 súng) — chưa có trong `machines.ts`.
   - **Giữ PENDING:** ý nghĩa vị trí Canh biên BF 512 / 513; DIP #8 camera mặt trước; Err08 giữa các dòng MD.
 - Ca trong **Sổ tay tự học** (IndexedDB riêng `HopphatLearnedCasesDB`) do kỹ sư duyệt từng ca trước khi lưu; mỗi ca được chép sang Kho tri thức với `origin: "field-case"`, `trust: "field-verified"`, id `learned-case:<id>:<n>`. Sổ tay **không** nằm trong bản sao lưu JSON chính — dùng nút "Xuất JSON" của Sổ tay trước khi gỡ / cài lại app.
+
+## 10. Kho lỗi & cỡ hạt điều v2 (29/11/2026)
+
+- Tệp `src/data/cashew-defect-kb.json` (chủ dự án cung cấp): 19 nhóm lỗi nhân điều (lụa kim/lưng/bụng/lớn, sâu SK1–SK10, nám, teo, đen hư, mốc, sâu đục lỗ, ôi dầu, trầy/chém dao, dầu vỏ CNSL, vàng/cháy sém, lỗ rỗ, non, dị vật, bó cứng), 6 cỡ W180–W500, cấp vỡ W/B/WS/LP/SP/B-B, cấp màu AFI, luật phân biệt lỗi dễ nhầm, hướng dẫn chụp khay.
+- Nguồn ghi trong tệp: Tài liệu Đào tạo Kỹ sư Hợp Phát (2021), AFI Specifications 2016, VINACAS / TCVN 4850:2010 (kèm URL tham chiếu).
+- Nạp qua `src/lib/knowledge/cashew-kb-seed.ts` thành tri thức `trust: "reference"` (id `cashew-kb:*`): IndexedDB, ngữ cảnh AI Kỹ sư / DeepSeek và bảng tra cho AI Vision (chế độ Khay hạt). **Không** ghi vào bảng thông số máy (`machines.ts`). Ngưỡng dung sai AFI là tham chiếu; hợp đồng khách hàng có thể chặt hơn.

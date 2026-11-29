@@ -272,7 +272,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | Phát hành v2.5.0: `android/app/build.gradle` (versionCode 13), `public/version.json`, `src/lib/db.ts` (APP_VERSION) — chủ dự án giao trực tiếp | `track-a/backend` → PR v2.5.0 | 29/11/2026 |
+| Claude Code | `src/app/globals.css` (hp-fade-up), `src/components/machines/MachineDetailModal.tsx`, `src/data/cashew-defect-kb.json` + `src/lib/knowledge/cashew-kb-seed.ts` (mới), `src/lib/ai/vision.ts`, `src/lib/ai/hopphat-agent.ts`, `src/components/providers/ContinuousAiProvider.tsx`, `docs/DATA_REGISTER.md` §10 | `track-a/backend` → PR sửa chi tiết máy + KB lỗi hạt điều | 29/11/2026 |
 
 ---
 
