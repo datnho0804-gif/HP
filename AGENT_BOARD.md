@@ -198,7 +198,10 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| — | (trống) | — | — |
+| Claude Code | `src/lib/handbook-calibration.ts` (mới), `src/data/handbook-two-step.ts` (mới), `src/lib/__tests__/handbook-calibration.test.ts` (mới), `src/types/contracts.ts`, `src/lib/db.ts` | `track-a/backend` / PR Cẩm nang 2 bước + giao diện | 29/11/2026 |
+| Claude Code | `src/components/field-lab/HandbookTwoStepWizard.tsx` (mới), `src/app/(pages)/field-lab/page.tsx`, `src/app/(pages)/ai-copilot/page.tsx` (chỉ thanh tab) | `track-a/backend` / PR Cẩm nang 2 bước + giao diện | 29/11/2026 |
+| Claude Code | `src/app/globals.css`, `src/components/layout/AppShell.tsx`, `src/components/machines/Tab2SubNav.tsx`, `src/components/reports/Tab5SubNav.tsx`, `src/components/dashboard/DashboardWorkbench.tsx` (chỉ phần đầu trang) | `track-a/backend` / PR Cẩm nang 2 bước + giao diện | 29/11/2026 |
+| Claude Code | `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` (mục 4, 5) | `track-a/backend` / PR Cẩm nang 2 bước + giao diện | 29/11/2026 |
 
 ---
 
