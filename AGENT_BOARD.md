@@ -261,13 +261,18 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Trạng thái:** Đã merge PR #21 (29/11/2026). Còn các mục `[A→B]` kiểm thử máy thật ở trên.
 - **Bổ sung (PR kế tiếp):** trên APK, nút Tải tệp sao lưu / Sổ tay ghi thẳng vào `Documents/HopPhatTechOps/` rồi mở hộp thoại Chia sẻ (WebView Android chặn tải `blob:`). Antigravity kiểm thử: bấm "Tải tệp sao lưu" trên điện thoại thật ⇒ thấy tệp trong Documents/HopPhatTechOps và nhập lại được.
 
+**[Chủ dự án → Claude Code] #017 · 29/11/2026 · Phát hành APK v2.5.0 thay Antigravity**
+- Chủ dự án: Antigravity hết hạn mức ⇒ Claude Code làm luôn phần phát hành: tăng `versionCode 13` / `versionName "2.5.0"`, `APP_VERSION`, `public/version.json`; sau khi PR merge, gắn tag `v2.5.0` trên `main` để `build-apk.yml` đóng gói và tạo GitHub Release.
+- Nội dung: #016 (AI Vision, DeepSeek, icon logo, gỡ giao diện, Sao lưu & khôi phục) + PR #22 (lưu tệp trên APK).
+- **Trạng thái:** Đang làm
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/lib/save-text-file.ts` (mới), `src/components/settings/BackupRestorePanel.tsx`, `src/components/copilot/DeepSeekCopilotPanel.tsx` | `track-a/backend` → PR lưu tệp trên APK | 29/11/2026 |
+| Claude Code | Phát hành v2.5.0: `android/app/build.gradle` (versionCode 13), `public/version.json`, `src/lib/db.ts` (APP_VERSION) — chủ dự án giao trực tiếp | `track-a/backend` → PR v2.5.0 | 29/11/2026 |
 
 ---
 
