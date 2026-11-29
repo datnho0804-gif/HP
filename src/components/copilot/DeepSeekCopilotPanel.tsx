@@ -9,6 +9,7 @@ import { addLearnedCase, deleteLearnedCase, exportLearnedCasesJson, importLearne
 import { prepareVisionImage } from "@/lib/image";
 import { saveTextFile } from "@/lib/save-text-file";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
+import { DeepSeekKnowledgeImporter } from "@/components/ai/DeepSeekKnowledgeModule";
 import { getDb } from "@/lib/db";
 import { knowledgeChunksToKbDocs } from "@/lib/local-rag";
 
@@ -471,6 +472,7 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
               }}
             />
           </div>
+          <DeepSeekKnowledgeImporter />
           <p className="text-xs text-[var(--hp-muted)]">
             Sổ tay lưu trong DB riêng trên máy này (không nằm trong bản sao lưu JSON chính) — hãy “Xuất JSON” trước khi gỡ / cài lại app. Mỗi ca cũng được chép sang Kho tri thức để AI Kỹ sư dùng chung.
           </p>
