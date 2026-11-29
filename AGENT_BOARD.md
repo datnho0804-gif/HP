@@ -252,7 +252,9 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| — | (trống) | — | — |
+| Claude Code | `src/components/ai/VisionDiagnosisPanel.tsx` (mới) | `track-a/backend` → PR AI Vision | 29/11/2026 |
+| Claude Code | `src/lib/ai/vision-report.ts` (mới), `src/lib/__tests__/vision-report.test.ts` (mới) | `track-a/backend` → PR AI Vision | 29/11/2026 |
+| Claude Code | `src/app/(pages)/ai-copilot/page.tsx` (khối tab Vision), `src/lib/image.ts` | `track-a/backend` → PR AI Vision | 29/11/2026 |
 
 ---
 
