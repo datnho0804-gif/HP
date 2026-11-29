@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { MACHINES } from "@/data";
 import machinesSeed from "@/data/machines.json";
-import { HANDBOOK_DEFECT_PRESETS, HANDBOOK_GOOD_PRESETS, HANDBOOK_TWO_STEP_SOURCE } from "@/data/handbook-two-step";
+import { HANDBOOK_DEFECT_ROWS, HANDBOOK_GOOD_PRESETS, HANDBOOK_TWO_STEP_SOURCE } from "@/data/handbook-two-step";
 import { getDb, newId } from "@/lib/db";
 import {
   createHandbookBookmark,
@@ -303,32 +303,23 @@ export function HandbookTwoStepWizard() {
                 </button>
               ))}
             </div>
-            <input
-              aria-label="Thành phẩm khác"
-              value={goodProduct}
-              onChange={(e) => setGoodProduct(e.target.value)}
-              className="hp-input mt-2"
-              placeholder="Hoặc nhập thành phẩm khác"
-            />
           </div>
 
           <div>
             <div className="flex items-center justify-between gap-2">
               <div className="text-sm font-semibold">Lỗi / phế cần loại</div>
-              {voiceSupported ? (
-                <button type="button" onClick={voiceFill} disabled={listening} className="hp-btn-ghost min-h-[40px] px-3 text-xs">
-                  <Icon d={ICONS.mic} />
-                  {listening ? "Đang nghe…" : "Nói lỗi"}
-                </button>
-              ) : null}
             </div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {HANDBOOK_DEFECT_PRESETS.map((d) => (
+            <div className="mt-2 space-y-2">
+              {HANDBOOK_DEFECT_ROWS.map((row, rowIdx) => (
+          <div key={rowIdx} className="flex flex-wrap gap-2">
+            {row.map((d) => (
                 <button key={d} type="button" className="hp-chip" aria-pressed={defects.includes(d)} onClick={() => toggleDefect(d)}>
                   {defects.includes(d) ? <Icon d={ICONS.check} className="h-3.5 w-3.5" /> : null}
                   {d}
                 </button>
               ))}
+            </div>
+          ))}
             </div>
             <input
               aria-label="Lỗi khác"
