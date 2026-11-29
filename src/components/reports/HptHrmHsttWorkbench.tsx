@@ -1045,6 +1045,9 @@ export function HptHrmHsttWorkbench({
                 className="hp-touch w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm"
               />
             </div>
+            <p className="text-[11.5px] text-[var(--hp-muted)]">
+              🔒 Thông tin tài khoản chỉ lưu trên máy này — không đi theo bản sao lưu JSON / QR / Supabase.
+            </p>
           </div>
 
           {/* Expense Lines Table (6 official CTP categories for PL04/PL05 OR General lines for PL01-03) */}

@@ -16,6 +16,7 @@ import {
   type AutoDiscoverResult,
 } from "@/lib/knowledge/auto-discover-client";
 import { knowledgeStats } from "@/lib/knowledge/store";
+import { KnowledgeLearningPanel } from "@/components/ai/KnowledgeLearningPanel";
 import { formatDateVi } from "@/lib/text";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 
@@ -68,7 +69,9 @@ export default function KnowledgeSyncPage() {
       const res = await syncHpKnowledge({ folderId });
       await db.knowledgeSync.put(res.status);
       setBanner(
-        `Đã đồng bộ ${res.status.verifiedCount}/${res.status.totalSources} nguồn tri thức Sổ HP (${res.status.mode === "offline-manifest" ? "Manifest ngoại tuyến" : "Google Drive trực tiếp"}).`,
+        res.status.mode === "offline-manifest"
+          ? `Đã nạp danh mục ${res.status.totalSources} nguồn Sổ HP (ID tệp Google Drive & URL). Nội dung tệp chưa được tải — cần cấu hình Google Drive API trên máy chủ để AI đọc được; hiện AI dùng Kho tri thức tự học bên dưới.`
+          : `Đã tải ${res.status.verifiedCount}/${res.status.totalSources} nguồn Sổ HP từ Google Drive.`,
       );
     } finally {
       setSyncing(false);
@@ -128,6 +131,8 @@ export default function KnowledgeSyncPage() {
           </a>
         ) : null}
       </div>
+
+      {!isCustomer ? <KnowledgeLearningPanel /> : null}
 
       {/* AUTO-DISCOVER MACHINE DOCUMENTATION ENGINE (Available for all roles on public product pages!) */}
       <section
@@ -288,7 +293,7 @@ export default function KnowledgeSyncPage() {
                 disabled={syncing}
                 className="h-11 w-full rounded-xl bg-[#0b4ea2] px-4 text-xs font-semibold text-white hover:bg-[#083b7c] disabled:opacity-60 sm:text-sm"
               >
-                {syncing ? "Đang đồng bộ..." : "Đồng bộ 14 nguồn Sổ HP"}
+                {syncing ? "Đang nạp…" : `Nạp danh mục ${visibleSources.length} nguồn Sổ HP`}
               </button>
             </div>
           </div>
@@ -297,7 +302,11 @@ export default function KnowledgeSyncPage() {
             <span>
               Trạng thái gần nhất:{" "}
               <strong>
-                {savedSync?.syncedAt ? `Đã đồng bộ ngày ${formatDateVi(savedSync.syncedAt)}` : "Sẵn sàng (Seed ngoại tuyến)"}
+                {savedSync?.syncedAt
+                  ? savedSync.mode === "offline-manifest"
+                    ? `Đã nạp danh mục ngày ${formatDateVi(savedSync.syncedAt)} (chưa tải nội dung)`
+                    : `Đã tải nội dung ngày ${formatDateVi(savedSync.syncedAt)}`
+                  : "Chưa nạp — đang dùng danh mục có sẵn trong app"}
               </strong>
             </span>
             <span className="hp-num font-bold text-emerald-600 dark:text-emerald-400">
@@ -306,8 +315,8 @@ export default function KnowledgeSyncPage() {
           </div>
 
           {banner ? (
-            <div role="status" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-semibold">
-              ✓ {banner}
+            <div role="status" className="rounded-xl border border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)] px-3.5 py-2.5 text-xs font-semibold text-[var(--hp-ink)]">
+              {banner}
             </div>
           ) : null}
         </form>
@@ -327,8 +336,8 @@ export default function KnowledgeSyncPage() {
                   <span className="hp-mono text-[11px] font-bold text-[var(--hp-blue)]">
                     #{String(index + 1).padStart(2, "0")} · {src.kind === "gdrive" ? "GOOGLE DRIVE" : "WEB URL"}
                   </span>
-                  <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                    ✓ Offline Seed
+                  <span className="rounded bg-[var(--hp-subpanel)] px-2 py-0.5 text-[10px] font-bold text-[var(--hp-muted)] ring-1 ring-[var(--hp-border)]">
+                    {src.kind === "gdrive" ? "Đã ghim ID" : "Liên kết web"}
                   </span>
                 </div>
                 <h3 className="text-sm font-bold">{src.title}</h3>

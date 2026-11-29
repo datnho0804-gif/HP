@@ -401,7 +401,7 @@ export function DashboardWorkbench() {
                 </span>
               </div>
               <p className="mt-0.5 text-xs text-[var(--hp-muted)]">
-                12 tài liệu Google Drive + 2 trang sản phẩm Hợp Phát đồng bộ cho AI Kỹ sư.
+                Danh mục 12 tài liệu Google Drive + 2 trang sản phẩm Hợp Phát; AI Kỹ sư học thêm từ ca hiện trường mỗi ngày.
               </p>
             </div>
 
@@ -421,7 +421,7 @@ export function DashboardWorkbench() {
                 id="btn-goto-knowledge-sync"
                 className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3.5 py-1.5 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
               >
-                Đồng bộ 14 nguồn
+                Kho tri thức
               </Link>
             </div>
           </section>

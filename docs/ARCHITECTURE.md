@@ -78,7 +78,8 @@ Cơ chế: khi `BUILD_TARGET=capacitor`, `next.config.ts` đặt `output: "expor
 ## 6. Sao lưu ngoại tuyến
 
 - **BackupBundle** (`format: "hopphat-techops-backup"`, `schemaVersion: 1`): `data` gồm các collection + `checksum` = SHA-256 của canonical JSON (key sắp xếp) phần `data`.
-- Nhập: `merge` (last-write-wins theo `updatedAt`) hoặc `replace` (xoá collection có trong bundle). `device.id` máy đích không bị ghi đè; `api.token` không bao giờ được xuất.
+- Nhập: `merge` (last-write-wins theo `updatedAt`) hoặc `replace` (xoá collection có trong bundle).
+- **Cài đặt chỉ thuộc máy này** (`device.id` + `PRIVATE_SETTING_KEYS`: `api.token`, `user.bankAccountName`, `user.bankAccountNumber`, `user.bankName`): không bao giờ được xuất (JSON / QR / Supabase), không nhận từ bundle của máy khác, không bị xoá khi `replace`.
 - **QR nhiều khung:** `HPQR1|<transferId>|<i>/<n>|<payload>`; payload = base64url(zlib(JSON)), mặc định 800 ký tự/khung, mức sửa lỗi M. Ghép bằng `QrFrameAssembler` (thứ tự bất kỳ, bỏ trùng, từ chối khung khác lượt).
 
 ## 7. API
