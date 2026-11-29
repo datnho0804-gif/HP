@@ -74,18 +74,20 @@ export function buildOfflineMachineChunks(modelCode: string): KnowledgeChunk[] {
   }
 
   const calText = [
-    `Quy trình & thông số hiệu chuẩn ${round1.modelCode} (${round1.hmiLabel}):`,
+    `Mốc khởi điểm hiệu chuẩn ${round1.modelCode} (${round1.hmiLabel}) — gợi ý, chưa xác nhận:`,
     ...round1.params.map((p) => `- ${p.label} (${p.hmiPath}): ${p.value}${p.unit ? ` ${p.unit}` : ""} — ${p.why}`),
+    "Mốc khởi điểm để dò tại xưởng — CHƯA được Kỹ sư trưởng xác nhận (dải Độ trễ mới / Mở mới / Giữ mới: Đang cập nhật từ Kỹ sư trưởng).",
   ].join("\n");
 
   chunks.push({
     id: `auto-cal:${round1.modelCode.toUpperCase()}`,
     hash: simpleHash(calText),
-    title: `Thông số hiệu chuẩn ${round1.modelCode}`,
+    title: `Mốc khởi điểm hiệu chuẩn ${round1.modelCode} (gợi ý)`,
     content: calText,
     sourceUrl: catalogMatch?.productUrl ?? null,
     origin: "calibration",
-    trust: "verified",
+    // Trị số do bộ gợi ý hiệu chuẩn sinh ra, chưa có nguồn Kỹ sư trưởng ⇒ chỉ là tham chiếu.
+    trust: "reference",
     machineCodes: [round1.modelCode.toUpperCase()],
     fetchedAt: now,
     updatedAt: now,

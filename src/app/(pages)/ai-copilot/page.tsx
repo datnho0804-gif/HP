@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import type { ChatTurn, VisionResponse, VisionTask } from "@/types/contracts";
 import { analyzeImage, askCopilot, blobToBase64, isApiError } from "@/lib/api/client";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
+import { AnswerFeedback, CopilotCloudOptions } from "@/components/ai/CopilotLearning";
 import { hasActiveUserAiConfig, loadUserAiConfig } from "@/lib/ai/user-config";
 import {
   buildAgentGroundingContext,
@@ -43,6 +44,8 @@ interface AgentChatMessage extends ChatTurn {
   toolsUsed?: AgentToolExecution[];
   followUps?: string[];
   sources?: Array<{ title: string; url: string | null }>;
+  /** Nhật ký hỏi đáp (aiInteractions) để kỹ sư đánh giá / sửa câu trả lời */
+  interactionId?: string;
 }
 
 type AgentViewTab = "agent" | "calibration" | "vision";
@@ -174,6 +177,7 @@ function AiAgentHub() {
       // Also fetch IndexedDB harvested knowledge snippets via askCopilot if needed, or merge instantaneously
       let finalAnswer = localRes.answer;
       let sources = localRes.sources ?? [];
+      let interactionId: string | undefined;
       try {
         const { getDb } = await import("@/lib/db");
         const { retrieveForQuestion } = await import("@/lib/knowledge/store");
@@ -192,7 +196,7 @@ function AiAgentHub() {
           finalAnswer = `${finalAnswer}\n${ragBlock}`;
           sources = [...sources, ...rag.sources];
         }
-        await recordInteraction(db, {
+        const rec = await recordInteraction(db, {
           kind: "copilot",
           question: q,
           answer: finalAnswer,
@@ -200,6 +204,7 @@ function AiAgentHub() {
           sources,
           model: localRes.model,
         });
+        interactionId = rec.id;
       } catch {
         // Non-blocking IndexedDB enrichment
       }
@@ -215,6 +220,7 @@ function AiAgentHub() {
           toolsUsed: localRes.toolsUsed,
           followUps: localRes.suggestedFollowUps,
           sources: sources.map((s) => ({ title: s.title, url: s.url })),
+          interactionId,
         },
       ]);
       setAsking(false);
@@ -265,6 +271,7 @@ function AiAgentHub() {
         latencyMs: elapsed,
         toolsUsed: grounding ? [{ tool: "grounding", label: "Đã nạp thông số chuẩn Hợp Phát" }] : undefined,
         sources: (res.sources ?? []).map((s) => ({ title: s.title, url: s.url })),
+        interactionId: res.interactionId,
       },
     ]);
     if (voiceReadout) speakVietnamese(res.answer);
@@ -440,6 +447,12 @@ function AiAgentHub() {
             </span>
           </div>
 
+          {enginePreference === "auto" && hasByokKey ? (
+            <div className="hp-subpanel p-3">
+              <CopilotCloudOptions />
+            </div>
+          ) : null}
+
           {discoverStatus ? (
             <div
               id="agent-discover-status"
@@ -526,6 +539,35 @@ function AiAgentHub() {
                       ))}
                     </div>
                   ) : null}
+
+                  {turn.role === "assistant" && turn.sources?.length && !turn.content.includes("Nguồn tham khảo") ? (
+                    <div className="pt-1">
+                      <div className="text-[11px] font-semibold text-[var(--hp-muted)]">Nguồn tham khảo</div>
+                      <ul className="mt-1 flex flex-wrap gap-1.5">
+                        {turn.sources.slice(0, 6).map((src, i) => (
+                          <li key={`${src.title}-${i}`}>
+                            {src.url ? (
+                              <a
+                                href={src.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex max-w-[260px] items-center gap-1 truncate rounded-full bg-[var(--hp-subpanel)] px-2.5 py-1 text-[11px] font-semibold text-[var(--hp-blue)] ring-1 ring-[var(--hp-border)] hover:underline"
+                              >
+                                <span className="truncate">{src.title}</span>
+                                <span aria-hidden="true">↗</span>
+                              </a>
+                            ) : (
+                              <span className="inline-flex max-w-[260px] truncate rounded-full bg-[var(--hp-subpanel)] px-2.5 py-1 text-[11px] font-semibold text-[var(--hp-ink-secondary)] ring-1 ring-[var(--hp-border)]">
+                                {src.title}
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
+                  {turn.role === "assistant" && turn.interactionId ? <AnswerFeedback interactionId={turn.interactionId} /> : null}
                 </div>
               ))
             )}
