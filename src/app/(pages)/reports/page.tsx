@@ -17,7 +17,6 @@ import {
 import { exportPdfFile, reshareSavedPdf, type PdfExportResult } from "@/lib/native-pdf-export";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
-import { Tab5SubNav } from "@/components/reports/Tab5SubNav";
 
 const HptHrmHsttWorkbench = dynamic(
   () => import("@/components/reports/HptHrmHsttWorkbench").then((m) => m.HptHrmHsttWorkbench),
@@ -207,8 +206,6 @@ export default function ReportsAndPdfPage() {
 
   return (
     <div className="space-y-6">
-      <Tab5SubNav />
-
       <div>
         <div className="hp-page-kicker">Hồ sơ &amp; Biên bản</div>
         <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">7 Biên bản Ký tay Xuất PDF &amp; Ảnh nghiệm thu</h1>

@@ -257,6 +257,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
   - [ ] Vercel: đặt biến `DEEPSEEK_API_KEY` (tuỳ chọn — không đặt thì app dùng key BYOK của người dùng).
 - **Icon app (chủ dự án giao trực tiếp 29/11/2026):** thay biểu tượng PWA + APK bằng logo Hopphat Technologies, giữ nguyên kích thước điểm ảnh từng tệp; adaptive icon nền trắng `#FFFFFF`, logo nằm trong vùng an toàn 66/108. Màn hình splash `drawable*/splash.png` chưa đổi.
   - [ ] Antigravity: khi phát hành APK kế tiếp, kiểm tra icon mới trên launcher Android thật (icon tròn / vuông / adaptive).
+- **Gỡ giao diện (chủ dự án giao trực tiếp 29/11/2026):** bỏ bộ chọn vai trò + nút Sáng/Tối (khoá kỹ sư `field_engineer`, khoá giao diện sáng); Trang chủ bỏ Hero + Cảnh báo bảo dưỡng (Phân hệ kỹ thuật lên đầu); AI Kỹ sư bỏ "Đọc giọng nói" + "Nói câu hỏi"; Hồ sơ bỏ tab "Passport & Vật tư" (kèm Backup JSON / Nhập JSON / Đồng bộ Supabase), mở thẳng "Biên bản & HRM" (`/passports` tự chuyển sang `/reports`). Bảng Dexie giữ nguyên.
 - **Trạng thái:** Đang làm — PR AI Vision + DeepSeek
 
 ### 5.1 Đang sửa (khoá file)
@@ -271,6 +272,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 | Claude Code | `src/lib/ai/deepseek-agent.ts`, `src/lib/ai/deepseek-server.ts`, `src/lib/copilot-api-client.ts`, `src/lib/learned-cases-db.ts`, `src/lib/local-rag.ts` (mới) | `track-a/backend` → PR AI Vision + DeepSeek | 29/11/2026 |
 | Claude Code | `src/components/copilot/DeepSeekCopilotPanel.tsx`, `src/app/api/ai/extract-case/route.ts`, `src/data/deepseek-core-kb.ts` (mới) | `track-a/backend` → PR AI Vision + DeepSeek | 29/11/2026 |
 | Claude Code | Icon app: `public/icons/*`, `public/apple-touch-icon.png`, `public/icon.svg`, `android/app/src/main/res/mipmap-*/ic_launcher*.png`, `android/app/src/main/res/values/ic_launcher_background.xml` (chủ dự án giao trực tiếp) | `track-a/backend` → PR #21 | 29/11/2026 |
+| Claude Code | Gỡ UI: `src/components/layout/AppShell.tsx`, `src/components/providers/UiPreferencesContext.tsx`, `src/components/dashboard/DashboardWorkbench.tsx`, `src/app/(pages)/passports/page.tsx`, `src/app/(pages)/reports/page.tsx`, xoá `src/components/reports/Tab5SubNav.tsx` | `track-a/backend` → PR #21 | 29/11/2026 |
 | Claude Code | `src/app/api/ai/copilot/route.ts`, `src/types/contracts.ts` (2.3.0), `src/data/index.ts`, `docs/DATA_REGISTER.md` §9, `.env.example` | `track-a/backend` → PR AI Vision + DeepSeek | 29/11/2026 |
 
 ---
