@@ -74,8 +74,9 @@ function MachinesCatalogContent() {
       {/* Clean Compact Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-[26px]">Danh mục thiết bị Hợp Phát</h1>
-          <p className="mt-1 text-sm text-[var(--hp-muted)]">
+          <div className="hp-page-kicker">Thiết bị &amp; Hạ tầng</div>
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">Danh mục thiết bị Hợp Phát</h1>
+          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
             {CATALOG_ITEMS.length} dòng máy kèm ảnh thực tế &amp; thông số kỹ thuật chuẩn lưu ngoại tuyến.
           </p>
         </div>

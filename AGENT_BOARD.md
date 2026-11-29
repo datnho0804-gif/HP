@@ -219,14 +219,40 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - [ ] **Kiểm thử máy thật** — trên điện thoại Android: (1) Canh chỉnh → Hiệu chỉnh 2 bước: chạy hết luồng, bấm "Lưu offline", tắt mạng mở lại thấy hướng dẫn đã lưu; (2) bật chế độ tối, lướt 5 tab chính. Ghi kết quả (đạt / lỗi + ảnh nếu lỗi) vào mục này. *(Chờ cài APK mới trên điện thoại Android vật lý của chủ dự án.)*
 - **Trạng thái:** Đang thực hiện (3/5 mục code/tài liệu đã xong; còn mục Phát hành APK & Kiểm thử máy thật)
 
+**[A→B] #014 · 29/11/2026 · Ký APK bằng khoá cố định (làm trước khi dùng tự cập nhật)**
+- **Vì sao:** `build-apk.yml` và `ci-and-release.yml` chạy `assembleDebug` trên máy CI mới mỗi lần ⇒ nhiều khả năng mỗi APK ký bằng một khoá debug khác ⇒ Android từ chối cài đè ("Ứng dụng chưa được cài đặt"). Gỡ ra cài lại thì **mất toàn bộ dữ liệu offline** (passport, E-Form, công thức, kho tri thức).
+- **Chủ dự án làm 1 lần** (trên máy tính có JDK / Android Studio):
+  1. `keytool -genkeypair -v -keystore hopphat-release.jks -alias hopphat -keyalg RSA -keysize 2048 -validity 10000`
+  2. Cất file `.jks` và mật khẩu ở nơi an toàn — **mất khoá = không bao giờ cập nhật đè được nữa**.
+  3. GitHub → Settings → Secrets and variables → Actions, tạo 4 secret: `ANDROID_KEYSTORE_BASE64` (nội dung base64 của file `.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+- **Antigravity làm** (chuỗi phát hành APK):
+  - [ ] `android/app/build.gradle`: thêm `signingConfigs.release` đọc `storeFile` / mật khẩu / alias từ biến môi trường; `buildTypes.release.signingConfig signingConfigs.release` chỉ khi các biến có giá trị (build ở máy cá nhân không có khoá vẫn chạy).
+  - [ ] `build-apk.yml`: bước giải mã `ANDROID_KEYSTORE_BASE64` ra file tạm (không commit), chạy `./gradlew assembleRelease`, đính `app-release.apk` vào GitHub Release thay bản debug.
+  - [ ] Ghi chú phát hành bản đầu tiên ký khoá mới: người đang dùng bản cũ cần **Sao lưu JSON → gỡ app → cài bản mới → Nhập lại** (chỉ 1 lần).
+  - [ ] Kiểm thử: cài bản N, cập nhật lên bản N+1 trong app (Cài đặt → Cập nhật) trên điện thoại thật — cài đè được, dữ liệu còn nguyên. Ghi kết quả tại đây.
+- `.gitignore` đã chặn `*.jks`, `*.keystore` (Claude Code, PR đầu trang đồng bộ).
+- **Trạng thái:** Mở — chờ chủ dự án tạo khoá + 4 secret
+
+**[Chủ dự án → Antigravity] #015 · 29/11/2026 · Antigravity tiếp quản toàn bộ việc còn lại (Claude Code tạm dừng)**
+- Chủ dự án: "giao lại tất cả công việc còn lại cho Antigravity". Từ nay **Antigravity được làm cả tính năng và giao diện** (tạm thay phần việc của Claude Code trong `#012`) cho tới khi chủ dự án giao lại.
+- **Giữ nguyên quy tắc:** merge `origin/main` trước khi sửa / push · ghi khoá mục 5.1 · không chép đè cả file · CI 4 bước đạt trước khi merge (`tsc`, `npm test`, `build`, `build:mobile`) · dữ liệu không tự bịa (`PENDING` / `[DISCREPANCY]`), đổi `src/data/` thì cập nhật `docs/DATA_REGISTER.md` · đổi `contracts.ts` kiểu phá vỡ thì tăng `CONTRACTS_VERSION`.
+- **Việc còn lại (theo thứ tự ưu tiên):**
+  - [ ] **#013 còn 2 mục:** phát hành APK `v2.4.0` (tăng `versionCode`/`versionName`, gắn tag) và kiểm thử trên điện thoại Android thật (Hiệu chỉnh 2 bước + Lưu offline; chế độ tối 5 tab).
+  - [ ] **#014 Ký APK bằng khoá cố định** — chờ chủ dự án tạo keystore + 4 GitHub Secrets; sau đó sửa `android/app/build.gradle` + `build-apk.yml` (`assembleRelease`), kiểm thử cài đè giữ nguyên dữ liệu.
+  - [ ] **Trang AI Kỹ sư:** làm gọn đầu trang — nút "Đọc giọng nói" thành công tắc, "Chế độ phản hồi" (nội bộ / Cloud) dùng `.hp-segment` hoặc `SegmentedNav`, câu hỏi mẫu dùng `.hp-chip`.
+  - [ ] **Trang Hiệu chỉnh Dual-HMI (`/hieu-chinh`):** thay màu cố định (`text-[#0f172a]`, `border-[#cbd5e1]`, `bg-white`…) bằng token `var(--hp-…)` / lớp `.hp-panel`, `.hp-subpanel`, `.hp-btn-primary`, `.hp-input`.
+  - [ ] **Hiệu năng:** đo dung lượng trang bằng `npm run build`; tải trễ (`next/dynamic`) các khối nặng ở AI Kỹ sư và Canh chỉnh (`calibration-advisor`, PDF, sơ đồ SVG).
+- **Hệ thiết kế dùng lại (đừng tạo kiểu mới):** `.hp-hero`, `.hp-glass`, `.hp-segment` / `SegmentedNav`, `.hp-chip`, `.hp-btn-primary`, `.hp-btn-ghost`, `.hp-input`, `.hp-kicker`, `.hp-page-kicker` (nhãn phân hệ trên mỗi `h1`). Chế độ tối: lớp `dark:` theo nút chuyển của app; chỗ phải giữ nền trắng (QR, chữ ký, logo) thêm `hp-keep-white`.
+- **Chủ dự án cần tự làm (không code được):** đặt Root Directory của project Vercel `hp-docs` về gốc repo (hoặc gỡ project) · tạo keystore + 4 secret (#014) · đặt `ANTHROPIC_API_KEY`, `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` / `TECHOPS_API_TOKEN` trên máy chủ; biến `TECHOPS_API_URL` + secret `TECHOPS_API_TOKEN` trên GitHub cho job thu thập hằng đêm.
+- **Trạng thái:** Mở
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/lib/offline-backup.ts`, `src/lib/__tests__/backup-privacy.test.ts` (mới), `src/components/reports/HptHrmHsttWorkbench.tsx` (chỉ 1 dòng ghi chú cạnh ô tài khoản), `docs/ARCHITECTURE.md`, `AGENT_BOARD.md` | `track-a/backend` / PR bảo mật bản sao lưu | 29/11/2026 |
-| Antigravity | `src/data/machines.json`, `docs/DATA_REGISTER.md`, `src/components/ai/IterativeCalibrationWorkbench.tsx`, `AGENT_BOARD.md` (mục 5 #013) | `track-b/frontend` | 29/11/2026 |
+| — | (trống) | — | — |
 
 ---
 

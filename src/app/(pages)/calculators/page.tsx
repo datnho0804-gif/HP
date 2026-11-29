@@ -64,9 +64,10 @@ export default function InfrastructureCalculatorsPage() {
     <div className="space-y-6">
       <Tab2SubNav />
 
-      <div className="border-b border-[var(--hp-border)] pb-4">
-        <h1 className="text-2xl font-bold sm:text-3xl">Tính toán hạ tầng nhà máy ngành điều</h1>
-        <p className="mt-1 text-base text-[var(--hp-muted)]">
+      <div>
+        <div className="hp-page-kicker">Thiết bị &amp; Hạ tầng</div>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">Tính toán hạ tầng nhà máy ngành điều</h1>
+        <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
           Tự động quy đổi công suất máy nén khí trục vít (10–60 HP), ổn áp kVA, gàu tải/băng tải, quạt hút bụi và tiêu chuẩn tiếp địa.
         </p>
       </div>

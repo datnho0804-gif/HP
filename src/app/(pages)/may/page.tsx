@@ -102,10 +102,11 @@ export default function MachineCatalogPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 border-b border-[#cbd5e1] pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#0f172a] sm:text-3xl">Danh mục máy ngành điều</h1>
-          <p className="mt-1 text-base text-[#475569]">
+          <div className="hp-page-kicker">Thiết bị &amp; Hạ tầng</div>
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">Danh mục máy ngành điều</h1>
+          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
             Hiển thị nguyên văn dữ liệu chuẩn Hợp Phát — không tự suy diễn thông số chưa xác nhận.
           </p>
         </div>

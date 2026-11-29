@@ -32,3 +32,8 @@ android/local.properties
 *.log
 coverage/
 .vercel
+
+# Khoá ký APK — KHÔNG BAO GIỜ commit (lưu ở GitHub Secrets)
+*.jks
+*.keystore
+android/keystore.properties

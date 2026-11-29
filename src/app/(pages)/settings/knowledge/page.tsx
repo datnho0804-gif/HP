@@ -111,10 +111,11 @@ export default function KnowledgeSyncPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-[26px]">
+          <div className="hp-page-kicker">Hệ thống nội bộ</div>
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">
             Kho tài liệu tự tìm kiếm &amp; Sổ ghi chú HP
           </h1>
-          <p className="mt-0.5 text-sm text-[var(--hp-muted)]">
+          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
             Tự động tìm kiếm &amp; lập chỉ mục tài liệu kỹ thuật từ hopphattech.vn / AMD vào IndexedDB để Hopphat AI Agent tra cứu siêu nhanh kể cả khi mất mạng.
           </p>
         </div>
