@@ -25,8 +25,9 @@ export function getManifestSources(role: UserRole = "field_engineer"): Knowledge
 export function buildOfflineKnowledgeSync(folderId = DEFAULT_HP_FOLDER_ID): KnowledgeSyncResponse {
   const sources = getManifestSources("field_engineer").map((item) => ({
     ...item,
-    synced: true,
-    sizeHint: item.kind === "gdrive" ? "Đã ghim ID nội bộ Sổ HP" : "Trang sản phẩm hopphattech.vn",
+    // Chỉ nạp DANH MỤC (ID tệp / URL) từ manifest — chưa tải nội dung tệp.
+    synced: false,
+    sizeHint: item.kind === "gdrive" ? "Đã ghim ID tệp — chưa tải nội dung" : "Trang sản phẩm hopphattech.vn",
   }));
 
   const status: KnowledgeSyncStatus = {
@@ -34,9 +35,9 @@ export function buildOfflineKnowledgeSync(folderId = DEFAULT_HP_FOLDER_ID): Know
     folderId: folderId.trim() || DEFAULT_HP_FOLDER_ID,
     syncedAt: new Date().toISOString(),
     totalSources: sources.length,
-    verifiedCount: sources.length,
+    verifiedCount: 0,
     mode: "offline-manifest",
-    note: "Đã xác thực danh mục 12 tệp Google Drive + 2 URL Web từ manifest ngoại tuyến Sổ HP.",
+    note: `Đã nạp danh mục ${sources.length} nguồn Sổ HP (ID tệp Google Drive & URL). Chưa tải nội dung tệp — cần Google Drive API trên máy chủ để AI đọc được nội dung.`,
   };
 
   return { ok: true, status, sources };

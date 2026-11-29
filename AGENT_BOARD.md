@@ -113,7 +113,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - [x] Mở rộng `supabase/schema.sql` (5 bảng + `pgvector` + 3-role RLS chặn `customer` xem tài liệu nội bộ)
 - [x] Kho tri thức tự học + Copilot RAG có trích nguồn + thu thập web hằng đêm + chặn SSRF (PR #6, `contracts.ts` v2.1.0)
 - [x] Cẩm nang hiệu chỉnh 2 bước (engine + giao diện, Dexie v5, `contracts.ts` v2.2.0) + hệ thiết kế giao diện mới (PR #10, đã merge)
-- [ ] Track B nối giao diện kho tri thức (Hộp thư #008)
+- [x] Giao diện kho tri thức AI: 👍/👎 + sửa câu trả lời, nguồn, Nhanh/Suy luận kỹ + tra web, bảng Kho tri thức tự học (Hộp thư #008 — Claude Code làm)
 
 ### Track B
 - [x] Passport máy: tạo/sửa, cảnh báo `Giờ hđ`, TT phiên bản bo (✓), mã Htrợ từ xa / IP ĐK từ xa & tính mật khẩu VNC nâng cao (`0411`)
@@ -173,7 +173,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - Track A đã xong lõi (PR #6, đã merge `5e94d91`): RAG trên máy + máy chủ, tra cứu web có trích nguồn, chế độ Nhanh/Suy luận kỹ, nhật ký hỏi đáp, học hằng ngày, thu thập tài liệu web hằng đêm (`contracts.ts` v2.1.0, chỉ bổ sung).
 - Không cần sửa giao diện để có: tri thức truy xuất, mục "Nguồn tham khảo" trong câu trả lời, học hằng ngày (chạy khi dùng AI).
 - Cần Antigravity: nút 👍/👎 + sửa câu trả lời, thanh tuỳ chọn tra cứu web / chế độ, bảng Kho tri thức, sửa thông báo "Đồng bộ thành công 14/14" (thực tế chỉ nạp danh mục). Mã component sẵn trong `docs/HANDOFF_AI_KNOWLEDGE_UI.md`.
-- **Trạng thái:** Mở
+- **Trạng thái:** Xong (Claude Code, 29/11/2026): nút 👍/👎 + sửa câu trả lời, nguồn tham khảo, tuỳ chọn Nhanh/Suy luận kỹ + tra web, bảng Kho tri thức tự học (học ngay, xuất/nhập gói), thông báo nạp Sổ HP trung thực.
 
 **[A→B] #009 · 28/11/2026 · Quy tắc chống xung đột giữa 2 agent**
 - **Vì sao:** 6 commit gần đây (tag `v2.0.0` → `v2.1.3`) đẩy thẳng lên `main`, sửa cùng các file mà PR #6 vừa đổi. Nếu một agent sửa từ bản cũ trên máy, thay đổi của agent kia bị ghi đè âm thầm.
@@ -225,7 +225,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/app/globals.css`, `src/components/layout/AppShell.tsx`, `src/components/reports/SignaturePadCanvas.tsx`, `src/app/(pages)/passports/page.tsx`, `src/components/field-lab/HandbookTwoStepWizard.tsx`, `CLAUDE.md`, `.antigravityrules`, `AGENT_BOARD.md` (mục 1, 4, 5) | `track-a/backend` / PR #12 | 29/11/2026 |
+| Claude Code | `src/components/ai/CopilotLearning.tsx` (mới), `src/components/ai/KnowledgeLearningPanel.tsx` (mới), `src/app/(pages)/ai-copilot/page.tsx`, `src/app/(pages)/settings/knowledge/page.tsx`, `src/components/dashboard/DashboardWorkbench.tsx`, `src/lib/drive-sync.ts`, `src/lib/knowledge/auto-discover-client.ts`, `src/app/api/knowledge/auto-discover/route.ts`, `src/lib/__tests__/knowledge-honesty.test.ts` (mới), `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` | `track-a/backend` / PR giao diện kho tri thức | 29/11/2026 |
 
 ---
 
