@@ -243,10 +243,11 @@ export default function SampleCalculatorPage() {
     <div className="space-y-6">
       <Tab2SubNav />
       {/* Page Header */}
-      <div className="flex flex-col gap-3 border-b border-[var(--hp-border)] pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">Tính mẫu chạy thử ngành điều</h1>
-          <p className="mt-1 text-base text-[var(--hp-muted)]">
+          <div className="hp-page-kicker">Thiết bị &amp; Hạ tầng</div>
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">Tính mẫu chạy thử ngành điều</h1>
+          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
             Cân khối lượng mẫu bằng gam (<code className="hp-mono">g</code>) → tính tự động % chất lượng → đẩy thẳng sang{" "}
             <strong>BB Chạy thử</strong> &amp; <strong>Form lưu mẫu</strong>.
           </p>

@@ -219,13 +219,27 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - [ ] **Kiểm thử máy thật** — trên điện thoại Android: (1) Canh chỉnh → Hiệu chỉnh 2 bước: chạy hết luồng, bấm "Lưu offline", tắt mạng mở lại thấy hướng dẫn đã lưu; (2) bật chế độ tối, lướt 5 tab chính. Ghi kết quả (đạt / lỗi + ảnh nếu lỗi) vào mục này.
 - **Trạng thái:** Mở
 
+**[A→B] #014 · 29/11/2026 · Ký APK bằng khoá cố định (làm trước khi dùng tự cập nhật)**
+- **Vì sao:** `build-apk.yml` và `ci-and-release.yml` chạy `assembleDebug` trên máy CI mới mỗi lần ⇒ nhiều khả năng mỗi APK ký bằng một khoá debug khác ⇒ Android từ chối cài đè ("Ứng dụng chưa được cài đặt"). Gỡ ra cài lại thì **mất toàn bộ dữ liệu offline** (passport, E-Form, công thức, kho tri thức).
+- **Chủ dự án làm 1 lần** (trên máy tính có JDK / Android Studio):
+  1. `keytool -genkeypair -v -keystore hopphat-release.jks -alias hopphat -keyalg RSA -keysize 2048 -validity 10000`
+  2. Cất file `.jks` và mật khẩu ở nơi an toàn — **mất khoá = không bao giờ cập nhật đè được nữa**.
+  3. GitHub → Settings → Secrets and variables → Actions, tạo 4 secret: `ANDROID_KEYSTORE_BASE64` (nội dung base64 của file `.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+- **Antigravity làm** (chuỗi phát hành APK):
+  - [ ] `android/app/build.gradle`: thêm `signingConfigs.release` đọc `storeFile` / mật khẩu / alias từ biến môi trường; `buildTypes.release.signingConfig signingConfigs.release` chỉ khi các biến có giá trị (build ở máy cá nhân không có khoá vẫn chạy).
+  - [ ] `build-apk.yml`: bước giải mã `ANDROID_KEYSTORE_BASE64` ra file tạm (không commit), chạy `./gradlew assembleRelease`, đính `app-release.apk` vào GitHub Release thay bản debug.
+  - [ ] Ghi chú phát hành bản đầu tiên ký khoá mới: người đang dùng bản cũ cần **Sao lưu JSON → gỡ app → cài bản mới → Nhập lại** (chỉ 1 lần).
+  - [ ] Kiểm thử: cài bản N, cập nhật lên bản N+1 trong app (Cài đặt → Cập nhật) trên điện thoại thật — cài đè được, dữ liệu còn nguyên. Ghi kết quả tại đây.
+- `.gitignore` đã chặn `*.jks`, `*.keystore` (Claude Code, PR đầu trang đồng bộ).
+- **Trạng thái:** Mở — chờ chủ dự án tạo khoá + 4 secret
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/lib/offline-backup.ts`, `src/lib/__tests__/backup-privacy.test.ts` (mới), `src/components/reports/HptHrmHsttWorkbench.tsx` (chỉ 1 dòng ghi chú cạnh ô tài khoản), `docs/ARCHITECTURE.md`, `AGENT_BOARD.md` | `track-a/backend` / PR bảo mật bản sao lưu | 29/11/2026 |
+| Claude Code | `src/app/(pages)/*/page.tsx` (11 trang — chỉ khối tiêu đề), `src/app/globals.css`, `src/components/layout/AppShell.tsx`, `.gitignore`, `AGENT_BOARD.md` | `track-a/backend` / PR đầu trang đồng bộ | 29/11/2026 |
 
 ---
 

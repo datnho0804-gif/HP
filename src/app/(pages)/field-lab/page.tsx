@@ -26,10 +26,11 @@ export default function FieldLabPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-[26px]">
+        <div className="hp-page-kicker">Canh chỉnh &amp; Lỗi</div>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">
           Canh chỉnh Máy tách màu &amp; Chẩn đoán Lỗi
         </h1>
-        <p className="mt-0.5 text-sm text-[var(--hp-muted)]">
+        <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
           Hiệu chỉnh 2 bước theo Cẩm nang Hợp Phát, mô phỏng C.kim &amp; Sóng nền 64–192, 14 chế độ màu, nước bắn 1–2 tầng và cây bắt bệnh tại xưởng.
         </p>
       </div>
