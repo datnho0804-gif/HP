@@ -7,6 +7,7 @@ import type { CopilotCitation, CopilotMessage, LearnedCase, LearnedCaseDraft, Lo
 import { extractLearnedCaseFromTurn, runCopilotTurn } from "@/lib/copilot-api-client";
 import { addLearnedCase, deleteLearnedCase, exportLearnedCasesJson, importLearnedCasesJson, listLearnedCases } from "@/lib/learned-cases-db";
 import { prepareVisionImage } from "@/lib/image";
+import { saveTextFile } from "@/lib/save-text-file";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
 import { getDb } from "@/lib/db";
 import { knowledgeChunksToKbDocs } from "@/lib/local-rag";
@@ -212,13 +213,8 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
   }
 
   async function exportCases() {
-    const blob = new Blob([await exportLearnedCasesJson()], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `hopphat-so-tay-tu-hoc-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const saved = await saveTextFile(`hopphat-so-tay-tu-hoc-${new Date().toISOString().slice(0, 10)}.json`, await exportLearnedCasesJson());
+    setToast(`Đã lưu Sổ tay vào ${saved.displayPath}.`);
   }
 
   async function importCases(file: File | undefined) {

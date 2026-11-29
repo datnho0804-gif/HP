@@ -4,18 +4,10 @@ import { useRef, useState } from "react";
 import { getDb } from "@/lib/db";
 import { backupFileName, exportBackup, importBackup, parseBackupJson, serializeBundle } from "@/lib/offline-backup";
 import { exportLearnedCasesJson, importLearnedCasesJson } from "@/lib/learned-cases-db";
+import { saveTextFile } from "@/lib/save-text-file";
 
 function sum(rec: Partial<Record<string, number>>): number {
   return Object.values(rec).reduce<number>((a, b) => a + (b ?? 0), 0);
-}
-
-function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
 }
 
 /**
@@ -43,8 +35,11 @@ export function BackupRestorePanel() {
   const exportAll = () =>
     run("export", async () => {
       const bundle = await exportBackup(getDb());
-      download(backupFileName(bundle), serializeBundle(bundle));
-      setMsg({ tone: "ok", text: `Đã tải tệp sao lưu (${sum(bundle.counts)} bản ghi, SHA-256 ${bundle.checksum.slice(0, 12)}…). Cất tệp ở nơi an toàn.` });
+      const saved = await saveTextFile(backupFileName(bundle), serializeBundle(bundle));
+      setMsg({
+        tone: "ok",
+        text: `Đã lưu tệp sao lưu (${sum(bundle.counts)} bản ghi) vào ${saved.displayPath}. Nên gửi thêm một bản sang Zalo / Google Drive phòng khi mất máy.`,
+      });
     });
 
   const importAll = (file: File | undefined) =>
@@ -64,8 +59,8 @@ export function BackupRestorePanel() {
 
   const exportCases = () =>
     run("cases-export", async () => {
-      download(`hopphat-so-tay-tu-hoc-${new Date().toISOString().slice(0, 10)}.json`, await exportLearnedCasesJson());
-      setMsg({ tone: "ok", text: "Đã tải Sổ tay tự học (DeepSeek)." });
+      const saved = await saveTextFile(`hopphat-so-tay-tu-hoc-${new Date().toISOString().slice(0, 10)}.json`, await exportLearnedCasesJson());
+      setMsg({ tone: "ok", text: `Đã lưu Sổ tay tự học vào ${saved.displayPath}.` });
     });
 
   const importCases = (file: File | undefined) =>
@@ -83,7 +78,7 @@ export function BackupRestorePanel() {
           Sao lưu &amp; khôi phục
         </h2>
         <p className="mt-1 max-w-2xl text-sm text-[var(--hp-muted)]">
-          Toàn bộ biên bản, công thức, hồ sơ máy, vật tư, cài đặt lưu trong máy này. <strong>Trước khi gỡ hoặc cài lại app, hãy tải tệp sao lưu</strong> rồi nhập lại sau khi cài. Chạy không cần mạng.
+          Toàn bộ biên bản, công thức, hồ sơ máy, vật tư, cài đặt lưu trong máy này. <strong>Trước khi gỡ hoặc cài lại app, hãy tải tệp sao lưu</strong> rồi nhập lại sau khi cài. Chạy không cần mạng. Trên APK, tệp lưu ở <strong>Documents/HopPhatTechOps</strong>; trên trình duyệt, ở thư mục Tải xuống.
         </p>
       </div>
 
