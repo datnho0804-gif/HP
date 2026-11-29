@@ -272,7 +272,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/components/ai/DeepSeekKnowledgeModule.tsx` (mới, mã do chủ dự án cung cấp), `src/components/copilot/DeepSeekCopilotPanel.tsx`, `src/lib/copilot-api-client.ts` | `track-a/backend` → PR gói tri thức DeepSeek | 29/11/2026 |
+| Claude Code | `src/components/ai/DeepSeekKnowledgeModule.tsx` (mới, mã do chủ dự án cung cấp), `src/components/copilot/DeepSeekCopilotPanel.tsx`, `src/lib/copilot-api-client.ts`, `src/data/machines.json` (P-LQS4 valves), `docs/DATA_REGISTER.md` §11 | `track-a/backend` → PR #26 | 29/11/2026 |
 
 ---
 
