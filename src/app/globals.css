@@ -455,8 +455,10 @@ html[data-theme="dark"] .hp-photo-stage {
   }
 }
 
+/* fill-mode "backwards" (không "both"): giữ animation transform sau khi chạy xong sẽ biến <main> thành
+   khung chứa cho mọi phần tử position: fixed bên trong ⇒ hộp thoại (chi tiết thiết bị…) trôi khỏi màn hình. */
 .hp-fade-up {
-  animation: hp-fade-up 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: hp-fade-up 320ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
 /* Factory Dark Mode surface harmonization */

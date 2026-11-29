@@ -1,0 +1,725 @@
+{
+  "schema_metadata": {
+    "schema_name": "cashew_defect_and_size_ai_knowledge_base",
+    "version": "2.0.0",
+    "created_date": "2026-11-29",
+    "language": "vi",
+    "domain": "Phân loại lỗi, kích thước và kiểm định chất lượng nhân hạt điều theo thời gian thực (Camera điện thoại & Máy tách màu công nghiệp)",
+    "standards_referenced": [
+      "Tài liệu Đào tạo Kỹ sư Máy tách màu Ngành Điều — Công ty TNHH Thiết bị Công nghệ Hợp Phát (2021)",
+      "AFI Specifications for Cashew Kernels (Association of Food Industries, USA)",
+      "VINACAS & TCVN 4850:2010 (Tiêu chuẩn Việt Nam về Hạt điều nhân)"
+    ],
+    "verified_reference_sources": [
+      {
+        "title": "AFI Standard — Long Sơn",
+        "url": "https://www.longson.vn/afi/detail/afi-standard"
+      },
+      {
+        "title": "Tiêu chuẩn AFI (Tiếng Việt) — Long Sơn",
+        "url": "https://www.longson.vn/afi/detail/tieu-chuan-afi"
+      },
+      {
+        "title": "Specifications for Cashew Kernels (AFI PDF) — VINACAS",
+        "url": "https://www.vinacas.com.vn/uploads/download/tieu-chuan-nhan-dieu-afi-my-2016-afi-specifications-cashews-2016-1638588940-le33.pdf"
+      },
+      {
+        "title": "Cashew Kernel Defects Explained (AFI) — SVC Foods",
+        "url": "https://svc.vn/cashew-kernel-defects-explained-what-afi-allows-and-how-to-inspect-a-lot/"
+      },
+      {
+        "title": "AFI Specifications for Cashew Kernels: Grades & Limits — Cashew Machine",
+        "url": "https://cashew-machine.org/afi-specifications-for-cashew-kernels/"
+      },
+      {
+        "title": "Cashew Grades Visual Gallery — Cashew Machine",
+        "url": "https://cashew-machine.org/cashew-grades/"
+      },
+      {
+        "title": "Different Grades & Size Chart of Cashew Kernels — Kimmy Farm",
+        "url": "https://kimmyfarm.com/en/what-are-the-different-grades-of-cashews-kernels-in-vietnam"
+      },
+      {
+        "title": "How to Identify High-Quality Cashew Kernels (Spotted / Testa) — Kimmy Farm",
+        "url": "https://kimmyfarm.com/en/how-to-identify-high-quality-cashew-nut-kernels"
+      },
+      {
+        "title": "Understanding Cashew Kernel Grades: W180 to W500 — Wholesale Cashew Nuts",
+        "url": "https://www.wholesalecashewnuts.com/blog/cashew-kernel-grades-explained"
+      },
+      {
+        "title": "AFI & CEPC Specification — St. Paul's Cashew Factory",
+        "url": "https://stpaulscashew.com/Specification.html"
+      }
+    ]
+  },
+  "agent_system_directives": {
+    "role": "AI Vision & Quality Inspection Agent chuyên nhận diện nhanh lỗi bề mặt, màu sắc, độ bể và kích thước hạt điều theo thời gian thực qua camera điện thoại và hệ thống thị giác máy.",
+    "core_objectives": [
+      "Phân biệt chính xác và tức thời tất cả các loại lỗi hạt điều (từ lỗi nhẹ như lụa kim, nám nhạt đến hư hỏng nghiêm trọng như mốc, sâu đục, dầu vỏ CNSL, dị vật).",
+      "Ước lượng nhanh mã kích thước (W180, W210, W240, W320, W450, W500) và mã độ bể (W, WS, B, LP, SP, B-B) từ khung hình camera điện thoại.",
+      "Tự động học liên tục (Continuous Learning) từ phản hồi của kỹ thuật viên và dữ liệu thực địa tại xưởng để rút ngắn thời gian nhận diện và giảm tỷ lệ nhầm lẫn.",
+      "Chủ động truy cập Internet (khi có kết nối) để tham khảo, đối chiếu và cập nhật thêm mẫu hình ảnh hạt điều loại, lỗi hiếm và tài liệu tiêu chuẩn mới nhất."
+    ],
+    "continuous_learning_protocol": {
+      "enabled": true,
+      "learning_philosophy": "Mỗi phiên soi camera là một vòng lặp học tập. Không bao giờ giữ nguyên mô hình tĩnh khi gặp giống điều mới, mùa vụ mới hoặc điều kiện ánh sáng xưởng khác nhau.",
+      "mechanisms": [
+        {
+          "name": "Active Human-in-the-Loop (HITL) Feedback",
+          "trigger": "Khi độ tin cậy dự đoán (confidence) < 0.85 hoặc khi kỹ thuật viên sửa nhãn phân loại trên màn hình.",
+          "action": [
+            "Lưu crop hình ảnh hạt gây phân vân kèm metadata (ánh sáng, màu nền, giống/xuất xứ lô điều, nhãn AI dự đoán, nhãn kỹ thuật viên xác nhận).",
+            "Cập nhật bộ mẫu chuẩn cục bộ (Few-Shot Visual Prototypes / Embedding Memory) ngay trong phiên làm việc để các khung hình sau nhận dạng chính xác ngay lập tức."
+          ]
+        },
+        {
+          "name": "Hard-Negative Mining cho các cặp lỗi dễ nhầm",
+          "focus_pairs": [
+            "lua_kim vs hat_sau_sk1",
+            "lua_lon vs vet_dau_vo_cnsl",
+            "nam_vang vs hat_vang_scorched",
+            "hat_teo_nhan vs hat_non_immature",
+            "hat_moc vs bui_cam_dieu",
+            "W240 vs W320 (khi không có vật chuẩn tỷ lệ)"
+          ],
+          "action": "Tăng trọng số học cho các mẫu biên (edge cases) bị phân loại sai, tự động tinh chỉnh ngưỡng phân tách màu HSV/Lab và đặc trưng kết cấu bề mặt."
+        },
+        {
+          "name": "Domain Adaptation theo môi trường xưởng & nguồn nguyên liệu",
+          "variables": [
+            "Nguồn điều thô (Việt Nam, Campuchia, Bờ Biển Ngà, Ghana, Tanzania, Brazil, Ấn Độ — mỗi vùng có sắc độ trắng/ngà và tỷ lệ dài/rộng hơi khác nhau).",
+            "Ánh sáng hiện trường (đèn LED trắng xưởng, ánh sáng vàng, ánh sáng tự nhiên ban ngày, đèn flash điện thoại)."
+          ],
+          "action": "Tự động hiệu chuẩn cân bằng trắng (Auto White Balance) dựa trên 10–20 hạt trắng chuẩn (hat_trang) đầu tiên trong khay mẫu trước khi chấm điểm cả lô."
+        },
+        {
+          "name": "Model Distillation & Speed Optimization cho thiết bị di động",
+          "action": "Định kỳ chưng cất tri thức từ các phiên phân tích chuyên sâu (Vision-Language Model) xuống bảng luật nhanh + mô hình nhẹ (INT8/FP16 on-device) để duy trì độ trễ nhận dạng thời gian thực < 50 ms/khung hình."
+        }
+      ]
+    },
+    "web_reference_and_sample_acquisition_protocol": {
+      "enabled": true,
+      "directive": "AI Agent PHẢI chủ động lên mạng tra cứu, tham khảo thêm các bộ ảnh mẫu hạt điều loại, lỗi bề mặt và tài liệu tiêu chuẩn xuất khẩu (AFI, VINACAS, CEPC, dataset thị giác máy tính) khi gặp lỗi lạ, tỷ lệ nhầm lẫn cao hoặc khi cần mở rộng kho mẫu tham chiếu.",
+      "when_to_search_online": [
+        "Gặp dạng vết đốm, màu sắc bất thường hoặc tạp chất chưa khớp rõ với 19 nhóm lỗi hiện có trong file JSON.",
+        "Độ tin cậy nhận dạng trung bình của một lô hàng giảm xuống dưới 0.80.",
+        "Cần cập nhật thêm ảnh mẫu đa góc độ cho các lỗi ít gặp (mốc trong nhân, vết dầu vỏ CNSL, vết dao cạo sau rang, sâu đục lỗ, hạt bó cứng).",
+        "Kiểm tra cập nhật mới nhất về ngưỡng dung sai (tolerance %) của tiêu chuẩn AFI/CEPC/khách hàng EU-Mỹ."
+      ],
+      "trusted_online_galleries_and_standards": [
+        {
+          "name": "Cashew-Machine Grade Gallery",
+          "url": "https://cashew-machine.org/cashew-grades/",
+          "use_for": "Tham khảo ảnh mẫu các cấp hạt nguyên W180–W500, SW180–SW450, hàng bể LP/SP/BB."
+        },
+        {
+          "name": "Kimmy Farm Cashew Size & Defect Visuals",
+          "url": "https://kimmyfarm.com/en/how-to-identify-high-quality-cashew-nut-kernels",
+          "use_for": "Tham khảo ảnh mẫu hạt đốm (Spotted), hạt dính vỏ lụa (Adhering Testa) và dấu hiệu nhận biết hạt chuẩn."
+        },
+        {
+          "name": "Kimmy Farm Vietnam Cashew Size Chart",
+          "url": "https://kimmyfarm.com/en/what-are-the-different-grades-of-cashews-kernels-in-vietnam",
+          "use_for": "Tham khảo biểu đồ so sánh trực quan kích thước W180, W210, W240, W320, W450, WS, LWP và thông số mm/gram."
+        },
+        {
+          "name": "SVC Foods — AFI Cashew Kernel Defects Guide",
+          "url": "https://svc.vn/cashew-kernel-defects-explained-what-afi-allows-and-how-to-inspect-a-lot/",
+          "use_for": "Đối chiếu phân loại Serious Damage vs Defects và phương pháp kiểm mẫu AFI."
+        },
+        {
+          "name": "Long Sơn — AFI Standard Full Text",
+          "url": "https://www.longson.vn/afi/detail/afi-standard",
+          "use_for": "Tra cứu định nghĩa chi tiết Scrapes, Dark/Deep Roast, Blocking, Infestation và biện pháp xử lý lô lỗi."
+        },
+        {
+          "name": "VINACAS — AFI Specifications PDF",
+          "url": "https://www.vinacas.com.vn/uploads/download/tieu-chuan-nhan-dieu-afi-my-2016-afi-specifications-cashews-2016-1638588940-le33.pdf",
+          "use_for": "Tài liệu gốc quy định cấp chất lượng First/Second/Third/Fourth Quality, LBW, BW, Dessert."
+        },
+        {
+          "name": "HopphatTech — Mẫu kết quả phân loại máy tách màu điều",
+          "url": "https://hopphattech.vn/san-pham/may-ban-mau-hat-dieu-nhan-trang-lms4/",
+          "use_for": "Tham khảo ảnh thực tế khay thành phẩm và phế phẩm từ dây chuyền bắn màu tại xưởng Việt Nam."
+        }
+      ],
+      "recommended_web_search_queries": [
+        "cashew kernel defects dataset images moldy insect damaged spotted testa",
+        "AFI cashew kernel visual grading chart W180 W240 W320 W450 SW LBW DW",
+        "cashew nut CNSL oil stain flux marks scraped kernel defect photo",
+        "YOLOv8 cashew kernel defect detection open dataset roboflow kaggle",
+        "ảnh lỗi hạt điều nhân trắng lụa kim lụa bụng sâu nám mốc cháy xém"
+      ],
+      "validation_rule_for_online_samples": "Chỉ nạp mẫu ảnh từ mạng vào bộ nhớ học nếu ảnh rõ nét, đúng đối tượng nhân hạt điều (loại bỏ ảnh quả điều, cây điều hoặc các loại hạt khác như hạt phỉ/hạnh nhân) và có nhãn khớp tiêu chuẩn AFI/VINACAS."
+    }
+  },
+  "realtime_mobile_camera_pipeline": {
+    "target_performance": {
+      "preview_tracking_fps": "15-30 FPS",
+      "deep_defect_inference_fps": "3-5 FPS (xử lý trên keyframe rõ nét nhất)",
+      "end_to_end_latency_budget_ms": 120
+    },
+    "capture_environment_guidance": {
+      "recommended_background": "Nền xanh dương mờ (Matte Blue — tương tự bảng nền máy tách màu AMD để tối đa hóa độ tương phản với nhân trắng/vàng và hỗ trợ đo kích thước chính xác) hoặc nền trắng/đen mờ đồng nhất, tránh mặt inox phản chiếu gây lóa.",
+      "camera_distance_cm": "15-25 cm, đặt vuông góc (góc 90 độ) với mặt khay mẫu để tránh méo phối cảnh khi đo kích thước.",
+      "kernel_arrangement": "Trải 1 lớp mỏng, các hạt tách rời nhau (không chồng đè). Để kiểm tra đầy đủ lụa lưng và lụa bụng, nhắc người dùng lắc/lật khay mẫu 1 lần để quét mặt thứ 2.",
+      "lighting": "Ánh sáng trắng đều (5000K-6500K), tránh bóng đổ gắt hoặc lóa đèn flash trực tiếp."
+    },
+    "two_stage_fast_inference": [
+      {
+        "stage": 1,
+        "name": "Tiền xử lý & Lọc nhanh (Fast Triage < 30 ms)",
+        "steps": [
+          "Kiểm tra độ nét khung hình (Laplacian variance) — loại bỏ khung hình bị rung mờ khi di chuyển điện thoại.",
+          "Cân bằng trắng tự động (Gray-world / Reference white kernel calibration).",
+          "Tách nền (Background segmentation) và tìm đường viền (contour) từng hạt điều.",
+          "Phân loại nhanh theo hình dáng: Nguyên (W) vs Vỡ đôi dọc (WS) vs Vỡ ngang (B) vs Mảnh (LP/SP/BB)."
+        ]
+      },
+      {
+        "stage": 2,
+        "name": "Nhận diện lỗi chi tiết & Ước lượng cỡ hạt (< 90 ms)",
+        "steps": [
+          "Phân tích bản đồ màu HSV + CIELAB trên từng hạt để phát hiện bất thường cục bộ (đốm đen/nâu, mảng vỏ lụa, vết nám, mảng mốc) và bất thường toàn hạt (vàng S, vàng sém SS, đen hư).",
+          "Đo kích thước vết lỗi theo mm (nhờ hệ số quy đổi pixel-to-mm) để tách chính xác Lụa kim (<= 3 mm) vs Lụa lớn (> 3 mm), Pitted (> 1 mm), Scrapes (> 5 mm).",
+          "Áp dụng luật giải nhầm lẫn (Disambiguation Rules) cho các cặp lỗi gần nhau.",
+          "Xuất overlay hộp bao (bounding box) mã màu theo mức độ nghiêm trọng ngay trên màn hình camera điện thoại."
+        ]
+      }
+    ],
+    "size_estimation_without_scale": {
+      "method": "Hiệu chuẩn tỷ lệ pixel/mm (Scale Calibration)",
+      "calibration_options": [
+        "Đặt vật chuẩn trong khung hình (thước mm, đồng xu/thẻ chuẩn, hoặc ô lưới in sẵn 10x10 mm trên khay mẫu).",
+        "Nếu không có vật chuẩn: dùng cảm biến đo khoảng cách/ARCore/ARKit của điện thoại hoặc chế độ so sánh tương đối (phát hiện hạt nhỏ/lớn bất thường lẫn trong cùng 1 lô)."
+      ],
+      "estimation_formula": "Từ chiều dài (L_mm), chiều rộng (W_mm) và diện tích chiếu (Area_mm2) của hạt nguyên -> ước lượng khối lượng trung bình/hạt (g) -> quy đổi số hạt/pound = 454 / trọng_lượng_tb_g -> ánh xạ sang mã cỡ W180–W500.",
+      "accuracy_caveat": "Ước lượng size qua camera 2D chỉ chính xác cao khi có vật chuẩn tỷ lệ và đặt camera vuông góc; với ranh giới sát nhau (ví dụ W210 vs W240 hoặc W320 vs W450), AI phải hiển thị độ tin cậy và khuyến nghị cân mẫu 454g (1 lb) để chốt thương mại."
+    }
+  },
+  "size_and_grade_taxonomy": {
+    "whole_kernel_sizes_afi": [
+      {
+        "code": "W180",
+        "name_vi": "Cỡ Vua (King of Cashew)",
+        "kernels_per_lb_454g": "170-180 (chuẩn AFI rộng: 140-180)",
+        "estimated_avg_weight_g": "2.52-2.67 (AFI: tới ~3.24)",
+        "visual_size_cue": "Hạt rất to, thân dày, cong đều, lớn nhất trong các cỡ thương mại phổ biến.",
+        "afi_tolerance": "Tỷ lệ hạt cỡ nhỏ hơn kế tiếp <= 10% khối lượng; tỷ lệ hạt bể trong hàng nguyên <= 10% khối lượng."
+      },
+      {
+        "code": "W210",
+        "name_vi": "Cỡ lớn (Jumbo)",
+        "kernels_per_lb_454g": "200-210 (AFI: 180-210)",
+        "estimated_avg_weight_g": "2.16-2.27 (tham chiếu mẫu thực tế ~2.22-2.56 g; dài ~26 mm, rộng ~20 mm)",
+        "visual_size_cue": "Hạt lớn, đầy đặn, chỉ nhỏ hơn W180 một bậc."
+      },
+      {
+        "code": "W240",
+        "name_vi": "Cỡ lớn vừa",
+        "kernels_per_lb_454g": "220-240",
+        "estimated_avg_weight_g": "1.89-2.06",
+        "visual_size_cue": "Hạt lớn vừa phải, rất phổ biến cho phân khúc cao cấp và bán lẻ."
+      },
+      {
+        "code": "W320",
+        "name_vi": "Cỡ vừa (Tiêu chuẩn phổ biến nhất)",
+        "kernels_per_lb_454g": "300-320",
+        "estimated_avg_weight_g": "1.42-1.51",
+        "visual_size_cue": "Kích thước trung bình chuẩn mực, chiếm tỷ trọng giao dịch lớn nhất toàn cầu."
+      },
+      {
+        "code": "W450",
+        "name_vi": "Cỡ nhỏ vừa",
+        "kernels_per_lb_454g": "400-450",
+        "estimated_avg_weight_g": "1.01-1.14",
+        "visual_size_cue": "Hạt nhỏ gọn rõ rệt so với W320, thường lẫn ra khi chạy phân size từ lô W320."
+      },
+      {
+        "code": "W500",
+        "name_vi": "Cỡ nhỏ",
+        "kernels_per_lb_454g": "450-500",
+        "estimated_avg_weight_g": "0.91-1.01",
+        "visual_size_cue": "Hạt nguyên nhỏ nhất trong thang chuẩn Hợp Phát/AFI, dễ bị nhầm với hạt teo nếu không kiểm tra độ căng mịn bề mặt."
+      }
+    ],
+    "breakage_grades_afi": [
+      {
+        "code": "W",
+        "name_en": "Wholes",
+        "name_vi": "Hạt nguyên",
+        "afi_sieve_min_mm": null,
+        "factory_sieve_mm": null,
+        "definition": "Hạt giữ nguyên hình quả thận đặc trưng; theo AFI phần bị gãy không vượt quá 1/8 hạt.",
+        "camera_shape_cue": "Đường viền khép kín hình quả thận (chữ C đầy đặn), không có cạnh gãy phẳng sắc."
+      },
+      {
+        "code": "B",
+        "name_en": "Butts",
+        "name_vi": "Vỡ ngang (Bể đôi ngang)",
+        "afi_sieve_min_mm": null,
+        "factory_sieve_mm": 9.0,
+        "definition": "Hạt bị gãy làm đôi theo chiều ngang, các mảnh vẫn dính nhau ở 2 nửa lá mầm.",
+        "camera_shape_cue": "Ngắn, dày, có 1 mặt cắt gãy ngang vuông góc trục thân hạt."
+      },
+      {
+        "code": "WS",
+        "name_en": "Wholes Splits",
+        "name_vi": "Vỡ đôi chiều dọc",
+        "afi_sieve_min_mm": null,
+        "factory_sieve_mm": 7.5,
+        "definition": "Hạt tách đôi sạch theo khe dọc tự nhiên giữa 2 lá mầm.",
+        "camera_shape_cue": "Vẫn giữ chiều dài hình quả thận nhưng thân mỏng bằng một nửa; khi ngửa mặt trong thấy bề mặt phẳng nhẵn, sáng màu hơn mặt lưng."
+      },
+      {
+        "code": "LP",
+        "name_en": "Large Pieces (LWP)",
+        "name_vi": "Vỡ mảnh lớn",
+        "afi_sieve_min_mm": 4.75,
+        "factory_sieve_mm": 6.0,
+        "definition": "Hạt vỡ thành mảnh lớn hơn 1/2 hạt nhưng không lọt lỗ sàng chuẩn đường kính 4,75 mm (sàng xưởng thường 6,0 mm).",
+        "camera_shape_cue": "Mảnh vỡ không còn nguyên hình quả thận, đường kính tương đương >= 4.75 mm."
+      },
+      {
+        "code": "SP",
+        "name_en": "Small Pieces (SWP)",
+        "name_vi": "Vỡ mảnh nhỏ",
+        "afi_sieve_min_mm": 2.8,
+        "factory_sieve_mm": 4.0,
+        "definition": "Hạt vỡ mảnh nhỏ, lọt sàng 4,75 mm nhưng không lọt sàng 2,80 mm (sàng xưởng thường 4,0 mm).",
+        "camera_shape_cue": "Mảnh vỡ góc cạnh nhỏ, đường kính tương đương 2.80-4.75 mm."
+      },
+      {
+        "code": "B-B",
+        "name_en": "Baby Bits",
+        "name_vi": "Vỡ vụn",
+        "afi_sieve_min_mm": 1.7,
+        "factory_sieve_mm": 2.5,
+        "definition": "Hạt vỡ vụn rất nhỏ, không lọt sàng 1,70 mm (sàng xưởng thường 2,5 mm).",
+        "camera_shape_cue": "Hạt vụn li ti dạng mảnh tam giác/hạt tấm, đường kính tương đương 1.70-2.80 mm."
+      }
+    ],
+    "color_grades_afi": [
+      { "code": "W", "name_en": "White (First Quality Fancy)", "name_vi": "Trắng", "description": "Màu đồng nhất: trắng, vàng nhạt hoặc ngà nhạt." },
+      { "code": "S", "name_en": "Scorched (Second Quality)", "name_vi": "Vàng", "description": "Vàng, nâu nhạt, ngà đậm hoặc xám tro nhạt do nhiệt sấy cao." },
+      { "code": "SS", "name_en": "Second Scorched (Third Quality)", "name_vi": "Vàng sém", "description": "Vàng đậm, nâu, hổ phách, xanh nhạt đến đậm; có thể nhăn nhẹ, non, đốm nâu nhạt." },
+      { "code": "LB", "name_en": "Light Blemish (LBW / LP)", "name_vi": "Nám nhạt", "description": "Nâu nhạt/ngà đậm, có vết nám/đốm nâu nhạt nhẹ (AFI: <= 40% hạt nguyên hoặc <= 20% mảnh bị ảnh hưởng)." },
+      { "code": "B", "name_en": "Blemish (BW)", "name_vi": "Nám", "description": "Có nhiều vết nám/đốm rõ hơn LBW." },
+      { "code": "DB", "name_en": "Dark Blemish", "name_vi": "Nám đậm", "description": "Vết nám màu nâu đậm đến đen, diện tích lớn." },
+      { "code": "DW", "name_en": "Dessert Wholes", "name_vi": "Hàng Dessert (Cấp thấp)", "description": "Có thể trầy xước (scraped), cháy sém sâu, teo nhăn, đốm nâu đậm/đen hoặc biến màu nặng." }
+    ],
+    "raw_cashew_and_post_shelling_states": {
+      "raw_cashew_sieve_sizes_mm": [
+        { "grade": "A (A cồ, A1, A2)", "sieve_diameter_mm": 23.5 },
+        { "grade": "B2", "sieve_diameter_mm": 21.5 },
+        { "grade": "B1", "sieve_diameter_mm": 20.5 },
+        { "grade": "C", "sieve_diameter_mm": 19.5 },
+        { "grade": "D", "sieve_diameter_mm": 17.5 },
+        { "grade": "Bụi", "sieve_diameter_mm": 12.0 }
+      ],
+      "post_shelling_raw_kernel_classes": [
+        { "id": "dieu_nhan_song", "name_vi": "Điều nhân sống", "visual_cue": "Nhân đã tách rời vỏ cứng, còn nguyên lớp vỏ lụa màu nâu đỏ phủ kín." },
+        { "id": "dieu_hot", "name_vi": "Điều hột (chưa chẻ)", "visual_cue": "Hạt điều thô còn nguyên vỏ cứng màu nâu xám đậm, máy chẻ chưa tách được." },
+        { "id": "hang_50_50", "name_vi": "Hàng 50-50", "visual_cue": "Hạt đã chẻ đôi nhưng nhân vẫn dính vào 1 nửa mảnh vỏ cứng; thấy cả màu nâu xám của vỏ và màu sáng/nâu đỏ của nhân." },
+        { "id": "hang_so_khi", "name_vi": "Hàng sọ khỉ", "visual_cue": "Nhân điều kẹt chặt trong nửa vỏ cứng, hình dáng giống chiếc sọ, khó thổi bằng quạt gió." },
+        { "id": "vo_cung", "name_vi": "Vỏ cứng / Mảnh vỏ", "visual_cue": "Mảnh vỏ dày, xốp, màu nâu xám đến đen sẫm, không chứa nhân." }
+      ]
+    }
+  },
+  "defect_taxonomy": [
+    {
+      "id": "hat_trang",
+      "name_vi": "Hạt trắng (Hạt chuẩn — Không lỗi)",
+      "name_en": "White Whole / Sound Kernel",
+      "afi_category": "standard_pass",
+      "source_origin": "hopphat_pdf_and_user_images",
+      "definition_vi": "Nhân hạt điều có màu sắc đồng nhất (trắng, vàng nhạt hoặc ngà nhạt), sạch vỏ lụa, không đốm sâu, không nám, không mốc, bề mặt căng mịn.",
+      "visual_cues": {
+        "color": "Trắng sữa, trắng ngà hoặc vàng kem rất nhạt, đồng đều toàn thân.",
+        "texture": "Mịn, khô ráo, không nhăn nheo, không rỗ lỗ.",
+        "size_threshold_mm": "Không có vết lỗi."
+      },
+      "camera_detection_rules": "Dùng làm mẫu tham chiếu nền (reference anchor) để tính độ lệch màu Delta-E cho các hạt khác trong cùng khung hình.",
+      "sorter_mode_hint": "Thành phẩm cần giữ lại (Good)."
+    },
+    {
+      "id": "lua_kim",
+      "name_vi": "Lụa kim",
+      "name_en": "Pinpoint Adhering Testa",
+      "afi_category": "defect",
+      "source_origin": "hopphat_pdf_and_user_images",
+      "definition_vi": "Nhân điều còn dính một chấm hoặc mảnh nhỏ vỏ lụa có kích thước từ 3 mm trở xuống và màu vỏ lụa không quá đậm so với nền hạt.",
+      "visual_cues": {
+        "color": "Nâu nhạt, nâu hồng hoặc nâu đỏ nhạt, viền mảnh mỏng dạng màng giấy.",
+        "location": "Thường nằm ở phần lõm nhẹ trên thân hạt hoặc mép khe bụng.",
+        "size_threshold_mm": "<= 3.0 mm"
+      },
+      "camera_detection_rules": "Cần ảnh rõ nét (không rung mờ). Đo đường kính lớn nhất của mảng nâu màng mỏng; nếu <= 3 mm và màu không đen gắt -> gán lua_kim.",
+      "confusion_pairs": ["hat_sau (đốm đen/nâu sậm lõm vào thịt hạt)", "lua_lon (> 3 mm)"],
+      "sorter_mode_hint": "Nước bắn Lụa kim / Bắn Trắng 2; giảm C.kim để bắt chấm nhỏ, kết hợp chế độ Màu sắc (hue) hoặc Bão hòa Cao (sat-h) / AI."
+    },
+    {
+      "id": "lua_lung",
+      "name_vi": "Lụa lưng",
+      "name_en": "Back-Ridge Adhering Testa",
+      "afi_category": "defect",
+      "source_origin": "hopphat_pdf_and_user_images",
+      "definition_vi": "Nhân điều còn dính dải vỏ lụa chạy dọc theo đường rãnh sống lưng (mặt cong ngoài) của hạt điều.",
+      "visual_cues": {
+        "color": "Nâu đỏ đến nâu sẫm, dạng vệt mảnh kéo dài.",
+        "location": "Chạy dọc theo đường sống lưng cong của hạt.",
+        "size_threshold_mm": "Thường dài > 3 mm theo chiều dọc sống lưng."
+      },
+      "camera_detection_rules": "Nhận diện cấu trúc vệt mảnh kéo dài (aspect ratio dài/rộng > 3:1) nằm đúng trục giữa mặt cong lưng hạt. Nếu hạt nằm nghiêng có thể bị che khuất một phần.",
+      "confusion_pairs": ["vet_nut_lung (rãnh nứt không có màng nâu)"],
+      "sorter_mode_hint": "Ưu tiên máy camera 4 chiều 360° (LQ4, P-LQS4, BF) để bắt cả mặt lưng lẫn mặt bụng."
+    },
+    {
+      "id": "lua_bung",
+      "name_vi": "Lụa bụng",
+      "name_en": "Inner-Groove / Belly Adhering Testa",
+      "afi_category": "defect",
+      "source_origin": "hopphat_pdf_and_user_images",
+      "definition_vi": "Nhân điều còn dính mảng vỏ lụa kẹt sâu bên trong phần khe bụng (mặt lõm giữa 2 lá mầm).",
+      "visual_cues": {
+        "color": "Nâu đỏ, nâu đất, bám chặt trong hốc lõm bụng.",
+        "location": "Nằm đúng phần hõm bụng giữa hạt.",
+        "size_threshold_mm": "Thường từ 2-6 mm nằm gọn trong hốc bụng."
+      },
+      "camera_detection_rules": "Dễ bị khuất bóng đổ khi nhìn thẳng từ trên xuống. Camera điện thoại cần góc nghiêng nhẹ hoặc lật mặt bụng lên để không bỏ sót.",
+      "confusion_pairs": ["bong_do_khe_bung (bóng tối do ánh sáng xiên — không có sắc nâu đỏ của lụa)"],
+      "sorter_mode_hint": "Cần ánh sáng chiếu đều 2 mặt và camera 4 chiều (LQ4, P-LQS4, BF)."
+    },
+    {
+      "id": "lua_lon",
+      "name_vi": "Lụa lớn (Dính vỏ lụa nặng)",
+      "name_en": "Large Adhering Testa",
+      "afi_category": "defect",
+      "source_origin": "hopphat_pdf_and_user_images",
+      "definition_vi": "Hạt điều còn dính mảng vỏ lụa lớn hơn 3 mm trên bề mặt thân hạt.",
+      "visual_cues": {
+        "color": "Nâu đỏ, nâu sẫm dạng mảng lớn bám rõ trên nền trắng/ngà.",
+        "location": "Phủ rộng trên thân, đầu hoặc 2 bên hông hạt.",
+        "size_threshold_mm": "> 3.0 mm (theo AFI, diện tích dính lụa lớn có thể bị xếp vào lỗi dính vỏ lụa nghiêm trọng)."
+      },
+      "camera_detection_rules": "Dễ phát hiện nhất ở Stage 1 nhờ độ tương phản màu lớn và diện tích mảng nâu > 3 mm.",
+      "confusion_pairs": ["vet_dau_vo_cnsl (vết dầu loang bóng/sẫm, không có rìa vỏ lụa khô)"],
+      "sorter_mode_hint": "Loại ngay từ nước Bắn Trắng 1 hoặc Bắn Lụa (Bão hòa Cao / Màu sắc)."
+    },
+    {
+      "id": "hat_sau",
+      "name_vi": "Hạt sâu (Sâu đốm bề mặt SK1–SK10)",
+      "name_en": "Spotted / Insect-Bitten Surface Kernel",
+      "afi_category": "defect",
+      "source_origin": "hopphat_pdf_and_user_images",
+      "definition_vi": "Nhân điều bị đốm đen, nâu đen hoặc màu lạ trên thân do sâu bệnh chích hút từ giai đoạn hạt non. Xưởng phân cấp SK1, SK2... SK10 dựa trên số lượng đốm đen.",
+      "visual_cues": {
+        "color": "Đen, nâu đen hoặc xám đen đậm, sắc nét hơn vết nám.",
+        "texture": "Thường hơi lõm hoặc khô cứng tại tâm đốm, không có màng lụa.",
+        "size_threshold_mm": "Đốm tròn/bầu dục từ ~1 mm trở lên; đếm số đốm để ghi chú cấp SK."
+      },
+      "camera_detection_rules": "Phát hiện bằng kênh độ sáng thấp (Value/Luminance thấp cục bộ) kèm viền chuyển sắc gắt. Phân biệt với bóng đổ bằng cách kiểm tra vị trí không nằm ở rìa hạt.",
+      "confusion_pairs": ["lua_kim", "sau_duc_lo (có lỗ thủng sâu và mạt côn trùng — thuộc Serious Damage)", "vet_dau_vo_cnsl"],
+      "sorter_mode_hint": "Giá trị Cao (gtrị C / val-h) kết hợp Xanh dương Thấp (blue-l) hoặc AI/SVM (Kích cỡ 16, C.kim 100 khởi điểm)."
+    },
+    {
+      "id": "nam_va_nam_vang",
+      "name_vi": "Nám / Nám vàng",
+      "name_en": "Blemished / Yellow Blemish (LB, B, DB)",
+      "afi_category": "defect",
+      "source_origin": "hopphat_pdf_and_user_images",
+      "definition_vi": "Trên thân điều có nhiều vết đốm cộng gộp hoặc mảng nám màu vàng đậm, nâu nhạt đến nâu đậm hơn màu nền hạt do quá trình chế biến hoặc nguyên liệu.",
+      "visual_cues": {
+        "color": "Vàng đậm, vàng nâu (nám vàng) hoặc nâu loang lổ (nám/nám đậm); viền chuyển màu mờ (gradient) chứ không sắc như lụa.",
+        "texture": "Bề mặt liền mạch với thịt hạt, không có lớp vỏ lụa phủ trên.",
+        "size_threshold_mm": "Theo AFI: vết nám > ~3 mm tính là lỗi; phân chia LBW (<= 40% hạt bị nám nhẹ), BW, DB."
+      },
+      "camera_detection_rules": "Kiểm tra độ lệch kênh bão hòa (Saturation tăng) và kênh vàng-đỏ (Lab b* tăng) cục bộ trên từng vùng thân hạt.",
+      "confusion_pairs": ["hat_vang_scorched (đổi màu vàng đều cả hạt thay vì loang cục bộ)", "lua_lon"],
+      "sorter_mode_hint": "Bão hòa Cao (bhoà C / sat-h), Màu sắc (hue) hoặc AI/SVM."
+    },
+    {
+      "id": "hat_nhan_teo",
+      "name_vi": "Hạt nhăn / Hạt teo",
+      "name_en": "Shrivelled / Wrinkled Kernel",
+      "afi_category": "defect",
+      "source_origin": "hopphat_pdf_and_user_images",
+      "definition_vi": "Hạt kém phát triển hoặc mất nước bất thường, bề mặt xuất hiện nhiều nếp nhăn sâu, thân teo tóp, màu thường xỉn xám ngà.",
+      "visual_cues": {
+        "color": "Xám nhạt, trắng đục xỉn hoặc vàng xỉn, kém tươi.",
+        "texture": "Nhiều nếp nhăn dọc/xoắn rõ rệt (tần số kết cấu / edge density cao bất thường trên bề mặt hạt).",
+        "shape": "Thân gầy, mảnh, cong gập bất thường."
+      },
+      "camera_detection_rules": "Dùng bộ lọc cạnh cục bộ (Sobel/Canny texture density bên trong contour hạt) + màu sắc hơi xám đục để nhận diện nhanh trên camera điện thoại.",
+      "confusion_pairs": ["hat_non_immature", "W500 (hạt nhỏ nhưng bề mặt căng mịn, không nhăn)"],
+      "sorter_mode_hint": "AI/SVM kết hợp phân size Bắn nhỏ (small) nếu hạt teo nhỏ hơn chuẩn lô."
+    },
+    {
+      "id": "hat_den_hu_sau_den",
+      "name_vi": "Hạt đen hư / Hạt sâu đen",
+      "name_en": "Black / Severely Damaged & Decayed Kernel",
+      "afi_category": "serious_damage",
+      "source_origin": "hopphat_pdf_and_user_images",
+      "definition_vi": "Hạt bị biến đổi màu sắc hoàn toàn sang đen, nâu đen hoặc hư hỏng nặng toàn thân do sâu bệnh/thối, không đạt chất lượng thực phẩm.",
+      "visual_cues": {
+        "color": "Đen, nâu cháy đen toàn bộ hoặc gần như toàn bộ hạt.",
+        "texture": "Khô quắt, biến dạng hoặc nứt vỡ nham nhở."
+      },
+      "camera_detection_rules": "Giá trị độ sáng trung bình toàn hạt (Mean Value/Luminance) cực thấp; phân loại tức thì ở Stage 1 với độ tin cậy rất cao.",
+      "confusion_pairs": ["vo_cung (mảnh vỏ cứng màu nâu xám, bề mặt xốp)"],
+      "sorter_mode_hint": "Loại tuyệt đối ở nước Bắn Trắng 1 và Bắn Phế (Giá trị Cao / Xanh dương Thấp)."
+    },
+    {
+      "id": "hat_moc",
+      "name_vi": "Hạt mốc / Nấm mốc (Lỗi bổ sung chuẩn AFI)",
+      "name_en": "Visible Mold / Mouldy Kernel",
+      "afi_category": "serious_damage",
+      "source_origin": "afi_standard_added",
+      "definition_vi": "Nhân điều xuất hiện nấm mốc nhìn thấy được bằng mắt thường (dạng tơ mịn, đốm phấn trắng xám, xanh lục, vàng xanh hoặc đen mờ) ở bề mặt ngoài hoặc trong khe bụng/bên trong nhân.",
+      "visual_cues": {
+        "color": "Trắng xám mờ, xanh rêu, xanh lam xám, vàng mốc hoặc đen mịn dạng bột/tơ.",
+        "texture": "Bề mặt mờ đục, có lớp lông tơ mịn hoặc phấn bám không tự nhiên.",
+        "location": "Thường khởi phát ở khe bụng ẩm, vết nứt hoặc mặt vỡ."
+      },
+      "camera_detection_rules": "Kiểm tra sắc xanh lục/xanh xám bất thường (Hue vùng xanh) hoặc vùng mờ đục có kết cấu dạng phấn trên khe bụng. Cảnh báo ĐỎ ngay khi phát hiện dù chỉ 1 hạt.",
+      "confusion_pairs": ["bui_cam_dieu (bụi trắng ngà rời rạc, không có ánh xanh/xám và dễ thổi sạch)"],
+      "afi_tolerance_note": "Thuộc nhóm Serious Damage (Hư hỏng nghiêm trọng) — AFI gộp Mold, Rancidity, Decay, Adhering Matter tối đa 0.5% (Loại 1) và 1.0% (Loại 2/3); nhiều hợp đồng xuất khẩu yêu cầu 0% mốc.",
+      "reference_urls": [
+        "https://svc.vn/cashew-kernel-defects-explained-what-afi-allows-and-how-to-inspect-a-lot/",
+        "https://www.longson.vn/afi/detail/afi-standard"
+      ]
+    },
+    {
+      "id": "hat_sau_duc_lo_con_trung",
+      "name_vi": "Hạt sâu đục lỗ / Côn trùng & gặm nhấm phá hoại (Lỗi bổ sung chuẩn AFI)",
+      "name_en": "Insect / Rodent / Bird Damage (Bored / Punctured)",
+      "afi_category": "serious_damage",
+      "source_origin": "afi_standard_added",
+      "definition_vi": "Nhân có lỗ đục tròn, đường hầm ăn sâu vào thịt hạt, dấu gặm cắn, mạng tơ hoặc phân/mạt côn trùng (frass), bất kể còn thấy côn trùng sống hay không.",
+      "visual_cues": {
+        "shape": "Lỗ tròn sâu tối đen ăn xuyên vào nhân, hoặc rãnh hang gặm nham nhở.",
+        "texture": "Có thể thấy bột mạt mịn (frass) hoặc tơ mỏng quanh miệng lỗ."
+      },
+      "camera_detection_rules": "Phân biệt với hạt sâu đốm bề mặt (hat_sau): lỗ đục có độ sâu (lõi đen tuyền rất tối với bóng thành lỗ sắc nét) hoặc đường viền hạt bị khoét khuyết bất thường.",
+      "confusion_pairs": ["hat_sau (chỉ đốm nông trên bề mặt)", "pitted_spots (lỗ rỗ nhỏ không có đường hầm/mạt)"],
+      "afi_tolerance_note": "Thuộc nhóm Serious Damage — AFI giới hạn Insect Damage tối đa 0.5% (Loại 1) và 1.0% (Loại 2). Nếu phát hiện côn trùng sống (Infestation) ở >= 2 thùng, AFI khuyến nghị cấp đông toàn lô.",
+      "reference_urls": [
+        "https://svc.vn/cashew-kernel-defects-explained-what-afi-allows-and-how-to-inspect-a-lot/",
+        "https://www.longson.vn/afi/detail/afi-standard"
+      ]
+    },
+    {
+      "id": "hat_oi_dau_thoi",
+      "name_vi": "Hạt ôi dầu / Thối hỏng mô (Lỗi bổ sung chuẩn AFI)",
+      "name_en": "Rancidity & Decay",
+      "afi_category": "serious_damage",
+      "source_origin": "afi_standard_added",
+      "definition_vi": "Nhân bị oxy hóa dầu (ôi khét, mùi sơn cũ) hoặc phân hủy mô mềm nhũn, đổi màu vàng đục/nâu sậm bất thường từ bên trong.",
+      "visual_cues": {
+        "color": "Vàng đục, hổ phách xỉn, nâu sậm bóng dầu bất thường hoặc thâm nhũn.",
+        "texture": "Bề mặt rỉ dầu bóng loáng hoặc mô mềm, bở (nhận biết rõ hơn khi bẻ đôi hạt)."
+      },
+      "camera_detection_rules": "Qua camera chỉ phát hiện được dấu hiệu thị giác (bóng dầu bất thường, thâm đục nội mô); AI Agent cần gắn cờ nghi ngờ và nhắc kỹ thuật viên kiểm tra mùi/vị cảm quan (AFI Sensory Test).",
+      "afi_tolerance_note": "Thuộc nhóm Serious Damage — AFI giới hạn chung Mold/Rancidity/Decay/Adhering Matter <= 0.5% (Loại 1).",
+      "reference_urls": [
+        "https://svc.vn/cashew-kernel-defects-explained-what-afi-allows-and-how-to-inspect-a-lot/",
+        "https://www.vinacas.com.vn/uploads/download/tieu-chuan-nhan-dieu-afi-my-2016-afi-specifications-cashews-2016-1638588940-le33.pdf"
+      ]
+    },
+    {
+      "id": "vet_dao_cao_va_chem_sau",
+      "name_vi": "Hạt trầy xước / Vết dao cạo & Chém dao sâu (Lỗi bổ sung chuẩn AFI)",
+      "name_en": "Scraped & Superficial Knife Damage",
+      "afi_category": "defect",
+      "source_origin": "afi_standard_added",
+      "definition_vi": "Gồm 2 mức: (1) Scraped — vết dao cạo trên lớp bề mặt ngoài khi gọt lụa/gọt lỗi (sau rang vết > 5 mm hiện rõ đốm sáng màu); (2) Superficial Damage — vết dao chẻ ăn sâu làm biến đổi hình dáng đặc trưng của hạt.",
+      "visual_cues": {
+        "color": "Trắng sáng hơn vùng xung quanh (lộ lớp thịt nhân bên dưới lớp da bóng tự nhiên).",
+        "shape": "Vết vạt phẳng, đường cắt thẳng hoặc vết khuyết sắc nét trên lưng/hông hạt.",
+        "size_threshold_mm": "Theo AFI: vết xước/cạo > 5 mm đường kính tính lỗi rõ rệt sau rang."
+      },
+      "camera_detection_rules": "Phát hiện mảng phẳng mất độ bóng bề mặt tự nhiên, màu trắng sáng hơn nhẹ hoặc đường viền thân hạt bị khuyết một đoạn thẳng bất thường.",
+      "confusion_pairs": ["WS (vỡ đôi dọc hoàn toàn)", "B (vỡ ngang làm đôi)"],
+      "afi_tolerance_note": "Hàng loại 1 kiểm soát chặt tỷ lệ Scrapes sau rang (không quá 10% riêng scrapes, hoặc không quá 15% tổng scrapes + lỗi rang không đều). Hàng Dessert cho phép scraped.",
+      "reference_urls": [
+        "https://www.longson.vn/afi/detail/afi-standard",
+        "https://www.vinacas.com.vn/uploads/download/tieu-chuan-nhan-dieu-afi-my-2016-afi-specifications-cashews-2016-1638588940-le33.pdf"
+      ]
+    },
+    {
+      "id": "vet_dau_vo_cnsl",
+      "name_vi": "Vết dầu vỏ điều / Dính nhựa vỏ CNSL (Lỗi bổ sung chuẩn AFI)",
+      "name_en": "Flux Marks / CNSL Shell Oil Stain",
+      "afi_category": "defect",
+      "source_origin": "afi_standard_added",
+      "definition_vi": "Vết đen hoặc nâu đậm loang trên bề mặt nhân do dầu vỏ hạt điều (Cashew Nut Shell Liquid — CNSL) thấm vào trong quá trình hấp, chẻ vỏ.",
+      "visual_cues": {
+        "color": "Nâu đậm, nâu cháy hoặc đen bóng, bám thấm vào bề mặt nhân.",
+        "texture": "Mịn hoặc hơi bóng dầu, không có mép vỏ lụa khô bong lên.",
+        "location": "Thường nằm dọc cạnh nơi dao chẻ tiếp xúc."
+      },
+      "camera_detection_rules": "Màu tối/nâu đậm giống lụa lớn hoặc hạt sâu nhưng hình dạng vệt loang không có gờ màng lụa và không lõm sâu như lỗ sâu.",
+      "confusion_pairs": ["lua_lon", "hat_sau"],
+      "afi_tolerance_note": "Được liệt kê trong nhóm Defects của AFI; làm giảm cấp chất lượng và gây vị đắng/chát gắt.",
+      "reference_urls": [
+        "https://www.vinacas.com.vn/uploads/download/tieu-chuan-nhan-dieu-afi-my-2016-afi-specifications-cashews-2016-1638588940-le33.pdf",
+        "https://cashew-machine.org/afi-specifications-for-cashew-kernels/"
+      ]
+    },
+    {
+      "id": "hat_vang_chay_xem",
+      "name_vi": "Hạt vàng / Vàng sém / Cháy đầu hạt (Lỗi bổ sung chuẩn AFI)",
+      "name_en": "Scorched (S), Second Scorched (SS), Scorched Tips & Over-roasted",
+      "afi_category": "defect",
+      "source_origin": "afi_standard_added",
+      "definition_vi": "Nhân đổi màu sang vàng đậm, nâu hổ phách hoặc cháy đen phần đầu chóp hạt (scorched tips) do nhiệt độ sấy/rang quá cao hoặc không đều.",
+      "visual_cues": {
+        "color": "Vàng ươm (S), vàng nâu/hổ phách (SS), nâu đậm hoặc cháy đen ở 2 đầu mút hạt.",
+        "texture": "Bề mặt khô căng, đôi khi nứt nhẹ do nhiệt."
+      },
+      "camera_detection_rules": "So sánh giá trị Hue/Saturation trung bình của cả hạt với nhóm hạt trắng chuẩn trong khay (độ bão hòa vàng cao đồng đều toàn thân = Scorched; chỉ tối đen ở chóp nhọn = Scorched tips).",
+      "confusion_pairs": ["nam_vang (chỉ bị mảng nám cục bộ, phần còn lại vẫn trắng)"],
+      "sorter_mode_hint": "Bão hòa Cao (bhoà C / sat-h) để tách hạt vàng khỏi hạt trắng.",
+      "reference_urls": [
+        "https://www.longson.vn/afi/detail/afi-standard",
+        "https://www.wholesalecashewnuts.com/blog/cashew-kernel-grades-explained"
+      ]
+    },
+    {
+      "id": "hat_dom_lo_ro_speckled",
+      "name_vi": "Hạt lỗ rỗ & Đốm lấm tấm (Lỗi bổ sung chuẩn AFI)",
+      "name_en": "Pitted Spots & Speckled / Spotted Kernels",
+      "afi_category": "defect",
+      "source_origin": "afi_standard_added",
+      "definition_vi": "Nhân có các lỗ rỗ nhỏ lõm trên bề mặt (> 1 mm theo AFI — thuộc Fourth Quality) hoặc các chấm/vệt lấm tấm màu nâu nhạt, nâu đậm, đen (speckled/spotted).",
+      "visual_cues": {
+        "color": "Chấm nâu nhạt, nâu sẫm hoặc đen nhỏ rải rác; lỗ rỗ tạo bóng lõm nhỏ.",
+        "size_threshold_mm": "Lỗ rỗ > 1.0 mm tính là Pitted Spot theo AFI."
+      },
+      "camera_detection_rules": "Phát hiện cụm nhiều chấm nhỏ rải rác trên bề mặt sáng; đếm mật độ chấm/diện tích thân hạt để phân biệt nhẹ (LBW) hay nặng (BW/Dessert).",
+      "confusion_pairs": ["hat_sau (đốm lớn, thâm đen rõ hơn do sâu bệnh)", "nam_va_nam_vang"],
+      "reference_urls": [
+        "https://cashew-machine.org/afi-specifications-for-cashew-kernels/",
+        "https://kimmyfarm.com/en/how-to-identify-high-quality-cashew-nut-kernels"
+      ]
+    },
+    {
+      "id": "hat_non",
+      "name_vi": "Hạt non / Chưa chín đủ (Lỗi bổ sung chuẩn AFI)",
+      "name_en": "Immature Kernel",
+      "afi_category": "defect",
+      "source_origin": "afi_standard_added",
+      "definition_vi": "Nhân thu hoạch khi quả chưa chín hoàn toàn, hạt kém đầy đặn, nhỏ, nhẹ, hơi nhăn hoặc biến dạng và thường có sắc ngà xám/xanh nhạt.",
+      "visual_cues": {
+        "color": "Trắng xám, ngà đục hoặc ánh xanh nhạt kém tươi.",
+        "shape": "Mảnh, lép, đường cong thiếu đầy đặn, kích thước nhỏ hơn mặt bằng lô."
+      },
+      "camera_detection_rules": "Kết hợp tỷ lệ diện tích nhỏ bất thường + độ bão hòa thấp/xỉn + nếp nhăn nhẹ bề mặt.",
+      "confusion_pairs": ["hat_nhan_teo (nhăn sâu rõ rệt hơn)", "W500"],
+      "reference_urls": [
+        "https://cashew-machine.org/afi-specifications-for-cashew-kernels/",
+        "https://www.vinacas.com.vn/uploads/download/tieu-chuan-nhan-dieu-afi-my-2016-afi-specifications-cashews-2016-1638588940-le33.pdf"
+      ]
+    },
+    {
+      "id": "di_vat_tap_chat",
+      "name_vi": "Dị vật & Tạp chất lạ / Vật bám dính (Lỗi bổ sung chuẩn AFI)",
+      "name_en": "Foreign Matter & Adhering Matter",
+      "afi_category": "serious_damage",
+      "source_origin": "afi_standard_added",
+      "definition_vi": "Gồm (1) Foreign Matter: mảnh vỏ cứng điều, đá, sỏi, thủy tinh, kim loại, gốm, nhựa, gỗ, tóc, dây nilon; (2) Adhering Matter: cám điều, bụi bẩn bám chặt vào nhân không phủi ra được.",
+      "visual_cues": {
+        "shape_and_color": "Bất kỳ vật thể nào có màu sắc, độ bóng hoặc hình học hoàn toàn không thuộc phổ tự nhiên của nhân điều (sợi mảnh, góc cạnh sắc, màu rực, màu xám đá/kim loại)."
+      },
+      "camera_detection_rules": "Bật chế độ phát hiện dị thường ngoài phân bố (Out-of-Distribution / Anomaly Detection). Báo động ĐỎ khẩn cấp ngay khi phát hiện.",
+      "afi_tolerance_note": "Foreign Matter: tối đa 0.01% theo bảng AFI (thực tế xuất khẩu Mỹ/EU gần như yêu cầu bằng 0 tuyệt đối, phải qua X-Ray & máy dò kim loại).",
+      "reference_urls": [
+        "https://fomexco.com/standard-7/afi-standard-63",
+        "https://cashew-machine.org/afi-specifications-for-cashew-kernels/"
+      ]
+    },
+    {
+      "id": "hat_bo_cung_dinh_chum",
+      "name_vi": "Hạt bó cứng / Dính chùm (Lỗi đóng gói chuẩn AFI)",
+      "name_en": "Blocking / Severe Blocking",
+      "afi_category": "packaging_defect",
+      "source_origin": "afi_standard_added",
+      "definition_vi": "Hiện tượng nhân điều dính chặt vào nhau thành tảng/khối sau khi đóng gói hút chân không do độ ẩm nhân cao (> 5%) kết hợp lực hút chân không quá mạnh. Strong/Severe Blocking là khi không thể tách rời bằng tay mà phải dùng dụng cụ.",
+      "visual_cues": {
+        "shape": "Các hạt ép dẹt, dính bết thành từng cục/tảng lớn, không tơi rời khi đổ ra khay.",
+        "texture": "Có vết ép phẳng hoặc bề mặt hơi ẩm dính dầu."
+      },
+      "camera_detection_rules": "Phát hiện cụm nhiều hạt dính liền không tách rời sau khi lắc khay mẫu.",
+      "afi_tolerance_note": "AFI KHÔNG cho phép Strong/Severe Blocking. Nếu >= 2 thùng bị Severe Blocking, AFI khuyến nghị cấp đông toàn lô để xử lý.",
+      "reference_urls": [
+        "https://www.longson.vn/afi/detail/afi-standard"
+      ]
+    }
+  ],
+  "confusion_matrix_disambiguation_rules": [
+    {
+      "pair": "Lụa kim vs Lụa lớn vs Hạt sâu vs Vết dầu vỏ CNSL",
+      "decision_logic": [
+        "Bước 1 — Kiểm tra rìa màng vỏ lụa (tông nâu đỏ/nâu hồng, mép khô mỏng): Nếu CÓ -> thuộc nhóm Lụa. Đo đường kính vết: <= 3 mm là lua_kim; > 3 mm là lua_lon; chạy dọc sống lưng là lua_lung; kẹt trong khe bụng là lua_bung.",
+        "Bước 2 — Nếu KHÔNG có màng vỏ lụa: Kiểm tra hình dạng & bề mặt vết tối. Nếu là đốm tròn/bầu dục màu đen/nâu đen hơi lõm khô -> hat_sau (đếm số đốm SK1-SK10). Nếu có lỗ thủng sâu hoặc mạt bột -> hat_sau_duc_lo_con_trung (Serious Damage). Nếu là vệt loang nâu đen/bóng dầu dọc mép vỏ -> vet_dau_vo_cnsl."
+      ]
+    },
+    {
+      "pair": "Nám vàng vs Hạt vàng (Scorched S/SS)",
+      "decision_logic": [
+        "Nếu độ vàng/nâu phân bố đồng đều trên toàn thân hạt (hoặc đậm dần ở 2 đầu chóp) -> hat_vang_chay_xem (S/SS).",
+        "Nếu thân hạt vẫn có vùng trắng/ngà xen lẫn các mảng hoặc đốm vàng đậm/nâu cục bộ -> nam_va_nam_vang."
+      ]
+    },
+    {
+      "pair": "Hạt nhăn/teo vs Hạt non vs Cỡ nhỏ W500",
+      "decision_logic": [
+        "Hạt nhỏ nhưng bề mặt căng mịn, màu trắng/ngà đều -> W500 (không phải lỗi).",
+        "Hạt nhỏ, mảnh, màu hơi xám/xanh nhạt, ít nhăn sâu -> hat_non.",
+        "Hạt có nhiều rãnh nhăn sâu trên bề mặt, thân tóp lại -> hat_nhan_teo."
+      ]
+    },
+    {
+      "pair": "Hạt nguyên (W) vs Vỡ dọc (WS) vs Vỡ ngang (B) vs Chém dao (Superficial Damage)",
+      "decision_logic": [
+        "Còn nguyên 2 lá mầm, mất <= 1/8 hạt -> W.",
+        "Tách đôi sạch theo mặt phẳng dọc giữa 2 lá mầm -> WS.",
+        "Gãy ngang thân hạt làm 2 khúc ngắn -> B.",
+        "Vẫn còn nguyên hình dáng chung nhưng bị 1 vết dao vạt sâu làm biến dạng thân hạt -> vet_dao_cao_va_chem_sau."
+      ]
+    }
+  ],
+  "realtime_output_contract": {
+    "description": "Cấu trúc JSON chuẩn mà AI Agent cần xuất ra sau mỗi lần quét khung hình camera điện thoại.",
+    "sample_frame_output": {
+      "timestamp_iso": "2026-11-29T15:45:20+07:00",
+      "scale_calibrated": true,
+      "pixels_per_mm": 12.4,
+      "total_kernels_detected": 50,
+      "estimated_primary_size_grade": "W320",
+      "size_confidence": 0.91,
+      "breakage_distribution": {
+        "W": 46,
+        "WS": 3,
+        "B": 1,
+        "LP": 0,
+        "SP": 0,
+        "B-B": 0
+      },
+      "defect_summary_counts": {
+        "hat_trang": 41,
+        "lua_kim": 4,
+        "lua_bung": 1,
+        "hat_sau": 2,
+        "nam_va_nam_vang": 2,
+        "hat_moc": 0
+      },
+      "serious_damage_alert": false,
+      "uncertain_crops_queued_for_learning": 2,
+      "online_reference_lookup_triggered": false,
+      "recommended_action_vi": "Lô đạt mức khá sạch, còn sót 8% lụa kim và 4% hạt sâu -> đề xuất chạy nước Bắn Lụa kim / Bắn Sâu hoặc kiểm tra lại chấm kim (C.kim)."
+    }
+  }
+}
