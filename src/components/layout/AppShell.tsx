@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { COMPANY } from "@/data";
 import type { UserRole } from "@/types/contracts";
-import { SETTING_KEYS, getDb } from "@/lib/db";
+import { APP_VERSION, SETTING_KEYS, getDb } from "@/lib/db";
 import { assetPath } from "@/lib/asset-path";
 import { AppUpdateBanner } from "@/components/layout/AppUpdateBanner";
 import { ROLE_LABELS, useUiPreferences } from "@/components/providers/UiPreferencesContext";
@@ -116,58 +116,37 @@ export function AppShell({ children }: { children: ReactNode }) {
   const logoUrl = assetPath("/images/hopphat-logo.png");
 
   return (
-    <div className="min-h-dvh bg-[var(--hp-canvas)] text-[var(--hp-ink)] lg:flex">
-      {/* Desktop Left Sidebar — Sleek 256px Navigation */}
+    <div className="min-h-dvh text-[var(--hp-ink)] lg:flex">
+      {/* Desktop sidebar */}
       <aside
         aria-label="Điều hướng chính"
-        className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-[var(--hp-border)] lg:bg-[var(--hp-panel)]"
+        className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[272px] lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-[var(--hp-border)] lg:bg-[var(--hp-panel)]"
       >
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3.5 py-4 space-y-5">
-          {/* Brand Header */}
-          <div className="space-y-3">
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-2.5 rounded-xl p-1.5 transition-colors hover:bg-[var(--hp-subpanel)]"
-            >
-              <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-lg border border-[#e2e8f0] bg-white p-1 shadow-xs">
-                <img
-                  src={logoUrl}
-                  alt="Logo Hợp Phát"
-                  className="h-full w-full object-contain"
-                />
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-5 space-y-6">
+          {/* Brand card */}
+          <Link href="/dashboard" className="hp-hero block p-4">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm">
+                <img src={logoUrl} alt="Logo Hợp Phát" className="h-full w-full object-contain" />
               </span>
               <div className="min-w-0">
-                <div className="truncate text-[15px] font-bold tracking-tight text-[var(--hp-ink)]">
-                  TechOps Pro
-                </div>
-                <div className="truncate text-[11px] font-medium text-[var(--hp-muted)]">
-                  {COMPANY.shortName} · Kỹ thuật
-                </div>
+                <div className="truncate text-base font-bold tracking-tight">TechOps Pro</div>
+                <div className="hp-hero-muted truncate text-xs font-medium">{COMPANY.shortName} · Kỹ thuật</div>
               </div>
-            </Link>
-
-            {/* Compact Live Offline Readiness Pill */}
+            </div>
             <div
               role="status"
               aria-live="polite"
-              className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                online
-                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                  : "bg-amber-500/15 text-amber-800 dark:text-amber-300"
-              }`}
+              className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/25"
             >
-              <span
-                aria-hidden="true"
-                className={`h-2 w-2 shrink-0 rounded-full ${online ? "bg-emerald-500" : "bg-amber-500"}`}
-              />
-              <span className="truncate">
-                {online ? "Sẵn sàng ngoại tuyến" : "Chế độ Ngoại tuyến"}
-              </span>
+              <span aria-hidden="true" className={`h-2 w-2 rounded-full ${online ? "bg-emerald-300" : "bg-amber-300"}`} />
+              {online ? "Sẵn sàng ngoại tuyến" : "Đang ngoại tuyến"}
             </div>
-          </div>
+          </Link>
 
-          {/* 5 Primary Navigation Tabs */}
+          {/* Primary navigation */}
           <nav className="space-y-1">
+            <div className="hp-kicker px-3 pb-1.5">Phân hệ</div>
             {PRIMARY_TABS.map((tab) => {
               const active = isTabActive(pathname, tab);
               return (
@@ -175,57 +154,60 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={tab.href}
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-all ${
+                  className={`group flex min-h-[46px] items-center gap-3 rounded-xl px-2.5 py-1.5 text-[14.5px] font-semibold transition-all ${
                     active
-                      ? "bg-[#0b4ea2] text-white shadow-xs"
+                      ? "bg-[var(--hp-blue-soft)] text-[var(--hp-blue)] ring-1 ring-[var(--hp-blue-border)]"
                       : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)] hover:text-[var(--hp-ink)]"
                   }`}
                 >
-                  {tab.icon()}
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                      active
+                        ? "text-white shadow-sm [background-image:var(--hp-gradient-brand)]"
+                        : "bg-[var(--hp-subpanel)] text-[var(--hp-muted)] group-hover:text-[var(--hp-blue)]"
+                    }`}
+                  >
+                    {tab.icon()}
+                  </span>
                   <span className="truncate">{tab.label}</span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* Compact Internal Shortcuts */}
+          {/* Internal shortcuts */}
           {!isCustomer ? (
-            <div className="border-t border-[var(--hp-border)] pt-3 space-y-1">
-              <div className="px-3 pb-1 text-[11px] font-semibold text-[var(--hp-muted)]">
-                Hệ thống nội bộ
-              </div>
-              <Link
-                href="/settings/knowledge"
-                className={`flex min-h-[38px] items-center justify-between rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors ${
-                  pathname.startsWith("/settings")
-                    ? "bg-[var(--hp-blue-soft)] font-semibold text-[var(--hp-blue)]"
-                    : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)]"
-                }`}
-              >
-                <span>Kho tài liệu HP (14)</span>
-                <svg className="h-3.5 w-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </Link>
-              <Link
-                href="/cai-dat"
-                className={`flex min-h-[38px] items-center justify-between rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors ${
-                  pathname.startsWith("/cai-dat")
-                    ? "bg-[var(--hp-blue-soft)] font-semibold text-[var(--hp-blue)]"
-                    : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)]"
-                }`}
-              >
-                <span>Cài đặt thiết bị</span>
-                <svg className="h-3.5 w-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </Link>
+            <div className="space-y-1">
+              <div className="hp-kicker px-3 pb-1.5">Hệ thống nội bộ</div>
+              {[
+                { href: "/settings/knowledge", label: "Kho tài liệu HP", match: "/settings" },
+                { href: "/cai-dat", label: "Cài đặt thiết bị", match: "/cai-dat" },
+              ].map((item) => {
+                const active = pathname.startsWith(item.match);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex min-h-[42px] items-center justify-between rounded-xl px-3 py-1.5 text-[13.5px] font-medium transition-colors ${
+                      active
+                        ? "bg-[var(--hp-blue-soft)] font-semibold text-[var(--hp-blue)]"
+                        : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)] hover:text-[var(--hp-ink)]"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <svg className="h-3.5 w-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </Link>
+                );
+              })}
             </div>
           ) : null}
         </div>
 
-        {/* Clean Sidebar Footer: Role + Theme + Version */}
-        <div className="border-t border-[var(--hp-border)] bg-[var(--hp-subpanel)]/70 p-3.5 space-y-2.5">
+        {/* Sidebar footer: role + theme + version */}
+        <div className="border-t border-[var(--hp-border)] p-4 space-y-2.5">
           <div className="flex items-center gap-2">
             <label htmlFor="desktop-role-switcher" className="sr-only">
               Chuyển vai trò xem trước
@@ -235,7 +217,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-label="Chuyển vai trò xem trước"
               value={role}
               onChange={(e) => setRole(e.target.value as UserRole)}
-              className="h-9 flex-1 rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-2.5 text-xs font-semibold text-[var(--hp-ink)]"
+              className="h-10 flex-1 rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 text-[13px] font-semibold text-[var(--hp-ink)]"
             >
               <option value="field_engineer">Kỹ sư dịch vụ</option>
               <option value="admin">Admin quản trị</option>
@@ -248,46 +230,44 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={toggleDarkMode}
               title={darkMode ? "Chuyển giao diện sáng" : "Chuyển chế độ tối nhà xưởng"}
               aria-label={darkMode ? "Chuyển giao diện sáng" : "Chuyển chế độ tối nhà xưởng"}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
             >
               {darkMode ? <SunIcon /> : <MoonIcon />}
             </button>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-[var(--hp-muted)]">
-            <span className="truncate">
-              {technicianName && !isCustomer ? technicianName : ROLE_LABELS[role]}
-            </span>
-            <span className="hp-mono shrink-0">v2.3</span>
+          <div className="flex items-center justify-between text-[11.5px] text-[var(--hp-muted)]">
+            <span className="truncate">{technicianName && !isCustomer ? technicianName : ROLE_LABELS[role]}</span>
+            <span className="hp-mono shrink-0 rounded-md bg-[var(--hp-subpanel)] px-1.5 py-0.5">v{APP_VERSION}</span>
           </div>
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col pb-22 lg:pb-10">
-        {/* Mobile Sticky Frosted Top Bar */}
-        <header className="sticky top-0 z-30 border-b border-[var(--hp-border)] bg-[var(--hp-panel)]/95 backdrop-blur-md lg:hidden">
-          <div className="flex min-h-14 items-center justify-between gap-2 px-3 py-1.5">
+      {/* Main column */}
+      <div className="flex min-w-0 flex-1 flex-col pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10">
+        {/* Mobile frosted top bar */}
+        <header className="hp-glass sticky top-0 z-30 border-b border-[var(--hp-border)] pt-[env(safe-area-inset-top)] lg:hidden">
+          <div className="flex min-h-[58px] items-center justify-between gap-2 px-3.5 py-2">
             <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5 py-0.5">
-              <span className="flex h-8 w-10 shrink-0 items-center justify-center rounded-lg border border-[#e2e8f0] bg-white p-0.5">
+              <span className="flex h-9 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-[var(--hp-border)]">
                 <img src={logoUrl} alt="Logo Hợp Phát" className="h-full w-full object-contain" />
               </span>
               <div className="min-w-0">
-                <span className="block truncate text-sm font-bold leading-tight text-[var(--hp-ink)]">
+                <span className="block truncate text-[15px] font-bold leading-tight tracking-tight text-[var(--hp-ink)]">
                   TechOps Pro
                 </span>
                 <span
-                  className={`flex items-center gap-1 whitespace-nowrap text-[11px] font-semibold ${
-                    online ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"
+                  className={`flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-semibold ${
+                    online ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"
                   }`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${online ? "bg-emerald-500" : "bg-amber-500"}`} />
-                  {online ? "Ngoại tuyến sẵn sàng" : "Chế độ Ngoại tuyến"}
+                  {online ? "Sẵn sàng ngoại tuyến" : "Đang ngoại tuyến"}
                 </span>
               </div>
             </Link>
 
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-2">
               <label htmlFor="mobile-role-switcher" className="sr-only">
                 Chọn vai trò xem trước
               </label>
@@ -295,7 +275,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 id="mobile-role-switcher"
                 value={role}
                 onChange={(e) => setRole(e.target.value as UserRole)}
-                className="h-9 rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-2 text-xs font-semibold text-[var(--hp-ink)]"
+                className="h-10 max-w-[108px] rounded-full border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] pl-3 pr-1.5 text-xs font-semibold text-[var(--hp-ink)]"
               >
                 <option value="field_engineer">Kỹ sư</option>
                 <option value="admin">Admin</option>
@@ -307,7 +287,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 id="mobile-dark-toggle"
                 onClick={toggleDarkMode}
                 aria-label={darkMode ? "Chuyển chế độ sáng" : "Chuyển chế độ tối nhà xưởng"}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] text-[var(--hp-ink)]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] text-[var(--hp-ink)]"
               >
                 {darkMode ? <SunIcon /> : <MoonIcon />}
               </button>
@@ -315,17 +295,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           {isCustomer ? (
-            <div className="border-t border-amber-400/50 bg-amber-500/12 px-3 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
+            <div className="border-t border-amber-400/50 bg-amber-500/12 px-3.5 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
               Chế độ xem <strong>Khách hàng</strong> — đã ẩn sơ đồ điện, mật khẩu VNC, Base.vn, Sổ HP &amp; HRM nội bộ.
             </div>
           ) : !online ? (
-            <div className="border-t border-amber-400/50 bg-amber-500/12 px-3 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
+            <div className="border-t border-amber-400/50 bg-amber-500/12 px-3.5 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
               Đang mất mạng — mọi công cụ tra cứu &amp; biên bản hiện trường vẫn chạy 100%.
             </div>
           ) : null}
         </header>
 
-        {/* Desktop Customer Preview Banner */}
+        {/* Desktop customer preview banner */}
         {isCustomer ? (
           <div className="hidden lg:flex items-center justify-between border-b border-amber-400/50 bg-amber-500/12 px-6 py-2 text-xs font-medium text-amber-900 dark:text-amber-200">
             <span>
@@ -334,7 +314,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => setRole("field_engineer")}
-              className="rounded-lg bg-[#0b4ea2] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#083b7c]"
+              className="rounded-lg bg-[#0b4ea2] px-3 py-1.5 text-xs font-semibold text-white"
             >
               Trở về Kỹ sư
             </button>
@@ -343,37 +323,35 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <AppUpdateBanner />
 
-        <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-3.5 py-4 sm:px-6 lg:px-8 lg:py-6">
+        <main id="main-content" className="hp-fade-up mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
           {children}
         </main>
       </div>
 
-      {/* Mobile Fixed 5-Tab Bottom Bar */}
+      {/* Mobile floating 5-tab bar */}
       <nav
         aria-label="5 phân hệ chính"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--hp-border)] bg-[var(--hp-panel)]/95 backdrop-blur-md lg:hidden"
+        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 lg:hidden"
       >
-        <ul className="grid grid-cols-5">
+        <ul className="hp-glass grid grid-cols-5 rounded-[22px] border border-[var(--hp-border)] p-1.5 shadow-[var(--hp-shadow-float)]">
           {PRIMARY_TABS.map((tab) => {
             const active = isTabActive(pathname, tab);
             return (
-              <li key={tab.href} className="relative">
-                {active ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-3 top-0 h-[2.5px] rounded-b-full bg-[var(--hp-blue)]"
-                  />
-                ) : null}
+              <li key={tab.href}>
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[54px] flex-col items-center justify-center gap-1 px-0.5 py-1.5 text-[11px] font-semibold tracking-tight transition-colors ${
-                    active
-                      ? "text-[var(--hp-blue)]"
-                      : "text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
+                  className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[11px] font-semibold tracking-tight transition-colors ${
+                    active ? "text-[var(--hp-blue)]" : "text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
                   }`}
                 >
-                  {tab.icon()}
+                  <span
+                    className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+                      active ? "bg-[var(--hp-blue-soft)]" : ""
+                    }`}
+                  >
+                    {tab.icon()}
+                  </span>
                   <span className="whitespace-nowrap leading-none">{tab.shortLabel}</span>
                 </Link>
               </li>

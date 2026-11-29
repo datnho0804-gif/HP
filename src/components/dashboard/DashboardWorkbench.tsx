@@ -118,35 +118,44 @@ export function DashboardWorkbench() {
 
   return (
     <div className="space-y-5">
-      {/* Compact Executive Hero Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-[26px]">Bàn điều hành kỹ thuật Hợp Phát</h1>
-          <p className="mt-0.5 text-sm text-[var(--hp-muted)]">
-            {isCustomer
-              ? "Tra cứu thông số thiết bị, tính hạ tầng nhà xưởng và xem biên bản nghiệm thu."
-              : "Tra cứu thiết bị, hiệu chỉnh AI máy bắn màu, chẩn đoán mạch/sóng và xuất biên bản PDF."}
-          </p>
-        </div>
+      {/* Brand hero */}
+      <section aria-labelledby="dashboard-hero-title" className="hp-hero px-5 py-6 sm:px-7 sm:py-7">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-white ring-1 ring-white/25">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+              Hợp Phát · Kỹ thuật hiện trường
+            </div>
+            <h1 id="dashboard-hero-title" className="mt-3 text-[26px] font-bold leading-tight sm:text-[32px]">
+              Bàn điều hành kỹ thuật
+            </h1>
+            <p className="hp-hero-muted mt-1.5 text-[15px]">
+              {isCustomer
+                ? "Tra cứu thông số thiết bị, tính hạ tầng nhà xưởng và xem biên bản nghiệm thu."
+                : "Tra cứu thiết bị, hiệu chỉnh máy bắn màu, chẩn đoán mạch/sóng và xuất biên bản PDF — chạy cả khi mất mạng."}
+            </p>
+          </div>
 
-        <button
-          type="button"
-          id="btn-open-qr-scanner"
-          onClick={() => {
-            setQrFeedback(null);
-            setShowQrScanner((v) => !v);
-          }}
-          className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0b4ea2] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#083b7c]"
-        >
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="3" width="7" height="7" rx="1" />
-            <rect x="3" y="14" width="7" height="7" rx="1" />
-            <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2" strokeLinecap="round" />
-          </svg>
-          <span>Quét QR Passport</span>
-        </button>
-      </div>
+          <button
+            type="button"
+            id="btn-open-qr-scanner"
+            onClick={() => {
+              setQrFeedback(null);
+              setShowQrScanner((v) => !v);
+            }}
+            aria-expanded={showQrScanner}
+            className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 text-[15px] font-bold text-[#0b4ea2] shadow-lg shadow-black/10 transition-transform hover:-translate-y-0.5"
+          >
+            <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2" strokeLinecap="round" />
+            </svg>
+            <span>Quét QR Passport</span>
+          </button>
+        </div>
+      </section>
 
       {/* Collapsible QR Scanner Drawer */}
       {showQrScanner ? (

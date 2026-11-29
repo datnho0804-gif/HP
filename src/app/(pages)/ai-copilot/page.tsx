@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { ChatTurn, VisionResponse, VisionTask } from "@/types/contracts";
 import { analyzeImage, askCopilot, blobToBase64, isApiError } from "@/lib/api/client";
+import { SegmentedNav } from "@/components/ui/SegmentedNav";
 import { hasActiveUserAiConfig, loadUserAiConfig } from "@/lib/ai/user-config";
 import {
   buildAgentGroundingContext,
@@ -354,38 +355,18 @@ function AiAgentHub() {
         </div>
       </div>
 
-      {/* Clean 3-Tab Switcher */}
-      <nav
-        aria-label="Chức năng AI Kỹ sư"
-        className="rounded-xl border border-[var(--hp-border)] bg-[var(--hp-panel)] p-1 shadow-xs"
-      >
-        <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
-          {(
-            [
-              { id: "agent", label: "1. AI Agent Hỏi Đáp Nhanh" },
-              { id: "calibration", label: "2. Hiệu chuẩn 30 Máy (Suy luận lặp)" },
-              { id: "vision", label: "3. AI Vision & Gắn API AI" },
-            ] as const
-          ).map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                id={`btn-ai-tab-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
-                  active
-                    ? "bg-[#0b4ea2] text-white shadow-xs"
-                    : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)] hover:text-[var(--hp-ink)]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {/* 3-tab switcher */}
+      <SegmentedNav
+        ariaLabel="Chức năng AI Kỹ sư"
+        items={[
+          { id: "agent", label: "AI Agent hỏi đáp nhanh", shortLabel: "Hỏi đáp nhanh" },
+          { id: "calibration", label: "Hiệu chuẩn 30 máy (suy luận lặp)", shortLabel: "Hiệu chuẩn 30 máy" },
+          { id: "vision", label: "AI Vision & Gắn API AI", shortLabel: "Vision & API" },
+        ] as const}
+        activeId={activeTab}
+        onSelect={setActiveTab}
+        idPrefix="btn-ai-tab"
+      />
 
       {/* TAB 1: HOPPHAT FIELD AI AGENT CHAT */}
       {activeTab === "agent" ? (

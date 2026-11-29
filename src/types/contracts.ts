@@ -11,7 +11,7 @@
  *  - Thông số mâu thuẫn giữa các nguồn: status "discrepancy" + DataFlag kind "DISCREPANCY".
  */
 
-export const CONTRACTS_VERSION = "2.1.0" as const;
+export const CONTRACTS_VERSION = "2.2.0" as const;
 
 // ============================================================================
 // 1. Trạng thái dữ liệu
@@ -1222,6 +1222,93 @@ export interface HptOfficialFormRecord {
   hrmHrFollower: string;
   /** Chữ ký người đề nghị / người làm đơn */
   requesterSignatureDataUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ============================================================================
+// 15. Cẩm nang hiệu chỉnh 2 bước (Đề xuất → Xác nhận → Hướng dẫn HMI) — v2.2.0
+//     Engine thuần: `@/lib/handbook-calibration`. Chỉ bổ sung, không đổi kiểu cũ.
+// ============================================================================
+
+export type HandbookBackgroundPlate = "Xanh lam" | "Trắng";
+export type HandbookMachineStructure = "mang-truot" | "bang-tai" | "khac";
+export type HandbookDefectLevel = "thap" | "trung_binh" | "cao";
+export type HandbookPriority = "sach_toi_da" | "giu_nang_suat";
+
+export interface HandbookStep1Input {
+  modelCode: string;
+  /** Thành phẩm cần giữ (vd. "W320") */
+  goodProduct: string;
+  /** Lỗi / phế phẩm cần loại (vd. "Lụa kim, Sâu") */
+  defectToReject: string;
+}
+
+/** Cấu hình máy suy ra từ danh mục offline — không tự bịa khi thiếu nguồn. */
+export interface HandbookMachineProfile {
+  code: string;
+  /** false ⇒ mã máy không có trong danh mục offline */
+  known: boolean;
+  structure: HandbookMachineStructure;
+  decks: 1 | 2;
+  /** null ⇒ chưa xác định số máng */
+  chutes: number | null;
+  /** Ghi chú bảng kênh HMI nội bộ (camera / kênh), null nếu không có */
+  channelNote: string | null;
+  hmiSystem: HmiSystem | null;
+}
+
+export interface HandbookStep1Proposal {
+  machine: HandbookMachineProfile;
+  summary: string;
+  recommendedPass: string;
+  /** Phế phẩm / thành phẩm của nước bắn đề xuất theo Cẩm nang (null nếu không có trong bảng) */
+  passDetail: { rejects: string; accepts: string } | null;
+  backgroundPlate: HandbookBackgroundPlate;
+  /** Mã bảng nền trong mục Cđ nền: A = Xanh lam, B = Trắng */
+  backgroundCode: "A" | "B";
+  backgroundReason: string;
+  sortingModes: string[];
+  sizeSorting: boolean;
+  aiRecommended: boolean;
+  priorityNote: string;
+  throughputHint: string;
+  /** Tối đa 3 câu hỏi xác nhận ngắn trước khi xuất hướng dẫn */
+  confirmationQuestions: string[];
+  warnings: string[];
+}
+
+export interface HandbookConfirmedAnswers {
+  inputDefectLevel: HandbookDefectLevel;
+  priority: HandbookPriority;
+  extraNotes?: string;
+}
+
+export type HandbookGuideSectionId = "pre-checks" | "modes" | "sensitivity" | "delay-memory" | "factory-tuning";
+
+export interface HandbookGuideSection {
+  id: HandbookGuideSectionId;
+  title: string;
+  steps: string[];
+}
+
+export interface HandbookStep2Guide {
+  title: string;
+  /** true ⇒ xuất luôn, bỏ qua bước xác nhận */
+  bypassedConfirmation: boolean;
+  sections: HandbookGuideSection[];
+  disclaimer: string;
+}
+
+/** Hướng dẫn đã lưu để mở lại offline (bảng Dexie `handbookBookmarks`). */
+export interface HandbookBookmark {
+  id: string;
+  modelCode: string;
+  title: string;
+  goodProduct: string;
+  defectToReject: string;
+  guide: HandbookStep2Guide;
+  notes: string;
   createdAt: string;
   updatedAt: string;
 }

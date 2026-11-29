@@ -6,6 +6,7 @@ import type {
   EFormRecord,
   FieldReport,
   GuidedPhotoRecord,
+  HandbookBookmark,
   HptOfficialFormRecord,
   KnowledgeSyncStatus,
   MachinePassport,
@@ -36,6 +37,7 @@ export class TechOpsDB extends Dexie {
   knowledgeChunks!: EntityTable<KnowledgeChunk, "id">;
   aiInteractions!: EntityTable<AiInteraction, "id">;
   hrmHsttRecords!: EntityTable<HptOfficialFormRecord, "id">;
+  handbookBookmarks!: EntityTable<HandbookBookmark, "id">;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -71,6 +73,11 @@ export class TechOpsDB extends Dexie {
     // v4 — biểu mẫu chuẩn Công ty Hợp Phát (HSTT HPT-TCKT-QTTT001 & Base HRM 2026)
     this.version(4).stores({
       hrmHsttRecords: "id, formId, category, documentCode, employeeCode, updatedAt",
+    });
+
+    // v5 — Cẩm nang hiệu chỉnh 2 bước: hướng dẫn đã lưu để mở lại offline (chỉ thêm bảng)
+    this.version(5).stores({
+      handbookBookmarks: "id, modelCode, updatedAt",
     });
   }
 }
