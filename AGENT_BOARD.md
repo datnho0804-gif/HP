@@ -239,7 +239,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/app/(pages)/*/page.tsx` (11 trang — chỉ khối tiêu đề), `src/app/globals.css`, `src/components/layout/AppShell.tsx`, `.gitignore`, `AGENT_BOARD.md` | `track-a/backend` / PR đầu trang đồng bộ | 29/11/2026 |
+| — | (trống) | — | — |
 
 ---
 
