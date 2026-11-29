@@ -223,29 +223,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main column */}
-      <div className="flex min-w-0 flex-1 flex-col pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10">
+      <div className="flex min-w-0 flex-1 flex-col pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-10">
         {/* Mobile frosted top bar */}
         <header className="hp-glass sticky top-0 z-30 border-b border-[var(--hp-border)] pt-[env(safe-area-inset-top)] lg:hidden">
-          <div className="flex min-h-[58px] items-center justify-between gap-2 px-3.5 py-2">
-            <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5 py-0.5">
-              <span className="hp-keep-white flex h-9 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-[var(--hp-border)]">
-                <img src={logoUrl} alt="Logo Hợp Phát" className="h-full w-full object-contain" />
-              </span>
-              <div className="min-w-0">
-                <span className="block truncate text-[15px] font-bold leading-tight tracking-tight text-[var(--hp-ink)]">
-                  TechOps Pro
-                </span>
-                <span
-                  className={`flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-semibold ${
-                    online ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"
-                  }`}
-                >
-                  <span className={`h-1.5 w-1.5 rounded-full ${online ? "bg-emerald-500" : "bg-amber-500"}`} />
-                  {online ? "Sẵn sàng ngoại tuyến" : "Đang ngoại tuyến"}
-                </span>
-              </div>
-            </Link>
-          </div>
+               <div className="flex min-h-[58px] items-center justify-center px-3.5 py-2">
+          <Link href="/dashboard" className="flex items-center justify-center py-0.5">
+            <span className="hp-keep-white flex items-center justify-center rounded-xl bg-white px-2.5 py-1 shadow-sm ring-1 ring-[var(--hp-border)]">
+              <img src="/images/hopphat-logo.png" alt="Logo Hợp Phát" className="h-10 w-auto object-contain" />
+            </span>
+          </Link>
+        </div>
 
           {!online ? (
             <div className="border-t border-amber-400/50 bg-amber-500/12 px-3.5 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
@@ -266,7 +253,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="5 phân hệ chính"
         className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 lg:hidden"
       >
-        <ul className="hp-glass grid grid-cols-5 rounded-[22px] border border-[var(--hp-border)] p-1.5 shadow-[var(--hp-shadow-float)]">
+        <ul className="grid grid-cols-5 rounded-[28px] bg-white/95 backdrop-blur-md border border-[var(--hp-border)] p-1.5 shadow-[var(--hp-shadow-float)]">
           {PRIMARY_TABS.map((tab) => {
             const active = isTabActive(pathname, tab);
             return (
@@ -274,7 +261,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[11px] font-semibold tracking-tight transition-colors ${
+                  className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl px-0.5 font-sans text-[10.5px] font-semibold tracking-tight transition-colors ${
                     active ? "text-[var(--hp-blue)]" : "text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
                   }`}
                 >
