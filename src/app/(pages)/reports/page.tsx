@@ -207,21 +207,14 @@ export default function ReportsAndPdfPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <div className="hp-page-kicker">Hồ sơ &amp; Biên bản</div>
-        <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">7 Biên bản Ký tay Xuất PDF &amp; Ảnh nghiệm thu</h1>
-        <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
-          Biên bản điện tử có tiêu đề Hợp Phát, chữ ký cảm ứng 2 bên xuất PDF ngay trên máy không cần mạng.
-        </p>
-      </div>
-
+  
       {/* 1. 7 OFFLINE HOPPHAT E-FORMS + 2-PARTY SIGNATURE + PDF EXPORT */}
       <section aria-labelledby="seven-eforms-heading" className="hp-panel p-4 sm:p-5 space-y-4">
         <h2 id="seven-eforms-heading" className="text-xl font-bold">
           1. Chọn mẫu Biên bản hiện trường (7 Biểu mẫu Hợp Phát)
         </h2>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="overflow-hidden rounded-xl border border-[var(--hp-border)] divide-y divide-[var(--hp-border)]">
           {templates.map((tpl, idx) => {
             const active = tpl.reportType === selectedType;
             return (
@@ -230,13 +223,13 @@ export default function ReportsAndPdfPage() {
                 type="button"
                 id={`tpl-${tpl.reportType}`}
                 onClick={() => setSelectedType(tpl.reportType as HopphatReportType)}
-                className={`hp-touch rounded-md border px-3 py-2 text-left text-xs font-bold ${
+                className={`hp-touch flex w-full items-center gap-3 px-3.5 py-2.5 text-left text-xs transition-colors ${
                   active
-                    ? "border-[#0b4ea2] bg-[#0b4ea2] text-white"
-                    : "border-[var(--hp-border)] bg-[var(--hp-subpanel)]"
+                    ? "bg-[var(--hp-blue-soft)] text-[var(--hp-blue)] font-bold"
+                    : "bg-[var(--hp-subpanel)] font-medium hover:bg-[var(--hp-blue-soft)]/40"
                 }`}
               >
-                {idx + 1}. {tpl.title.replace("Biên bản ", "").replace("Checklist ", "")}
+                <span className="w-5 shrink-0 font-bold">{idx + 1}.</span><span className="flex-1">{tpl.title.replace("Biên bản ", "").replace("Checklist ", "")}</span>
               </button>
             );
           })}
