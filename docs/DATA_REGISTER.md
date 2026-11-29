@@ -94,6 +94,7 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 - `src/data/base-workflows.json`: Bổ sung liên kết Sổ ghi chú HP, quy tắc mã HSTT 2026 (`ĐNTT`, `ĐNTU-CTP`, `ĐNTTTU-CTP`, `ĐNTU-OH`, `ĐNTTTU-OH` `/HPT/[MaNV]/26mmdd`), 7 mẫu biên bản PDF hiện trường và 6 khung chụp ảnh dẫn hướng.
 - `src/data/hp-sources-manifest.json`: Danh mục 12 Google Drive File IDs + 2 URL `hopphattech.vn` thuộc thư mục `1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL`.
 - `src/data/electrical-nodes.json` & `src/data/troubleshooting-tree.json`: 13 khối sơ đồ nguyên lý tủ điện và 8 cây chẩn đoán sự cố tương tác.
+- Chuẩn hoá đơn vị công suất (29/11/2026 — `#013`): sửa trường `power` của `P-LQS4` (`6,4 kWh` → `6,4 kW`) và `LQ4` (`3,5 kWh` → `3,5 kW`) trong `src/data/machines.json` theo TCVN 7870 / IEC 80000.
 
 ## 7. Tri thức thu thập tự động (v2.1 — 28/11/2026)
 
