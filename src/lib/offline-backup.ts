@@ -21,7 +21,7 @@ import {
   type QrAssemblyProgress,
   type QrFrame,
 } from "@/types/contracts";
-import { APP_VERSION, getDeviceId, type TechOpsDB } from "./db";
+import { APP_VERSION, SETTING_KEYS, getDeviceId, type TechOpsDB } from "./db";
 
 export const ALL_COLLECTIONS: readonly BackupCollection[] = [
   "passports",
@@ -32,6 +32,22 @@ export const ALL_COLLECTIONS: readonly BackupCollection[] = [
   "calibrationSessions",
   "settings",
 ] as const;
+
+/**
+ * Cài đặt riêng tư của người dùng trên máy này: KHÔNG bao giờ rời máy qua bản sao lưu
+ * (file JSON, QR, Supabase), KHÔNG nhận từ bản sao lưu của máy khác, và KHÔNG bị xoá khi
+ * khôi phục kiểu "replace".
+ */
+export const PRIVATE_SETTING_KEYS: ReadonlySet<string> = new Set([
+  SETTING_KEYS.apiToken,
+  SETTING_KEYS.employeeBankAccountName,
+  SETTING_KEYS.employeeBankAccountNumber,
+  SETTING_KEYS.employeeBankName,
+]);
+
+function isLocalOnlySetting(key: unknown): boolean {
+  return key === SETTING_KEYS.deviceId || (typeof key === "string" && PRIVATE_SETTING_KEYS.has(key));
+}
 
 /** Phạm vi chia sẻ nhanh qua QR giữa 2 máy: Passport + Recipe + E-Forms. */
 export const FIELD_SHARE_COLLECTIONS: readonly BackupCollection[] = ["passports", "recipes", "eforms"] as const;
@@ -195,8 +211,8 @@ export async function exportBackup(db: TechOpsDB, opts: ExportOptions = {}): Pro
     if (data.sparePartMovements) data.sparePartMovements = data.sparePartMovements.filter((m) => keep(m.passportId));
     if (data.calibrationSessions) data.calibrationSessions = data.calibrationSessions.filter((s) => keep(s.passportId));
   }
-  // Không bao giờ xuất token API trong backup.
-  if (data.settings) data.settings = data.settings.filter((s) => s.key !== "api.token");
+  // Không bao giờ xuất token API và thông tin tài khoản ngân hàng trong backup.
+  if (data.settings) data.settings = data.settings.filter((s) => !PRIVATE_SETTING_KEYS.has(s.key));
   return createBackupBundle(data, { deviceId: await getDeviceId(db) });
 }
 
@@ -223,11 +239,12 @@ export async function importBackup(db: TechOpsDB, bundle: BackupBundle, strategy
       const table = db.table(c);
       const keyName = c === "settings" ? "key" : "id";
       let rows = (bundle.data[c] ?? []) as unknown as (Row & Record<string, unknown>)[];
-      if (c === "settings") rows = rows.filter((r) => r[keyName] !== "device.id");
+      // Mã thiết bị và cài đặt riêng tư chỉ thuộc máy này: không nhận từ bundle (có thể là của kỹ sư khác).
+      if (c === "settings") rows = rows.filter((r) => !isLocalOnlySetting(r[keyName]));
 
       if (strategy === "replace") {
         if (c === "settings") {
-          await table.where("key").notEqual("device.id").delete();
+          await table.filter((r: { key?: unknown }) => !isLocalOnlySetting(r.key)).delete();
         } else {
           await table.clear();
         }

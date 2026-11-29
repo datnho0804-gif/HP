@@ -225,7 +225,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/components/ai/CopilotLearning.tsx` (mới), `src/components/ai/KnowledgeLearningPanel.tsx` (mới), `src/app/(pages)/ai-copilot/page.tsx`, `src/app/(pages)/settings/knowledge/page.tsx`, `src/components/dashboard/DashboardWorkbench.tsx`, `src/lib/drive-sync.ts`, `src/lib/knowledge/auto-discover-client.ts`, `src/app/api/knowledge/auto-discover/route.ts`, `src/lib/__tests__/knowledge-honesty.test.ts` (mới), `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` | `track-a/backend` / PR giao diện kho tri thức | 29/11/2026 |
+| Claude Code | `src/lib/offline-backup.ts`, `src/lib/__tests__/backup-privacy.test.ts` (mới), `src/components/reports/HptHrmHsttWorkbench.tsx` (chỉ 1 dòng ghi chú cạnh ô tài khoản), `docs/ARCHITECTURE.md`, `AGENT_BOARD.md` | `track-a/backend` / PR bảo mật bản sao lưu | 29/11/2026 |
 
 ---
 
