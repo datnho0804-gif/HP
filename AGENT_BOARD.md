@@ -226,6 +226,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
 | Claude Code | `src/app/globals.css`, `src/components/layout/AppShell.tsx`, `src/components/reports/SignaturePadCanvas.tsx`, `src/app/(pages)/passports/page.tsx`, `src/components/field-lab/HandbookTwoStepWizard.tsx`, `CLAUDE.md`, `.antigravityrules`, `AGENT_BOARD.md` (mục 1, 4, 5) | `track-a/backend` / PR #12 | 29/11/2026 |
+| Antigravity | `src/data/machines.json`, `docs/DATA_REGISTER.md`, `src/components/ai/IterativeCalibrationWorkbench.tsx`, `AGENT_BOARD.md` (mục 5 #013) | `track-b/frontend` | 29/11/2026 |
 
 ---
 
