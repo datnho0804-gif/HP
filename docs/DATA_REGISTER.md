@@ -102,3 +102,12 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 - Muốn đưa một thông số từ tài liệu web vào dữ liệu chuẩn: Kỹ sư trưởng xác nhận → Track A sửa `src/data` + cập nhật sổ này.
 - Bộ trả lời Vision nội bộ (offline) đã bỏ các "số đọc" cố định trước đây (Sóng nền 128, Canh biên 30/994, Err04, nameplate 220V/380V…) vì chúng không được đọc từ ảnh; bỏ cụm "Giới hạn độ sáng dưới = 10–20" vì không có nguồn trong dữ liệu.
 
+
+## 8. Cẩm nang hiệu chỉnh 2 bước (v2.2 — 29/11/2026)
+
+- Tệp mới `src/data/handbook-two-step.ts`: câu chữ hướng dẫn HMI, gợi ý nhanh (thành phẩm / lỗi), quy tắc nhận biết phân size & lỗi cần AI, 3 câu hỏi xác nhận. **Không thêm thông số máy mới.**
+- Nguồn: tài liệu "Chuyển đổi Code Hopphat-TechOps-Pro" do chủ dự án cung cấp (11/2026), viết lại từ Tài liệu Đào tạo Kỹ sư 09/2021. Các mốc số dùng trong hướng dẫn (Kích cỡ 16, Giới hạn độ sáng dưới 10–20, Lần Đnhạy 4–6, Tỷ lệ màu 100, Ngưỡng màu 20, áp 0,6–0,8 / 0,25–0,4 MPa, năng suất 600–750 / 500–650 kg/h/máng) **trùng** với `src/data/calibration-handbook.ts` hiện có — mục 7 ở trên ghi "Giới hạn độ sáng dưới 10–20" chưa có nguồn; nay đã có nguồn là Cẩm nang Hợp Phát.
+- Mọi trị số trong hướng dẫn là **mốc khởi điểm để dò tại xưởng**, có câu cảnh báo cố định ở cuối hướng dẫn. Không đưa Độ trễ mới / Mở mới / Giữ mới thành con số (dải vẫn `Đang cập nhật từ Kỹ sư trưởng`, mục 4.2).
+- Engine `src/lib/handbook-calibration.ts` chỉ đọc cấu hình máy từ danh mục (`machines.ts`, `machines.json`, bảng kênh nội bộ). Mã máy không có trong danh mục ⇒ không tự gán số máng / số tầng, kèm cảnh báo. Model ghi cả bản 1 tầng và 2 tầng (vd. `P-LQS4`) ⇒ cảnh báo xác nhận cấu hình thực tế.
+- Sai khác có chủ đích so với tài liệu gốc: tài liệu bật phân size khi thành phẩm là mã cấp hạt (vd. W320); engine chỉ bật khi **lỗi cần loại** có cỡ hạt / vỡ, hoặc thành phẩm ghi rõ "size/cỡ" — tránh ép nền Xanh lam sai. Không đặt cứng số nước bắn (6 hay 8 nước) vì `calibration-handbook.ts` liệt kê 8 nước cho cả máy 1 và 2 tầng.
+- Phần **không tích hợp** từ tài liệu (trái nguyên tắc dự án hoặc trùng tính năng): vai trò `customer` / RBAC, CSDL Dexie riêng `HopphatTechOpsProDB`, đổi AI sang Gemini (`gemini-4-*`), đổi `next.config` / `capacitor.config` / `appId`, plugin native mới (ML Kit, speech-recognition).

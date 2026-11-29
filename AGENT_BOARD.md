@@ -112,6 +112,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - [x] Engine hạ tầng (`infrastructure-calc.ts`), quang học (`optical-validator.ts`), đồng bộ Sổ HP (`drive-sync.ts` + `/api/sync-knowledge`), Local Rule-Engine fallback khi offline/chưa cài key
 - [x] Mở rộng `supabase/schema.sql` (5 bảng + `pgvector` + 3-role RLS chặn `customer` xem tài liệu nội bộ)
 - [x] Kho tri thức tự học + Copilot RAG có trích nguồn + thu thập web hằng đêm + chặn SSRF (PR #6, `contracts.ts` v2.1.0)
+- [x] Cẩm nang hiệu chỉnh 2 bước (engine + giao diện, Dexie v5, `contracts.ts` v2.2.0) + hệ thiết kế giao diện mới (PR #10)
 - [ ] Track B nối giao diện kho tri thức (Hộp thư #008)
 
 ### Track B
@@ -192,13 +193,24 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - Đã cập nhật cho khớp: `CLAUDE.md`, `.antigravityrules`, mục 1–2 của bảng này.
 - **Trạng thái:** Có hiệu lực
 
+**[A→B] #011 · 29/11/2026 · Cẩm nang hiệu chỉnh 2 bước + làm mới giao diện (chủ dự án giao)**
+- Tab mới **Canh chỉnh → Hiệu chỉnh 2 bước** (mặc định): `HandbookTwoStepWizard` + engine thuần `@/lib/handbook-calibration`, Dexie **v5** bảng `handbookBookmarks`, `contracts.ts` **v2.2.0** (chỉ thêm kiểu `Handbook*`).
+- Hệ thiết kế mới trong `globals.css` (giữ nguyên biến `--hp-*` và lớp `.hp-*` cũ): `.hp-hero`, `.hp-glass`, `.hp-segment`, `.hp-chip`, `.hp-btn-primary`, `.hp-btn-ghost`, `.hp-input`, `.hp-kicker`, `.hp-icon-tile`, `.hp-fade-up`. Nút cũ `bg-[#0b4ea2]` tự nhận gradient thương hiệu.
+- **Sửa lỗi chế độ tối:** `@custom-variant dark` — mọi lớp `dark:` giờ theo nút chuyển của app (`html[data-theme="dark"]`), trước đây chỉ theo hệ điều hành.
+- Component dùng chung `@/components/ui/SegmentedNav` thay các thanh tab xếp dọc (Canh chỉnh, AI Kỹ sư, `Tab2SubNav`, `Tab5SubNav`). AppShell: sidebar có thẻ thương hiệu, header kính mờ, thanh tab dưới dạng nổi. Trang chủ: khối hero.
+- Đề nghị Antigravity: chạy Visual QA hồi quy các trang còn lại ở chế độ tối (vì `dark:` nay có hiệu lực theo nút chuyển), dùng `SegmentedNav` / `.hp-*` cho màn hình mới.
+- **Trạng thái:** Mở
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| — | (trống) | — | — |
+| Claude Code | `src/lib/handbook-calibration.ts` (mới), `src/data/handbook-two-step.ts` (mới), `src/lib/__tests__/handbook-calibration.test.ts` (mới), `src/types/contracts.ts`, `src/lib/db.ts` | `track-a/backend` / PR Cẩm nang 2 bước + giao diện | 29/11/2026 |
+| Claude Code | `src/components/field-lab/HandbookTwoStepWizard.tsx` (mới), `src/components/ui/SegmentedNav.tsx` (mới), `src/app/(pages)/field-lab/page.tsx`, `src/app/(pages)/ai-copilot/page.tsx` (chỉ thanh tab) | `track-a/backend` / PR Cẩm nang 2 bước + giao diện | 29/11/2026 |
+| Claude Code | `src/app/globals.css`, `src/components/layout/AppShell.tsx`, `src/components/machines/Tab2SubNav.tsx`, `src/components/reports/Tab5SubNav.tsx`, `src/components/dashboard/DashboardWorkbench.tsx` (chỉ phần đầu trang) | `track-a/backend` / PR Cẩm nang 2 bước + giao diện | 29/11/2026 |
+| Claude Code | `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` (mục 4, 5) | `track-a/backend` / PR Cẩm nang 2 bước + giao diện | 29/11/2026 |
 
 ---
 
