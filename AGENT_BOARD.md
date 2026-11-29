@@ -246,13 +246,33 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Chủ dự án cần tự làm (không code được):** đặt Root Directory của project Vercel `hp-docs` về gốc repo (hoặc gỡ project) · tạo keystore + 4 secret (#014) · đặt `ANTHROPIC_API_KEY`, `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` / `TECHOPS_API_TOKEN` trên máy chủ; biến `TECHOPS_API_URL` + secret `TECHOPS_API_TOKEN` trên GitHub cho job thu thập hằng đêm.
 - **Trạng thái:** Hoàn tất toàn bộ phần code, UI, hiệu năng & phát hành `v2.4.0` — chờ chủ dự án kiểm thử máy Android thật & cấu hình phần vận hành bên ngoài
 
+**[Chủ dự án → Claude Code] #016 · 29/11/2026 · AI Vision chẩn đoán hình ảnh + DeepSeek V4.1-Flash Agent**
+- Chủ dự án giao lại cho Claude Code 2 việc: "tích hợp api ai chẩn đoán hình ảnh ai vision" và tệp đặc tả DeepSeek V4.1-Flash Agent (7 tệp). Claude Code làm trên `track-a/backend`, 1 PR.
+- **AI Vision (tab Vision & API):** `VisionDiagnosisPanel` — 5 loại ảnh, nút Chụp ảnh / Chọn ảnh có sẵn, nén ảnh trên máy (≤ 1600 px JPEG), kết quả đầy đủ (số đọc + độ tin cậy, đối chiếu dải chuẩn, nhãn thông số, mã lỗi biến tần + bước kiểm tra), kỹ sư bấm Đúng / Sai ⇒ học vào Kho tri thức. API `/api/ai/vision` không đổi.
+- **DeepSeek (tab mới "DeepSeek"):** server route giữ ở `/api/ai/copilot` (nhánh `engine: "deepseek"`, luồng Claude / BYOK cũ giữ nguyên) + `/api/ai/extract-case`; Sổ tay tự học ở IndexedDB riêng `HopphatLearnedCasesDB` (không đụng `hopphat-techops-v2`); RAG offline gộp Sổ tay + tri thức lõi + Kho tri thức + `src/data`. Tham số API đã đối chiếu tài liệu DeepSeek ngày 29/11/2026.
+- **Hợp đồng `2.3.0`:** chỉ THÊM kiểu (`CopilotMessage`, `CopilotRequestPayload`, `CopilotStreamEvent`, `LearnedCase`, `LocalKbDocument`…) — không phá kiểu cũ.
+- **[A→B] Antigravity làm (việc đơn giản, sau khi PR merge):**
+  - [ ] Kiểm thử APK trên điện thoại Android thật: tab Vision & API → "Chụp ảnh" mở camera sau, "Chọn ảnh có sẵn" mở thư viện, ảnh 4–12 MB nén còn vài trăm KB (dòng "Ảnh gốc … → gửi …"). Ghi kết quả vào đây.
+  - [ ] Kiểm thử tab DeepSeek trên APK: gắn API key DeepSeek ở "Gắn API AI" (hãng DeepSeek) ⇒ hỏi 1 câu có bật Tìm web, thấy tiến trình "Đang tìm trên mạng…", trích nguồn [Web]; tắt mạng ⇒ trả lời "Chế độ Offline". Không cần sửa chuỗi phát hành (route `.ts` tự bị loại khỏi bản APK).
+  - [ ] Vercel: đặt biến `DEEPSEEK_API_KEY` (tuỳ chọn — không đặt thì app dùng key BYOK của người dùng).
+- **Icon app (chủ dự án giao trực tiếp 29/11/2026):** thay biểu tượng PWA + APK bằng logo Hopphat Technologies, giữ nguyên kích thước điểm ảnh từng tệp; adaptive icon nền trắng `#FFFFFF`, logo nằm trong vùng an toàn 66/108. Màn hình splash `drawable*/splash.png` chưa đổi.
+  - [ ] Antigravity: khi phát hành APK kế tiếp, kiểm tra icon mới trên launcher Android thật (icon tròn / vuông / adaptive).
+- **Gỡ giao diện (chủ dự án giao trực tiếp 29/11/2026):** bỏ bộ chọn vai trò + nút Sáng/Tối (khoá kỹ sư `field_engineer`, khoá giao diện sáng); Trang chủ bỏ Hero + Cảnh báo bảo dưỡng (Phân hệ kỹ thuật lên đầu); AI Kỹ sư bỏ "Đọc giọng nói" + "Nói câu hỏi"; Hồ sơ bỏ tab "Passport & Vật tư" (kèm Backup JSON / Nhập JSON / Đồng bộ Supabase), mở thẳng "Biên bản & HRM" (`/passports` tự chuyển sang `/reports`). Bảng Dexie giữ nguyên. Sao lưu JSON chuyển sang **Cài đặt → Sao lưu & khôi phục** (kèm Sổ tay tự học), có lối vào ở cuối trang Hồ sơ.
+- **Trạng thái:** Đã merge PR #21 (29/11/2026). Còn các mục `[A→B]` kiểm thử máy thật ở trên.
+- **Bổ sung (PR kế tiếp):** trên APK, nút Tải tệp sao lưu / Sổ tay ghi thẳng vào `Documents/HopPhatTechOps/` rồi mở hộp thoại Chia sẻ (WebView Android chặn tải `blob:`). Antigravity kiểm thử: bấm "Tải tệp sao lưu" trên điện thoại thật ⇒ thấy tệp trong Documents/HopPhatTechOps và nhập lại được.
+
+**[Chủ dự án → Claude Code] #017 · 29/11/2026 · Phát hành APK v2.5.0 thay Antigravity**
+- Chủ dự án: Antigravity hết hạn mức ⇒ Claude Code làm luôn phần phát hành: tăng `versionCode 13` / `versionName "2.5.0"`, `APP_VERSION`, `public/version.json`; sau khi PR merge, gắn tag `v2.5.0` trên `main` để `build-apk.yml` đóng gói và tạo GitHub Release.
+- Nội dung: #016 (AI Vision, DeepSeek, icon logo, gỡ giao diện, Sao lưu & khôi phục) + PR #22 (lưu tệp trên APK).
+- **Trạng thái:** Đang làm
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| — | (trống) | — | — |
+| Claude Code | Phát hành v2.5.0: `android/app/build.gradle` (versionCode 13), `public/version.json`, `src/lib/db.ts` (APP_VERSION) — chủ dự án giao trực tiếp | `track-a/backend` → PR v2.5.0 | 29/11/2026 |
 
 ---
 

@@ -11,7 +11,7 @@
  *  - Thông số mâu thuẫn giữa các nguồn: status "discrepancy" + DataFlag kind "DISCREPANCY".
  */
 
-export const CONTRACTS_VERSION = "2.2.0" as const;
+export const CONTRACTS_VERSION = "2.3.0" as const;
 
 // ============================================================================
 // 1. Trạng thái dữ liệu
@@ -1311,4 +1311,82 @@ export interface HandbookBookmark {
   notes: string;
   createdAt: string;
   updatedAt: string;
+}
+
+// ============================================================================
+// DeepSeek V4.1-Flash AI Agent (Thinking + Web Tools) & Sổ tay tự học
+// ============================================================================
+
+/** reasoning_effort của DeepSeek (thinking mode) — app chỉ dùng 2 mức */
+export type ThinkingEffort = "high" | "max";
+
+export type MachineSubsystem = "optical" | "vfd" | "pneumatic" | "hmi" | "electrical" | "mechanical" | "other";
+
+/** Ca hiện trường đã xử lý thành công, kỹ sư duyệt rồi mới lưu (DB riêng `HopphatLearnedCasesDB`) */
+export interface LearnedCase {
+  id: string;
+  modelCode: string;
+  subsystem: MachineSubsystem;
+  symptom: string;
+  rootCause: string;
+  verifiedFix: string;
+  parameters?: string;
+  tags: string[];
+  verifiedByUser: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type LearnedCaseDraft = Omit<LearnedCase, "id" | "verifiedByUser" | "createdAt" | "updatedAt">;
+
+export interface CopilotCitation {
+  type: "learned_case" | "local_kb" | "web";
+  title: string;
+  url?: string;
+  sourceId?: string;
+  snippet?: string;
+}
+
+export interface CopilotMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  /** Chuỗi suy luận DeepSeek — BẮT BUỘC gửi lại ở lượt sau khi request có `tools` (thiếu ⇒ HTTP 400) */
+  reasoningContent?: string;
+  /** `server_tool_calls` của DeepSeek (kèm `signature`) — gửi lại nguyên vẹn ở lượt sau */
+  serverToolCalls?: unknown[];
+  citations?: CopilotCitation[];
+  /** Ảnh dạng data URL (data:image/jpeg;base64,...) */
+  imageBase64?: string;
+  isOfflineFallback?: boolean;
+  createdAt: string;
+}
+
+export interface CopilotRequestPayload {
+  /** Phân biệt với CopilotRequest (Claude/BYOK) trên cùng route /api/ai/copilot */
+  engine: "deepseek";
+  messages: CopilotMessage[];
+  localContext: string;
+  localCitations: CopilotCitation[];
+  effort: ThinkingEffort;
+  enableWebSearch: boolean;
+  modelCodeHint?: string;
+  /** API key DeepSeek do người dùng tự gắn (BYOK) — chỉ dùng khi máy chủ chưa đặt DEEPSEEK_API_KEY */
+  byokApiKey?: string;
+}
+
+export type CopilotStreamEvent =
+  | { type: "thinking"; delta: string }
+  | { type: "tool_status"; label: string; raw?: unknown }
+  | { type: "text"; delta: string }
+  | { type: "done"; citations: CopilotCitation[]; serverToolCalls?: unknown[]; isOfflineFallback?: boolean }
+  | { type: "error"; message: string };
+
+export interface LocalKbDocument {
+  id: string;
+  title: string;
+  modelCode?: string;
+  subsystem?: MachineSubsystem;
+  content: string;
+  sourceLabel?: string;
 }

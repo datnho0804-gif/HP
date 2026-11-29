@@ -15,8 +15,8 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 13),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-11-29T09:10:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 14),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-11-29T09:15:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
       "API AI tự nghiên cứu tài liệu & học thuật liên tục + bộ nhớ IndexedDB, bộ tính toán kỹ thuật định lượng, AI Vision 4 chế độ + quang học pixel nội bộ và Kho tri thức Hợp Phát KB v1.",

@@ -27,6 +27,16 @@ const AiProviderSettingsPanel = dynamic(
   { ssr: false, loading: LazyPanelFallback },
 );
 
+const VisionDiagnosisPanel = dynamic(
+  () => import("@/components/ai/VisionDiagnosisPanel").then((m) => m.VisionDiagnosisPanel),
+  { ssr: false, loading: LazyPanelFallback },
+);
+
+const DeepSeekCopilotWithLocalKb = dynamic(
+  () => import("@/components/copilot/DeepSeekCopilotPanel").then((m) => m.DeepSeekCopilotWithLocalKb),
+  { ssr: false, loading: LazyPanelFallback },
+);
+
 const IterativeCalibrationWorkbench = dynamic(
   () => import("@/components/ai/IterativeCalibrationWorkbench").then((m) => m.IterativeCalibrationWorkbench),
   { ssr: false, loading: LazyPanelFallback },
@@ -36,31 +46,6 @@ const ContinuousResearchPanel = dynamic(
   () => import("@/components/ai/ContinuousResearchPanel").then((m) => m.ContinuousResearchPanel),
   { ssr: false, loading: LazyPanelFallback },
 );
-
-const VisionDiagnosticsWorkbench = dynamic(
-  () => import("@/components/ai/VisionDiagnosticsWorkbench").then((m) => m.VisionDiagnosticsWorkbench),
-  { ssr: false, loading: LazyPanelFallback },
-);
-
-interface SpeechRecognitionAlternativeLike {
-  transcript: string;
-}
-interface SpeechRecognitionResultLike {
-  0: SpeechRecognitionAlternativeLike;
-}
-interface SpeechRecognitionEventLike {
-  results: ArrayLike<SpeechRecognitionResultLike>;
-}
-interface SpeechRecognitionLike {
-  lang: string;
-  interimResults: boolean;
-  maxAlternatives: number;
-  onresult: ((ev: SpeechRecognitionEventLike) => void) | null;
-  onerror: (() => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-}
 
 interface AgentChatMessage extends ChatTurn {
   model?: string;
@@ -72,7 +57,7 @@ interface AgentChatMessage extends ChatTurn {
   interactionId?: string;
 }
 
-type AgentViewTab = "agent" | "research" | "calibration" | "vision";
+type AgentViewTab = "agent" | "research" | "deepseek" | "calibration" | "vision";
 
 function speakVietnamese(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -114,9 +99,6 @@ function AiAgentHub() {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<AgentChatMessage[]>([]);
   const [asking, setAsking] = useState(false);
-  const [voiceReadout, setVoiceReadout] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [voiceStatus, setVoiceStatus] = useState<string | null>(null);
 
   // Auto-discover machine docs right from Agent bar
   const [discovering, setDiscovering] = useState(false);
@@ -141,38 +123,6 @@ function AiAgentHub() {
   }, []);
 
   const activeHmiSystem: "windows" | "linux" = inferHmiSystem(modelCode) === "linux" ? "linux" : "windows";
-
-  function startVoiceInput() {
-    if (typeof window === "undefined") return;
-    const win = window as unknown as {
-      SpeechRecognition?: new () => SpeechRecognitionLike;
-      webkitSpeechRecognition?: new () => SpeechRecognitionLike;
-    };
-    const Ctor = win.SpeechRecognition ?? win.webkitSpeechRecognition;
-    if (!Ctor) {
-      setVoiceStatus("Trình duyệt hiện tại không hỗ trợ thu giọng nói — hãy nhập trực tiếp bên dưới.");
-      return;
-    }
-
-    const rec = new Ctor();
-    rec.lang = "vi-VN";
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    setListening(true);
-    setVoiceStatus("Đang nghe tiếng Việt (vi-VN)... Hãy đọc mã máy, triệu chứng hoặc câu hỏi.");
-
-    rec.onresult = (ev) => {
-      const text = ev.results[0]?.[0]?.transcript ?? "";
-      if (text) setQuestion(text);
-      setVoiceStatus(text ? `Đã nhận giọng nói: "${text}"` : null);
-    };
-    rec.onerror = () => {
-      setListening(false);
-      setVoiceStatus("Không thu được âm thanh micro — kiểm tra quyền micro.");
-    };
-    rec.onend = () => setListening(false);
-    rec.start();
-  }
 
   async function submitQuestion(rawQuestion: string) {
     const q = rawQuestion.trim();
@@ -249,7 +199,6 @@ function AiAgentHub() {
         },
       ]);
       setAsking(false);
-      if (voiceReadout) speakVietnamese(finalAnswer);
       return;
     }
 
@@ -299,7 +248,6 @@ function AiAgentHub() {
         interactionId: res.interactionId,
       },
     ]);
-    if (voiceReadout) speakVietnamese(res.answer);
   }
 
   async function handleFormSubmit(e: React.FormEvent) {
@@ -357,29 +305,6 @@ function AiAgentHub() {
                   : "Tự học & Bộ nhớ AI"}
             </span>
           </button>
-
-          <button
-            type="button"
-            id="btn-toggle-tts"
-            role="switch"
-            aria-checked={voiceReadout}
-            onClick={() => setVoiceReadout((v) => !v)}
-            className="hp-btn-ghost !min-h-[42px] gap-2.5 px-3.5 text-xs"
-          >
-            <span>Đọc giọng nói</span>
-            <span
-              aria-hidden="true"
-              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                voiceReadout ? "bg-emerald-600" : "bg-[var(--hp-border-strong)]"
-              }`}
-            >
-              <span
-                className={`hp-keep-white inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
-                  voiceReadout ? "translate-x-[18px]" : "translate-x-0.5"
-                }`}
-              />
-            </span>
-          </button>
           <Link
             href="/field-lab"
             className="hp-btn-ghost !min-h-[42px] px-3.5 text-xs text-[var(--hp-blue)]"
@@ -389,12 +314,13 @@ function AiAgentHub() {
         </div>
       </div>
 
-      {/* 4-tab switcher */}
+      {/* 5-tab switcher */}
       <SegmentedNav
         ariaLabel="Chức năng AI Kỹ sư"
         items={[
           { id: "agent", label: "Hỏi đáp & Tính toán AI", shortLabel: "Hỏi đáp" },
           { id: "research", label: "Tự học & Bộ nhớ liên tục", shortLabel: "Tự học AI" },
+          { id: "deepseek", label: "DeepSeek suy luận sâu", shortLabel: "DeepSeek" },
           { id: "calibration", label: "Hiệu chuẩn 30 máy", shortLabel: "Hiệu chuẩn" },
           { id: "vision", label: "AI Vision & Gắn API", shortLabel: "Vision & API" },
         ] as const}
@@ -416,29 +342,17 @@ function AiAgentHub() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full md:w-auto">
               <button
                 type="button"
                 id="btn-agent-discover-docs"
                 disabled={discovering}
                 onClick={handleAutoDiscoverCurrentModel}
-                className="hp-btn-ghost !min-h-[40px] border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)] px-3 text-xs text-[var(--hp-blue)] hover:bg-[#0b4ea2] hover:text-white disabled:opacity-60"
+                className="hp-btn-ghost !min-h-[44px] w-full justify-center border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)] px-4 text-sm text-[var(--hp-blue)] md:w-auto hover:bg-[#0b4ea2] hover:text-white disabled:opacity-60"
               >
                 {discovering ? `Đang quét ${modelCode}...` : `Tự tìm tài liệu ${modelCode}`}
               </button>
 
-              <button
-                type="button"
-                id="btn-voice-mic"
-                onClick={startVoiceInput}
-                className={`inline-flex min-h-[40px] items-center rounded-xl border px-3 py-1.5 text-xs font-semibold ${
-                  listening
-                    ? "border-red-500 bg-red-600 text-white"
-                    : "border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] text-[var(--hp-ink)]"
-                }`}
-              >
-                {listening ? "🎙 Đang nghe..." : "🎙 Nói câu hỏi"}
-              </button>
             </div>
           </div>
 
@@ -501,12 +415,6 @@ function AiAgentHub() {
                 <div className="hp-mono truncate opacity-85">Nguồn web: {discoverStatus.fetchedUrls.join(" · ")}</div>
               ) : null}
             </div>
-          ) : null}
-
-          {voiceStatus ? (
-            <p className="rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3 py-2 text-xs font-medium">
-              {voiceStatus}
-            </p>
           ) : null}
 
           {/* Conversation Feed */}
@@ -632,7 +540,10 @@ function AiAgentHub() {
       {/* TAB 2: CONTINUOUS AUTONOMOUS AI RESEARCH & MEMORY */}
       {activeTab === "research" ? <ContinuousResearchPanel /> : null}
 
-      {/* TAB 3: FULL 30-MACHINE ITERATIVE CLOSED-LOOP CALIBRATION WORKBENCH */}
+      {/* TAB 3: DEEPSEEK V4.1-FLASH AGENT (thinking + web tools + Sổ tay tự học) */}
+      {activeTab === "deepseek" ? <DeepSeekCopilotWithLocalKb modelCode={modelCode} onModelChange={setModelCode} /> : null}
+
+      {/* TAB 4: FULL 30-MACHINE ITERATIVE CLOSED-LOOP CALIBRATION WORKBENCH */}
       {activeTab === "calibration" ? (
         <IterativeCalibrationWorkbench
           modelCode={modelCode}
@@ -645,18 +556,18 @@ function AiAgentHub() {
         />
       ) : null}
 
-      {/* TAB 4: AI VISION + UNIVERSAL BYOK API CONNECTOR */}
+      {/* TAB 5: AI VISION + UNIVERSAL BYOK API CONNECTOR */}
       {activeTab === "vision" ? (
         <div className="space-y-5">
-          <VisionDiagnosticsWorkbench
+          <VisionDiagnosisPanel
             modelCode={modelCode}
             hmiSystem={activeHmiSystem}
-            onAskDeepReasoning={(prompt) => {
+            onModelChange={setModelCode}
+            onAskAgent={(prompt) => {
               setActiveTab("agent");
               void submitQuestion(prompt);
             }}
           />
-
           <AiProviderSettingsPanel defaultExpanded />
         </div>
       ) : null}

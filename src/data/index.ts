@@ -6,3 +6,4 @@ export * from "./machines";
 export * from "./hmi-profiles";
 export * from "./diagnostics";
 export * from "./eforms";
+export * from "./deepseek-core-kb";

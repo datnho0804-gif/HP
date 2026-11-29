@@ -1,9 +1,9 @@
 {
-  "version": "2.5.0",
-  "versionCode": 13,
-  "publishedAt": "2026-11-29T09:10:00Z",
-  "releaseNotes": "Bản phát hành v2.5.0: Kích hoạt động cơ API AI tự nghiên cứu tài liệu & học thuật liên tục (18 chủ đề + hàng đợi tuỳ chỉnh, Web Search Grounding, tự ghi nhớ vào IndexedDB), bộ máy tính toán kỹ thuật định lượng (điện 3 pha, áp suất MPa/bar/psi, động học rơi hạt ms, toán học chuẩn), tích hợp sẵn AI Vision 4 chế độ kèm phân tích quang học pixel nội bộ, và nạp trọn vẹn Kho tri thức Hợp Phát KB v1 (máy đa ngành Gạo/Đậu/Nhựa/Đá, X-Ray, hồ sơ OEM).",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.5.0.apk",
+  "version": "2.6.0",
+  "versionCode": 14,
+  "publishedAt": "2026-11-29T09:15:00Z",
+  "releaseNotes": "Bản phát hành v2.6.0: API AI tự nghiên cứu tài liệu & học thuật liên tục (18 chủ đề + hàng đợi tuỳ chỉnh, Web Search Grounding, tự ghi nhớ IndexedDB), bộ tính toán kỹ thuật định lượng (điện 3 pha, CB, kWh, áp suất MPa/bar/psi, động học rơi hạt ms), nạp trọn Kho tri thức Hợp Phát KB v1 (máy đa ngành Gạo/Đậu/Nhựa/Đá, X-Ray, OEM), kết hợp AI Vision đa hãng & DeepSeek V4.1-Flash suy luận sâu.",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.6.0.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false

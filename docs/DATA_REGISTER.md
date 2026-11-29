@@ -114,3 +114,13 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 - Phần **không tích hợp** từ tài liệu (trái nguyên tắc dự án hoặc trùng tính năng): vai trò `customer` / RBAC, CSDL Dexie riêng `HopphatTechOpsProDB`, đổi AI sang Gemini (`gemini-4-*`), đổi `next.config` / `capacitor.config` / `appId`, plugin native mới (ML Kit, speech-recognition).
 - **29/11/2026:** đoạn "Mốc khởi điểm hiệu chuẩn" do chức năng tự tìm tài liệu sinh ra (`auto-cal:*`, từ bộ gợi ý hiệu chuẩn) hạ từ `verified` xuống **`reference`** và ghi rõ "CHƯA được Kỹ sư trưởng xác nhận" — các trị số Độ trễ mới / Mở mới / Giữ mới trong đó không có nguồn (mục 4.2 vẫn `Đang cập nhật từ Kỹ sư trưởng`).
 - **29/11/2026:** "Nạp danh mục Sổ HP" (`src/lib/drive-sync.ts`) chỉ nạp ID tệp / URL từ manifest, **không tải nội dung** ⇒ trạng thái nay báo `verifiedCount: 0`, `synced: false` thay vì "đã đồng bộ 14/14". Nội dung tệp Drive chỉ vào kho tri thức khi máy chủ có Google Drive API.
+
+## 9. Tri thức lõi DeepSeek Agent (v2.3 contracts — 29/11/2026)
+
+- Tệp mới `src/data/deepseek-core-kb.ts` (`CORE_HOPPHAT_KB`, 6 mục) — dùng trong RAG nội bộ `src/lib/local-rag.ts` của tab **DeepSeek** (`/ai-copilot`), chạy offline.
+- Nguồn: tệp đặc tả "Prompt trọn bộ mã nguồn DeepSeek V4.1-Flash AI Agent" do chủ dự án cung cấp ngày 29/11/2026 (nhãn nguồn ghi trong `sourceLabel`: Tài liệu đào tạo / Sơ đồ điện / Cẩm nang lắp đặt / Sổ tay kỹ thuật Hợp Phát).
+- Đối chiếu với dữ liệu sẵn có:
+  - **Trùng:** sóng nền 64–192 (`hmi-profiles.ts`); DIP #8 = ON bo TDB64-02A (`diagnostics.ts`); áp khí 0,6–0,8 / 0,25–0,4 MPa, ngưỡng 0,4 MPa (`calibration-handbook.ts`); máy nén RC1 10 HP … RC12 60 HP (`lib/infrastructure-calc.ts`); mã lỗi Err02–Err14 (`diagnostics.ts`, `status: "reference"`).
+  - **Mới, gắn `[CẦN XÁC NHẬN]`:** sơ đồ nguồn PS01-15VDC / PS02-24VDC / PS03-12VDC / PS06-48VDC / PS07-48VDC, CB tổng 20 A / 32 A, relay K1 (KM3, Fuse 4) / K2 (KM2, Fuse 2); máy nén ~22 kW (30 HP) cho LQ4 / LM4 (4 máng, 256 súng) — chưa có trong `machines.ts`.
+  - **Giữ PENDING:** ý nghĩa vị trí Canh biên BF 512 / 513; DIP #8 camera mặt trước; Err08 giữa các dòng MD.
+- Ca trong **Sổ tay tự học** (IndexedDB riêng `HopphatLearnedCasesDB`) do kỹ sư duyệt từng ca trước khi lưu; mỗi ca được chép sang Kho tri thức với `origin: "field-case"`, `trust: "field-verified"`, id `learned-case:<id>:<n>`. Sổ tay **không** nằm trong bản sao lưu JSON chính — dùng nút "Xuất JSON" của Sổ tay trước khi gỡ / cài lại app.

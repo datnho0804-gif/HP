@@ -15,6 +15,7 @@ import {
 } from "@/lib/db";
 import { AiProviderSettingsPanel } from "@/components/ai/AiProviderSettingsPanel";
 import { AppUpdatePanel } from "@/components/settings/AppUpdatePanel";
+import { BackupRestorePanel } from "@/components/settings/BackupRestorePanel";
 import { AppWatchdogPanel } from "@/components/settings/AppWatchdogPanel";
 
 export default function SettingsPage() {
@@ -92,6 +93,9 @@ export default function SettingsPage() {
           Ứng dụng Single-User (không đăng nhập). Mọi thiết lập &amp; API Key AI lưu trực tiếp trên thiết bị của bạn.
         </p>
       </div>
+
+      {/* Sao lưu & khôi phục dữ liệu trên máy (trước khi gỡ / cài lại app) */}
+      <BackupRestorePanel />
 
       {/* Cập nhật ứng dụng tự động (Android APK + Web PWA) */}
       <AppUpdatePanel />

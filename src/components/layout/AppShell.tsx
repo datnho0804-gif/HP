@@ -5,12 +5,11 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { COMPANY } from "@/data";
-import type { UserRole } from "@/types/contracts";
 import { APP_VERSION, SETTING_KEYS, getDb, resolveTechnicianName } from "@/lib/db";
 import { assetPath } from "@/lib/asset-path";
 import { AppUpdateBanner } from "@/components/layout/AppUpdateBanner";
 import { useContinuousAi } from "@/components/providers/ContinuousAiProvider";
-import { ROLE_LABELS, useUiPreferences } from "@/components/providers/UiPreferencesContext";
+import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 
 interface PrimaryTab {
   href: string;
@@ -70,8 +69,8 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
     ),
   },
   {
-    href: "/passports",
-    matchPrefixes: ["/passports", "/reports", "/cai-dat"],
+    href: "/reports",
+    matchPrefixes: ["/reports", "/passports", "/cai-dat"],
     label: "Hồ sơ & Biên bản",
     shortLabel: "Hồ sơ",
     icon: () => (
@@ -83,23 +82,6 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
   },
 ];
 
-function SunIcon() {
-  return (
-    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function MoonIcon() {
-  return (
-    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 function isTabActive(pathname: string, tab: PrimaryTab): boolean {
   if (tab.href === "/dashboard" && pathname === "/") return true;
   return tab.matchPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
@@ -107,7 +89,7 @@ function isTabActive(pathname: string, tab: PrimaryTab): boolean {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "/";
-  const { role, isCustomer, darkMode, online, setRole, toggleDarkMode } = useUiPreferences();
+  const { online } = useUiPreferences();
   const { runningNow, hasCloudKey, config: researchCfg } = useContinuousAi();
 
   const technicianName = useLiveQuery(async () => {
@@ -203,8 +185,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           {/* Internal shortcuts */}
-          {!isCustomer ? (
-            <div className="space-y-1">
+          <div className="space-y-1">
               <div className="hp-kicker px-3 pb-1.5">Hệ thống nội bộ</div>
               {[
                 { href: "/settings/knowledge", label: "Kho tài liệu HP", match: "/settings" },
@@ -229,42 +210,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </Link>
                 );
               })}
-            </div>
-          ) : null}
+          </div>
         </div>
 
-        {/* Sidebar footer: role + theme + version */}
-        <div className="border-t border-[var(--hp-border)] p-4 space-y-2.5">
-          <div className="flex items-center gap-2">
-            <label htmlFor="desktop-role-switcher" className="sr-only">
-              Chuyển vai trò xem trước
-            </label>
-            <select
-              id="desktop-role-switcher"
-              aria-label="Chuyển vai trò xem trước"
-              value={role}
-              onChange={(e) => setRole(e.target.value as UserRole)}
-              className="h-10 flex-1 rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 text-[13px] font-semibold text-[var(--hp-ink)]"
-            >
-              <option value="field_engineer">Kỹ sư dịch vụ</option>
-              <option value="admin">Admin quản trị</option>
-              <option value="customer">Chế độ Khách hàng</option>
-            </select>
-
-            <button
-              type="button"
-              id="desktop-dark-toggle"
-              onClick={toggleDarkMode}
-              title={darkMode ? "Chuyển giao diện sáng" : "Chuyển chế độ tối nhà xưởng"}
-              aria-label={darkMode ? "Chuyển giao diện sáng" : "Chuyển chế độ tối nhà xưởng"}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
-            >
-              {darkMode ? <SunIcon /> : <MoonIcon />}
-            </button>
-          </div>
-
+        {/* Sidebar footer: kỹ sư + phiên bản */}
+        <div className="border-t border-[var(--hp-border)] p-4">
           <div className="flex items-center justify-between text-[11.5px] text-[var(--hp-muted)]">
-            <span className="truncate">{technicianName && !isCustomer ? technicianName : ROLE_LABELS[role]}</span>
+            <span className="truncate">{technicianName || "Kỹ sư dịch vụ"}</span>
             <span className="hp-mono shrink-0 rounded-md bg-[var(--hp-subpanel)] px-1.5 py-0.5">v{APP_VERSION}</span>
           </div>
         </div>
@@ -293,60 +245,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </span>
               </div>
             </Link>
-
-            <div className="flex shrink-0 items-center gap-2">
-              <label htmlFor="mobile-role-switcher" className="sr-only">
-                Chọn vai trò xem trước
-              </label>
-              <select
-                id="mobile-role-switcher"
-                value={role}
-                onChange={(e) => setRole(e.target.value as UserRole)}
-                className="h-10 max-w-[108px] rounded-full border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] pl-3 pr-1.5 text-xs font-semibold text-[var(--hp-ink)]"
-              >
-                <option value="field_engineer">Kỹ sư</option>
-                <option value="admin">Admin</option>
-                <option value="customer">Khách hàng</option>
-              </select>
-
-              <button
-                type="button"
-                id="mobile-dark-toggle"
-                onClick={toggleDarkMode}
-                aria-label={darkMode ? "Chuyển chế độ sáng" : "Chuyển chế độ tối nhà xưởng"}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] text-[var(--hp-ink)]"
-              >
-                {darkMode ? <SunIcon /> : <MoonIcon />}
-              </button>
-            </div>
           </div>
 
-          {isCustomer ? (
-            <div className="border-t border-amber-400/50 bg-amber-500/12 px-3.5 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
-              Chế độ xem <strong>Khách hàng</strong> — đã ẩn sơ đồ điện, mật khẩu VNC, Base.vn, Sổ HP &amp; HRM nội bộ.
-            </div>
-          ) : !online ? (
+          {!online ? (
             <div className="border-t border-amber-400/50 bg-amber-500/12 px-3.5 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
               Đang mất mạng — mọi công cụ tra cứu &amp; biên bản hiện trường vẫn chạy 100%.
             </div>
           ) : null}
         </header>
-
-        {/* Desktop customer preview banner */}
-        {isCustomer ? (
-          <div className="hidden lg:flex items-center justify-between border-b border-amber-400/50 bg-amber-500/12 px-6 py-2 text-xs font-medium text-amber-900 dark:text-amber-200">
-            <span>
-              Đang ở chế độ xem <strong>Khách hàng</strong> — tự động khoá sơ đồ điện, mật khẩu VNC, Base.vn, Sổ HP và HRM/HSTT nội bộ.
-            </span>
-            <button
-              type="button"
-              onClick={() => setRole("field_engineer")}
-              className="rounded-lg bg-[#0b4ea2] px-3 py-1.5 text-xs font-semibold text-white"
-            >
-              Trở về Kỹ sư
-            </button>
-          </div>
-        ) : null}
 
         <AppUpdateBanner />
 
