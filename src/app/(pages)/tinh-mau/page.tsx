@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { VERIFY_TAG, getEFormDefinition } from "@/data";
 import type { EFormRecord, SampleInput } from "@/types/contracts";
-import { SETTING_KEYS, getDb, newId, nowIso } from "@/lib/db";
+import { DEFAULT_TECHNICIAN_NAME, SETTING_KEYS, getDb, newId, nowIso, resolveTechnicianName } from "@/lib/db";
 import {
   calculateSample,
   formatPct,
@@ -72,7 +72,7 @@ export default function SampleCalculatorPage() {
     return {
       recipes,
       sampleEforms,
-      technicianName: typeof techRow?.value === "string" ? techRow.value : "",
+      technicianName: resolveTechnicianName(typeof techRow?.value === "string" ? techRow.value : ""),
       workflowPrefix: typeof prefixRow?.value === "string" ? prefixRow.value : "",
     };
   }, []);
@@ -190,7 +190,7 @@ export default function SampleCalculatorPage() {
       status: "nhap",
       values: {
         ngay: todayIsoDate(),
-        kyThuatVien: dbData?.technicianName ?? "",
+        kyThuatVien: dbData?.technicianName ?? DEFAULT_TECHNICIAN_NAME,
         ...(recipeMeta.hmiSystem ? { heHmi: recipeMeta.hmiSystem } : {}),
         ...(recipeMeta.label ? { congThucHmi: recipeMeta.label } : {}),
         ...calcFields,
@@ -222,7 +222,7 @@ export default function SampleCalculatorPage() {
       status: "nhap",
       values: {
         ngay: todayIsoDate(),
-        kyThuatVien: dbData?.technicianName ?? "",
+        kyThuatVien: dbData?.technicianName ?? DEFAULT_TECHNICIAN_NAME,
         ...(recipeMeta.hmiSystem ? { heHmi: recipeMeta.hmiSystem } : {}),
         ...(recipeMeta.label ? { congThucHmi: recipeMeta.label } : {}),
         ...calcFields,

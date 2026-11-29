@@ -7,8 +7,8 @@ android {
         applicationId "vn.hopphattech.techops"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 10
-        versionName "2.3.0"
+        versionCode 12
+        versionName "2.4.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +16,29 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    def ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
+    def ksPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    def ksAlias = System.getenv("ANDROID_KEY_ALIAS")
+    def ksKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+    def hasReleaseKeystore = ksPath && ksPassword && ksAlias && ksKeyPassword && file(ksPath).exists()
+
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile file(ksPath)
+                storePassword ksPassword
+                keyAlias ksAlias
+                keyPassword ksKeyPassword
+                v1SigningEnabled true
+                v2SigningEnabled true
+            }
+        }
+    }
     buildTypes {
         release {
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

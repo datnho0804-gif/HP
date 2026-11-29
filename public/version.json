@@ -1,9 +1,9 @@
 {
-  "version": "2.3.0",
-  "versionCode": 10,
-  "publishedAt": "2026-11-28T23:45:00Z",
-  "releaseNotes": "Ra mắt Hopphat Field AI Agent siêu tốc (< 15 ms, 8 công cụ chuyên ngành); Hiệu chuẩn vòng lặp đóng đủ 30 model Hợp Phát (hỏi kết quả thực tế → suy luận Δ Vòng 2, 3... → lưu 40 ô nhớ Recipe); Tích hợp trọn bộ Cẩm nang Canh chỉnh Hợp Phát (mô phỏng C.kim, 14 chế độ màu HSV, Deep Learning P-LQS4, nước bắn 1-2 tầng, sàng AFI, checklist 7 mục & 6 bắt bệnh); Tự động tìm tài liệu máy trực tuyến; Watchdog chẩn đoán & CI/CD.",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.3.0.apk",
+  "version": "2.4.1",
+  "versionCode": 12,
+  "publishedAt": "2026-11-29T04:55:00Z",
+  "releaseNotes": "Bản phát hành v2.4.1: Cập nhật họ và tên kỹ sư mặc định toàn hệ thống (Ks. Nguyễn Thành Đạt) trên Biên bản hiện trường, PDF ký số, Hồ sơ HRM/HSTT, Passport & Cài đặt; cùng trọn bộ nâng cấp v2.4.0 (Cẩm nang hiệu chỉnh 2 bước offline, chế độ tối WCAG AA, tối ưu next/dynamic −142 KB và sẵn sàng ký APK khoá cố định).",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.4.1.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false

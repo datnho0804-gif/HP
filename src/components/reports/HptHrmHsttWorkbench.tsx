@@ -16,7 +16,16 @@ import {
   getJobLevelPolicy,
   toIsoDateInput,
 } from "@/lib/hpt-hrm-hstt";
-import { SETTING_KEYS, getDb, getSetting, newId, nowIso, setSetting } from "@/lib/db";
+import {
+  DEFAULT_BANK_ACCOUNT_NAME,
+  SETTING_KEYS,
+  getDb,
+  getSetting,
+  newId,
+  nowIso,
+  resolveTechnicianName,
+  setSetting,
+} from "@/lib/db";
 import { exportPdfFile, type PdfExportResult } from "@/lib/native-pdf-export";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
 import type {
@@ -55,14 +64,18 @@ export function HptHrmHsttWorkbench({
   const [editingRecordId, setEditingRecordId] = useState<string | null>(null);
 
   // Employee persistent profile
-  const [employeeName, setEmployeeName] = useState(defaultEmployeeName || "KS. Trần Minh Hợp Phát");
+  const [employeeName, setEmployeeName] = useState(resolveTechnicianName(defaultEmployeeName));
   const [employeeCode, setEmployeeCode] = useState("260116");
   const [department, setDepartment] = useState("Phòng Kỹ thuật");
   const [positionTitle, setPositionTitle] = useState("Kỹ sư Kỹ thuật Hiện trường");
   const [jobLevelId, setJobLevelId] = useState<HptJobLevelId>("nhan-vien");
 
   // Bank info (persistent)
-  const [bankAccountName, setBankAccountName] = useState(defaultEmployeeName || "TRẦN MINH HỢP PHÁT");
+  const [bankAccountName, setBankAccountName] = useState(
+    defaultEmployeeName && defaultEmployeeName !== "KS. Trần Minh Hợp Phát"
+      ? defaultEmployeeName.replace(/^ks\.?\s*/i, "").toUpperCase()
+      : DEFAULT_BANK_ACCOUNT_NAME,
+  );
   const [bankAccountNumber, setBankAccountNumber] = useState("");
   const [bankName, setBankName] = useState("");
 
@@ -159,7 +172,7 @@ export function HptHrmHsttWorkbench({
             getSetting<string>(db, SETTING_KEYS.employeeBankName, ""),
           ]);
         if (!active) return;
-        if (savedName) setEmployeeName(savedName);
+        setEmployeeName(resolveTechnicianName(savedName));
         if (savedCode) setEmployeeCode(savedCode);
         if (savedDept) {
           setDepartment(savedDept);
@@ -167,7 +180,11 @@ export function HptHrmHsttWorkbench({
         }
         if (savedPos) setPositionTitle(savedPos);
         if (savedLvl) setJobLevelId(savedLvl as HptJobLevelId);
-        if (savedAccName) setBankAccountName(savedAccName);
+        if (savedAccName && savedAccName.trim().toUpperCase() !== "TRẦN MINH HỢP PHÁT") {
+          setBankAccountName(savedAccName);
+        } else {
+          setBankAccountName(DEFAULT_BANK_ACCOUNT_NAME);
+        }
         if (savedAccNum) setBankAccountNumber(savedAccNum);
         if (savedBank) setBankName(savedBank);
       } catch {
@@ -764,7 +781,7 @@ export function HptHrmHsttWorkbench({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <label htmlFor="hrm-emp-name" className="mb-1 block text-xs font-bold">
-              Tên người đề nghị:
+              Họ và tên người đề nghị:
             </label>
             <input
               id="hrm-emp-name"

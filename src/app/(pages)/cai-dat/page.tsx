@@ -2,7 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { BASE_LINKS, COMPANY, PENDING, resolveBaseLinkUrl } from "@/data";
-import { APP_VERSION, DB_NAME, SETTING_KEYS, getDb, getDeviceId, getSetting, setSetting } from "@/lib/db";
+import {
+  APP_VERSION,
+  DB_NAME,
+  DEFAULT_TECHNICIAN_NAME,
+  SETTING_KEYS,
+  getDb,
+  getDeviceId,
+  getSetting,
+  resolveTechnicianName,
+  setSetting,
+} from "@/lib/db";
 import { AiProviderSettingsPanel } from "@/components/ai/AiProviderSettingsPanel";
 import { AppUpdatePanel } from "@/components/settings/AppUpdatePanel";
 import { AppWatchdogPanel } from "@/components/settings/AppWatchdogPanel";
@@ -10,7 +20,7 @@ import { AppWatchdogPanel } from "@/components/settings/AppWatchdogPanel";
 export default function SettingsPage() {
   const [loaded, setLoaded] = useState(false);
   const [deviceId, setDeviceId] = useState("");
-  const [technicianName, setTechnicianName] = useState("");
+  const [technicianName, setTechnicianName] = useState(DEFAULT_TECHNICIAN_NAME);
   const [workflowPrefix, setWorkflowPrefix] = useState("");
   const [apiBaseUrl, setApiBaseUrl] = useState("");
   const [online, setOnline] = useState(true);
@@ -29,13 +39,13 @@ export default function SettingsPage() {
       const db = getDb();
       const [id, tech, prefix, apiBase] = await Promise.all([
         getDeviceId(db),
-        getSetting<string>(db, SETTING_KEYS.technicianName, ""),
+        getSetting<string>(db, SETTING_KEYS.technicianName, DEFAULT_TECHNICIAN_NAME),
         getSetting<string>(db, SETTING_KEYS.baseWorkflowUrlPrefix, ""),
         getSetting<string>(db, SETTING_KEYS.apiBaseUrl, ""),
       ]);
       if (!active) return;
       setDeviceId(id);
-      setTechnicianName(tech);
+      setTechnicianName(resolveTechnicianName(tech));
       setWorkflowPrefix(prefix);
       setApiBaseUrl(apiBase);
       setLoaded(true);
@@ -104,10 +114,10 @@ export default function SettingsPage() {
 
           <div className="space-y-1.5">
             <label htmlFor="setting-tech-name" className="block text-base font-bold text-[#0f172a]">
-              Họ tên kỹ thuật viên
+              Họ và tên Kỹ sư Hợp Phát
             </label>
             <p className="text-sm text-[#475569]">
-              Tự động điền vào trường &ldquo;Kỹ thuật viên&rdquo; khi đẩy kết quả sang Biên bản Chạy thử hoặc Form lưu mẫu.
+              Tự động điền vào trường &ldquo;Kỹ sư Hợp Phát / Kỹ thuật viên&rdquo; trên Biên bản hiện trường, Hồ sơ HRM/HSTT và Form lưu mẫu.
             </p>
             <input
               id="setting-tech-name"
@@ -117,7 +127,7 @@ export default function SettingsPage() {
                 setTechnicianName(e.target.value);
                 setSavedNotice(null);
               }}
-              placeholder="Ví dụ: Nguyễn Văn An"
+              placeholder="Ví dụ: Ks. Nguyễn Thành Đạt"
               className="hp-touch w-full rounded-md border border-[#94a3b8] bg-white px-3.5 py-2.5 text-base text-[#0f172a]"
             />
           </div>

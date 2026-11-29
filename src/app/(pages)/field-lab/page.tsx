@@ -1,14 +1,44 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
-import { CalibrationHandbookPanel } from "@/components/field-lab/CalibrationHandbookPanel";
-import { OpticalWaveSimulator } from "@/components/field-lab/OpticalWaveSimulator";
-import { ElectricalSchematicSvg } from "@/components/field-lab/ElectricalSchematicSvg";
-import { EjectorPinoutSvg } from "@/components/field-lab/EjectorPinoutSvg";
-import { TroubleshootingWizardPanel, VncPasswordHelperPanel } from "@/components/field-lab/TroubleshootingAndVnc";
 import { HandbookTwoStepWizard } from "@/components/field-lab/HandbookTwoStepWizard";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
+
+const TabFallback = () => (
+  <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">Đang tải công cụ canh chỉnh &amp; sơ đồ…</div>
+);
+
+const CalibrationHandbookPanel = dynamic(
+  () => import("@/components/field-lab/CalibrationHandbookPanel").then((m) => m.CalibrationHandbookPanel),
+  { ssr: false, loading: TabFallback },
+);
+
+const OpticalWaveSimulator = dynamic(
+  () => import("@/components/field-lab/OpticalWaveSimulator").then((m) => m.OpticalWaveSimulator),
+  { ssr: false, loading: TabFallback },
+);
+
+const EjectorPinoutSvg = dynamic(
+  () => import("@/components/field-lab/EjectorPinoutSvg").then((m) => m.EjectorPinoutSvg),
+  { ssr: false, loading: TabFallback },
+);
+
+const ElectricalSchematicSvg = dynamic(
+  () => import("@/components/field-lab/ElectricalSchematicSvg").then((m) => m.ElectricalSchematicSvg),
+  { ssr: false, loading: TabFallback },
+);
+
+const TroubleshootingWizardPanel = dynamic(
+  () => import("@/components/field-lab/TroubleshootingAndVnc").then((m) => m.TroubleshootingWizardPanel),
+  { ssr: false, loading: TabFallback },
+);
+
+const VncPasswordHelperPanel = dynamic(
+  () => import("@/components/field-lab/TroubleshootingAndVnc").then((m) => m.VncPasswordHelperPanel),
+  { ssr: false, loading: TabFallback },
+);
 
 type FieldLabView = "two-step" | "handbook" | "optics" | "diagnostics";
 

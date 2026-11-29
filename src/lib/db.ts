@@ -21,7 +21,21 @@ import type {
  * Supabase chỉ là bản sao lưu / đồng bộ tùy chọn khi có mạng.
  */
 export const DB_NAME = "hopphat-techops-v2";
-export const APP_VERSION = "2.3.0";
+export const APP_VERSION = "2.4.1";
+export const DEFAULT_TECHNICIAN_NAME = "Ks. Nguyễn Thành Đạt";
+export const DEFAULT_BANK_ACCOUNT_NAME = "NGUYỄN THÀNH ĐẠT";
+
+const LEGACY_PLACEHOLDER_NAMES = new Set([
+  "KS. Trần Minh Hợp Phát",
+  "Trần Minh Hợp Phát",
+  "Kỹ sư Hợp Phát",
+]);
+
+export function resolveTechnicianName(saved?: string | null): string {
+  const trimmed = typeof saved === "string" ? saved.trim() : "";
+  if (!trimmed || LEGACY_PLACEHOLDER_NAMES.has(trimmed)) return DEFAULT_TECHNICIAN_NAME;
+  return trimmed;
+}
 
 export class TechOpsDB extends Dexie {
   passports!: EntityTable<MachinePassport, "id">;

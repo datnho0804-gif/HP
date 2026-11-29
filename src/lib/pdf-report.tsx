@@ -1,6 +1,7 @@
 import { Document, Font, Image, Page, StyleSheet, Text, View, pdf } from "@react-pdf/renderer";
 import baseWorkflows from "@/data/base-workflows.json";
 import type { FieldReport } from "@/types/contracts";
+import { DEFAULT_TECHNICIAN_NAME } from "@/lib/db";
 
 let fontRegistered = false;
 
@@ -172,8 +173,8 @@ export async function generateFieldReportPdfBlob(
             </Text>
           </View>
           <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>Kỹ sư Hợp Phát:</Text>
-            <Text style={styles.metaValue}>{report.technicianName || "—"}</Text>
+            <Text style={styles.metaLabel}>Họ và tên Kỹ sư Hợp Phát:</Text>
+            <Text style={styles.metaValue}>{report.technicianName || DEFAULT_TECHNICIAN_NAME}</Text>
           </View>
         </View>
 
@@ -210,7 +211,7 @@ export async function generateFieldReportPdfBlob(
                 <Text>(Chưa ký)</Text>
               </View>
             )}
-            <Text style={styles.sigName}>{report.technicianName || "Kỹ thuật viên"}</Text>
+            <Text style={styles.sigName}>{report.technicianName || DEFAULT_TECHNICIAN_NAME}</Text>
           </View>
 
           <View style={styles.sigBox}>

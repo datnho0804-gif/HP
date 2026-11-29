@@ -5,7 +5,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { findMachine, inferHmiSystem } from "@/data";
 import type { MachinePassport, Recipe } from "@/types/contracts";
 import { buildWindowsMemoryMap } from "@/lib/calibration-engine";
-import { SETTING_KEYS, getDb, newId, nowIso } from "@/lib/db";
+import { DEFAULT_TECHNICIAN_NAME, SETTING_KEYS, getDb, newId, nowIso, resolveTechnicianName } from "@/lib/db";
 import {
   FIELD_SHARE_COLLECTIONS,
   backupFileName,
@@ -70,7 +70,7 @@ export default function PassportsAndRecipesPage() {
       items,
       movements,
       stock: computeVehicleStock(items, movements),
-      technicianName: typeof techRow?.value === "string" && techRow.value ? techRow.value : "Kỹ sư Hợp Phát",
+      technicianName: resolveTechnicianName(typeof techRow?.value === "string" ? techRow.value : ""),
     };
   }, []);
 
@@ -192,7 +192,7 @@ export default function PassportsAndRecipesPage() {
     const text = buildXuatLenhText({
       movements: pending,
       items: data?.items ?? [],
-      technicianName: data?.technicianName ?? "Kỹ sư Hợp Phát",
+      technicianName: data?.technicianName ?? DEFAULT_TECHNICIAN_NAME,
     });
     await navigator.clipboard.writeText(text);
     setSpareMsg("✓ Đã sao chép văn bản Xuất lệnh vật tư theo chuẩn Base.vn!");

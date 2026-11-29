@@ -1,15 +1,35 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import baseWorkflows from "@/data/base-workflows.json";
 import type { FieldReport, GuidedPhotoRecord, HopphatReportType } from "@/types/contracts";
-import { SETTING_KEYS, getDb, getSetting, newId, nowIso } from "@/lib/db";
+import {
+  DEFAULT_TECHNICIAN_NAME,
+  SETTING_KEYS,
+  getDb,
+  getSetting,
+  newId,
+  nowIso,
+  resolveTechnicianName,
+} from "@/lib/db";
 import { exportPdfFile, reshareSavedPdf, type PdfExportResult } from "@/lib/native-pdf-export";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
 import { Tab5SubNav } from "@/components/reports/Tab5SubNav";
-import { HptHrmHsttWorkbench } from "@/components/reports/HptHrmHsttWorkbench";
+
+const HptHrmHsttWorkbench = dynamic(
+  () => import("@/components/reports/HptHrmHsttWorkbench").then((m) => m.HptHrmHsttWorkbench),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">
+        Đang tải bộ biểu mẫu chuẩn HRM &amp; HSTT Hợp Phát…
+      </div>
+    ),
+  },
+);
 
 function todayCompact(): string {
   const d = new Date();
@@ -61,7 +81,7 @@ export default function ReportsAndPdfPage() {
   const [customerAddress, setCustomerAddress] = useState("KCN Bắc Đồng Phú, Bình Phước");
   const [modelCode, setModelCode] = useState("LQ4");
   const [serial, setSerial] = useState("HP-LQ4-202608");
-  const [technicianName, setTechnicianName] = useState("KS. Trần Minh Hợp Phát");
+  const [technicianName, setTechnicianName] = useState(DEFAULT_TECHNICIAN_NAME);
   const [customerRepName, setCustomerRepName] = useState("Ông Nguyễn Hoàng Nam");
   const [formValues, setFormValues] = useState<Record<string, string>>({});
   const [engSig, setEngSig] = useState<string | null>(null);
@@ -74,7 +94,7 @@ export default function ReportsAndPdfPage() {
     (async () => {
       const db = getDb();
       const savedTech = await getSetting<string>(db, SETTING_KEYS.technicianName, "");
-      if (savedTech) setTechnicianName(savedTech);
+      setTechnicianName(resolveTechnicianName(savedTech));
     })();
   }, []);
 
@@ -314,7 +334,7 @@ export default function ReportsAndPdfPage() {
         {/* 2-Party HTML5 Canvas Signatures */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 pt-2">
           <div className="space-y-2">
-            <label htmlFor="sig-eng-name" className="block text-xs font-bold">Họ tên Kỹ sư Hợp Phát:</label>
+            <label htmlFor="sig-eng-name" className="block text-xs font-bold">Họ và tên Kỹ sư Hợp Phát:</label>
             <input
               id="sig-eng-name"
               type="text"
