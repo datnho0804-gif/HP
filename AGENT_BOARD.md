@@ -272,7 +272,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/app/globals.css` (hp-fade-up), `src/components/machines/MachineDetailModal.tsx`, `src/data/cashew-defect-kb.json` + `src/lib/knowledge/cashew-kb-seed.ts` (mới), `src/lib/ai/vision.ts`, `src/lib/ai/hopphat-agent.ts`, `src/components/providers/ContinuousAiProvider.tsx`, `docs/DATA_REGISTER.md` §10 | `track-a/backend` → PR sửa chi tiết máy + KB lỗi hạt điều | 29/11/2026 |
+| Claude Code | `src/components/ai/DeepSeekKnowledgeModule.tsx` (mới, mã do chủ dự án cung cấp), `src/components/copilot/DeepSeekCopilotPanel.tsx`, `src/lib/copilot-api-client.ts` | `track-a/backend` → PR gói tri thức DeepSeek | 29/11/2026 |
 
 ---
 
