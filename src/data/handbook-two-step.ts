@@ -27,6 +27,13 @@ export const HANDBOOK_DEFECT_PRESETS = [
   "Teo",
   "Đen",
   "Vỏ / 50-50 / Sọ khỉ",
+"Dầu",
+] as const;
+
+export const HANDBOOK_DEFECT_ROWS = [
+  ["Lụa kim", "Lụa lưng", "Lụa bụng"],
+  ["Sâu", "Nám", "Teo", "Đen"],
+  ["Vỏ / 50-50 / Sọ khỉ", "Dầu"],
 ] as const;
 
 /**
