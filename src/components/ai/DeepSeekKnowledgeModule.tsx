@@ -40,7 +40,20 @@ export interface ValidationResult {
   errors: string[];
 }
 
+export interface FullAppBackup {
+  backupVersion: '1.0';
+  exportedAt: string;
+  localStorageData: Record<string, string>;
+}
+
 const STORAGE_KEY = 'hp_deepseek_knowledge_entries_v1';
+const DRIVE_CFG_KEY = 'hp_drive_backup_config_v1';
+
+/**
+ * Khoá localStorage KHÔNG gửi lên Drive và KHÔNG bị ghi đè khi khôi phục:
+ * API key AI (BYOK) và chính URL/mã bảo mật Drive — chỉ nằm trên máy này.
+ */
+export const DRIVE_PRIVATE_KEYS: ReadonlySet<string> = new Set(['hp.userAiConfig.v1', DRIVE_CFG_KEY]);
 const VALID_CATEGORIES = new Set<KnowledgeCategory>([
   'calibration',
   'troubleshooting',
@@ -219,7 +232,114 @@ export function buildDeepSeekContext(userQuery: string, topK = 6): string {
 }
 
 /* ============================================================================
- * 4. GIAO DIỆN Ô NẠP / XUẤT FILE TRI THỨC CHUẨN
+ * 4. SAO LƯU & KHÔI PHỤC GOOGLE DRIVE (GOOGLE APPS SCRIPT WEBHOOK)
+ *    Phạm vi: dữ liệu localStorage của app (Sổ tay gói tri thức DeepSeek, tuỳ chọn giao diện…).
+ *    Dữ liệu chính trong IndexedDB (biên bản, công thức, Sổ tay ca) dùng Cài đặt → Sao lưu & khôi phục.
+ * ============================================================================ */
+export function getDriveConfig(): { url: string; token: string } {
+  if (typeof window === 'undefined') return { url: '', token: '' };
+  try {
+    const raw = localStorage.getItem(DRIVE_CFG_KEY);
+    if (raw) return JSON.parse(raw) as { url: string; token: string };
+  } catch {
+    // Bỏ qua lỗi parse
+  }
+  return {
+    url: process.env.NEXT_PUBLIC_DRIVE_BACKUP_URL || '',
+    token: process.env.NEXT_PUBLIC_DRIVE_BACKUP_TOKEN || '',
+  };
+}
+
+export function saveDriveConfig(url: string, token: string): void {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(DRIVE_CFG_KEY, JSON.stringify({ url: url.trim(), token: token.trim() }));
+  }
+}
+
+/** Gom localStorage để sao lưu, bỏ các khoá riêng tư (DRIVE_PRIVATE_KEYS). Hàm thuần theo localStorage — test được. */
+export function collectBackupData(): Record<string, string> {
+  const localStorageData: Record<string, string> = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && !DRIVE_PRIVATE_KEYS.has(key)) {
+      const val = localStorage.getItem(key);
+      if (val !== null) localStorageData[key] = val;
+    }
+  }
+  return localStorageData;
+}
+
+export async function backupAllToDrive(
+  customUrl?: string,
+  customToken?: string
+): Promise<{ ok: boolean; savedAt?: string; error?: string }> {
+  const cfg = getDriveConfig();
+  const url = (customUrl ?? cfg.url).trim();
+  const token = (customToken ?? cfg.token).trim();
+
+  if (!url || !token) {
+    return { ok: false, error: 'Chưa cấu hình URL hoặc Mã bảo mật (Token) Google Drive.' };
+  }
+
+  const backup: FullAppBackup = {
+    backupVersion: '1.0',
+    exportedAt: new Date().toISOString(),
+    localStorageData: collectBackupData(),
+  };
+
+  try {
+    // Dùng text/plain để tránh lỗi CORS Preflight trên Android WebView
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token, data: backup }),
+    });
+    return await res.json();
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Lỗi kết nối mạng.' };
+  }
+}
+
+export async function restoreAllFromDrive(
+  customUrl?: string,
+  customToken?: string
+): Promise<{ ok: boolean; restoredKeys?: number; exportedAt?: string; error?: string }> {
+  const cfg = getDriveConfig();
+  const url = (customUrl ?? cfg.url).trim();
+  const token = (customToken ?? cfg.token).trim();
+
+  if (!url || !token) {
+    return { ok: false, error: 'Chưa cấu hình URL hoặc Mã bảo mật (Token) Google Drive.' };
+  }
+
+  try {
+    const res = await fetch(`${url}?token=${encodeURIComponent(token)}`, {
+      method: 'GET',
+    });
+    const json = await res.json();
+    if (!json.ok || !json.data?.localStorageData) {
+      return { ok: false, error: json.error || 'Dữ liệu sao lưu không hợp lệ.' };
+    }
+
+    const entries = Object.entries(json.data.localStorageData as Record<string, string>).filter(
+      ([key, value]) => !DRIVE_PRIVATE_KEYS.has(key) && typeof value === 'string'
+    );
+    for (const [key, value] of entries) {
+      localStorage.setItem(key, value);
+    }
+
+    return {
+      ok: true,
+      restoredKeys: entries.length,
+      exportedAt: json.data.exportedAt,
+    };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Lỗi kết nối mạng.' };
+  }
+}
+
+/* ============================================================================
+ * 5. GIAO DIỆN NẠP FILE CHUẨN & ĐỒNG BỘ GOOGLE DRIVE
  * ============================================================================ */
 export function DeepSeekKnowledgeImporter({
   onCountChange,
@@ -232,10 +352,20 @@ export function DeepSeekKnowledgeImporter({
   const [errors, setErrors] = useState<string[]>([]);
   const [statusMsg, setStatusMsg] = useState<string>('');
 
+  // State cho đồng bộ Google Drive
+  const [showDrivePanel, setShowDrivePanel] = useState(false);
+  const [driveUrl, setDriveUrl] = useState('');
+  const [driveToken, setDriveToken] = useState('');
+  const [syncing, setSyncing] = useState(false);
+
   useEffect(() => {
     const total = loadAllKnowledge().length;
     setCount(total);
     onCountChange?.(total);
+
+    const cfg = getDriveConfig();
+    setDriveUrl(cfg.url);
+    setDriveToken(cfg.token);
   }, [onCountChange]);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -265,15 +395,25 @@ export function DeepSeekKnowledgeImporter({
     }
   };
 
-  const handleConfirmImport = (mode: 'merge' | 'replace') => {
+  const handleConfirmImport = async (mode: 'merge' | 'replace') => {
     if (!previewPack) return;
     const res = importKnowledgePack(previewPack, mode);
     setCount(res.total);
     onCountChange?.(res.total);
     setPreviewPack(null);
     setStatusMsg(
-      `Đã nạp thành công: +${res.added} mục mới, cập nhật ${res.updated} mục (Tổng: ${res.total}).`
+      `Đã nạp: +${res.added} mục mới, cập nhật ${res.updated} mục (Tổng: ${res.total}).`
     );
+
+    // Tự động sao lưu ngầm lên Drive nếu đã cấu hình URL & Token
+    if (driveUrl.trim() && driveToken.trim()) {
+      const bk = await backupAllToDrive(driveUrl, driveToken);
+      if (bk.ok) {
+        setStatusMsg(
+          `Đã nạp (${res.total} mục) và tự động sao lưu lên Google Drive thành công.`
+        );
+      }
+    }
   };
 
   // Dùng saveTextFile: trên APK Android ghi vào Documents/HopPhatTechOps (WebView chặn tải blob:).
@@ -284,6 +424,39 @@ export function DeepSeekKnowledgeImporter({
       JSON.stringify(pack, null, 2)
     );
     setStatusMsg(`Đã xuất ${pack.entries.length} mục vào ${saved.displayPath}.`);
+  };
+
+  const handleDriveBackup = async () => {
+    setErrors([]);
+    setStatusMsg('');
+    setSyncing(true);
+    saveDriveConfig(driveUrl, driveToken);
+    const res = await backupAllToDrive(driveUrl, driveToken);
+    setSyncing(false);
+    if (res.ok) {
+      setStatusMsg('Đã sao lưu Sổ tay gói tri thức & cài đặt app lên Google Drive (không gửi API key AI).');
+    } else {
+      setErrors([res.error || 'Sao lưu lên Drive thất bại.']);
+    }
+  };
+
+  const handleDriveRestore = async () => {
+    setErrors([]);
+    setStatusMsg('');
+    setSyncing(true);
+    saveDriveConfig(driveUrl, driveToken);
+    const res = await restoreAllFromDrive(driveUrl, driveToken);
+    setSyncing(false);
+    if (res.ok) {
+      const total = loadAllKnowledge().length;
+      setCount(total);
+      onCountChange?.(total);
+      setStatusMsg(
+        `Đã khôi phục thành công ${res.restoredKeys ?? 0} khóa dữ liệu (Sổ tay: ${total} mục).`
+      );
+    } else {
+      setErrors([res.error || 'Khôi phục từ Drive thất bại.']);
+    }
   };
 
   return (
@@ -297,7 +470,14 @@ export function DeepSeekKnowledgeImporter({
             Chuẩn nhận file: <code className="font-mono">HopphatKnowledgePack v1.0 (.json)</code>
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setShowDrivePanel((v) => !v)}
+            className="min-h-[44px] rounded-lg border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#0B4EA2] dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300"
+          >
+            {showDrivePanel ? 'Ẩn Drive' : 'Google Drive'}
+          </button>
           <button
             type="button"
             onClick={() => void handleExport()}
@@ -323,9 +503,54 @@ export function DeepSeekKnowledgeImporter({
         className="hidden"
       />
 
+      {showDrivePanel && (
+        <div className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-700 dark:bg-slate-800/60">
+          <div className="font-bold text-slate-800 dark:text-slate-100">
+            Đồng bộ Sổ tay gói tri thức & cài đặt app với Google Drive
+          </div>
+          <p className="text-slate-600 dark:text-slate-300">
+            Không gửi API key AI. Biên bản, công thức, Sổ tay ca: dùng Cài đặt → Sao lưu & khôi phục.
+          </p>
+          <input
+            type="url"
+            aria-label="URL Google Apps Script"
+            placeholder="URL Google Apps Script (https://script.google.com/macros/s/.../exec)"
+            value={driveUrl}
+            onChange={(e) => setDriveUrl(e.target.value)}
+            className="min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs dark:border-slate-600 dark:bg-slate-900"
+          />
+          <input
+            type="password"
+            aria-label="Mã bảo mật Google Drive"
+            placeholder="Mã bảo mật (SECRET_TOKEN)"
+            value={driveToken}
+            onChange={(e) => setDriveToken(e.target.value)}
+            className="min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs dark:border-slate-600 dark:bg-slate-900"
+          />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={syncing}
+              onClick={handleDriveBackup}
+              className="min-h-[44px] rounded-md bg-emerald-700 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+            >
+              {syncing ? 'Đang xử lý...' : 'Sao lưu lên Drive'}
+            </button>
+            <button
+              type="button"
+              disabled={syncing}
+              onClick={handleDriveRestore}
+              className="min-h-[44px] rounded-md bg-amber-700 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+            >
+              {syncing ? 'Đang xử lý...' : 'Khôi phục từ Drive'}
+            </button>
+          </div>
+        </div>
+      )}
+
       {errors.length > 0 && (
         <div className="rounded-lg bg-red-50 p-3 text-xs text-red-700 dark:bg-red-950/50 dark:text-red-300">
-          <div className="font-bold">File không đúng chuẩn:</div>
+          <div className="font-bold">Lỗi:</div>
           <ul className="mt-1 list-disc pl-4">
             {errors.map((err, i) => (
               <li key={i}>{err}</li>
@@ -342,14 +567,14 @@ export function DeepSeekKnowledgeImporter({
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={() => handleConfirmImport('merge')}
+              onClick={() => void handleConfirmImport('merge')}
               className="min-h-[44px] rounded-md bg-emerald-700 px-3 py-1.5 font-semibold text-white"
             >
               Gộp vào bộ nhớ hiện tại
             </button>
             <button
               type="button"
-              onClick={() => handleConfirmImport('replace')}
+              onClick={() => void handleConfirmImport('replace')}
               className="min-h-[44px] rounded-md bg-amber-700 px-3 py-1.5 font-semibold text-white"
             >
               Ghi đè toàn bộ

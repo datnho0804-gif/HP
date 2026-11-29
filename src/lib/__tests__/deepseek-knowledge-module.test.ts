@@ -50,3 +50,20 @@ describe("DeepSeekKnowledgeModule", () => {
     expect(buildDeepSeekContext("zzz")).toBe("");
   });
 });
+
+describe("Sao lưu Google Drive", () => {
+  it("không gửi API key AI và mã Drive", async () => {
+    const { collectBackupData } = await import("@/components/ai/DeepSeekKnowledgeModule");
+    const ls = globalThis.localStorage as unknown as { key?: (i: number) => string | null; length?: number };
+    // bổ sung key()/length cho stub
+    Object.assign(ls, {
+      get length() { return store.size; },
+      key: (i: number) => [...store.keys()][i] ?? null,
+    });
+    store.set("hp.userAiConfig.v1", '{"apiKey":"sk-secret"}');
+    store.set("hp_drive_backup_config_v1", '{"token":"x"}');
+    store.set("hp_deepseek_knowledge_entries_v1", "[]");
+    const data = collectBackupData();
+    expect(Object.keys(data)).toEqual(["hp_deepseek_knowledge_entries_v1"]);
+  });
+});
