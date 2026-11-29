@@ -45,12 +45,52 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Assemble Android APK
+      - name: Decode Release Keystore (when 4 GitHub Secrets are configured)
+        id: keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            KEYSTORE_FILE="${RUNNER_TEMP}/hopphat-release.jks"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > "$KEYSTORE_FILE"
+            chmod 600 "$KEYSTORE_FILE"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "keystore_path=$KEYSTORE_FILE" >> "$GITHUB_OUTPUT"
+            echo "Release keystore decoded to temp path (will build signed release APK)."
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "Release keystore secrets not configured yet — falling back to assembleDebug."
+          fi
+
+      - name: Assemble Android Release APK (Signed)
+        if: steps.keystore.outputs.signed == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.keystore_path }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Assemble Android Debug APK (Fallback when keystore secrets not set)
+        if: steps.keystore.outputs.signed != 'true'
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
+      - name: Cleanup temporary keystore file
+        if: always() && steps.keystore.outputs.keystore_path != ''
+        run: rm -f "${{ steps.keystore.outputs.keystore_path }}"
+
       - name: Rename APK artifact
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Hopphat-TechOps-Pro-${{ github.ref_name }}.apk
+        run: |
+          if [ "${{ steps.keystore.outputs.signed }}" = "true" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk "Hopphat-TechOps-Pro-${{ github.ref_name }}.apk"
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk "Hopphat-TechOps-Pro-${{ github.ref_name }}.apk"
+          fi
 
       - name: Upload APK Workflow Artifact
         uses: actions/upload-artifact@v4
@@ -64,7 +104,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          if [ "${{ steps.keystore.outputs.signed }}" = "true" ]; then
+            NOTES="Tải trực tiếp tệp \`.apk\` ký khoá phát hành cố định bên dưới để cài đặt **Hopphat TechOps Pro ${{ github.ref_name }}** (Offline-First, Android 7.0+).\n\n> **Lưu ý khi nâng cấp lần đầu từ bản debug cũ sang bản ký khoá cố định:** Mở app cũ → **Hồ sơ → Tải Backup JSON** → gỡ app cũ → cài bản mới → **Nhập JSON** để giữ nguyên toàn bộ dữ liệu (chỉ cần làm 1 lần duy nhất; từ bản sau trở đi tự cập nhật đè trực tiếp trong app)."
+          else
+            NOTES="Tải trực tiếp tệp \`.apk\` bên dưới để cài đặt ứng dụng **Hopphat TechOps Pro ${{ github.ref_name }}** (Offline-First, Android 7.0+).\n\n*(Lưu ý: Bản này build chế độ debug vì chưa cấu hình 4 secret ký khoá cố định \`ANDROID_KEYSTORE_*\` theo Hộp thư #014.)*"
+          fi
           gh release create "${{ github.ref_name }}" "Hopphat-TechOps-Pro-${{ github.ref_name }}.apk" \
             --title "Hopphat TechOps Pro ${{ github.ref_name }} (Android APK + Offline-First PWA)" \
-            --notes "Tải trực tiếp tệp \`.apk\` bên dưới để cài đặt ứng dụng **Hopphat TechOps Pro** (Offline-First, Android 7.0+) trên điện thoại Android." \
+            --notes "$(printf '%b' "$NOTES")" \
             || gh release upload "${{ github.ref_name }}" "Hopphat-TechOps-Pro-${{ github.ref_name }}.apk" --clobber
