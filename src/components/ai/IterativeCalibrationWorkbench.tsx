@@ -720,7 +720,7 @@ export function IterativeCalibrationWorkbench({
               type="button"
               id="btn-save-calibrated-recipe"
               onClick={handleSaveAchievedRecipe}
-              className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 sm:text-sm"
+              className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 sm:text-sm"
             >
               ✓ Đã đạt — Lưu Recipe
             </button>
