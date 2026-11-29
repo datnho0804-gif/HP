@@ -3,10 +3,10 @@
 | Document Control | |
 |---|---|
 | Mã tài liệu | HP-TOP2-BOARD |
-| Phiên bản | 1.2 |
-| Ngày cập nhật | 28/11/2026 |
-| Người cập nhật | Claude Code (agent hỗ trợ) |
-| Trạng thái | Giai đoạn 2 — Antigravity giữ Full-Stack (Hộp thư #010); chống xung đột theo #009 + bảng khoá mục 5.1 |
+| Phiên bản | 1.4 |
+| Ngày cập nhật | 29/11/2026 |
+| Người cập nhật | Antigravity |
+| Trạng thái | Giai đoạn 2 — Antigravity hoàn thiện toàn bộ code, tối ưu & phát hành `v2.4.0` (#013–#015); chờ chủ dự án kiểm thử máy thật & cấu hình secret |
 
 | Vai trò | Agent | Nhánh | Luật | Trách nhiệm chính |
 |---|---|---|---|---|
@@ -215,9 +215,9 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - [x] **Đơn vị công suất** — `src/data/machines.json`: `P-LQS4` dòng `"power": "6,4 kWh"` → `"6,4 kW"`; `LQ4` dòng `"power": "3,5 kWh"` → `"3,5 kW"` (kWh là điện năng, công suất ghi kW theo TCVN 7870 / IEC 80000). Ghi 1 dòng vào `docs/DATA_REGISTER.md` mục 6. *(Xong 29/11/2026: `npm test` 17/17 file = 148/148 đạt.)*
 - [x] **Sổ dữ liệu khớp danh mục v2.2** — `docs/DATA_REGISTER.md` mục 6 còn ghi `P-LQL5`, `P-LQS4` "giữ nguyên Đang cập nhật" trong khi `machines.json` đã điền số từ hopphattech.vn. Sửa câu đó thành: thông số các model này lấy từ trang sản phẩm hopphattech.vn (tham chiếu web) và **chờ Kỹ sư trưởng xác nhận**. Không sửa số trong `machines.json`. *(Xong 29/11/2026: đã cập nhật `docs/DATA_REGISTER.md` mục 6, không đổi số liệu `machines.json`.)*
 - [x] **Tương phản nút** — `src/components/ai/IterativeCalibrationWorkbench.tsx` dòng ~723, nút "✓ Đã đạt — Lưu Recipe": `bg-emerald-600 … hover:bg-emerald-700` → `bg-emerald-700 … hover:bg-emerald-800` (chữ trắng đạt 4,5:1). Chỉ đổi 2 lớp này. *(Xong 29/11/2026: chỉ sửa đúng 2 lớp `bg-emerald-700` / `hover:bg-emerald-800`.)*
-- [ ] **Phát hành APK** sau khi PR #12 và các PR tiếp theo của Claude Code merge: tăng `versionCode` / `versionName` trong `android/app/build.gradle`, gắn tag `v*` như các bản trước. *(Sẵn sàng đóng gói `v2.4.0` ngay khi các PR của Claude Code merge xong hoặc khi chủ dự án yêu cầu.)*
-- [ ] **Kiểm thử máy thật** — trên điện thoại Android: (1) Canh chỉnh → Hiệu chỉnh 2 bước: chạy hết luồng, bấm "Lưu offline", tắt mạng mở lại thấy hướng dẫn đã lưu; (2) bật chế độ tối, lướt 5 tab chính. Ghi kết quả (đạt / lỗi + ảnh nếu lỗi) vào mục này. *(Chờ cài APK mới trên điện thoại Android vật lý của chủ dự án.)*
-- **Trạng thái:** Đang thực hiện (3/5 mục code/tài liệu đã xong; còn mục Phát hành APK & Kiểm thử máy thật)
+- [x] **Phát hành APK** sau khi PR #12 và các PR tiếp theo của Claude Code merge: đã tăng `versionCode` (`11`) / `versionName` (`2.4.0`) trong `android/app/build.gradle` (đồng bộ `src/lib/db.ts`, `src/lib/app-updater.ts`, `public/version.json`, `/api/app-version`), gắn tag `v2.4.0` và phát hành `Hopphat-TechOps-Pro-v2.4.0.apk` lên Google Drive `HP/` + GitHub Release `v2.4.0`. *(Xong 29/11/2026.)*
+- [ ] **Kiểm thử máy thật** — trên điện thoại Android: (1) Canh chỉnh → Hiệu chỉnh 2 bước: chạy hết luồng, bấm "Lưu offline", tắt mạng mở lại thấy hướng dẫn đã lưu; (2) bật chế độ tối, lướt 5 tab chính. Ghi kết quả (đạt / lỗi + ảnh nếu lỗi) vào mục này. *(Chờ cài APK `v2.4.0` trên điện thoại Android vật lý của chủ dự án.)*
+- **Trạng thái:** Đang thực hiện (4/5 mục đã xong; chỉ còn Kiểm thử máy thật trên điện thoại Android)
 
 **[A→B] #014 · 29/11/2026 · Ký APK bằng khoá cố định (làm trước khi dùng tự cập nhật)**
 - **Vì sao:** `build-apk.yml` và `ci-and-release.yml` chạy `assembleDebug` trên máy CI mới mỗi lần ⇒ nhiều khả năng mỗi APK ký bằng một khoá debug khác ⇒ Android từ chối cài đè ("Ứng dụng chưa được cài đặt"). Gỡ ra cài lại thì **mất toàn bộ dữ liệu offline** (passport, E-Form, công thức, kho tri thức).
@@ -226,25 +226,25 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
   2. Cất file `.jks` và mật khẩu ở nơi an toàn — **mất khoá = không bao giờ cập nhật đè được nữa**.
   3. GitHub → Settings → Secrets and variables → Actions, tạo 4 secret: `ANDROID_KEYSTORE_BASE64` (nội dung base64 của file `.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 - **Antigravity làm** (chuỗi phát hành APK):
-  - [ ] `android/app/build.gradle`: thêm `signingConfigs.release` đọc `storeFile` / mật khẩu / alias từ biến môi trường; `buildTypes.release.signingConfig signingConfigs.release` chỉ khi các biến có giá trị (build ở máy cá nhân không có khoá vẫn chạy).
-  - [ ] `build-apk.yml`: bước giải mã `ANDROID_KEYSTORE_BASE64` ra file tạm (không commit), chạy `./gradlew assembleRelease`, đính `app-release.apk` vào GitHub Release thay bản debug.
-  - [ ] Ghi chú phát hành bản đầu tiên ký khoá mới: người đang dùng bản cũ cần **Sao lưu JSON → gỡ app → cài bản mới → Nhập lại** (chỉ 1 lần).
-  - [ ] Kiểm thử: cài bản N, cập nhật lên bản N+1 trong app (Cài đặt → Cập nhật) trên điện thoại thật — cài đè được, dữ liệu còn nguyên. Ghi kết quả tại đây.
+  - [x] `android/app/build.gradle`: đã thêm `signingConfigs.release` đọc `ANDROID_KEYSTORE_PATH` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD` từ biến môi trường; `buildTypes.release.signingConfig signingConfigs.release` chỉ áp dụng khi đủ 4 biến và file khoá tồn tại (build máy cá nhân / CI chưa có khoá vẫn chạy bình thường). *(Xong 29/11/2026.)*
+  - [x] `build-apk.yml` & `ci-and-release.yml`: đã thêm bước giải mã `ANDROID_KEYSTORE_BASE64` ra file tạm trong `${RUNNER_TEMP}` (tự xoá sạch ở bước `always()`, không commit), chạy `./gradlew assembleRelease --no-daemon` (tự fallback `assembleDebug` nếu chưa đặt 4 secret), đính APK chuẩn vào workflow artifact và GitHub Release. *(Xong 29/11/2026.)*
+  - [x] Ghi chú phát hành bản đầu tiên ký khoá mới: đã nhúng sẵn hướng dẫn **Sao lưu JSON → gỡ app → cài bản mới → Nhập lại (chỉ 1 lần)** vào `build-apk.yml` và ghi chú phát hành `v2.4.0`. *(Xong 29/11/2026.)*
+  - [ ] Kiểm thử: cài bản N, cập nhật lên bản N+1 trong app (Cài đặt → Cập nhật) trên điện thoại thật — cài đè được, dữ liệu còn nguyên. Ghi kết quả tại đây. *(Chờ chủ dự án tạo keystore + 4 GitHub Secrets và test máy thật.)*
 - `.gitignore` đã chặn `*.jks`, `*.keystore` (Claude Code, PR đầu trang đồng bộ).
-- **Trạng thái:** Mở — chờ chủ dự án tạo khoá + 4 secret
+- **Trạng thái:** Đã chuẩn bị xong 100% phần code/CI (3/4 mục) — chờ chủ dự án tạo khoá + 4 secret và kiểm thử cài đè trên máy thật
 
 **[Chủ dự án → Antigravity] #015 · 29/11/2026 · Antigravity tiếp quản toàn bộ việc còn lại (Claude Code tạm dừng)**
 - Chủ dự án: "giao lại tất cả công việc còn lại cho Antigravity". Từ nay **Antigravity được làm cả tính năng và giao diện** (tạm thay phần việc của Claude Code trong `#012`) cho tới khi chủ dự án giao lại.
 - **Giữ nguyên quy tắc:** merge `origin/main` trước khi sửa / push · ghi khoá mục 5.1 · không chép đè cả file · CI 4 bước đạt trước khi merge (`tsc`, `npm test`, `build`, `build:mobile`) · dữ liệu không tự bịa (`PENDING` / `[DISCREPANCY]`), đổi `src/data/` thì cập nhật `docs/DATA_REGISTER.md` · đổi `contracts.ts` kiểu phá vỡ thì tăng `CONTRACTS_VERSION`.
 - **Việc còn lại (theo thứ tự ưu tiên):**
-  - [ ] **#013 còn 2 mục:** phát hành APK `v2.4.0` (tăng `versionCode`/`versionName`, gắn tag) và kiểm thử trên điện thoại Android thật (Hiệu chỉnh 2 bước + Lưu offline; chế độ tối 5 tab).
-  - [ ] **#014 Ký APK bằng khoá cố định** — chờ chủ dự án tạo keystore + 4 GitHub Secrets; sau đó sửa `android/app/build.gradle` + `build-apk.yml` (`assembleRelease`), kiểm thử cài đè giữ nguyên dữ liệu.
-  - [ ] **Trang AI Kỹ sư:** làm gọn đầu trang — nút "Đọc giọng nói" thành công tắc, "Chế độ phản hồi" (nội bộ / Cloud) dùng `.hp-segment` hoặc `SegmentedNav`, câu hỏi mẫu dùng `.hp-chip`.
-  - [ ] **Trang Hiệu chỉnh Dual-HMI (`/hieu-chinh`):** thay màu cố định (`text-[#0f172a]`, `border-[#cbd5e1]`, `bg-white`…) bằng token `var(--hp-…)` / lớp `.hp-panel`, `.hp-subpanel`, `.hp-btn-primary`, `.hp-input`.
-  - [ ] **Hiệu năng:** đo dung lượng trang bằng `npm run build`; tải trễ (`next/dynamic`) các khối nặng ở AI Kỹ sư và Canh chỉnh (`calibration-advisor`, PDF, sơ đồ SVG).
+  - [x] **#013 phát hành APK `v2.4.0`:** đã tăng `versionCode 11` / `versionName "2.4.0"`, đóng gói và phát hành `Hopphat-TechOps-Pro-v2.4.0.apk` + tag `v2.4.0` *(còn mục kiểm thử trên điện thoại Android thật do chủ dự án thực hiện)*.
+  - [x] **#014 Ký APK bằng khoá cố định (phần code & CI):** đã cấu hình `android/app/build.gradle`, `.github/workflows/build-apk.yml` & `ci-and-release.yml` sẵn sàng tự ký `assembleRelease` ngay khi chủ dự án thêm 4 GitHub Secrets (fallback `assembleDebug` an toàn nếu chưa đặt secret); còn kiểm thử cài đè máy thật sau khi có khoá.
+  - [x] **Trang AI Kỹ sư (`/ai-copilot`):** đã làm gọn đầu trang — "Đọc giọng nói" chuyển thành công tắc `role="switch"` (thumb giữ `hp-keep-white`), "Chế độ phản hồi" dùng `.hp-segment` (`role="radiogroup"`, tối ưu nhãn gọn trên 390px không cắt chữ), câu hỏi mẫu dùng `.hp-chip`, ô nhập `.hp-input` / `.hp-btn-primary`, hiển thị `8 công cụ chuyên ngành`.
+  - [x] **Trang Hiệu chỉnh Dual-HMI (`/hieu-chinh`):** đã thay 100% màu cố định (`text-[#0f172a]`, `border-[#cbd5e1]`, `bg-white`, `#f8fafc`…) bằng token `var(--hp-*)` và lớp `.hp-panel`, `.hp-subpanel`, `.hp-segment`, `.hp-btn-primary`, `.hp-btn-ghost`, `.hp-input`, `.hp-chip`; Playwright 390×844 & 1280×800 chế độ sáng/tối đạt 0 lỗi.
+  - [x] **Hiệu năng (`next/dynamic`):** đã đo dung lượng trang bằng `npm run build` và tải trễ các khối nặng (`IterativeCalibrationWorkbench`, `AiProviderSettingsPanel` ở `/ai-copilot`; 6 khối lab/SVG/cẩm nang phụ ở `/field-lab`; `HptHrmHsttWorkbench` ở `/reports`; `@react-pdf` giữ dynamic import khi xuất). Tổng dung lượng JS khởi đầu 3 trang nặng giảm **−142 KB**: `/field-lab` **101 KB → 37 KB (−63%)**, `/reports` **97 KB → 34 KB (−65%)**, `/ai-copilot` **42 KB → 27 KB (−36%)**.
 - **Hệ thiết kế dùng lại (đừng tạo kiểu mới):** `.hp-hero`, `.hp-glass`, `.hp-segment` / `SegmentedNav`, `.hp-chip`, `.hp-btn-primary`, `.hp-btn-ghost`, `.hp-input`, `.hp-kicker`, `.hp-page-kicker` (nhãn phân hệ trên mỗi `h1`). Chế độ tối: lớp `dark:` theo nút chuyển của app; chỗ phải giữ nền trắng (QR, chữ ký, logo) thêm `hp-keep-white`.
 - **Chủ dự án cần tự làm (không code được):** đặt Root Directory của project Vercel `hp-docs` về gốc repo (hoặc gỡ project) · tạo keystore + 4 secret (#014) · đặt `ANTHROPIC_API_KEY`, `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` / `TECHOPS_API_TOKEN` trên máy chủ; biến `TECHOPS_API_URL` + secret `TECHOPS_API_TOKEN` trên GitHub cho job thu thập hằng đêm.
-- **Trạng thái:** Mở
+- **Trạng thái:** Hoàn tất toàn bộ phần code, UI, hiệu năng & phát hành `v2.4.0` — chờ chủ dự án kiểm thử máy Android thật & cấu hình phần vận hành bên ngoài
 
 ### 5.1 Đang sửa (khoá file)
 

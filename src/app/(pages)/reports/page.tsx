@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import baseWorkflows from "@/data/base-workflows.json";
@@ -9,7 +10,18 @@ import { exportPdfFile, reshareSavedPdf, type PdfExportResult } from "@/lib/nati
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
 import { Tab5SubNav } from "@/components/reports/Tab5SubNav";
-import { HptHrmHsttWorkbench } from "@/components/reports/HptHrmHsttWorkbench";
+
+const HptHrmHsttWorkbench = dynamic(
+  () => import("@/components/reports/HptHrmHsttWorkbench").then((m) => m.HptHrmHsttWorkbench),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">
+        Đang tải bộ biểu mẫu chuẩn HRM &amp; HSTT Hợp Phát…
+      </div>
+    ),
+  },
+);
 
 function todayCompact(): string {
   const d = new Date();

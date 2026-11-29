@@ -1,8 +1,10 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { inferHmiSystem } from "@/data";
 import type { ChatTurn, VisionResponse, VisionTask } from "@/types/contracts";
 import { analyzeImage, askCopilot, blobToBase64, isApiError } from "@/lib/api/client";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
@@ -13,10 +15,21 @@ import {
   runHopphatAgent,
   type AgentToolExecution,
 } from "@/lib/ai/hopphat-agent";
-import { findCalibrationModel } from "@/lib/calibration-advisor";
 import { discoverMachineDocs, type AutoDiscoverResult } from "@/lib/knowledge/auto-discover-client";
-import { AiProviderSettingsPanel } from "@/components/ai/AiProviderSettingsPanel";
-import { IterativeCalibrationWorkbench } from "@/components/ai/IterativeCalibrationWorkbench";
+
+const LazyPanelFallback = () => (
+  <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">Đang tải mô-đun kỹ thuật…</div>
+);
+
+const AiProviderSettingsPanel = dynamic(
+  () => import("@/components/ai/AiProviderSettingsPanel").then((m) => m.AiProviderSettingsPanel),
+  { ssr: false, loading: LazyPanelFallback },
+);
+
+const IterativeCalibrationWorkbench = dynamic(
+  () => import("@/components/ai/IterativeCalibrationWorkbench").then((m) => m.IterativeCalibrationWorkbench),
+  { ssr: false, loading: LazyPanelFallback },
+);
 
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
@@ -114,8 +127,7 @@ function AiAgentHub() {
     setHasByokKey(hasActiveUserAiConfig(loadUserAiConfig()));
   }, [activeTab]);
 
-  const activeCalModel = findCalibrationModel(modelCode);
-  const activeHmiSystem: "windows" | "linux" = activeCalModel.family === "chute-linux-ai" ? "linux" : "windows";
+  const activeHmiSystem: "windows" | "linux" = inferHmiSystem(modelCode) === "linux" ? "linux" : "windows";
 
   function startVoiceInput() {
     if (typeof window === "undefined") return;
@@ -341,24 +353,34 @@ function AiAgentHub() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             id="btn-toggle-tts"
+            role="switch"
+            aria-checked={voiceReadout}
             onClick={() => setVoiceReadout((v) => !v)}
-            className={`inline-flex min-h-[38px] items-center rounded-xl border px-3 py-1.5 text-xs font-semibold ${
-              voiceReadout
-                ? "border-emerald-500 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
-                : "border-[var(--hp-border-strong)] bg-[var(--hp-panel)] text-[var(--hp-ink-secondary)]"
-            }`}
+            className="hp-btn-ghost !min-h-[42px] gap-2.5 px-3.5 text-xs"
           >
-            {voiceReadout ? "🔊 Đọc giọng nói: BẬT" : "🔈 Đọc giọng nói: TẮT"}
+            <span>Đọc giọng nói</span>
+            <span
+              aria-hidden="true"
+              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                voiceReadout ? "bg-emerald-600" : "bg-[var(--hp-border-strong)]"
+              }`}
+            >
+              <span
+                className={`hp-keep-white inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                  voiceReadout ? "translate-x-[18px]" : "translate-x-0.5"
+                }`}
+              />
+            </span>
           </button>
           <Link
             href="/field-lab"
-            className="inline-flex min-h-[38px] items-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-blue)] hover:border-[var(--hp-blue)]"
+            className="hp-btn-ghost !min-h-[42px] px-3.5 text-xs text-[var(--hp-blue)]"
           >
-            Cẩm nang Canh chỉnh &amp; C.kim →
+            Cẩm nang Canh chỉnh →
           </Link>
         </div>
       </div>
@@ -367,8 +389,8 @@ function AiAgentHub() {
       <SegmentedNav
         ariaLabel="Chức năng AI Kỹ sư"
         items={[
-          { id: "agent", label: "AI Agent hỏi đáp nhanh", shortLabel: "Hỏi đáp nhanh" },
-          { id: "calibration", label: "Hiệu chuẩn 30 máy (suy luận lặp)", shortLabel: "Hiệu chuẩn 30 máy" },
+          { id: "agent", label: "AI Agent hỏi đáp nhanh", shortLabel: "Hỏi đáp" },
+          { id: "calibration", label: "Hiệu chuẩn 30 máy (suy luận lặp)", shortLabel: "Hiệu chuẩn" },
           { id: "vision", label: "AI Vision & Gắn API AI", shortLabel: "Vision & API" },
         ] as const}
         activeId={activeTab}
@@ -382,10 +404,10 @@ function AiAgentHub() {
           <div className="flex flex-col gap-3 border-b border-[var(--hp-border)] pb-3.5 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 id="copilot-chat-heading" className="text-base font-bold sm:text-lg">
-                Hopphat Field AI Agent (7 công cụ chuyên ngành)
+                Hopphat Field AI Agent (8 công cụ chuyên ngành)
               </h2>
               <p className="text-xs text-[var(--hp-muted)]">
-                Hỏi thông số, so sánh máy, mã lỗi biến tần, tính hạ tầng, HSTT hoặc báo kết quả chạy thử (&ldquo;còn sót phế 3%&rdquo;) để AI suy luận chỉnh máy ngay.
+                Hỏi thông số, so sánh máy, mã lỗi biến tần, tính hạ tầng, HSTT, Cẩm nang Canh chỉnh hoặc báo kết quả chạy thử (&ldquo;còn sót phế 3%&rdquo;) để AI suy luận chỉnh máy ngay.
               </p>
             </div>
 
@@ -395,7 +417,7 @@ function AiAgentHub() {
                 id="btn-agent-discover-docs"
                 disabled={discovering}
                 onClick={handleAutoDiscoverCurrentModel}
-                className="inline-flex min-h-[38px] items-center rounded-xl border border-[var(--hp-blue)] bg-[var(--hp-blue-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-blue)] hover:bg-[#0b4ea2] hover:text-white disabled:opacity-60"
+                className="hp-btn-ghost !min-h-[40px] border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)] px-3 text-xs text-[var(--hp-blue)] hover:bg-[#0b4ea2] hover:text-white disabled:opacity-60"
               >
                 {discovering ? `Đang quét ${modelCode}...` : `Tự tìm tài liệu ${modelCode}`}
               </button>
@@ -404,7 +426,7 @@ function AiAgentHub() {
                 type="button"
                 id="btn-voice-mic"
                 onClick={startVoiceInput}
-                className={`inline-flex min-h-[38px] items-center rounded-xl border px-3 py-1.5 text-xs font-semibold ${
+                className={`inline-flex min-h-[40px] items-center rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                   listening
                     ? "border-red-500 bg-red-600 text-white"
                     : "border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] text-[var(--hp-ink)]"
@@ -415,35 +437,41 @@ function AiAgentHub() {
             </div>
           </div>
 
-          {/* Fast Engine Selector + Auto-Discovery Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-semibold text-[var(--hp-muted)]">Chế độ phản hồi:</span>
-              <button
-                type="button"
-                onClick={() => setEnginePreference("local-fast")}
-                className={`rounded-lg px-2.5 py-1 font-semibold ${
-                  enginePreference === "local-fast" || !hasByokKey
-                    ? "bg-[#0b4ea2] text-white"
-                    : "bg-[var(--hp-subpanel)] text-[var(--hp-ink-secondary)]"
-                }`}
-              >
-                Siêu tốc nội bộ (&lt; 15 ms · Offline)
-              </button>
-              <button
-                type="button"
-                onClick={() => setEnginePreference("auto")}
-                className={`rounded-lg px-2.5 py-1 font-semibold ${
-                  enginePreference === "auto" && hasByokKey
-                    ? "bg-emerald-600 text-white"
-                    : "bg-[var(--hp-subpanel)] text-[var(--hp-ink-secondary)]"
-                }`}
-              >
-                {hasByokKey ? "AI Cloud (BYOK) + Tri thức HP" : "AI Cloud (Chưa gắn API Key)"}
-              </button>
+          {/* Response Mode Segmented Control + Context */}
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+              <span className="hp-kicker shrink-0">Chế độ phản hồi</span>
+              <div className="hp-segment w-full sm:w-auto" role="radiogroup" aria-label="Chế độ phản hồi AI">
+                <button
+                  type="button"
+                  role="radio"
+                  id="btn-engine-local"
+                  aria-checked={enginePreference === "local-fast" || !hasByokKey}
+                  aria-selected={enginePreference === "local-fast" || !hasByokKey}
+                  onClick={() => setEnginePreference("local-fast")}
+                  className="hp-segment-item !min-h-[38px] flex-1 !px-2.5 text-xs sm:flex-none sm:!px-3"
+                >
+                  <span className="sm:hidden">Nội bộ (&lt; 15 ms)</span>
+                  <span className="hidden sm:inline">Siêu tốc nội bộ (&lt; 15 ms)</span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  id="btn-engine-cloud"
+                  aria-checked={enginePreference === "auto" && hasByokKey}
+                  aria-selected={enginePreference === "auto" && hasByokKey}
+                  onClick={() => setEnginePreference("auto")}
+                  className="hp-segment-item !min-h-[38px] flex-1 !px-2.5 text-xs sm:flex-none sm:!px-3"
+                >
+                  <span className="sm:hidden">{hasByokKey ? "AI Cloud" : "Cloud (Chưa Key)"}</span>
+                  <span className="hidden sm:inline">
+                    {hasByokKey ? "AI Cloud (BYOK) + Tri thức HP" : "AI Cloud (Chưa gắn Key)"}
+                  </span>
+                </button>
+              </div>
             </div>
 
-            <span className="hp-mono text-[var(--hp-muted)]">
+            <span className="hp-mono text-xs text-[var(--hp-muted)]">
               Ngữ cảnh máy: <strong className="text-[var(--hp-ink)]">{modelCode}</strong>
             </span>
           </div>
@@ -481,15 +509,15 @@ function AiAgentHub() {
             {messages.length === 0 ? (
               <div className="space-y-3 text-xs sm:text-sm text-[var(--hp-muted)]">
                 <p className="font-medium text-[var(--hp-ink)]">
-                  Bấm thử câu hỏi mẫu hoặc gõ bất kỳ thắc mắc nào về thiết bị Hợp Phát:
+                  Chọn nhanh câu hỏi mẫu hoặc gõ bất kỳ thắc mắc nào về thiết bị Hợp Phát:
                 </p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="flex flex-wrap gap-2">
                   {SAMPLE_AGENT_PROMPTS.map((sampleQ) => (
                     <button
                       key={sampleQ}
                       type="button"
                       onClick={() => submitQuestion(sampleQ)}
-                      className="rounded-xl border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3 py-2.5 text-left text-xs font-semibold text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
+                      className="hp-chip text-left !rounded-2xl py-2 text-xs leading-snug"
                     >
                       {sampleQ}
                     </button>
@@ -517,7 +545,7 @@ function AiAgentHub() {
                         </span>
                       ))}
                       {turn.latencyMs ? (
-                        <span className="hp-mono ml-auto text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span className="hp-mono ml-auto text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
                           {turn.latencyMs} ms · {turn.model}
                         </span>
                       ) : null}
@@ -533,7 +561,7 @@ function AiAgentHub() {
                           key={fu}
                           type="button"
                           onClick={() => submitQuestion(fu)}
-                          className="rounded-lg border border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--hp-blue)] hover:bg-[#0b4ea2] hover:text-white"
+                          className="hp-chip !min-h-[34px] !px-3 text-[11px] text-[var(--hp-blue)] border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)]"
                         >
                           {fu}
                         </button>
@@ -582,13 +610,13 @@ function AiAgentHub() {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Hỏi AI Agent: thông số máy, so sánh, hiệu chuẩn, báo sót phế %, lỗi Err04..."
-              className="h-11 flex-1 rounded-xl border border-[var(--hp-border-strong)] px-3.5 text-sm"
+              className="hp-input flex-1 text-sm"
             />
             <button
               type="submit"
               id="btn-send-copilot"
               disabled={asking}
-              className="h-11 shrink-0 rounded-xl bg-[#0b4ea2] px-5 text-sm font-semibold text-white hover:bg-[#083b7c] disabled:opacity-60"
+              className="hp-btn-primary shrink-0 px-5 text-sm"
             >
               {asking ? "Đang xử lý..." : "Gửi AI"}
             </button>
