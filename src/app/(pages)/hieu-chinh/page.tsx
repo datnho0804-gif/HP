@@ -436,11 +436,12 @@ function CalibrationWorkbench() {
   return (
     <div className="space-y-6">
       {/* Page Header & Active System Identity Banner */}
-      <div className="space-y-4 border-b border-[#cbd5e1] pb-4">
+      <div className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-[#0f172a] sm:text-3xl">Wizard hiệu chỉnh Dual-HMI</h1>
-            <p className="mt-1 text-base text-[#475569]">
+            <div className="hp-page-kicker">AI Kỹ sư · Hiệu chỉnh</div>
+            <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">Wizard hiệu chỉnh Dual-HMI</h1>
+            <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
               Tên nút và menu hiển thị đúng nguyên văn trên màn hình máy thực tế.
             </p>
           </div>

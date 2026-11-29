@@ -189,9 +189,10 @@ export default function ReportsAndPdfPage() {
     <div className="space-y-6">
       <Tab5SubNav />
 
-      <div className="border-b border-[var(--hp-border)] pb-4">
-        <h1 className="text-2xl font-bold sm:text-3xl">7 Biên bản Ký tay Xuất PDF &amp; Ảnh nghiệm thu</h1>
-        <p className="mt-1 text-base text-[var(--hp-muted)]">
+      <div>
+        <div className="hp-page-kicker">Hồ sơ &amp; Biên bản</div>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">7 Biên bản Ký tay Xuất PDF &amp; Ảnh nghiệm thu</h1>
+        <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
           Biên bản điện tử có tiêu đề Hợp Phát, chữ ký cảm ứng 2 bên xuất PDF ngay trên máy không cần mạng.
         </p>
       </div>

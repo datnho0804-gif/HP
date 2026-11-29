@@ -332,10 +332,11 @@ function AiAgentHub() {
       {/* Compact Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-[26px]">
+          <div className="hp-page-kicker">AI Kỹ sư</div>
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">
             Hopphat AI Agent &amp; Hiệu chuẩn thông minh
           </h1>
-          <p className="mt-0.5 text-sm text-[var(--hp-muted)]">
+          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
             Trả lời kỹ thuật chính xác &lt; 15 ms, tự tìm tài liệu máy và suy luận hiệu chuẩn vòng lặp đóng cho đủ 30 model Hợp Phát.
           </p>
         </div>

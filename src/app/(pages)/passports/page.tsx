@@ -204,10 +204,11 @@ export default function PassportsAndRecipesPage() {
     <div className="space-y-6">
       <Tab5SubNav />
 
-      <div className="border-b border-[var(--hp-border)] pb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">QR Machine Passport &amp; Đám mây 40 Ô nhớ</h1>
-          <p className="mt-1 text-base text-[var(--hp-muted)]">
+          <div className="hp-page-kicker">Hồ sơ &amp; Biên bản</div>
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">QR Machine Passport &amp; Đám mây 40 Ô nhớ</h1>
+          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
             Hồ sơ vòng đời thiết bị theo Giờ hđ, chia sẻ QR ngoại tuyến nhiều khung và 40 ô Cđ bộ nhớ.
           </p>
         </div>

@@ -148,7 +148,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav className="space-y-1">
             <div className="hp-kicker px-3 pb-1.5">Phân hệ</div>
             {PRIMARY_TABS.map((tab) => {
-              const active = isTabActive(pathname, tab);
+              // Sidebar có mục riêng cho "Hệ thống nội bộ" ⇒ không sáng "Trang chủ" khi đang ở /settings
+              const active = isTabActive(pathname, tab) && !(tab.href === "/dashboard" && pathname.startsWith("/settings"));
               return (
                 <Link
                   key={tab.href}

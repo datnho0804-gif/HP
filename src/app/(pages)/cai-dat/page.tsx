@@ -75,9 +75,10 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[var(--hp-border)] pb-4">
-        <h1 className="text-2xl font-bold sm:text-3xl">Cài đặt thiết bị &amp; API AI</h1>
-        <p className="mt-1 text-base text-[var(--hp-muted)]">
+      <div>
+        <div className="hp-page-kicker">Hệ thống</div>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">Cài đặt thiết bị &amp; API AI</h1>
+        <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
           Ứng dụng Single-User (không đăng nhập). Mọi thiết lập &amp; API Key AI lưu trực tiếp trên thiết bị của bạn.
         </p>
       </div>
