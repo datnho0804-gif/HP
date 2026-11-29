@@ -1,7 +1,22 @@
 import type { Metadata, Viewport } from "next";
+import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
 import { UiPreferencesProvider } from "@/components/providers/UiPreferencesContext";
+
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-be-vietnam",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -9,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s | Hopphat TechOps Pro",
   },
   description:
-    "Ứng dụng PWA Offline-First & Android APK cho kỹ sư dịch vụ Công ty TNHH Thiết bị Công nghệ Hợp Phát — hiệu chỉnh máy bắn màu, sơ đồ điện & sóng quang học, tính hạ tầng và biên bản PDF ký tay.",
+    "Ứng dụng PWA Offline-First & Android APK cho kỹ sư dịch vụ Công ty TNHH Thiết bị Công nghệ Hợp Phát — danh mục thiết bị kèm thông số kỹ thuật, hiệu chỉnh máy bắn màu, sơ đồ điện & sóng quang học và biên bản PDF ký tay.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -38,7 +53,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" suppressHydrationWarning>
+    <html lang="vi" className={`${beVietnamPro.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <body>
         <UiPreferencesProvider>
           <AppShell>{children}</AppShell>

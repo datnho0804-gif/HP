@@ -7,6 +7,8 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { COMPANY } from "@/data";
 import type { UserRole } from "@/types/contracts";
 import { SETTING_KEYS, getDb } from "@/lib/db";
+import { assetPath } from "@/lib/asset-path";
+import { AppUpdateBanner } from "@/components/layout/AppUpdateBanner";
 import { ROLE_LABELS, useUiPreferences } from "@/components/providers/UiPreferencesContext";
 
 interface PrimaryTab {
@@ -24,7 +26,7 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
     label: "Trang chủ",
     shortLabel: "Trang chủ",
     icon: () => (
-      <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
         <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" strokeLinejoin="round" />
       </svg>
     ),
@@ -35,7 +37,7 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
     label: "Thiết bị & Hạ tầng",
     shortLabel: "Thiết bị",
     icon: () => (
-      <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
         <rect x="3" y="4" width="18" height="6" rx="1.5" />
         <rect x="3" y="14" width="18" height="6" rx="1.5" />
         <circle cx="7" cy="7" r="1" fill="currentColor" />
@@ -49,7 +51,7 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
     label: "AI Kỹ sư",
     shortLabel: "AI Kỹ sư",
     icon: () => (
-      <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
         <path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z" strokeLinejoin="round" />
         <path d="M19 16v4M17 18h4" strokeLinecap="round" />
       </svg>
@@ -61,7 +63,7 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
     label: "Canh chỉnh & Lỗi",
     shortLabel: "Canh chỉnh",
     icon: () => (
-      <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
         <path d="M2 12h4l2.5-6 4 12 3-8 2.5 2H22" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
@@ -72,13 +74,30 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
     label: "Hồ sơ & Biên bản",
     shortLabel: "Hồ sơ",
     icon: () => (
-      <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
         <rect x="4" y="3" width="16" height="18" rx="2" />
         <path d="M8 8h8M8 12h8M8 16h5" strokeLinecap="round" />
       </svg>
     ),
   },
 ];
+
+function SunIcon() {
+  return (
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 function isTabActive(pathname: string, tab: PrimaryTab): boolean {
   if (tab.href === "/dashboard" && pathname === "/") return true;
@@ -94,76 +113,60 @@ export function AppShell({ children }: { children: ReactNode }) {
     return typeof row?.value === "string" && row.value.trim() ? row.value.trim() : null;
   }, []);
 
+  const logoUrl = assetPath("/images/hopphat-logo.png");
+
   return (
     <div className="min-h-dvh bg-[var(--hp-canvas)] text-[var(--hp-ink)] lg:flex">
-      {/* Desktop Left Industrial Sidebar */}
+      {/* Desktop Left Sidebar — Sleek 256px Navigation */}
       <aside
         aria-label="Điều hướng chính"
-        className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-72 lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-[var(--hp-border)] lg:bg-[var(--hp-panel)]"
+        className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-[var(--hp-border)] lg:bg-[var(--hp-panel)]"
       >
-        <div className="p-4 space-y-4 overflow-y-auto">
-          <Link href="/dashboard" className="flex items-center gap-3 rounded-md p-1.5 hover:bg-[var(--hp-subpanel)]">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#0b4ea2] font-bold text-white shadow-xs">
-              HP
-            </span>
-            <div className="min-w-0">
-              <div className="text-base font-bold text-[var(--hp-ink)]">Hopphat TechOps Pro</div>
-              <div className="text-xs font-medium text-[var(--hp-muted)]">{COMPANY.shortName} · Field Service PWA</div>
-            </div>
-          </Link>
-
-          {/* Network & Offline Readiness Indicator */}
-          <div
-            role="status"
-            aria-live="polite"
-            className={`rounded-md border px-3 py-2 text-xs ${
-              online
-                ? "border-[#10b981] bg-[#10b981]/10 text-[#047857] dark:text-[#34d399]"
-                : "border-[#f59e0b] bg-[#f59e0b]/15 text-[#b45309] dark:text-[#fbbf24]"
-            }`}
-          >
-            <div className="flex items-center gap-1.5 font-bold">
-              <span aria-hidden="true">{online ? "●" : "◆"}</span>
-              <span>{online ? "Sẵn sàng ngoại tuyến (Online)" : "Chế độ Ngoại tuyến (Offline)"}</span>
-            </div>
-            <p className="mt-1 leading-relaxed text-[var(--hp-ink-secondary)]">
-              {online
-                ? "IndexedDB + Engine nội bộ hoạt động 100%."
-                : "Đang mất mạng — mọi công cụ hiện trường vẫn chạy bình thường. Đồng bộ mây: Cần mạng."}
-            </p>
-          </div>
-
-          {/* Role Preview Switcher & Factory Dark Mode */}
-          <div className="hp-subpanel p-3 space-y-2.5">
-            <div>
-              <label htmlFor="desktop-role-switcher" className="mb-1 block text-xs font-bold text-[var(--hp-muted)]">
-                Xem trước phân quyền (Role Preview):
-              </label>
-              <select
-                id="desktop-role-switcher"
-                aria-label="Chuyển vai trò xem trước"
-                value={role}
-                onChange={(e) => setRole(e.target.value as UserRole)}
-                className="hp-touch w-full rounded-md border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-2 text-sm font-bold text-[var(--hp-ink)]"
-              >
-                <option value="field_engineer">Kỹ sư dịch vụ (Đầy đủ)</option>
-                <option value="admin">Admin (Quản trị)</option>
-                <option value="customer">Khách hàng (Ẩn nội bộ)</option>
-              </select>
-            </div>
-
-            <button
-              type="button"
-              id="desktop-dark-toggle"
-              onClick={toggleDarkMode}
-              className="hp-touch flex w-full items-center justify-between rounded-md border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-2 text-sm font-bold text-[var(--hp-ink)] hover:border-[#0b4ea2]"
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3.5 py-4 space-y-5">
+          {/* Brand Header */}
+          <div className="space-y-3">
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-2.5 rounded-xl p-1.5 transition-colors hover:bg-[var(--hp-subpanel)]"
             >
-              <span>Giao diện nhà xưởng:</span>
-              <span>{darkMode ? "🌙 Tối (Tủ điện)" : "☀️ Sáng (Ngoài xưởng)"}</span>
-            </button>
+              <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-lg border border-[#e2e8f0] bg-white p-1 shadow-xs">
+                <img
+                  src={logoUrl}
+                  alt="Logo Hợp Phát"
+                  className="h-full w-full object-contain"
+                />
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-[15px] font-bold tracking-tight text-[var(--hp-ink)]">
+                  TechOps Pro
+                </div>
+                <div className="truncate text-[11px] font-medium text-[var(--hp-muted)]">
+                  {COMPANY.shortName} · Kỹ thuật
+                </div>
+              </div>
+            </Link>
+
+            {/* Compact Live Offline Readiness Pill */}
+            <div
+              role="status"
+              aria-live="polite"
+              className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                online
+                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                  : "bg-amber-500/15 text-amber-800 dark:text-amber-300"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 shrink-0 rounded-full ${online ? "bg-emerald-500" : "bg-amber-500"}`}
+              />
+              <span className="truncate">
+                {online ? "Sẵn sàng ngoại tuyến" : "Chế độ Ngoại tuyến"}
+              </span>
+            </div>
           </div>
 
-          {/* 5 Primary Tabs */}
+          {/* 5 Primary Navigation Tabs */}
           <nav className="space-y-1">
             {PRIMARY_TABS.map((tab) => {
               const active = isTabActive(pathname, tab);
@@ -172,70 +175,114 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={tab.href}
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`hp-touch flex items-center gap-3 rounded-md px-3 py-2.5 text-base font-bold transition-colors ${
+                  className={`flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-all ${
                     active
-                      ? "bg-[#0b4ea2] text-white"
-                      : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)]"
+                      ? "bg-[#0b4ea2] text-white shadow-xs"
+                      : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)] hover:text-[var(--hp-ink)]"
                   }`}
                 >
                   {tab.icon()}
-                  <span>{tab.label}</span>
+                  <span className="truncate">{tab.label}</span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* Secondary Quick Links */}
+          {/* Compact Internal Shortcuts */}
           {!isCustomer ? (
-            <div className="border-t border-[var(--hp-border)] pt-3 space-y-1 text-sm">
+            <div className="border-t border-[var(--hp-border)] pt-3 space-y-1">
+              <div className="px-3 pb-1 text-[11px] font-semibold text-[var(--hp-muted)]">
+                Hệ thống nội bộ
+              </div>
               <Link
                 href="/settings/knowledge"
-                className="hp-touch flex items-center justify-between rounded-md px-3 py-2 font-semibold text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)]"
+                className={`flex min-h-[38px] items-center justify-between rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                  pathname.startsWith("/settings")
+                    ? "bg-[var(--hp-blue-soft)] font-semibold text-[var(--hp-blue)]"
+                    : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)]"
+                }`}
               >
-                <span>Kho tài liệu Sổ HP (14)</span>
-                <span aria-hidden="true">→</span>
+                <span>Kho tài liệu HP (14)</span>
+                <svg className="h-3.5 w-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </Link>
               <Link
                 href="/cai-dat"
-                className="hp-touch flex items-center justify-between rounded-md px-3 py-2 font-semibold text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)]"
+                className={`flex min-h-[38px] items-center justify-between rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                  pathname.startsWith("/cai-dat")
+                    ? "bg-[var(--hp-blue-soft)] font-semibold text-[var(--hp-blue)]"
+                    : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)]"
+                }`}
               >
                 <span>Cài đặt thiết bị</span>
-                <span aria-hidden="true">⚙</span>
+                <svg className="h-3.5 w-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </Link>
             </div>
           ) : null}
         </div>
 
-        <div className="border-t border-[var(--hp-border)] p-4 space-y-2 bg-[var(--hp-subpanel)]">
-          <div className="flex items-center justify-between text-xs text-[var(--hp-muted)]">
-            <span>Vai trò: <strong className="text-[var(--hp-ink)]">{ROLE_LABELS[role]}</strong></span>
-            {technicianName && !isCustomer ? <span className="truncate max-w-32">{technicianName}</span> : null}
+        {/* Clean Sidebar Footer: Role + Theme + Version */}
+        <div className="border-t border-[var(--hp-border)] bg-[var(--hp-subpanel)]/70 p-3.5 space-y-2.5">
+          <div className="flex items-center gap-2">
+            <label htmlFor="desktop-role-switcher" className="sr-only">
+              Chuyển vai trò xem trước
+            </label>
+            <select
+              id="desktop-role-switcher"
+              aria-label="Chuyển vai trò xem trước"
+              value={role}
+              onChange={(e) => setRole(e.target.value as UserRole)}
+              className="h-9 flex-1 rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-2.5 text-xs font-semibold text-[var(--hp-ink)]"
+            >
+              <option value="field_engineer">Kỹ sư dịch vụ</option>
+              <option value="admin">Admin quản trị</option>
+              <option value="customer">Chế độ Khách hàng</option>
+            </select>
+
+            <button
+              type="button"
+              id="desktop-dark-toggle"
+              onClick={toggleDarkMode}
+              title={darkMode ? "Chuyển giao diện sáng" : "Chuyển chế độ tối nhà xưởng"}
+              aria-label={darkMode ? "Chuyển giao diện sáng" : "Chuyển chế độ tối nhà xưởng"}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
+            >
+              {darkMode ? <SunIcon /> : <MoonIcon />}
+            </button>
           </div>
-          <div className="text-xs font-medium text-[var(--hp-muted)]">
-            {COMPANY.website} · v2.0
+
+          <div className="flex items-center justify-between text-[11px] text-[var(--hp-muted)]">
+            <span className="truncate">
+              {technicianName && !isCustomer ? technicianName : ROLE_LABELS[role]}
+            </span>
+            <span className="hp-mono shrink-0">v2.3</span>
           </div>
         </div>
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col pb-24 lg:pb-10">
-        {/* Mobile Top Instrument Bar */}
-        <header className="sticky top-0 z-30 border-b border-[var(--hp-border)] bg-[var(--hp-panel)] lg:hidden">
-          <div className="flex min-h-14 items-center justify-between gap-1.5 px-2.5 py-1.5">
-            <Link href="/dashboard" className="hp-touch flex shrink-0 items-center gap-2 py-1">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#0b4ea2] text-sm font-bold text-white">
-                HP
+      <div className="flex min-w-0 flex-1 flex-col pb-22 lg:pb-10">
+        {/* Mobile Sticky Frosted Top Bar */}
+        <header className="sticky top-0 z-30 border-b border-[var(--hp-border)] bg-[var(--hp-panel)]/95 backdrop-blur-md lg:hidden">
+          <div className="flex min-h-14 items-center justify-between gap-2 px-3 py-1.5">
+            <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5 py-0.5">
+              <span className="flex h-8 w-10 shrink-0 items-center justify-center rounded-lg border border-[#e2e8f0] bg-white p-0.5">
+                <img src={logoUrl} alt="Logo Hợp Phát" className="h-full w-full object-contain" />
               </span>
-              <div>
-                <span className="block whitespace-nowrap text-sm font-bold leading-tight text-[var(--hp-ink)]">
+              <div className="min-w-0">
+                <span className="block truncate text-sm font-bold leading-tight text-[var(--hp-ink)]">
                   TechOps Pro
                 </span>
                 <span
-                  className={`block whitespace-nowrap text-[11px] font-semibold ${
-                    online ? "text-[#10b981]" : "text-[#f59e0b]"
+                  className={`flex items-center gap-1 whitespace-nowrap text-[11px] font-semibold ${
+                    online ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"
                   }`}
                 >
-                  {online ? "● Offline OK" : "◆ Cần mạng"}
+                  <span className={`h-1.5 w-1.5 rounded-full ${online ? "bg-emerald-500" : "bg-amber-500"}`} />
+                  {online ? "Ngoại tuyến sẵn sàng" : "Chế độ Ngoại tuyến"}
                 </span>
               </div>
             </Link>
@@ -248,7 +295,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 id="mobile-role-switcher"
                 value={role}
                 onChange={(e) => setRole(e.target.value as UserRole)}
-                className="hp-touch rounded-md border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-2 py-1.5 text-xs font-bold text-[var(--hp-ink)]"
+                className="h-9 rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-2 text-xs font-semibold text-[var(--hp-ink)]"
               >
                 <option value="field_engineer">Kỹ sư</option>
                 <option value="admin">Admin</option>
@@ -260,41 +307,43 @@ export function AppShell({ children }: { children: ReactNode }) {
                 id="mobile-dark-toggle"
                 onClick={toggleDarkMode}
                 aria-label={darkMode ? "Chuyển chế độ sáng" : "Chuyển chế độ tối nhà xưởng"}
-                className="hp-touch inline-flex items-center justify-center rounded-md border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-2.5 py-1.5 text-sm font-bold text-[var(--hp-ink)]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] text-[var(--hp-ink)]"
               >
-                {darkMode ? "☀️" : "🌙"}
+                {darkMode ? <SunIcon /> : <MoonIcon />}
               </button>
             </div>
           </div>
 
           {isCustomer ? (
-            <div className="border-t border-[#f59e0b] bg-[#f59e0b]/15 px-3 py-1.5 text-xs font-semibold text-[#b45309] dark:text-[#fbbf24]">
-              👁 Chế độ xem Khách hàng — Đã ẩn Sơ đồ mạch điện, mật khẩu VNC nâng cao, Base.vn, Sổ HP &amp; HRM nội bộ.
+            <div className="border-t border-amber-400/50 bg-amber-500/12 px-3 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
+              Chế độ xem <strong>Khách hàng</strong> — đã ẩn sơ đồ điện, mật khẩu VNC, Base.vn, Sổ HP &amp; HRM nội bộ.
             </div>
           ) : !online ? (
-            <div className="border-t border-[#f59e0b] bg-[#f59e0b]/15 px-3 py-1.5 text-xs font-semibold text-[#b45309] dark:text-[#fbbf24]">
-              ◆ Đang mất mạng — Công cụ hiện trường chạy 100%; Đồng bộ đám mây: Cần mạng.
+            <div className="border-t border-amber-400/50 bg-amber-500/12 px-3 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
+              Đang mất mạng — mọi công cụ tra cứu &amp; biên bản hiện trường vẫn chạy 100%.
             </div>
           ) : null}
         </header>
 
         {/* Desktop Customer Preview Banner */}
         {isCustomer ? (
-          <div className="hidden lg:flex items-center justify-between border-b border-[#f59e0b] bg-[#f59e0b]/15 px-6 py-2 text-sm font-semibold text-[#b45309] dark:text-[#fbbf24]">
+          <div className="hidden lg:flex items-center justify-between border-b border-amber-400/50 bg-amber-500/12 px-6 py-2 text-xs font-medium text-amber-900 dark:text-amber-200">
             <span>
-              👁 Đang ở chế độ xem trước <strong>Khách hàng (customer)</strong> — tự động khoá Sơ đồ điện, Mật khẩu kỹ thuật VNC, Base.vn, Sổ ghi chú HP và HRM/Công tác phí.
+              Đang ở chế độ xem <strong>Khách hàng</strong> — tự động khoá sơ đồ điện, mật khẩu VNC, Base.vn, Sổ HP và HRM/HSTT nội bộ.
             </span>
             <button
               type="button"
               onClick={() => setRole("field_engineer")}
-              className="hp-touch rounded-md bg-[#0b4ea2] px-3 py-1 text-xs font-bold text-white"
+              className="rounded-lg bg-[#0b4ea2] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#083b7c]"
             >
-              Trở về Kỹ sư dịch vụ
+              Trở về Kỹ sư
             </button>
           </div>
         ) : null}
 
-        <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 sm:px-5 lg:px-8 lg:py-6">
+        <AppUpdateBanner />
+
+        <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-3.5 py-4 sm:px-6 lg:px-8 lg:py-6">
           {children}
         </main>
       </div>
@@ -302,19 +351,25 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile Fixed 5-Tab Bottom Bar */}
       <nav
         aria-label="5 phân hệ chính"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--hp-border)] bg-[var(--hp-panel)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--hp-border)] bg-[var(--hp-panel)]/95 backdrop-blur-md lg:hidden"
       >
         <ul className="grid grid-cols-5">
           {PRIMARY_TABS.map((tab) => {
             const active = isTabActive(pathname, tab);
             return (
-              <li key={tab.href}>
+              <li key={tab.href} className="relative">
+                {active ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-3 top-0 h-[2.5px] rounded-b-full bg-[var(--hp-blue)]"
+                  />
+                ) : null}
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`hp-touch flex flex-col items-center justify-center gap-1 px-0.5 py-2 text-[11px] font-bold tracking-tight transition-colors ${
+                  className={`flex min-h-[54px] flex-col items-center justify-center gap-1 px-0.5 py-1.5 text-[11px] font-semibold tracking-tight transition-colors ${
                     active
-                      ? "bg-[#0b4ea2]/15 text-[#0b4ea2] dark:bg-[#3b82f6]/20 dark:text-[#60a5fa]"
+                      ? "text-[var(--hp-blue)]"
                       : "text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
                   }`}
                 >

@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { BASE_LINKS, COMPANY, MACHINES, PENDING, resolveBaseLinkUrl } from "@/data";
+import { BASE_LINKS, COMPANY, PENDING, resolveBaseLinkUrl } from "@/data";
 import baseWorkflows from "@/data/base-workflows.json";
+import machinesSeed from "@/data/machines.json";
 import { SETTING_KEYS, getDb, setSetting } from "@/lib/db";
+import { assetPath } from "@/lib/asset-path";
 import { QrFrameAssembler, importBackup } from "@/lib/offline-backup";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
+
+const FEATURED_CODES = ["P-LQL5", "LMS4", "KIX640 Pro", "CS-AP3/S"] as const;
 
 export function DashboardWorkbench() {
   const { isCustomer } = useUiPreferences();
@@ -16,7 +20,7 @@ export function DashboardWorkbench() {
   const [prefixDraft, setPrefixDraft] = useState("");
   const [prefixSavedMsg, setPrefixSavedMsg] = useState<string | null>(null);
 
-  // QR Passport Scanner Modal state
+  // QR Passport Scanner Drawer state
   const [showQrScanner, setShowQrScanner] = useState(false);
   const [qrInputText, setQrInputText] = useState("");
   const [qrFeedback, setQrFeedback] = useState<string | null>(null);
@@ -46,6 +50,10 @@ export function DashboardWorkbench() {
     return hrs > 0 && hrs >= target * 0.85;
   });
 
+  const featuredMachines = FEATURED_CODES.map((code) =>
+    machinesSeed.cashewCatalog.find((m) => m.code === code),
+  ).filter((m): m is (typeof machinesSeed.cashewCatalog)[number] => Boolean(m));
+
   async function handleCopy(key: string, text: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -74,7 +82,7 @@ export function DashboardWorkbench() {
       try {
         progress = assembler.add(raw);
       } catch (err) {
-        setQrFeedback(`[!] Lỗi khung QR: ${err instanceof Error ? err.message : String(err)}`);
+        setQrFeedback(`Lỗi khung QR: ${err instanceof Error ? err.message : String(err)}`);
         return;
       }
       if (!progress.complete) {
@@ -86,73 +94,75 @@ export function DashboardWorkbench() {
       }
       const assembled = await assembler.assemble();
       if (!assembled.ok) {
-        setQrFeedback(`[!] Ghép QR thất bại: ${assembled.errors.join("; ")}`);
+        setQrFeedback(`Ghép QR thất bại: ${assembled.errors.join("; ")}`);
         return;
       }
       const report = await importBackup(getDb(), assembled.bundle, "merge");
       assembler.reset();
       setQrInputText("");
       setQrFeedback(
-        `✓ Đã nhập Passport/Công thức từ mã QR (${report.inserted.passports ?? 0} mới, ${report.updated.passports ?? 0} cập nhật).`,
+        `Đã nhập Passport/Công thức từ mã QR (${report.inserted.passports ?? 0} mới, ${report.updated.passports ?? 0} cập nhật).`,
       );
       return;
     }
 
-    // Match by Serial in local passports
     const matched = (localStats?.passports ?? []).find(
       (p) => p.serial.toLowerCase() === raw.toLowerCase() || p.modelCode.toLowerCase() === raw.toLowerCase(),
     );
     if (matched) {
-      setQrFeedback(`✓ Tìm thấy hồ sơ máy: ${matched.modelCode} · S/N ${matched.serial} — ${matched.customerName}`);
+      setQrFeedback(`Tìm thấy hồ sơ máy: ${matched.modelCode} · S/N ${matched.serial} — ${matched.customerName}`);
     } else {
       setQrFeedback(`Chưa có S/N "${raw}" trong máy — mở tab Hồ sơ & Biên bản để tạo Passport mới.`);
     }
   }
 
   return (
-    <div className="space-y-6">
-      {/* Top Action Header */}
-      <div className="flex flex-col gap-3 border-b border-[var(--hp-border)] pb-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-5">
+      {/* Compact Executive Hero Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">Bàn điều hành kỹ thuật Hợp Phát</h1>
-          <p className="mt-1 text-base text-[var(--hp-muted)]">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-[26px]">Bàn điều hành kỹ thuật Hợp Phát</h1>
+          <p className="mt-0.5 text-sm text-[var(--hp-muted)]">
             {isCustomer
-              ? "Cổng thông tin thiết bị, tính toán hạ tầng nhà xưởng và biên bản nghiệm thu."
-              : "Sổ tay hiện trường Offline-First — hiệu chỉnh máy bắn màu, chẩn đoán mạch/sóng và biên bản ký số PDF."}
+              ? "Tra cứu thông số thiết bị, tính hạ tầng nhà xưởng và xem biên bản nghiệm thu."
+              : "Tra cứu thiết bị, hiệu chỉnh AI máy bắn màu, chẩn đoán mạch/sóng và xuất biên bản PDF."}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="btn-open-qr-scanner"
-            onClick={() => {
-              setQrFeedback(null);
-              setShowQrScanner((v) => !v);
-            }}
-            className="hp-touch inline-flex items-center justify-center gap-2 rounded-md bg-[#0b4ea2] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#083a7a]"
-          >
-            <span aria-hidden="true">⊞</span>
-            <span>Quét QR Passport máy</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          id="btn-open-qr-scanner"
+          onClick={() => {
+            setQrFeedback(null);
+            setShowQrScanner((v) => !v);
+          }}
+          className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0b4ea2] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#083b7c]"
+        >
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2" strokeLinecap="round" />
+          </svg>
+          <span>Quét QR Passport</span>
+        </button>
       </div>
 
-      {/* QR Passport Scanner Drawer */}
+      {/* Collapsible QR Scanner Drawer */}
       {showQrScanner ? (
-        <section aria-label="Quét mã QR Passport máy" className="hp-panel border-2 border-[#0b4ea2] p-4 space-y-3">
+        <section aria-label="Quét mã QR Passport máy" className="hp-panel border-[var(--hp-blue)] p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">Quét / Tra nhanh QR Machine Passport</h2>
+            <h2 className="text-base font-bold">Quét / Tra nhanh QR Machine Passport</h2>
             <button
               type="button"
               onClick={() => setShowQrScanner(false)}
-              className="hp-touch rounded-md border border-[var(--hp-border)] px-3 py-1.5 text-xs font-bold"
+              className="rounded-lg border border-[var(--hp-border)] px-3 py-1 text-xs font-semibold text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
             >
               Đóng
             </button>
           </div>
-          <p className="text-sm text-[var(--hp-muted)]">
-            Dán chuỗi khung mã QR ngoại tuyến (<code className="hp-mono">HPQR1|...</code>) hoặc nhập số Serial máy để tra cứu tức thì không cần mạng:
+          <p className="text-xs text-[var(--hp-muted)]">
+            Dán chuỗi khung mã QR ngoại tuyến (<code className="hp-mono">HPQR1|...</code>) hoặc nhập số Serial máy:
           </p>
           <form onSubmit={handleProcessQrText} className="flex flex-col gap-2 sm:flex-row">
             <input
@@ -160,149 +170,229 @@ export function DashboardWorkbench() {
               type="text"
               value={qrInputText}
               onChange={(e) => setQrInputText(e.target.value)}
-              placeholder="Dán chuỗi HPQR1|... hoặc nhập S/N máy (VD: HP-NY3-202601)"
-              className="hp-touch hp-mono flex-1 rounded-md border border-[var(--hp-border-strong)] px-3 py-2 text-sm"
+              placeholder="Dán HPQR1|... hoặc nhập S/N (VD: HP-NY3-202601)"
+              className="hp-mono h-10 flex-1 rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
             />
             <button
               type="submit"
               id="btn-submit-qr"
-              className="hp-touch rounded-md bg-[#0b4ea2] px-4 py-2 text-sm font-bold text-white hover:bg-[#083a7a]"
+              className="h-10 rounded-xl bg-[#0b4ea2] px-4 text-sm font-semibold text-white hover:bg-[#083b7c]"
             >
               Đọc mã / Tra S/N
             </button>
           </form>
           {qrFeedback ? (
-            <div role="status" className="rounded-md border border-[#10b981] bg-[#10b981]/10 px-3 py-2 text-sm font-semibold">
+            <div role="status" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200">
               {qrFeedback}
             </div>
           ) : null}
         </section>
       ) : null}
 
-      {/* Maintenance Alerts by Giờ hđ */}
-      <section aria-labelledby="maint-alerts-heading" className="hp-panel p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="maint-alerts-heading" className="text-lg font-bold">
-            Cảnh báo bảo dưỡng định kỳ theo &ldquo;Giờ hđ&rdquo;
-          </h2>
-          <Link
-            href="/passports"
-            className="hp-touch inline-flex items-center rounded-md border border-[var(--hp-border-strong)] px-3 py-1.5 text-sm font-bold text-[#0b4ea2] dark:text-[#60a5fa]"
-          >
-            Quản lý Passport máy →
-          </Link>
-        </div>
-
+      {/* Sleek Live Status & Maintenance Alert Strip */}
+      <section aria-labelledby="maint-alerts-heading" className="hp-panel p-3.5 sm:px-4">
+        <h2 id="maint-alerts-heading" className="sr-only">
+          Trạng thái bảo dưỡng định kỳ theo Giờ hoạt động
+        </h2>
         {maintenanceAlerts.length > 0 ? (
-          <ul className="space-y-2">
-            {maintenanceAlerts.map((p) => {
-              const hrs = p.operatingHours ?? 0;
-              const limit = p.nextMaintenanceHours ?? 1500;
-              const overdue = hrs >= limit;
-              return (
-                <li
-                  key={p.id}
-                  className={`flex flex-wrap items-center justify-between gap-2 rounded-md border px-3.5 py-2.5 text-sm font-semibold ${
-                    overdue
-                      ? "border-[#ef4444] bg-[#ef4444]/10 text-[#b91c1c] dark:text-[#fca5a5]"
-                      : "border-[#f59e0b] bg-[#f59e0b]/15 text-[#92400e] dark:text-[#fcd34d]"
-                  }`}
-                >
-                  <span>
-                    {overdue ? "[!] QUÁ HẠN BẢO TRÌ:" : "[▲] SẮP ĐẾN HẠN:"} <strong>{p.modelCode}</strong> (S/N {p.serial}) —{" "}
-                    {p.customerName}
-                  </span>
-                  <span className="hp-mono font-bold">
-                    Giờ hđ: {hrs.toLocaleString("vi-VN")} / {limit.toLocaleString("vi-VN")} h
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-amber-700 dark:text-amber-300">
+                Cảnh báo bảo dưỡng định kỳ ({maintenanceAlerts.length} máy)
+              </span>
+              <Link href="/passports" className="text-xs font-semibold text-[var(--hp-blue)] hover:underline">
+                Mở Passport →
+              </Link>
+            </div>
+            <ul className="space-y-1.5">
+              {maintenanceAlerts.map((p) => {
+                const hrs = p.operatingHours ?? 0;
+                const limit = p.nextMaintenanceHours ?? 1500;
+                const overdue = hrs >= limit;
+                return (
+                  <li
+                    key={p.id}
+                    className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                      overdue
+                        ? "border-red-500/50 bg-red-500/10 text-red-700 dark:text-red-300"
+                        : "border-amber-500/50 bg-amber-500/10 text-amber-800 dark:text-amber-200"
+                    }`}
+                  >
+                    <span>
+                      {overdue ? "Quá hạn bảo trì:" : "Sắp đến hạn:"} <strong>{p.modelCode}</strong> (S/N {p.serial}) —{" "}
+                      {p.customerName}
+                    </span>
+                    <span className="hp-mono font-bold">
+                      {hrs.toLocaleString("vi-VN")} / {limit.toLocaleString("vi-VN")} h
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         ) : (
-          <div className="hp-subpanel flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-sm text-[var(--hp-muted)]">
-            <span>
-              ✓ Chưa có máy nào vượt ngưỡng cảnh báo <strong>Giờ hđ</strong> (mốc chuẩn 1.500 h kiểm tra lọc 1 µm, van khí &amp; gạt kính).
-            </span>
-            <span className="hp-num font-semibold text-[var(--hp-ink)]">
-              {(localStats?.passports.length ?? 0)} Passport · {(localStats?.recipeCount ?? 0)} Công thức · {(localStats?.totalReports ?? 0)} Biên bản
-            </span>
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2.5 text-xs sm:text-sm">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                  <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <span className="text-[var(--hp-ink-secondary)]">
+                Bảo dưỡng ổn định (mốc chuẩn <strong className="hp-num text-[var(--hp-ink)]">1.500 h</strong> kiểm tra lọc 1 µm, van khí &amp; gạt kính).
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <div className="flex items-center gap-3 hp-num font-semibold text-[var(--hp-ink)]">
+                <span>
+                  {localStats?.passports.length ?? 0} <span className="font-normal text-[var(--hp-muted)]">Passport</span>
+                </span>
+                <span className="text-[var(--hp-border-strong)]">·</span>
+                <span>
+                  {localStats?.recipeCount ?? 0} <span className="font-normal text-[var(--hp-muted)]">Recipe</span>
+                </span>
+                <span className="text-[var(--hp-border-strong)]">·</span>
+                <span>
+                  {localStats?.totalReports ?? 0} <span className="font-normal text-[var(--hp-muted)]">Biên bản</span>
+                </span>
+              </div>
+              <Link
+                href="/passports"
+                className="rounded-lg bg-[var(--hp-blue-soft)] px-2.5 py-1 font-semibold text-[var(--hp-blue)] hover:underline"
+              >
+                Quản lý →
+              </Link>
+            </div>
           </div>
         )}
       </section>
 
-      {/* 4 Core Field Modules Grid */}
-      <section aria-labelledby="modules-grid-heading" className="space-y-3">
-        <h2 id="modules-grid-heading" className="text-lg font-bold">
-          Phân hệ kỹ thuật hiện trường
+      {/* 4 Core Field Modules — Clean Minimal Grid */}
+      <section aria-labelledby="modules-grid-heading" className="space-y-2.5">
+        <h2 id="modules-grid-heading" className="text-sm font-bold text-[var(--hp-muted)]">
+          Phân hệ kỹ thuật
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Link href="/machines" className="hp-panel flex flex-col justify-between p-4 hover:border-[#0b4ea2]">
+          <Link href="/machines" className="hp-panel hp-panel-interactive flex flex-col gap-2.5 p-4">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--hp-blue-soft)] text-[var(--hp-blue)]">
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="6" rx="1.5" />
+                <rect x="3" y="14" width="18" height="6" rx="1.5" />
+                <circle cx="7" cy="7" r="1" fill="currentColor" />
+                <circle cx="7" cy="17" r="1" fill="currentColor" />
+              </svg>
+            </span>
             <div>
-              <span className="hp-mono text-xs font-bold text-[#0b4ea2] dark:text-[#60a5fa]">TAB 2 · {MACHINES.length} MODEL</span>
-              <h3 className="mt-1 text-lg font-bold">Thiết bị &amp; Hạ tầng</h3>
-              <p className="mt-1 text-sm text-[var(--hp-muted)]">
-                Danh mục máy, bảng kênh BS/BF/RC, tính máy nén 10–60 HP, ổn áp, gàu tải &amp; mẫu thử.
+              <h3 className="text-[15px] font-bold">Thiết bị &amp; Hạ tầng</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--hp-muted)]">
+                23 model kèm ảnh thực tế, thông số chuẩn, tính máy nén 10–60 HP &amp; gàu tải.
               </p>
             </div>
-            <span className="mt-3 text-xs font-bold text-[#0b4ea2] dark:text-[#60a5fa]">Mở danh mục &amp; Tính hạ tầng →</span>
           </Link>
 
-          <Link href="/ai-copilot" className="hp-panel flex flex-col justify-between p-4 hover:border-[#0b4ea2]">
+          <Link href="/ai-copilot" className="hp-panel hp-panel-interactive flex flex-col gap-2.5 p-4">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                <path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z" strokeLinejoin="round" />
+                <path d="M19 16v4M17 18h4" strokeLinecap="round" />
+              </svg>
+            </span>
             <div>
-              <span className="hp-mono text-xs font-bold text-[#10b981]">TAB 3 · WIZARD 2 BƯỚC</span>
-              <h3 className="mt-1 text-lg font-bold">AI Kỹ sư &amp; HMI</h3>
-              <p className="mt-1 text-sm text-[var(--hp-muted)]">
-                Đề xuất Nước bắn / Xanh lam, lệnh &ldquo;Xuất luôn&rdquo;, AI Vision 3 chế độ &amp; giọng nói vi-VN.
+              <h3 className="text-[15px] font-bold">AI Kỹ sư &amp; HMI</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--hp-muted)]">
+                Hiệu chỉnh 2 bước, chọn kênh Xanh lam, AI Vision phân tích mẫu &amp; giọng nói.
               </p>
             </div>
-            <span className="mt-3 text-xs font-bold text-[#0b4ea2] dark:text-[#60a5fa]">Mở AI Kỹ sư →</span>
           </Link>
 
-          <Link href="/field-lab" className="hp-panel flex flex-col justify-between p-4 hover:border-[#0b4ea2]">
+          <Link href="/field-lab" className="hp-panel hp-panel-interactive flex flex-col gap-2.5 p-4">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400">
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                <path d="M2 12h4l2.5-6 4 12 3-8 2.5 2H22" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
             <div>
-              <span className="hp-mono text-xs font-bold text-[#f59e0b]">TAB 4 · FIELD LAB SVG</span>
-              <h3 className="mt-1 text-lg font-bold">Canh chỉnh &amp; Xử lý lỗi</h3>
-              <p className="mt-1 text-sm text-[var(--hp-muted)]">
-                Oscilloscope sóng RGB 64–192 &amp; Pixel W, sơ đồ súng 1–8, cây sự cố Yes/No{!isCustomer ? " & sơ đồ tủ điện" : ""}.
+              <h3 className="text-[15px] font-bold">Canh chỉnh &amp; Lỗi</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--hp-muted)]">
+                Sóng quang RGB 64–192, Pixel W, sơ đồ súng 1–8{!isCustomer ? " & sơ đồ tủ điện" : ""}.
               </p>
             </div>
-            <span className="mt-3 text-xs font-bold text-[#0b4ea2] dark:text-[#60a5fa]">Mở phòng Lab hiện trường →</span>
           </Link>
 
-          <Link href="/reports" className="hp-panel flex flex-col justify-between p-4 hover:border-[#0b4ea2]">
+          <Link href="/reports" className="hp-panel hp-panel-interactive flex flex-col gap-2.5 p-4">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400">
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                <rect x="4" y="3" width="16" height="18" rx="2" />
+                <path d="M8 8h8M8 12h8M8 16h5" strokeLinecap="round" />
+              </svg>
+            </span>
             <div>
-              <span className="hp-mono text-xs font-bold text-[#0b4ea2] dark:text-[#60a5fa]">TAB 5 · 7 BIÊN BẢN PDF</span>
-              <h3 className="mt-1 text-lg font-bold">Hồ sơ &amp; Biên bản ký số</h3>
-              <p className="mt-1 text-sm text-[var(--hp-muted)]">
-                7 biên bản Hợp Phát ký tay 2 bên xuất PDF offline, 40 ô nhớ Recipe &amp; 6 khung ảnh dự án.
+              <h3 className="text-[15px] font-bold">Hồ sơ &amp; Biên bản PDF</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--hp-muted)]">
+                7 biên bản ký tay, ảnh dự án{!isCustomer ? ", biểu mẫu HRM & HSTT chuẩn" : ""}.
               </p>
             </div>
-            <span className="mt-3 text-xs font-bold text-[#0b4ea2] dark:text-[#60a5fa]">Mở Biên bản &amp; Xuất PDF →</span>
           </Link>
         </div>
       </section>
 
-      {/* Internal Section: Sổ ghi chú HP + 6 Base.vn Shortcuts (HIDDEN FOR CUSTOMER ROLE!) */}
+      {/* Featured Machines Visual Showcase Strip */}
+      <section aria-labelledby="featured-machines-heading" className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="featured-machines-heading" className="text-sm font-bold text-[var(--hp-muted)]">
+            Thiết bị chủ lực Hợp Phát
+          </h2>
+          <Link href="/machines" className="text-xs font-semibold text-[var(--hp-blue)] hover:underline">
+            Xem đủ {machinesSeed.cashewCatalog.length} dòng máy →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {featuredMachines.map((m) => (
+            <Link
+              key={m.code}
+              href={`/machines?model=${encodeURIComponent(m.code)}`}
+              className="group hp-panel hp-panel-interactive overflow-hidden flex flex-col"
+            >
+              <div className="hp-photo-stage flex aspect-[4/3] w-full items-center justify-center border-b border-[var(--hp-border)] p-3">
+                <img
+                  src={assetPath(m.image)}
+                  alt={`${m.code} — ${m.displayName}`}
+                  loading="lazy"
+                  className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.05]"
+                />
+              </div>
+              <div className="p-3">
+                <div className="hp-mono text-sm font-bold text-[var(--hp-ink)]">{m.code}</div>
+                <div className="mt-0.5 truncate text-[11px] text-[var(--hp-muted)]">{m.groupLabel}</div>
+                <div className="hp-num mt-1.5 text-xs font-semibold text-[var(--hp-blue)]">{m.capacity}</div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Internal Section: Sổ ghi chú HP + Compact Base.vn Shortcuts (HIDDEN FOR CUSTOMER ROLE!) */}
       {!isCustomer ? (
-        <>
-          {/* Sổ ghi chú HP & Kho tài liệu */}
+        <div className="space-y-4">
+          {/* Compact Sổ ghi chú HP Strip */}
           <section
             id="so-ghi-chu-hp-card"
             aria-labelledby="notebook-hp-heading"
-            className="hp-panel border-l-4 border-l-[#0b4ea2] p-4 sm:p-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+            className="hp-panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
           >
-            <div className="space-y-1">
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 id="notebook-hp-heading" className="text-lg font-bold">
+                <h2 id="notebook-hp-heading" className="text-[15px] font-bold">
                   {baseWorkflows.soGhiChuHp.title}
                 </h2>
-                <span className="rounded bg-[#0b4ea2]/15 px-2 py-0.5 text-xs font-bold text-[#0b4ea2] dark:text-[#60a5fa]">
-                  Nội bộ Kỹ sư / Admin
+                <span className="rounded-md bg-[var(--hp-blue-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--hp-blue)]">
+                  Nội bộ
                 </span>
               </div>
-              <p className="text-sm text-[var(--hp-muted)]">
-                Kho tri thức vận hành Hợp Phát gồm 12 tài liệu Google Drive + 2 chuyên trang sản phẩm đã cấu hình sẵn.
+              <p className="mt-0.5 text-xs text-[var(--hp-muted)]">
+                12 tài liệu Google Drive + 2 trang sản phẩm Hợp Phát đồng bộ cho AI Kỹ sư.
               </p>
             </div>
 
@@ -312,37 +402,36 @@ export function DashboardWorkbench() {
                 target="_blank"
                 rel="noopener noreferrer"
                 id="btn-open-so-hp"
-                className="hp-touch inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0b4ea2] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#083a7a]"
+                className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-xl bg-[#0b4ea2] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#083b7c]"
               >
-                <span>Mở Sổ ghi chú HP</span>
+                <span>Mở Sổ HP</span>
                 <span aria-hidden="true">↗</span>
               </a>
               <Link
                 href="/settings/knowledge"
                 id="btn-goto-knowledge-sync"
-                className="hp-touch inline-flex items-center justify-center rounded-md border border-[var(--hp-border-strong)] px-3.5 py-2.5 text-sm font-bold hover:border-[#0b4ea2]"
+                className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3.5 py-1.5 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
               >
-                Đồng bộ 14 nguồn HP
+                Đồng bộ 14 nguồn
               </Link>
             </div>
           </section>
 
-          {/* 6 Base.vn 1-Tap Hub */}
-          <section id="base-vn-hub" aria-labelledby="base-links-heading" className="hp-panel p-4 sm:p-5 space-y-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-              <div className="space-y-1">
-                <h2 id="base-links-heading" className="text-xl font-bold">
-                  6 lối tắt quy trình Base.vn (1-Tap Hub)
+          {/* Compact Base.vn Quick Hub */}
+          <section id="base-vn-hub" aria-labelledby="base-links-heading" className="hp-panel p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 id="base-links-heading" className="text-[15px] font-bold">
+                  Lối tắt Base.vn nội bộ
                 </h2>
-                <p className="text-sm text-[var(--hp-muted)]">
+                <p className="text-xs text-[var(--hp-muted)]">
                   {workflowPrefix ? (
                     <>
-                      Tiền tố URL đang bật: <code className="hp-mono font-bold">{workflowPrefix}</code>
+                      Tiền tố URL: <code className="hp-mono font-semibold text-[var(--hp-ink)]">{workflowPrefix}</code>
                     </>
                   ) : (
                     <>
-                      Tiền tố URL Base Workflow: <strong>{PENDING}</strong> — hiển thị nguyên văn mã{" "}
-                      <code className="hp-mono">slug</code> để sao chép 1 chạm.
+                      Chưa cài tiền tố Workflow ({PENDING}) — sao chép nhanh mã <code className="hp-mono">slug</code> 1 chạm.
                     </>
                   )}
                 </p>
@@ -356,21 +445,21 @@ export function DashboardWorkbench() {
                   setPrefixSavedMsg(null);
                   setShowPrefixEditor((v) => !v);
                 }}
-                className="hp-touch shrink-0 rounded-md border border-[var(--hp-border-strong)] px-3.5 py-2 text-sm font-bold"
+                className="rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
               >
                 {workflowPrefix ? "Đổi tiền tố URL" : "Cài tiền tố URL"}
               </button>
             </div>
 
             {prefixSavedMsg ? (
-              <div role="status" className="rounded-md border border-[#10b981] bg-[#10b981]/10 px-3 py-2 text-sm font-semibold">
-                ✓ {prefixSavedMsg}
+              <div role="status" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200">
+                {prefixSavedMsg}
               </div>
             ) : null}
 
             {showPrefixEditor ? (
-              <form onSubmit={savePrefix} className="hp-subpanel p-3.5 space-y-3">
-                <label htmlFor="input-workflow-prefix" className="block text-sm font-bold">
+              <form onSubmit={savePrefix} className="hp-subpanel p-3 space-y-2">
+                <label htmlFor="input-workflow-prefix" className="block text-xs font-semibold">
                   Tiền tố URL Base Workflow:
                 </label>
                 <div className="flex flex-col gap-2 sm:flex-row">
@@ -380,11 +469,11 @@ export function DashboardWorkbench() {
                     value={prefixDraft}
                     onChange={(e) => setPrefixDraft(e.target.value)}
                     placeholder="https://workflow.base.vn/..."
-                    className="hp-touch hp-mono flex-1 rounded-md border border-[var(--hp-border-strong)] px-3 py-2 text-base"
+                    className="hp-mono h-10 flex-1 rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
                   />
                   <button
                     type="submit"
-                    className="hp-touch rounded-md bg-[#0b4ea2] px-4 py-2 text-sm font-bold text-white"
+                    className="h-10 rounded-xl bg-[#0b4ea2] px-4 text-xs font-semibold text-white"
                   >
                     Lưu tiền tố
                   </button>
@@ -392,46 +481,46 @@ export function DashboardWorkbench() {
               </form>
             ) : null}
 
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {BASE_LINKS.map((link) => {
                 const resolvedUrl = resolveBaseLinkUrl(link, workflowPrefix);
                 const copyTarget = resolvedUrl ?? link.slug;
                 const isCopied = copiedKey === link.key;
 
                 return (
-                  <div key={link.key} className="hp-subpanel flex flex-col justify-between gap-3 p-3.5">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-base font-bold">{link.label}</span>
-                        <span className="rounded border border-[var(--hp-border)] px-2 py-0.5 text-xs font-semibold">
-                          {link.kind === "hrm" ? "Base HRM" : "Workflow"}
+                  <div
+                    key={link.key}
+                    className="flex items-center justify-between gap-2.5 rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-xs font-bold text-[var(--hp-ink)] sm:text-[13px]">{link.label}</span>
+                        <span className="shrink-0 rounded bg-[var(--hp-panel)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--hp-muted)]">
+                          {link.kind === "hrm" ? "HRM" : "WF"}
                         </span>
                       </div>
-                      <code className="hp-mono block break-all text-sm font-bold text-[#0b4ea2] dark:text-[#60a5fa]">
+                      <code className="hp-mono mt-0.5 block truncate text-[11px] text-[var(--hp-blue)]">
                         {resolvedUrl ?? link.slug}
                       </code>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       {resolvedUrl ? (
                         <a
                           href={resolvedUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="hp-touch inline-flex flex-1 items-center justify-center gap-1 rounded-md bg-[#0b4ea2] px-3 py-2 text-sm font-bold text-white"
+                          className="rounded-lg bg-[#0b4ea2] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#083b7c]"
                         >
-                          <span>Mở Base.vn</span>
-                          <span aria-hidden="true">↗</span>
+                          Mở ↗
                         </a>
                       ) : null}
                       <button
                         type="button"
                         onClick={() => handleCopy(link.key, copyTarget)}
-                        className={`hp-touch inline-flex items-center justify-center rounded-md border border-[var(--hp-border-strong)] px-3 py-2 text-sm font-bold ${
-                          resolvedUrl ? "" : "flex-1"
-                        }`}
+                        className="rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
                       >
-                        {isCopied ? "✓ Đã sao chép" : resolvedUrl ? "Sao chép link" : "Sao chép slug"}
+                        {isCopied ? "Đã chép" : "Sao chép"}
                       </button>
                     </div>
                   </div>
@@ -439,33 +528,34 @@ export function DashboardWorkbench() {
               })}
             </div>
           </section>
-        </>
+        </div>
       ) : null}
 
-      {/* Company Footer Info */}
-      <section aria-labelledby="company-info-heading" className="hp-panel p-4 sm:p-5">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-1">
-            <h2 id="company-info-heading" className="text-lg font-bold">
-              {COMPANY.legalName}
-            </h2>
-            <p className="text-sm text-[var(--hp-ink-secondary)]">
-              Địa chỉ: {baseWorkflows.company.address} · MST: <code className="hp-mono font-bold">{COMPANY.taxCode}</code> · Email:{" "}
-              <a href={`mailto:${baseWorkflows.company.email}`} className="underline font-semibold">
-                {baseWorkflows.company.email}
-              </a>
-            </p>
-          </div>
-          <a
-            href={COMPANY.websiteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hp-touch inline-flex shrink-0 items-center justify-center rounded-md border border-[#0b4ea2] px-4 py-2 text-sm font-bold text-[#0b4ea2] dark:text-[#60a5fa]"
-          >
-            {COMPANY.website} ↗
-          </a>
+      {/* Minimal Corporate Footer */}
+      <footer
+        aria-labelledby="company-info-heading"
+        className="flex flex-col gap-2 rounded-xl border border-[var(--hp-border)] bg-[var(--hp-panel)]/70 px-4 py-3 text-xs text-[var(--hp-muted)] sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div>
+          <h2 id="company-info-heading" className="font-semibold text-[var(--hp-ink)]">
+            {COMPANY.legalName}
+          </h2>
+          <p className="mt-0.5">
+            {baseWorkflows.company.address} · MST <span className="hp-mono font-semibold">{COMPANY.taxCode}</span> ·{" "}
+            <a href={`mailto:${baseWorkflows.company.email}`} className="underline hover:text-[var(--hp-ink)]">
+              {baseWorkflows.company.email}
+            </a>
+          </p>
         </div>
-      </section>
+        <a
+          href={COMPANY.websiteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 font-semibold text-[var(--hp-blue)] hover:underline"
+        >
+          {COMPANY.website} ↗
+        </a>
+      </footer>
     </div>
   );
 }

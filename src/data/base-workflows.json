@@ -25,21 +25,22 @@
   ],
   "hsttRules2026": {
     "format": "[LoaiDeNghi]/HPT/[MaNV]/26mmdd",
+    "regulationCode": "HPT-TCKT-QTTT001",
     "types": [
-      { "code": "ĐNTT", "label": "Đề nghị thanh toán trực tiếp" },
-      { "code": "ĐNTU-CTP", "label": "Đề nghị tạm ứng công tác phí" },
-      { "code": "ĐNTTTU-CTP", "label": "Đề nghị thanh toán hoàn ứng công tác phí" },
-      { "code": "ĐNTU-OH", "label": "Đề nghị tạm ứng mua hộ / chi hộ" },
-      { "code": "ĐNTTTU-OH", "label": "Đề nghị thanh toán hoàn ứng mua hộ / chi hộ" }
+      { "code": "ĐNTT", "label": "Đề nghị thanh toán (Phụ lục 01)" },
+      { "code": "ĐNTU-OH", "label": "Đề nghị tạm ứng chi phí văn phòng, vận hành (Phụ lục 02)" },
+      { "code": "ĐNTTTU-OH", "label": "Đề nghị thanh toán tạm ứng chi phí VP, vận hành (Phụ lục 03)" },
+      { "code": "ĐNTU-CTP", "label": "Đề nghị tạm ứng công tác phí (Phụ lục 04)" },
+      { "code": "ĐNTTTU-CTP", "label": "Đề nghị thanh toán tạm ứng công tác phí (Phụ lục 05)" }
     ],
-    "otTitleFormat": "[OT] [MaNV] - [HoTen] - [KhachHang/DiaDiem] - [dd/mm/2026]",
-    "leaveTitleFormat": "[NGHI-PHEP] [MaNV] - [HoTen] - [SoNgay] ngày ([TuNgay] - [DenNgay])",
+    "otTitleFormat": "[Họ và tên] - [Phòng] - [dd/mm/yyyy]",
+    "leaveTitleFormat": "[Họ Tên] - [Đơn xin...] - Ngày [dd/mm/yyyy]",
     "travelExpenseChecklist": [
-      "Lệnh điều động / Xác nhận lịch công tác trên Base Request trước khi xuất phát",
-      "Hoá đơn GTGT hợp lệ ghi đúng MST Hợp Phát 0314484873 & địa chỉ 163 Nguyễn Thị Thập, KĐT Him Lam, P. Tân Hưng, TP. HCM",
-      "Hình ảnh biên bản hiện trường có chữ ký khách hàng (Khảo sát / Giao máy / Chạy thử / Nghiệm thu)",
-      "Bảng kê chi tiết tiền xăng xe / vé cầu đường / lưu trú theo định mức Quy chế tài chính HPT",
-      "Nộp hồ sơ hoàn ứng ĐNTTTU-CTP đúng hạn sau khi kết thúc chuyến công tác"
+      "Giấy ĐNTU-CTP (Phụ lục 04) hoặc ĐNTTTU-CTP (Phụ lục 05) đủ chữ ký Người đề nghị & Trưởng bộ phận duyệt",
+      "Đề xuất / Kế hoạch đi công tác (nơi đi, nơi đến, lý do, số ngày) + Dự toán công tác phí theo định mức Quy chế tài chính",
+      "Quyết định cử nhân viên đi công tác (Phụ lục 06) đã phê duyệt",
+      "Giấy đi đường (Phụ lục 07) có đóng dấu xác nhận của nhà máy khách hàng nơi đến công tác hoặc khách sạn/nhà nghỉ lưu trú",
+      "Báo cáo chi phí công tác xếp đúng thứ tự + Hóa đơn GTGT gốc ghi MST 0314484873 (nộp trong 15 ngày làm việc; hoàn ứng tối đa 30 ngày kẻo trừ lương)"
     ]
   },
   "fieldReportTemplates": [

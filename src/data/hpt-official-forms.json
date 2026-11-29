@@ -1,0 +1,332 @@
+{
+  "company": {
+    "legalName": "CÔNG TY TNHH THIẾT BỊ CÔNG NGHỆ HỢP PHÁT",
+    "shortLegalName": "CÔNG TY TNHH TBCN HỢP PHÁT",
+    "address": "163 Nguyễn Thị Thập, KĐT mới Him Lam, P. Tân Hưng, TP. HCM",
+    "taxCode": "0314484873",
+    "offices": [
+      {
+        "name": "Văn phòng Him Lam (Trụ sở chính)",
+        "address": "163 Nguyễn Thị Thập, KĐT mới Him Lam, P. Tân Hưng, TP. HCM"
+      },
+      {
+        "name": "Văn phòng Bình Phước",
+        "address": "ĐT741 Khu phố Bình Giang 2, Phường Phước Long, Đồng Nai"
+      }
+    ]
+  },
+  "regulations": {
+    "hstt": {
+      "code": "HPT-TCKT-QTTT001",
+      "title": "Quy định hồ sơ chứng từ thanh toán",
+      "effectiveDate": "01/07/2026",
+      "submissionDeadlineWorkDays": 15,
+      "advanceSettlementDeadlineDays": 30,
+      "nonCashThresholdVnd": 5000000,
+      "tcktWeeklySchedule": {
+        "receive": "Sáng thứ 5 hàng tuần",
+        "submitCeo": "Sáng thứ 3 hàng tuần",
+        "disburse": "Chiều thứ 3 hàng tuần"
+      }
+    },
+    "finance": {
+      "title": "Quy chế tài chính — Định mức công tác phí & Hạn mức phê duyệt",
+      "noInvoiceLodgingCapVnd": 300000,
+      "probationTechExcludeDays": 15
+    },
+    "hrm": {
+      "title": "Quy định chấm công và Hướng dẫn sử dụng Base HRM",
+      "shifts": {
+        "morning": "08:00 – 12:00",
+        "afternoon": "13:00 – 17:00",
+        "totalHoursPerDay": 8
+      },
+      "businessTripCheckinRule": "Check-in chậm nhất 08:00; Check-out sớm nhất 17:00. Tại từng địa điểm công tác phải check-in khi bắt đầu và check-out khi kết thúc.",
+      "lateUnapprovedPenaltyMinutes": 30,
+      "personalAbsenceMaxHours": 2,
+      "personalAbsenceMaxPerMonth": 2,
+      "forgotCheckinMaxPerMonth": 3,
+      "leaveNoticeWorkDays": [
+        { "range": "Nghỉ dưới 03 ngày", "minWorkDays": 1 },
+        { "range": "Nghỉ từ 03 đến 05 ngày", "minWorkDays": 3 },
+        { "range": "Nghỉ trên 05 ngày", "minWorkDays": 7 }
+      ]
+    }
+  },
+  "departments": [
+    "Phòng Kỹ thuật",
+    "Phòng Kinh doanh",
+    "Phòng Quản lý Dự án",
+    "Phòng Tài chính Kế toán",
+    "Phòng Hành chính Nhân sự",
+    "Phòng Trợ lý & Truyền thông",
+    "Phòng Thu mua"
+  ],
+  "jobLevels": [
+    {
+      "id": "nhan-vien",
+      "label": "Nhân viên (Chính thức & Thử việc)",
+      "domesticPerDiemVnd": 150000,
+      "foreignPerDiemUsd": 15,
+      "domesticLodgingVnd": 460000,
+      "foreignLodgingUsd": 70,
+      "hospitalityMaxVnd": null,
+      "hospitalityNote": "Cần cấp quản lý phê duyệt và dự toán trước; không vượt hạn mức QLTT"
+    },
+    {
+      "id": "truong-nhom",
+      "label": "Trưởng nhóm",
+      "domesticPerDiemVnd": 200000,
+      "foreignPerDiemUsd": 25,
+      "domesticLodgingVnd": 520000,
+      "foreignLodgingUsd": 70,
+      "hospitalityMaxVnd": null,
+      "hospitalityNote": "Theo cấp thẩm quyền phê duyệt"
+    },
+    {
+      "id": "pho-phong",
+      "label": "Phó phòng",
+      "domesticPerDiemVnd": 250000,
+      "foreignPerDiemUsd": 30,
+      "domesticLodgingVnd": 580000,
+      "foreignLodgingUsd": 70,
+      "hospitalityMaxVnd": 3000000,
+      "hospitalityNote": "Tối đa 3.000.000 VNĐ/lần"
+    },
+    {
+      "id": "truong-phong",
+      "label": "Trưởng phòng",
+      "domesticPerDiemVnd": 300000,
+      "foreignPerDiemUsd": 35,
+      "domesticLodgingVnd": 630000,
+      "foreignLodgingUsd": 70,
+      "hospitalityMaxVnd": 5000000,
+      "hospitalityNote": "Tối đa 5.000.000 VNĐ/lần"
+    },
+    {
+      "id": "pho-ban",
+      "label": "Phó ban / Phụ trách khối",
+      "domesticPerDiemVnd": 350000,
+      "foreignPerDiemUsd": 40,
+      "domesticLodgingVnd": 690000,
+      "foreignLodgingUsd": 75,
+      "hospitalityMaxVnd": 10000000,
+      "hospitalityNote": "Tối đa 10.000.000 VNĐ/lần"
+    },
+    {
+      "id": "giam-doc-khoi",
+      "label": "Giám đốc khối / Trưởng ban",
+      "domesticPerDiemVnd": 400000,
+      "foreignPerDiemUsd": 45,
+      "domesticLodgingVnd": 750000,
+      "foreignLodgingUsd": 80,
+      "hospitalityMaxVnd": 10000000,
+      "hospitalityNote": "Tối đa 10.000.000 VNĐ/lần"
+    },
+    {
+      "id": "ban-tgd",
+      "label": "Ban Tổng Giám đốc",
+      "domesticPerDiemVnd": 450000,
+      "foreignPerDiemUsd": 50,
+      "domesticLodgingVnd": null,
+      "foreignLodgingUsd": null,
+      "hospitalityMaxVnd": null,
+      "hospitalityNote": "Theo thực tế phát sinh"
+    }
+  ],
+  "ctpCostCategories": [
+    { "stt": 1, "key": "phu-cap-ctp", "label": "Phụ cấp công tác phí" },
+    { "stt": 2, "key": "luu-tru", "label": "Phí lưu trú, nhà nghỉ, khách sạn..." },
+    { "stt": 3, "key": "di-lai-thue-ngoai", "label": "Chi phí đi lại thuê ngoài" },
+    { "stt": 4, "key": "tiep-khach", "label": "Chi phí tiếp khách" },
+    { "stt": 5, "key": "di-lai-xe-cong-ty", "label": "Chi phí đi lại_Xe Công ty" },
+    { "stt": 6, "key": "chi-phi-khac", "label": "Chi phí khác" }
+  ],
+  "hsttForms": [
+    {
+      "id": "dntt",
+      "appendixCode": "Phụ lục 01",
+      "codePrefix": "ĐNTT",
+      "officialTitle": "ĐỀ NGHỊ THANH TOÁN",
+      "shortLabel": "PL 01 · ĐNTT",
+      "description": "Thanh toán trực tiếp chi phí dự án, vật tư, vận chuyển, dịch vụ hoặc NCC",
+      "tableTitle": "Dành cho người đề nghị",
+      "attachments": [
+        "Bảng báo giá",
+        "Hợp đồng",
+        "Phiếu đề xuất",
+        "Hóa đơn GTGT",
+        "Biên bản nghiệm thu, giao nhận",
+        "Khác"
+      ]
+    },
+    {
+      "id": "dntu-oh",
+      "appendixCode": "Phụ lục 02",
+      "codePrefix": "ĐNTU-OH",
+      "officialTitle": "ĐỀ NGHỊ TẠM ỨNG - CHI PHÍ VĂN PHÒNG, VẬN HÀNH",
+      "shortLabel": "PL 02 · ĐNTU-OH",
+      "description": "Tạm ứng chi phí văn phòng, mua vật tư/vận chuyển/cẩu máy phát sinh",
+      "tableTitle": "Bảng dự chi:",
+      "attachments": [
+        "Phiếu đề xuất",
+        "Khác"
+      ]
+    },
+    {
+      "id": "dntttu-oh",
+      "appendixCode": "Phụ lục 03",
+      "codePrefix": "ĐNTTTU-OH",
+      "officialTitle": "ĐỀ NGHỊ THANH TOÁN TẠM ỨNG - CHI PHÍ VĂN PHÒNG, VẬN HÀNH",
+      "shortLabel": "PL 03 · ĐNTTTU-OH",
+      "description": "Hoàn ứng / quyết toán tạm ứng chi phí văn phòng, vận hành trong 30 ngày",
+      "tableTitle": "Báo cáo chi phí:",
+      "attachments": [
+        "Hóa đơn GTGT",
+        "Bill",
+        "Phiếu giao hàng",
+        "Khác (đề xuất)",
+        "Biên bản nghiệm thu/bàn giao",
+        "CMND người nhận tiền",
+        "Phiếu thu/chứng từ thanh toán"
+      ]
+    },
+    {
+      "id": "dntu-ctp",
+      "appendixCode": "Phụ lục 04",
+      "codePrefix": "ĐNTU-CTP",
+      "officialTitle": "ĐỀ NGHỊ TẠM ỨNG - CÔNG TÁC PHÍ",
+      "shortLabel": "PL 04 · ĐNTU-CTP",
+      "description": "Tạm ứng công tác phí trước chuyến đi kèm Quyết định công tác & Dự toán",
+      "tableTitle": "Báo cáo chi phí công tác:",
+      "attachments": [
+        "Hóa đơn",
+        "Giấy đi đường",
+        "Vé xe, vé taxi..",
+        "Phiếu thu/Bank",
+        "Quyết định công tác",
+        "Phiếu đề xuất công tác",
+        "Bảng kê giao nhận, lộ trình xe",
+        "Khác"
+      ]
+    },
+    {
+      "id": "dntttu-ctp",
+      "appendixCode": "Phụ lục 05",
+      "codePrefix": "ĐNTTTU-CTP",
+      "officialTitle": "ĐỀ NGHỊ THANH TOÁN TẠM ỨNG - CÔNG TÁC PHÍ",
+      "shortLabel": "PL 05 · ĐNTTTU-CTP",
+      "description": "Quyết toán / hoàn ứng công tác phí sau chuyến công tác (trong vòng 15 ngày làm việc, tối đa 30 ngày từ ngày nhận ứng)",
+      "tableTitle": "Báo cáo chi phí công tác:",
+      "attachments": [
+        "Hóa đơn",
+        "Giấy đi đường",
+        "Vé xe, vé taxi..",
+        "Phiếu thu/Bank",
+        "Quyết định công tác",
+        "Phiếu đề xuất công tác",
+        "Bảng kê giao nhận, lộ trình xe",
+        "Khác"
+      ]
+    },
+    {
+      "id": "qd-cong-tac",
+      "appendixCode": "Phụ lục 06",
+      "codePrefix": "QĐ-CT",
+      "officialTitle": "QUYẾT ĐỊNH (V/v: Cử nhân viên đi công tác)",
+      "shortLabel": "PL 06 · QĐ Công tác",
+      "description": "Văn bản cử nhân viên đi công tác theo mẫu chuẩn HPT để đính kèm hồ sơ ĐNTU-CTP / ĐNTTTU-CTP",
+      "tableTitle": "Nội dung Quyết định",
+      "attachments": []
+    },
+    {
+      "id": "giay-di-duong",
+      "appendixCode": "Phụ lục 07",
+      "codePrefix": "GĐĐ",
+      "officialTitle": "GIẤY ĐI ĐƯỜNG",
+      "shortLabel": "PL 07 · Giấy đi đường",
+      "description": "Phiếu lộ trình công tác 7 cột chuẩn HPT để nhà máy khách hàng hoặc khách sạn ký tên, đóng dấu xác nhận",
+      "tableTitle": "Lộ trình & Xác nhận lưu trú",
+      "attachments": []
+    }
+  ],
+  "hrmForms": [
+    {
+      "id": "hrm-ot",
+      "group": "Làm thêm giờ",
+      "officialTitle": "ĐƠN ĐỀ XUẤT LÀM THÊM GIỜ (OT)",
+      "shortLabel": "Đơn OT (Tăng ca)",
+      "titleSyntax": "Họ và tên - Phòng - Ngày tăng ca",
+      "titleExample": "Nguyễn Văn A - Phòng Kỹ thuật - 14/04/2026",
+      "basePath": "Base HRM → Bảng chấm công → Timesheets/Lịch làm việc → Request overtime/Đề xuất tăng ca",
+      "subTypes": [
+        "Làm thêm hưởng lương",
+        "Làm thêm chuyển thành thời gian nghỉ bù"
+      ],
+      "ruleSummary": "Ca làm thêm trong khung 07:00–22:00 hoặc 22:00–07:00 (Ca qua đêm). Cần Quản lý trực tiếp duyệt và HCNS xác nhận."
+    },
+    {
+      "id": "hrm-cong-tac",
+      "group": "Thời gian và địa điểm làm việc",
+      "officialTitle": "ĐƠN CÔNG TÁC (BASE HRM)",
+      "shortLabel": "Đơn Công tác",
+      "titleSyntax": "Họ Tên - Đơn công tác - Ngày dd/mm/yyyy",
+      "titleExample": "Nguyễn Văn A - Đơn công tác - Ngày 05/05/2026",
+      "basePath": "Base HRM → Xin nghỉ phép → Tạo → Đơn công tác",
+      "subTypes": [
+        "Đơn công tác",
+        "Đơn tham gia sự kiện"
+      ],
+      "ruleSummary": "Phải được Quản lý trực tiếp duyệt trước khi đi (trừ khẩn cấp do BGĐ chỉ đạo). Vẫn chấm công 08:00 & 17:00 và check-in/out tại từng địa điểm."
+    },
+    {
+      "id": "hrm-nghi-phep",
+      "group": "Nghỉ phép và chế độ",
+      "officialTitle": "ĐƠN XIN NGHỈ PHÉP / CHẾ ĐỘ (BASE HRM)",
+      "shortLabel": "Đơn Nghỉ phép",
+      "titleSyntax": "Họ Tên - Đơn xin... - Ngày dd/mm/yyyy",
+      "titleExample": "Nguyễn Văn A - Đơn xin nghỉ phép năm - Ngày 05/05/2026",
+      "basePath": "Base HRM → Xin nghỉ phép → Tạo → Chọn loại đơn nghỉ",
+      "subTypes": [
+        "Đơn xin nghỉ phép năm",
+        "Đơn xin nghỉ không lương",
+        "Đơn xin nghỉ bù",
+        "Đơn xin nghỉ việc riêng có hưởng lương",
+        "Đơn xin nghỉ ốm hưởng BHXH",
+        "Đơn xin nghỉ thai sản (chế độ BHXH)"
+      ],
+      "ruleSummary": "Báo trước ≥ 01 ngày làm việc (<3 ngày), ≥ 03 ngày làm việc (3–5 ngày), ≥ 07 ngày làm việc (>5 ngày). Nghỉ cả ngày chọn Nghỉ cả ca cho 02 ca."
+    },
+    {
+      "id": "hrm-vang-mat",
+      "group": "Thời gian và địa điểm làm việc",
+      "officialTitle": "ĐƠN VẮNG MẶT / ĐI TRỄ VỀ SỚM (BASE HRM)",
+      "shortLabel": "Đơn Vắng mặt / Trễ",
+      "titleSyntax": "Họ Tên - Đơn vắng mặt / đi trễ về sớm - Ngày dd/mm/yyyy",
+      "titleExample": "Nguyễn Văn A - Đơn vắng mặt - Ngày 05/05/2026",
+      "basePath": "Base HRM → Xin nghỉ phép → Tạo → Đơn vắng mặt / Xin đi trễ về sớm",
+      "subTypes": [
+        "Đơn vắng mặt (Làm việc ngoài văn phòng)",
+        "Đơn vắng mặt (Lý do cá nhân — tối đa 2h/lần, 2 lần/tháng)",
+        "Xin đi trễ/về sớm",
+        "Đơn đi trễ/về sớm (lý do con nhỏ < 12 tháng — tối đa 60 phút/ngày)"
+      ],
+      "ruleSummary": "Đi trễ/về sớm > 30 phút không có đơn duyệt sẽ bị tính nghỉ không phép nửa buổi (0,5 công). Dùng Nghỉ theo giờ hoặc Đến muộn/Về sớm (nhập phút)."
+    },
+    {
+      "id": "hrm-checkin-out",
+      "group": "Bổ sung chấm công",
+      "officialTitle": "ĐƠN BỔ SUNG CHECK-IN / CHECK-OUT (BASE HRM)",
+      "shortLabel": "Đơn Check-in/out",
+      "titleSyntax": "Họ Tên - Đơn check-in/check-out - Ngày dd/mm/yyyy",
+      "titleExample": "Nguyễn Văn A - Đơn check-in/check-out - Ngày 05/05/2026",
+      "basePath": "Base HRM → Xin nghỉ phép → Tạo → Đơn check-in/check-out",
+      "subTypes": [
+        "Quên chấm công (tối đa 03 lần/tháng tính cả vào & ra)",
+        "Nhân viên mới chưa được cấp mã vân tay",
+        "Máy chấm công hỏng/bảo trì và không chấm công được trên App"
+      ],
+      "ruleSummary": "Bắt buộc bổ sung trước hạn chốt công hằng tháng theo thông báo của Phòng HCNS; nếu quá hạn thời gian thiếu được tính nghỉ không phép."
+    }
+  ]
+}

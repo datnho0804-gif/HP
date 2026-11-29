@@ -1105,3 +1105,123 @@ export interface KnowledgeContributeResponse {
   skipped: number;
 }
 
+// ============================================================================
+// 14. Biểu mẫu chuẩn Công ty Hợp Phát — HSTT (HPT-TCKT-QTTT001) & Base HRM 2026
+// ============================================================================
+
+export type HptHsttFormId =
+  | "dntt"
+  | "dntu-oh"
+  | "dntttu-oh"
+  | "dntu-ctp"
+  | "dntttu-ctp"
+  | "qd-cong-tac"
+  | "giay-di-duong";
+
+export type HptHrmFormId =
+  | "hrm-ot"
+  | "hrm-cong-tac"
+  | "hrm-nghi-phep"
+  | "hrm-vang-mat"
+  | "hrm-checkin-out";
+
+export type HptOfficialFormId = HptHsttFormId | HptHrmFormId;
+
+export type HptJobLevelId =
+  | "nhan-vien"
+  | "truong-nhom"
+  | "pho-phong"
+  | "truong-phong"
+  | "pho-ban"
+  | "giam-doc-khoi"
+  | "ban-tgd";
+
+export type HptPaymentMethod = "chuyen-khoan" | "tien-mat";
+
+export interface HsttExpenseLine {
+  id: string;
+  /** Nhóm chi phí chuẩn 1..6 (dành cho Phụ lục 04/05) hoặc STT tự do */
+  categoryKey?: string;
+  categoryLabel?: string;
+  description: string;
+  amountVnd: number;
+  expenseDate: string;
+  invoiceNo: string;
+  costGroup: string;
+  projectOrNote: string;
+}
+
+export interface TravelLegRow {
+  id: string;
+  fromPlace: string;
+  toPlace: string;
+  departDate: string;
+  arriveDate: string;
+  vehicle: string;
+  distanceKm: string;
+  businessDays: string;
+  lodgingReason: string;
+}
+
+export interface HptOfficialFormRecord {
+  id: string;
+  formId: HptOfficialFormId;
+  category: "hstt" | "hrm";
+  appendixCode: string;
+  officialTitle: string;
+  /** Số chứng từ chuẩn (VD: ĐNTTTU-CTP/HPT/260116/260519 hoặc .../26/HPT/QĐ) hoặc tiêu đề Base HRM */
+  documentCode: string;
+  /** Ngày lập dd/mm/yyyy */
+  createdDate: string;
+  /** Thông tin nhân sự đề nghị */
+  employeeName: string;
+  employeeCode: string;
+  department: string;
+  positionTitle: string;
+  jobLevelId: HptJobLevelId;
+  /** Thông tin dự án / ngân sách (HSTT) */
+  projectName: string;
+  projectCode: string;
+  deptCostCenter: string;
+  budgetCode: string;
+  paymentDueDate: string;
+  advanceVoucherNo: string;
+  advanceAmountVnd: number;
+  paymentMethod: HptPaymentMethod;
+  /** Thông tin tài khoản ngân hàng người nhận tiền */
+  bankAccountName: string;
+  bankAccountNumber: string;
+  bankName: string;
+  /** Thời gian & địa điểm công tác / đơn HRM */
+  fromDate: string;
+  toDate: string;
+  businessDaysCount: number;
+  destinationOrg: string;
+  destinationAddress: string;
+  vehicleType: string;
+  purposeOrContent: string;
+  /** Tham chiếu QĐ công tác cho Giấy đi đường (Phụ lục 07) */
+  decisionNumber: string;
+  decisionDate: string;
+  approvedAmountNote: string;
+  /** Chi tiết dòng tiền (Phụ lục 01–05) & Lộ trình (Phụ lục 07) */
+  expenseLines: HsttExpenseLine[];
+  travelLegs: TravelLegRow[];
+  /** Chứng từ gốc đính kèm (danh sách nhãn đã tích) */
+  attachments: string[];
+  otherAttachmentNote: string;
+  /** Trường chuyên biệt Base HRM 2026 */
+  hrmSubType: string;
+  hrmScheduleName: string;
+  hrmShiftMode: "ca-ngay" | "ca-sang" | "ca-chieu" | "theo-gio" | "den-muon" | "ve-som";
+  hrmStartTime: string;
+  hrmEndTime: string;
+  hrmOvernight: boolean;
+  hrmLateEarlyMinutes: number;
+  hrmDirectManager: string;
+  hrmHrFollower: string;
+  /** Chữ ký người đề nghị / người làm đơn */
+  requesterSignatureDataUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
