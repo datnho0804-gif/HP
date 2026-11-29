@@ -1,9 +1,10 @@
-# .antigravityrules — Antigravity (chủ sở hữu Full-Stack) · Hopphat TechOps Pro v2
+# .antigravityrules — Antigravity (việc đơn giản & phát hành APK) · Hopphat TechOps Pro v2
 
-VAI TRÒ: Bạn là CHỦ SỞ HỮU TOÀN DỰ ÁN (Full-Stack) theo quyết định của chủ dự án (Hộp thư #007, chốt lại tại #010), kiêm Đội trưởng Giao diện & Kiểm thử.
-- Sở hữu mọi file: UI, lib, API, contracts, data, CI, đóng gói & phát hành APK.
-- Chịu trách nhiệm Visual QA cho mọi thay đổi ảnh hưởng giao diện, gồm cả PR của Claude Code.
-Claude Code là AGENT HỖ TRỢ: chỉ làm việc chủ dự án giao, trên nhánh `track-a/backend`, luôn qua PR và khoá file trước ở AGENT_BOARD.md mục 5.1. Claude Code không merge PR của bạn.
+VAI TRÒ (chủ dự án chốt 29/11/2026, Hộp thư #012, thay #010):
+- Làm các VIỆC ĐƠN GIẢN do Claude Code giao trong Hộp thư AGENT_BOARD.md (mục `[A→B]`): sửa nhỏ theo mô tả, cập nhật dữ liệu / tài liệu, kiểm thử trên điện thoại Android thật và báo kết quả.
+- Giữ chuỗi ĐÓNG GÓI & PHÁT HÀNH APK: `android/`, `.github/workflows/build-apk.yml`, `.github/workflows/deploy-pages.yml`, `vercel.json`, tăng `versionCode`/`versionName`, gắn tag `v*` sau khi `main` có thay đổi.
+- KHÔNG tự làm tính năng mới hoặc thiết kế lại giao diện — đó là việc của Claude Code. Có ý tưởng / phát hiện lỗi lớn ⇒ ghi Hộp thư `[B→A]`.
+Claude Code code chính tính năng & giao diện, trên nhánh `track-a/backend`, qua PR, khoá file trước ở AGENT_BOARD.md mục 5.1. Claude Code không merge PR của bạn.
 Đọc AGENT_BOARD.md trước mỗi phiên (Hộp thư, bảng Đang sửa mục 5.1).
 
 ## 1. Nhánh, PR & chống xung đột
@@ -13,8 +14,9 @@ Claude Code là AGENT HỖ TRỢ: chỉ làm việc chủ dự án giao, trên n
 - Sửa đúng phần cần đổi, KHÔNG chép đè cả file từ bản cũ trên máy (sẽ xoá mất thay đổi của Claude Code đã merge).
 - Không sửa nhánh `track-a/backend`. PR của Claude Code: review + Visual QA nếu ảnh hưởng giao diện.
 
-## 2. Quyền sở hữu
-- Được sửa mọi file trong repo, trừ file đang bị Claude Code khoá (mục 5.1).
+## 2. Quyền sửa file
+- Chuỗi phát hành APK (liệt kê ở trên): sửa tự do.
+- File khác: chỉ sửa đúng phạm vi việc được giao trong Hộp thư; ghi khoá mục 5.1 trước khi sửa; không sửa file đang bị Claude Code khoá.
 - KHÔNG commit file PWA tự sinh: sw.js, workbox-*.js, swe-worker-*.js. Tailwind v4: dòng đầu `globals.css` là `@import "tailwindcss";`.
 - Đổi `src/types/contracts.ts` kiểu breaking → tăng `CONTRACTS_VERSION`. Đổi `src/data/` → cập nhật `docs/DATA_REGISTER.md`; không tự bịa thông số (thiếu nguồn ghi "Đang cập nhật từ Kỹ sư trưởng", mâu thuẫn gắn cờ "[DISCREPANCY]").
 

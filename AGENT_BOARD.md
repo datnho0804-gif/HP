@@ -10,15 +10,15 @@
 
 | Vai trò | Agent | Nhánh | Luật | Trách nhiệm chính |
 |---|---|---|---|---|
-| **Chủ sở hữu Full-Stack** kiêm Frontend & Visual QA Lead | Antigravity | `track-b/frontend` (hoặc `main` sau khi merge `origin/main`) | `.antigravityrules` | Sở hữu mọi file; UI, lib, API, CI, đóng gói & phát hành APK; Visual QA 390×844 & 1280×800 |
-| **Agent hỗ trợ** | Claude Code | `track-a/backend` | `CLAUDE.md` | Chỉ làm việc chủ dự án giao, luôn qua PR, khoá file trước (mục 5.1); không merge PR của Antigravity |
+| **Code chính tính năng & giao diện** | Claude Code | `track-a/backend` | `CLAUDE.md` | Tính năng, giao diện, lib/API/data/contracts, test, CI; giao việc đơn giản cho Antigravity qua Hộp thư; luôn qua PR, khoá file trước (mục 5.1) |
+| **Việc đơn giản & phát hành APK** | Antigravity | `track-b/frontend` (hoặc `main` sau khi merge `origin/main`) | `.antigravityrules` | Làm việc `[A→B]` trong Hộp thư; giữ `android/`, workflow build APK/Pages, `vercel.json`, version & tag; kiểm thử trên máy Android thật |
 | Chủ dự án | (người dùng) | — | — | Đặt yêu cầu, giao việc cho từng agent, merge PR; Kỹ sư trưởng xác nhận dữ liệu |
 
 ---
 
 ## 1. Bảng phân quyền thư mục
 
-> **Từ 28/11/2026 (Hộp thư #010):** Antigravity sở hữu **mọi** đường dẫn dưới đây. Claude Code chỉ sửa file thuộc việc được giao, sau khi ghi khoá ở mục 5.1. Cột "Lớp" bên dưới chỉ còn để biết lớp nào là backend (A) hay giao diện (B) khi giao việc.
+> **Từ 29/11/2026 (Hộp thư #012, thay #010):** Claude Code code mọi đường dẫn dưới đây (tính năng & giao diện). Antigravity giữ chuỗi phát hành APK (`android/`, `build-apk.yml`, `deploy-pages.yml`, `vercel.json`) và chỉ sửa file khác khi được giao việc trong Hộp thư. Ai sửa file nào cũng ghi khoá ở mục 5.1 trước. Cột "Lớp" bên dưới chỉ còn để phân loại.
 
 | Đường dẫn | Lớp | Ghi chú |
 |---|---|---|
@@ -169,7 +169,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - Kiểm chứng: `npx tsc --noEmit` (0 lỗi) · `npm test` (67/67 đạt) · `npm run build` (Web PWA + 4 API routes đạt) · `npm run build:mobile` (Capacitor static export `out/` đạt) · Playwright Visual QA (`390×844` & `1280×800`) **QA sign-off: ĐẠT**.
 - **Trạng thái:** Hoàn tất — sẵn sàng merge vào `main`.
 
-**[A→B] #008 · 28/11/2026 · Copilot tự học & Kho tri thức — cần nối giao diện** *(trước ghi nhầm #007, trùng số với mục Takeover)*
+**[A→B] #008 · 28/11/2026 · Copilot tự học & Kho tri thức — cần nối giao diện** *(trước ghi nhầm #007, trùng số với mục Takeover; từ 29/11/2026 Claude Code tự làm — xem #012)*
 - Track A đã xong lõi (PR #6, đã merge `5e94d91`): RAG trên máy + máy chủ, tra cứu web có trích nguồn, chế độ Nhanh/Suy luận kỹ, nhật ký hỏi đáp, học hằng ngày, thu thập tài liệu web hằng đêm (`contracts.ts` v2.1.0, chỉ bổ sung).
 - Không cần sửa giao diện để có: tri thức truy xuất, mục "Nguồn tham khảo" trong câu trả lời, học hằng ngày (chạy khi dùng AI).
 - Cần Antigravity: nút 👍/👎 + sửa câu trả lời, thanh tuỳ chọn tra cứu web / chế độ, bảng Kho tri thức, sửa thông báo "Đồng bộ thành công 14/14" (thực tế chỉ nạp danh mục). Mã component sẵn trong `docs/HANDOFF_AI_KNOWLEDGE_UI.md`.
@@ -191,7 +191,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Claude Code** chỉ làm việc chủ dự án giao, trên `track-a/backend`, luôn qua PR, ghi khoá ở mục 5.1 trước khi sửa, không merge PR của Antigravity.
 - **Antigravity** tôn trọng khoá của Claude Code ở mục 5.1, luôn merge `origin/main` trước khi sửa/push, không chép đè cả file từ bản cũ.
 - Đã cập nhật cho khớp: `CLAUDE.md`, `.antigravityrules`, mục 1–2 của bảng này.
-- **Trạng thái:** Có hiệu lực
+- **Trạng thái:** Thay bằng `#012` (29/11/2026)
 
 **[A→B] #011 · 29/11/2026 · Cẩm nang hiệu chỉnh 2 bước + làm mới giao diện (chủ dự án giao)**
 - Tab mới **Canh chỉnh → Hiệu chỉnh 2 bước** (mặc định): `HandbookTwoStepWizard` + engine thuần `@/lib/handbook-calibration`, Dexie **v5** bảng `handbookBookmarks`, `contracts.ts` **v2.2.0** (chỉ thêm kiểu `Handbook*`).
@@ -202,13 +202,30 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Cập nhật 29/11/2026 (PR #12, chủ dự án giao Claude Code làm):** đã quét tương phản tự động 12 trang + tab con ở 390×844 & 1280×800, chế độ tối từ 48 → 0 lỗi thật (còn dấu `·` trang trí). Màn hình mới: nền trắng cần giữ (mã QR, khung chữ ký, logo, ô màu) thêm lớp `hp-keep-white`; tránh màu chữ tươi `#10b981` / `#ef4444` / `#3b82f6` cho chữ nhỏ trên nền sáng.
 - **Trạng thái:** Đóng
 
+**[Chủ dự án → cả 2 agent] #012 · 29/11/2026 · Phân công mới: Claude Code code tính năng & giao diện, Antigravity làm việc đơn giản**
+- Chủ dự án: "giao việc cho Antigravity làm những phần đơn giản thôi, còn lại các tính năng và giao diện người dùng Claude Code tự code". Thay cho `#010`.
+- **Claude Code:** code chính tính năng và giao diện; giao việc đơn giản cho Antigravity bằng mục `[A→B]` có mô tả rõ file, cách làm, tiêu chí xong. Nhận lại phần nối giao diện kho tri thức (`#008`).
+- **Antigravity:** làm việc `[A→B]` được giao; giữ chuỗi đóng gói & phát hành APK; kiểm thử trên điện thoại Android thật. Không tự làm tính năng / thiết kế lại giao diện; có đề xuất thì ghi `[B→A]`.
+- Quy tắc chống xung đột `#009` và bảng khoá 5.1 giữ nguyên cho cả 2 bên. Người merge: chủ dự án (Claude Code merge PR của mình khi được yêu cầu).
+- Đã cập nhật: `CLAUDE.md`, `.antigravityrules`, mục 1 của bảng này.
+- **Trạng thái:** Có hiệu lực
+
+**[A→B] #013 · 29/11/2026 · Việc đơn giản giao Antigravity (đợt 1)**
+> Làm từng việc, mỗi việc 1 commit; trước khi sửa ghi khoá mục 5.1; xong thì đánh dấu `[x]` tại đây và ghi kết quả ngắn.
+- [ ] **Đơn vị công suất** — `src/data/machines.json`: `P-LQS4` dòng `"power": "6,4 kWh"` → `"6,4 kW"`; `LQ4` dòng `"power": "3,5 kWh"` → `"3,5 kW"` (kWh là điện năng, công suất ghi kW theo TCVN 7870 / IEC 80000). Ghi 1 dòng vào `docs/DATA_REGISTER.md` mục 6. Xong khi: `npm test` đạt.
+- [ ] **Sổ dữ liệu khớp danh mục v2.2** — `docs/DATA_REGISTER.md` mục 6 còn ghi `P-LQL5`, `P-LQS4` "giữ nguyên Đang cập nhật" trong khi `machines.json` đã điền số từ hopphattech.vn. Sửa câu đó thành: thông số các model này lấy từ trang sản phẩm hopphattech.vn (tham chiếu web) và **chờ Kỹ sư trưởng xác nhận**. Không sửa số trong `machines.json`.
+- [ ] **Tương phản nút** — `src/components/ai/IterativeCalibrationWorkbench.tsx` dòng ~723, nút "✓ Đã đạt — Lưu Recipe": `bg-emerald-600 … hover:bg-emerald-700` → `bg-emerald-700 … hover:bg-emerald-800` (chữ trắng đạt 4,5:1). Chỉ đổi 2 lớp này.
+- [ ] **Phát hành APK** sau khi PR #12 và các PR tiếp theo của Claude Code merge: tăng `versionCode` / `versionName` trong `android/app/build.gradle`, gắn tag `v*` như các bản trước.
+- [ ] **Kiểm thử máy thật** — trên điện thoại Android: (1) Canh chỉnh → Hiệu chỉnh 2 bước: chạy hết luồng, bấm "Lưu offline", tắt mạng mở lại thấy hướng dẫn đã lưu; (2) bật chế độ tối, lướt 5 tab chính. Ghi kết quả (đạt / lỗi + ảnh nếu lỗi) vào mục này.
+- **Trạng thái:** Mở
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/app/globals.css`, `src/components/layout/AppShell.tsx`, `src/components/reports/SignaturePadCanvas.tsx`, `src/app/(pages)/passports/page.tsx`, `src/components/field-lab/HandbookTwoStepWizard.tsx`, `AGENT_BOARD.md` (mục 4, 5) | `track-a/backend` / PR sửa tương phản chế độ tối | 29/11/2026 |
+| Claude Code | `src/app/globals.css`, `src/components/layout/AppShell.tsx`, `src/components/reports/SignaturePadCanvas.tsx`, `src/app/(pages)/passports/page.tsx`, `src/components/field-lab/HandbookTwoStepWizard.tsx`, `CLAUDE.md`, `.antigravityrules`, `AGENT_BOARD.md` (mục 1, 4, 5) | `track-a/backend` / PR #12 | 29/11/2026 |
 
 ---
 

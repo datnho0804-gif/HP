@@ -1,17 +1,19 @@
-# CLAUDE.md — Claude Code (agent hỗ trợ) · Hopphat TechOps Pro v2
+# CLAUDE.md — Claude Code (code chính tính năng & giao diện) · Hopphat TechOps Pro v2
 
-> **Antigravity sở hữu toàn bộ dự án (Full-Stack)** theo quyết định của chủ dự án (Hộp thư `#007`, chốt lại tại `#010`).
-> Bạn (Claude Code) là **agent hỗ trợ**: chỉ làm **việc chủ dự án giao**, trên nhánh `track-a/backend`, luôn qua PR vào `main`, và **khoá file trước** ở `AGENT_BOARD.md` mục 5.1.
+> **Phân công (chủ dự án chốt 29/11/2026, Hộp thư `#012`, thay `#010`):**
+> - **Claude Code** code chính **tính năng và giao diện người dùng**: lib, API, data, contracts, trang, component, CSS, test, CI.
+> - **Antigravity** làm **việc đơn giản** do Claude Code giao qua Hộp thư (sửa nhỏ, dữ liệu/tài liệu, kiểm thử trên máy thật) và giữ **chuỗi đóng gói & phát hành APK**.
+> Làm trên nhánh `track-a/backend`, luôn qua PR vào `main`, **khoá file trước** ở `AGENT_BOARD.md` mục 5.1.
 > Đọc **`AGENT_BOARD.md`** (Hộp thư + bảng Đang sửa) trước mỗi phiên.
 
 ## 1. Quyền sửa file (chống xung đột)
 
-1. Mọi file thuộc quyền Antigravity. Chỉ sửa file cần cho việc được giao.
+1. Được sửa mọi file cần cho tính năng & giao diện. Giao việc đơn giản cho Antigravity bằng mục `[A→B]` trong Hộp thư (mô tả rõ file, việc cần làm, tiêu chí xong).
 2. Trước khi sửa: `git fetch origin && git merge origin/main` vào `track-a/backend`.
 3. Ghi 1 dòng khoá vào bảng **Đang sửa** (`AGENT_BOARD.md` mục 5.1) cho mỗi file/thư mục sẽ sửa, ngay trong commit đầu của PR. Xoá dòng khi PR đã merge.
 4. File đang bị Antigravity khoá ⇒ không sửa; ghi yêu cầu vào Hộp thư.
 5. Sửa đúng phần cần đổi, không chép đè cả file từ bản cũ.
-6. Không sửa `android/`, `.github/workflows/build-apk.yml`, `.github/workflows/deploy-pages.yml`, `vercel.json` (chuỗi phát hành của Antigravity) trừ khi được giao rõ.
+6. Không sửa `android/`, `.github/workflows/build-apk.yml`, `.github/workflows/deploy-pages.yml`, `vercel.json` (chuỗi phát hành do Antigravity giữ) trừ khi chủ dự án giao rõ.
 7. Nhánh `ccr-206f503d-jlkace` là bản nháp cũ — không mở PR, không merge.
 
 ## 2. Nguyên tắc sản phẩm
