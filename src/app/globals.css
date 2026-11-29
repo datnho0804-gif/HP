@@ -11,19 +11,19 @@
    ========================================================================== */
 
 :root {
-  --hp-blue: #0b4ea2;
-  --hp-blue-deep: #083b7c;
-  --hp-accent: #0072ce;
+  --hp-blue: #0056b3;
+  --hp-blue-deep: #004494;
+   --hp-accent: #0072ce;
   --hp-sky: #1a9be0;
-  --hp-blue-soft: #eaf2fd;
-  --hp-blue-border: #b9d3f4;
+  --hp-blue-soft: #ebf3fc;
+   --hp-blue-border: #b9d3f4;
 
   --hp-amber: #d97706;
   --hp-green: #059669;
   --hp-red: #dc2626;
 
-  --hp-canvas: #f3f6fb;
-  --hp-panel: #ffffff;
+  --hp-canvas: #f4f6f9;
+   --hp-panel: #ffffff;
   --hp-subpanel: #f6f8fc;
   --hp-glass: rgba(255, 255, 255, 0.78);
 
@@ -31,22 +31,22 @@
   --hp-ink-secondary: #334155;
   --hp-muted: #5b6b82;
 
-  --hp-border: #e3e9f2;
-  --hp-border-strong: #cdd7e5;
+  --hp-border: #e5e9f0;
+   --hp-border-strong: #cdd7e5;
 
-  --hp-gradient-brand: linear-gradient(135deg, #083b7c 0%, #0b4ea2 40%, #0072ce 76%, #1a9be0 100%);
-  --hp-gradient-soft: linear-gradient(180deg, rgba(0, 114, 206, 0.07) 0%, rgba(0, 114, 206, 0) 100%);
+  --hp-gradient-brand: #0056b3;
+   --hp-gradient-soft: linear-gradient(180deg, rgba(0, 114, 206, 0.07) 0%, rgba(0, 114, 206, 0) 100%);
 
   --hp-radius-xl: 22px;
   --hp-radius-lg: 18px;
-  --hp-radius: 16px;
-  --hp-radius-sm: 12px;
+  --hp-radius: 14px;
+   --hp-radius-sm: 12px;
 
   --hp-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --hp-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 28px -16px rgba(16, 24, 40, 0.14);
-  --hp-shadow-hover: 0 16px 36px -16px rgba(11, 78, 162, 0.32), 0 2px 6px rgba(16, 24, 40, 0.05);
-  --hp-shadow-float: 0 18px 40px -18px rgba(8, 59, 124, 0.45), 0 2px 8px rgba(16, 24, 40, 0.08);
-  --hp-ring: 0 0 0 4px rgba(0, 114, 206, 0.18);
+  --hp-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px -4px rgba(16, 24, 40, 0.08);
+   --hp-shadow-hover: 0 16px 36px -16px rgba(11, 78, 162, 0.32), 0 2px 6px rgba(16, 24, 40, 0.05);
+  --hp-shadow-float: 0 8px 20px -8px rgba(16, 24, 40, 0.18), 0 2px 6px rgba(16, 24, 40, 0.06);
+   --hp-ring: 0 0 0 4px rgba(0, 114, 206, 0.18);
 
   --hp-font-sans: var(--font-be-vietnam), "Be Vietnam Pro", "Segoe UI", -apple-system, BlinkMacSystemFont, "Noto Sans", system-ui, sans-serif;
   --hp-font-mono: var(--font-jetbrains-mono), "JetBrains Mono", "SFMono-Regular", ui-monospace, monospace;
@@ -104,8 +104,6 @@ body {
   line-height: 1.55;
   color: var(--hp-ink);
   background-color: var(--hp-canvas);
-  background-image: radial-gradient(1100px 420px at 50% -160px, rgba(0, 114, 206, 0.1), transparent 70%);
-  background-repeat: no-repeat;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
