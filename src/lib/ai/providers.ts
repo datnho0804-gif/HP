@@ -21,13 +21,15 @@ import type {
   CopilotRequest,
   CopilotResponse,
   UserAiConfig,
+  AiSource,
   VisionAnalysis,
   VisionRequest,
   VisionResponse,
 } from "@/types/contracts";
 import { buildHmiLabelHints, buildKnowledgeBase } from "./knowledge";
 import { COPILOT_INSTRUCTIONS, VISION_INSTRUCTIONS } from "./prompts";
-import { appendSourcesSection, buildKnowledgeBlock, snippetSources } from "./rag";
+import { appendSourcesSection, buildKnowledgeBlock, dedupeSources, liveWebSources, snippetSources } from "./rag";
+import { solveEngineeringCalculations } from "./reasoning-calc";
 import { checkServerProviderUrl } from "./url-guard";
 import { TASK_PROMPTS, VisionAnalysisSchema, enrichVision } from "./vision";
 
@@ -308,6 +310,23 @@ function extractErrorDetail(status: number, bodyText: string): string {
   return `Lỗi máy chủ AI (HTTP ${status})${detail ? `: ${detail}` : ""}`;
 }
 
+interface CompletionOptions {
+  webSearch?: boolean;
+  mode?: "fast" | "deep";
+  maxTokens?: number;
+}
+
+type CompletionResult =
+  | {
+      ok: true;
+      text: string;
+      model: string;
+      inputTokens: number;
+      outputTokens: number;
+      webSources: Map<string, string>;
+    }
+  | { ok: false; status: number; message: string };
+
 async function runTextCompletion(
   resolved: ResolvedAiConfig,
   systemPrompt: string,
@@ -315,8 +334,11 @@ async function runTextCompletion(
   userText: string,
   image?: { base64: string; mediaType: string },
   signal?: AbortSignal,
-): Promise<{ ok: true; text: string; model: string; inputTokens: number; outputTokens: number } | { ok: false; status: number; message: string }> {
+  options: CompletionOptions = {},
+): Promise<CompletionResult> {
   const { preset, apiKey, model, baseUrl } = resolved;
+  const wantWebSearch = Boolean(options.webSearch) && !image;
+  const isDeep = options.mode === "deep";
 
   if (preset.requiresKey && !apiKey) {
     return { ok: false, status: 400, message: `Vui lòng nhập API Key cho ${preset.label}.` };
@@ -347,34 +369,74 @@ async function runTextCompletion(
       userParts.push({ text: userText });
       contents.push({ role: "user", parts: userParts });
 
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const supportsThinking = isDeep && /gemini-(?:2\.5|3)/i.test(model);
+
+      const makeBody = (withExtras: boolean) => {
+        const generationConfig: Record<string, unknown> = {
+          temperature: isDeep ? 0.15 : 0.2,
+          ...(options.maxTokens ? { maxOutputTokens: options.maxTokens } : isDeep ? { maxOutputTokens: 8192 } : {}),
+        };
+        if (withExtras && supportsThinking) {
+          generationConfig.thinkingConfig = { thinkingBudget: 4096 };
+        }
+        const payload: Record<string, unknown> = {
           systemInstruction: { role: "system", parts: [{ text: systemPrompt }] },
           contents,
-          generationConfig: { temperature: 0.2 },
-        }),
+          generationConfig,
+        };
+        if (withExtras && wantWebSearch) {
+          payload.tools = [{ google_search: {} }];
+        }
+        return payload;
+      };
+
+      const useExtras = wantWebSearch || supportsThinking;
+      let res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(makeBody(useExtras)),
         signal,
       });
-      const raw = await res.text();
+      let raw = await res.text();
+
+      // Safe fallback: một số model/endpoint cũ không hỗ trợ google_search hoặc thinkingConfig → gọi lại bản chuẩn
+      if (!res.ok && res.status === 400 && useExtras) {
+        res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(makeBody(false)),
+          signal,
+        });
+        raw = await res.text();
+      }
+
       if (!res.ok) return { ok: false, status: res.status, message: extractErrorDetail(res.status, raw) };
       const data = JSON.parse(raw) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        candidates?: Array<{
+          content?: { parts?: Array<{ text?: string; thought?: boolean }> };
+          groundingMetadata?: {
+            groundingChunks?: Array<{ web?: { uri?: string; title?: string } }>;
+          };
+        }>;
         usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
       };
-      const text =
-        data.candidates?.[0]?.content?.parts
-          ?.map((p) => p.text ?? "")
-          .join("\n")
-          .trim() || "";
+      const parts = data.candidates?.[0]?.content?.parts ?? [];
+      const nonThought = parts.filter((p) => !p.thought && typeof p.text === "string").map((p) => p.text!);
+      const text = (nonThought.length ? nonThought : parts.map((p) => p.text ?? "")).join("\n").trim();
       if (!text) return { ok: false, status: 502, message: `${preset.label} trả về nội dung rỗng.` };
+
+      const webSources = new Map<string, string>();
+      for (const ch of data.candidates?.[0]?.groundingMetadata?.groundingChunks ?? []) {
+        if (ch.web?.uri) webSources.set(ch.web.uri, ch.web.title || ch.web.uri);
+      }
+
       return {
         ok: true,
         text,
         model: `${resolved.provider}:${model}`,
         inputTokens: data.usageMetadata?.promptTokenCount ?? 0,
         outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
+        webSources,
       };
     }
 
@@ -396,29 +458,68 @@ async function runTextCompletion(
         messages.push({ role: "user", content: userText });
       }
 
-      const res = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01",
-          "anthropic-dangerous-direct-browser-access": "true",
-        },
-        body: JSON.stringify({
+      const makeAnthropicBody = (withExtras: boolean) => {
+        const body: Record<string, unknown> = {
           model,
-          max_tokens: 4096,
+          max_tokens: options.maxTokens ?? (isDeep ? 8192 : 4096),
           system: systemPrompt,
           messages,
-        }),
+        };
+        if (withExtras && wantWebSearch) {
+          body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }];
+        }
+        if (withExtras && isDeep) {
+          body.thinking = { type: "enabled", budget_tokens: 4096 };
+        }
+        return body;
+      };
+
+      const useExtras = wantWebSearch || isDeep;
+      const anthropicHeaders = {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+      };
+      let res = await fetch(url, {
+        method: "POST",
+        headers: anthropicHeaders,
+        body: JSON.stringify(makeAnthropicBody(useExtras)),
         signal,
       });
-      const raw = await res.text();
+      let raw = await res.text();
+      if (!res.ok && res.status === 400 && useExtras) {
+        res = await fetch(url, {
+          method: "POST",
+          headers: anthropicHeaders,
+          body: JSON.stringify(makeAnthropicBody(false)),
+          signal,
+        });
+        raw = await res.text();
+      }
+
       if (!res.ok) return { ok: false, status: res.status, message: extractErrorDetail(res.status, raw) };
       const data = JSON.parse(raw) as {
         model?: string;
-        content?: Array<{ type?: string; text?: string }>;
+        content?: Array<{
+          type?: string;
+          text?: string;
+          citations?: Array<{ url?: string; title?: string }>;
+          content?: Array<{ type?: string; url?: string; title?: string }>;
+        }>;
         usage?: { input_tokens?: number; output_tokens?: number };
       };
+      const webSources = new Map<string, string>();
+      for (const b of data.content ?? []) {
+        for (const c of b.citations ?? []) {
+          if (c.url) webSources.set(c.url, c.title || c.url);
+        }
+        if (b.type === "web_search_tool_result" && Array.isArray(b.content)) {
+          for (const item of b.content) {
+            if (item.url) webSources.set(item.url, item.title || item.url);
+          }
+        }
+      }
       const text = (data.content ?? [])
         .filter((b) => b.type === "text" && typeof b.text === "string")
         .map((b) => b.text!)
@@ -431,6 +532,7 @@ async function runTextCompletion(
         model: `anthropic:${data.model ?? model}`,
         inputTokens: data.usage?.input_tokens ?? 0,
         outputTokens: data.usage?.output_tokens ?? 0,
+        webSources,
       };
     }
 
@@ -460,24 +562,35 @@ async function runTextCompletion(
       messages.push({ role: "user", content: userText });
     }
 
+    const isReasoningModel = /(?:^|\/)(?:o1|o3|o4|deepseek-reasoner)/i.test(model);
+    const bodyPayload: Record<string, unknown> = {
+      model,
+      messages,
+      ...(isReasoningModel ? {} : { temperature: isDeep ? 0.15 : 0.2 }),
+      ...(options.maxTokens ? { max_tokens: options.maxTokens } : isDeep ? { max_tokens: 4096 } : {}),
+    };
+
     const res = await fetch(url, {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        model,
-        messages,
-        temperature: 0.2,
-      }),
+      body: JSON.stringify(bodyPayload),
       signal,
     });
     const raw = await res.text();
     if (!res.ok) return { ok: false, status: res.status, message: extractErrorDetail(res.status, raw) };
     const data = JSON.parse(raw) as {
       model?: string;
-      choices?: Array<{ message?: { content?: string | Array<{ text?: string }> } }>;
+      citations?: string[];
+      choices?: Array<{
+        message?: {
+          content?: string | Array<{ text?: string }>;
+          annotations?: Array<{ type?: string; url_citation?: { url?: string; title?: string } }>;
+        };
+      }>;
       usage?: { prompt_tokens?: number; completion_tokens?: number };
     };
-    const msgContent = data.choices?.[0]?.message?.content;
+    const msgObj = data.choices?.[0]?.message;
+    const msgContent = msgObj?.content;
     const text = Array.isArray(msgContent)
       ? msgContent
           .map((p) => p.text ?? "")
@@ -486,12 +599,24 @@ async function runTextCompletion(
       : (msgContent ?? "").trim();
 
     if (!text) return { ok: false, status: 502, message: `${preset.label} trả về nội dung rỗng.` };
+
+    const webSources = new Map<string, string>();
+    for (const cUrl of data.citations ?? []) {
+      if (typeof cUrl === "string" && cUrl.startsWith("http")) webSources.set(cUrl, cUrl);
+    }
+    for (const ann of msgObj?.annotations ?? []) {
+      if (ann.url_citation?.url) {
+        webSources.set(ann.url_citation.url, ann.url_citation.title || ann.url_citation.url);
+      }
+    }
+
     return {
       ok: true,
       text,
       model: `${resolved.provider}:${data.model ?? model}`,
       inputTokens: data.usage?.prompt_tokens ?? 0,
       outputTokens: data.usage?.completion_tokens ?? 0,
+      webSources,
     };
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
@@ -514,9 +639,25 @@ export async function callUniversalCopilot(
   const resolved = resolveEffectiveAiConfig(config);
   const systemPrompt = `${COPILOT_INSTRUCTIONS}\n\n${buildKnowledgeBase()}`;
   const turns = (req.history ?? []).filter((t, i) => !(i === 0 && t.role === "assistant"));
-  const userText = buildCopilotContextPrefix(req);
 
-  const out = await runTextCompletion(resolved, systemPrompt, turns, userText, undefined, signal);
+  let userText = buildCopilotContextPrefix(req);
+
+  // Tự động nhúng kết quả tính toán định lượng nếu ngữ cảnh chưa có sẵn
+  if (!userText.includes("<ket_qua_tinh_toan_chuan>")) {
+    const calc = solveEngineeringCalculations(req.question);
+    if (calc.groundingBlock) {
+      userText = `${calc.groundingBlock}\n\n${userText}`;
+    }
+  }
+
+  if (req.mode === "deep") {
+    userText = `<che_do_suy_luan_sau>Hãy phân tích kỹ theo từng bước: (1) Dữ kiện & nguyên lý học thuật/kỹ thuật → (2) Công thức & tính toán kiểm chứng → (3) Suy luận nguyên nhân gốc rễ & bước chỉnh máy theo đúng hệ HMI → (4) Kết luận & lưu ý an toàn.</che_do_suy_luan_sau>\n\n${userText}`;
+  }
+
+  const out = await runTextCompletion(resolved, systemPrompt, turns, userText, undefined, signal, {
+    webSearch: req.webSearch === true,
+    mode: req.mode ?? "fast",
+  });
   if (!out.ok) {
     return {
       ok: false,
@@ -525,7 +666,7 @@ export async function callUniversalCopilot(
     };
   }
 
-  const sources = snippetSources(req.knowledge ?? []);
+  const sources = dedupeSources([...snippetSources(req.knowledge ?? []), ...liveWebSources(out.webSources)]);
   return {
     ok: true,
     answer: appendSourcesSection(out.text, sources),
@@ -537,6 +678,60 @@ export async function callUniversalCopilot(
       cacheReadTokens: null,
     },
     sources,
+  };
+}
+
+export interface AiResearchCallResult {
+  ok: true;
+  text: string;
+  model: string;
+  sources: AiSource[];
+  usage: { inputTokens: number; outputTokens: number };
+}
+
+const RESEARCH_SYSTEM_PROMPT = `Bạn là Kỹ sư Nghiên cứu & Tổng hợp Tri thức Kỹ thuật cao cấp của Công ty TNHH Thiết bị Công nghệ Hợp Phát (máy tách màu quang học RGB/NIR/InGaAs, máy X-Ray công nghiệp, dây chuyền chế biến hạt điều, khí nén, biến tần Inovance, tự động hoá).
+
+Nhiệm vụ: Nghiên cứu sâu chủ đề kỹ thuật hoặc học thuật được giao, sử dụng công cụ tìm kiếm web (nếu có) và tri thức khoa học chuẩn để biên soạn một bản ghi nhớ kỹ thuật cô đọng, chính xác, hữu ích lâu dài cho kỹ sư hiện trường.
+
+Quy tắc bắt buộc:
+1. Trình bày bằng tiếng Việt có cấu trúc rõ ràng gồm 4 mục:
+   - **Nguyên lý & Khái niệm cốt lõi**
+   - **Công thức & Thông số định lượng** (ghi rõ đơn vị SI/TCVN và ví dụ số cụ thể)
+   - **Ứng dụng thực tế trên máy tách màu / nhà máy điều Hợp Phát**
+   - **Ranh giới xác minh & Lưu ý an toàn**
+2. TUYỆT ĐỐI KHÔNG tự bịa thông số riêng của một model máy Hợp Phát nếu nguồn không ghi rõ (ghi rõ đâu là kiến thức học thuật / tham chiếu chung, đâu là thông số đã kiểm chứng).
+3. Viết súc tích (khoảng 250–500 từ) để lưu gọn vào bộ nhớ tri thức offline (RAG).`;
+
+/**
+ * Gọi API AI tích hợp để thực hiện một phiên nghiên cứu tài liệu / học thuật độc lập
+ * (có bật Web Search Grounding + Suy luận sâu khi nhà cung cấp hỗ trợ).
+ */
+export async function callAiResearchCompletion(
+  topicPrompt: string,
+  config: UserAiConfig,
+  opts: { webSearch?: boolean; deep?: boolean; signal?: AbortSignal } = {},
+): Promise<AiResearchCallResult | { ok: false; status: number; message: string }> {
+  const resolved = resolveEffectiveAiConfig(config);
+  const out = await runTextCompletion(
+    resolved,
+    RESEARCH_SYSTEM_PROMPT,
+    [],
+    topicPrompt,
+    undefined,
+    opts.signal,
+    {
+      webSearch: opts.webSearch !== false,
+      mode: opts.deep !== false ? "deep" : "fast",
+      maxTokens: 2048,
+    },
+  );
+  if (!out.ok) return out;
+  return {
+    ok: true,
+    text: out.text,
+    model: out.model,
+    sources: dedupeSources(liveWebSources(out.webSources)),
+    usage: { inputTokens: out.inputTokens, outputTokens: out.outputTokens },
   };
 }
 

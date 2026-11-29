@@ -120,11 +120,100 @@ export async function askCopilot(body: CopilotRequest, opts: ApiClientOptions = 
         model: res.model,
       });
       res = { ...res, interactionId: it.id };
+
+      // Tự động chưng cất & ghi nhớ tri thức từ các lượt hỏi đáp Cloud AI có chiều sâu
+      if (!res.model.startsWith("hopphat-local")) {
+        const { SETTING_KEYS, getSetting } = await import("@/lib/db");
+        const autoMem = await getSetting<boolean>(db, SETTING_KEYS.aiAutoMemorize, true);
+        if (autoMem !== false) {
+          const { memorizeAiAnswer } = await import("@/lib/knowledge/auto-memory");
+          await memorizeAiAnswer(db, {
+            question: body.question,
+            answer: res.answer,
+            machineCode: body.context?.modelCode ?? null,
+            sources: res.sources ?? [],
+            model: res.model,
+          });
+        }
+      }
     } catch {
-      /* không ghi được nhật ký thì vẫn trả câu trả lời */
+      /* không ghi được nhật ký / bộ nhớ thì vẫn trả câu trả lời */
     }
   }
   return res;
+}
+
+export interface AiResearchClientResult {
+  ok: true;
+  text: string;
+  model: string;
+  sources: import("@/types/contracts").AiSource[];
+  usage: { inputTokens: number; outputTokens: number };
+}
+
+/**
+ * Gọi API AI tích hợp để thực hiện 1 chu kỳ nghiên cứu tài liệu / học thuật.
+ * Tự chuyển tiếp qua `/api/ai/research` trên Web PWA (tránh CORS) hoặc gọi trực tiếp trên Android APK.
+ */
+export async function runAiResearch(
+  prompt: string,
+  opts: {
+    webSearch?: boolean;
+    deep?: boolean;
+    providerConfig?: UserAiConfig;
+    api?: ApiClientOptions;
+  } = {},
+): Promise<ApiResult<AiResearchClientResult>> {
+  if (!isOnline()) {
+    return { ok: false, error: "UPSTREAM_ERROR", message: "Đang ngoại tuyến — tạm hoãn nghiên cứu Cloud AI." };
+  }
+  const providerConfig = getEffectiveProviderConfig(opts.providerConfig);
+  if (!providerConfig) {
+    return {
+      ok: false,
+      error: "AI_NOT_CONFIGURED",
+      message: "Chưa gắn API Key AI — mở tab Vision & API hoặc Cài đặt để kích hoạt nghiên cứu Cloud AI liên tục.",
+    };
+  }
+
+  const apiOpts = opts.api ?? {};
+  const webSearch = opts.webSearch !== false;
+  const deep = opts.deep !== false;
+
+  if (isStaticBuildWithoutServer(apiOpts)) {
+    const { callAiResearchCompletion } = await import("@/lib/ai/providers");
+    const out = await callAiResearchCompletion(prompt, providerConfig, { webSearch, deep, signal: apiOpts.signal });
+    if (!out.ok) {
+      return {
+        ok: false,
+        error: out.status === 429 ? "RATE_LIMITED" : "UPSTREAM_ERROR",
+        message: out.message,
+      };
+    }
+    return out;
+  }
+
+  const relay = await request<AiResearchClientResult>(
+    "/api/ai/research",
+    {
+      method: "POST",
+      body: JSON.stringify({ prompt, webSearch, deep, providerConfig }),
+    },
+    apiOpts,
+  );
+  if (!relay.ok && (relay.message.includes("HTTP 404") || relay.message.includes("HTTP 405") || relay.message.includes("HTTP 501"))) {
+    const { callAiResearchCompletion } = await import("@/lib/ai/providers");
+    const out = await callAiResearchCompletion(prompt, providerConfig, { webSearch, deep, signal: apiOpts.signal });
+    if (!out.ok) {
+      return {
+        ok: false,
+        error: out.status === 429 ? "RATE_LIMITED" : "UPSTREAM_ERROR",
+        message: out.message,
+      };
+    }
+    return out;
+  }
+  return relay;
 }
 
 async function askCopilotRaw(body: CopilotRequest, opts: ApiClientOptions = {}): Promise<ApiResult<CopilotResponse>> {

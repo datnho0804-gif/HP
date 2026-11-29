@@ -8,6 +8,7 @@ import { COMPANY } from "@/data";
 import { APP_VERSION, SETTING_KEYS, getDb, resolveTechnicianName } from "@/lib/db";
 import { assetPath } from "@/lib/asset-path";
 import { AppUpdateBanner } from "@/components/layout/AppUpdateBanner";
+import { useContinuousAi } from "@/components/providers/ContinuousAiProvider";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 
 interface PrimaryTab {
@@ -89,6 +90,7 @@ function isTabActive(pathname: string, tab: PrimaryTab): boolean {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "/";
   const { online } = useUiPreferences();
+  const { runningNow, hasCloudKey, config: researchCfg } = useContinuousAi();
 
   const technicianName = useLiveQuery(async () => {
     const row = await getDb().settings.get(SETTING_KEYS.technicianName);
@@ -104,27 +106,51 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Điều hướng chính"
         className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[272px] lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-[var(--hp-border)] lg:bg-[var(--hp-panel)]"
       >
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-5 space-y-6">
-          {/* Brand card */}
-          <Link href="/dashboard" className="hp-hero block p-4">
-            <div className="flex items-center gap-3">
-              <span className="hp-keep-white flex h-11 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm">
-                <img src={logoUrl} alt="Logo Hợp Phát" className="h-full w-full object-contain" />
-              </span>
-              <div className="min-w-0">
-                <div className="truncate text-base font-bold tracking-tight">TechOps Pro</div>
-                <div className="hp-hero-muted truncate text-xs font-medium">{COMPANY.shortName} · Kỹ thuật</div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-5 space-y-5">
+          <div className="space-y-2">
+            {/* Brand card */}
+            <Link href="/dashboard" className="hp-hero block p-4">
+              <div className="flex items-center gap-3">
+                <span className="hp-keep-white flex h-11 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm">
+                  <img src={logoUrl} alt="Logo Hợp Phát" className="h-full w-full object-contain" />
+                </span>
+                <div className="min-w-0">
+                  <div className="truncate text-base font-bold tracking-tight">TechOps Pro</div>
+                  <div className="hp-hero-muted truncate text-xs font-medium">{COMPANY.shortName} · Kỹ thuật</div>
+                </div>
               </div>
-            </div>
-            <div
-              role="status"
-              aria-live="polite"
-              className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/25"
-            >
-              <span aria-hidden="true" className={`h-2 w-2 rounded-full ${online ? "bg-emerald-300" : "bg-amber-300"}`} />
-              {online ? "Sẵn sàng ngoại tuyến" : "Đang ngoại tuyến"}
-            </div>
-          </Link>
+              <div
+                role="status"
+                aria-live="polite"
+                className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/25"
+              >
+                <span aria-hidden="true" className={`h-2 w-2 rounded-full ${online ? "bg-emerald-300" : "bg-amber-300"}`} />
+                {online ? "Sẵn sàng ngoại tuyến" : "Đang ngoại tuyến"}
+              </div>
+            </Link>
+
+            {runningNow || (hasCloudKey && researchCfg.enabled) ? (
+              <Link
+                href="/ai-copilot?tab=research"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3 py-2 text-[11.5px] font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 shrink-0 rounded-full ${
+                      runningNow ? "animate-pulse bg-[var(--hp-blue)]" : "bg-emerald-500"
+                    }`}
+                  />
+                  <span className="truncate">
+                    {runningNow ? "AI đang nghiên cứu…" : `AI tự học (${researchCfg.intervalMinutes}p)`}
+                  </span>
+                </span>
+                <span className="hp-num shrink-0 text-[10.5px] text-[var(--hp-muted)]">
+                  {researchCfg.dailyCountUsed}/{researchCfg.dailyLimit}
+                </span>
+              </Link>
+            ) : null}
+          </div>
 
           {/* Primary navigation */}
           <nav className="space-y-1">

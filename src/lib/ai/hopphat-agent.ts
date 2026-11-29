@@ -36,6 +36,8 @@ import {
 import { computeVncAdvancedPassword } from "../calibration-engine";
 import { calculateInfrastructure } from "../infrastructure-calc";
 import { normalizeVi } from "../text";
+import { getKbV1MachineCodes, searchKbV1Sync } from "../knowledge/kb-v1-seed";
+import { solveEngineeringCalculations } from "./reasoning-calc";
 
 export interface AgentToolExecution {
   tool: string;
@@ -51,7 +53,7 @@ export interface HopphatAgentResponse extends CopilotResponse {
 
 type CatalogEntry = (typeof machinesSeed.cashewCatalog)[number];
 
-const ALL_CATALOG_CODES = [
+const BASE_CATALOG_CODES = [
   ...machinesSeed.cashewCatalog.map((m) => ({
     code: m.code,
     tokens: [m.code, ...(m.aliases ?? [])].map((t) => t.toLowerCase()),
@@ -62,6 +64,12 @@ const ALL_CATALOG_CODES = [
   })),
   { code: "PA10-GV", tokens: ["pa10-gv", "pa10"] },
 ];
+
+const EXTRA_KB_CODES = getKbV1MachineCodes()
+  .filter((c) => !BASE_CATALOG_CODES.some((b) => b.code.toUpperCase() === c.toUpperCase()))
+  .map((c) => ({ code: c, tokens: [c.toLowerCase()] }));
+
+const ALL_CATALOG_CODES = [...BASE_CATALOG_CODES, ...EXTRA_KB_CODES];
 
 /**
  * Tách tự động tất cả mã máy Hợp Phát được nhắc tới trong câu hỏi tiếng Việt.
@@ -199,6 +207,24 @@ export function buildAgentGroundingContext(question: string, fallbackModelCode?:
     if (f) blocks.push(`[INVERTER ${f.code}] ${f.name} | Nguyên nhân: ${f.causes.join("; ")} | Kiểm tra: ${f.checks.join("; ")}`);
   }
 
+  const vncMatch = question.match(/\b\d{4}(?:[-\s]\d{4}){1,3}\b/);
+  if (vncMatch) {
+    const pw = computeVncAdvancedPassword(vncMatch[0]);
+    if (pw.valid) {
+      blocks.push(`[VNC_CALC] Mã ${vncMatch[0]} -> 4 số cuối ${pw.rawLast4} -> Mật khẩu kỹ thuật (+0110) = ${pw.advancedPassword}`);
+    }
+  }
+
+  const calc = solveEngineeringCalculations(question);
+  if (calc.groundingBlock) {
+    blocks.push(calc.groundingBlock);
+  }
+
+  const kbHits = searchKbV1Sync(question, { machineCode: codes[0] ?? null, k: 2 });
+  for (const hit of kbHits) {
+    blocks.push(`[KB_V1 ${hit.title}] ${hit.content.slice(0, 700).replace(/\n+/g, " | ")}`);
+  }
+
   return blocks.join("\n");
 }
 
@@ -215,6 +241,16 @@ export function runHopphatAgent(req: CopilotRequest): HopphatAgentResponse {
   const toolsUsed: AgentToolExecution[] = [];
   const sections: string[] = [];
   const followUps: string[] = [];
+
+  // 0) Tool #9: Deterministic Engineering Calculator & Quantitative Reasoning
+  const calc = solveEngineeringCalculations(qRaw);
+  if (calc.items.length > 0) {
+    toolsUsed.push({
+      tool: "engineering_calculator",
+      label: `Tính toán chuẩn (${calc.items.length} công thức)`,
+    });
+    sections.push(calc.markdown);
+  }
 
   // 1) Tool: Inverter fault codes (Err02..Err14)
   const errCodes = extractInverterCodes(qRaw);
@@ -558,6 +594,35 @@ export function runHopphatAgent(req: CopilotRequest): HopphatAgentResponse {
         `Máy ${calModel.code} bắn nhầm nhiều hạt tốt sang phế`,
         `Máy ${calModel.code} bắn lệch nhịp / hụt hạt`,
       );
+    }
+  }
+
+  // 6.5) Tool: Kho tri thức Hợp Phát KB v1 (máy đa ngành Gạo/Đậu/Nhựa/Khoáng sản, X-Ray, hồ sơ OEM, cảnh báo sai lệch)
+  const hasExtraKbModel = mentionedModels.some((code) => !findCatalogEntry(code));
+  const asksCompanyOrOem =
+    q.includes("0314484873") ||
+    q.includes("lich su") ||
+    q.includes("acomp") ||
+    q.includes("jialong") ||
+    q.includes("nhua tai che") ||
+    q.includes("khoang san") ||
+    q.includes("tach mau gao") ||
+    q.includes("dau tuong") ||
+    q.includes("tuan hanh") ||
+    q.includes("volza");
+
+  if (sections.length === 0 || hasExtraKbModel || asksCompanyOrOem) {
+    const kbMatches = searchKbV1Sync(qRaw, { machineCode: mentionedModels[0] ?? null, k: 2 });
+    if (kbMatches.length > 0) {
+      toolsUsed.push({
+        tool: "hopphat_kb_v1",
+        label: `Kho tri thức Hợp Phát KB v1 (${kbMatches.length} mục)`,
+      });
+      const kbLines = ["### Tra cứu Kho tri thức Hợp Phát (KB v1)"];
+      for (const hit of kbMatches) {
+        kbLines.push(`**${hit.title}**\n${hit.content}`);
+      }
+      sections.push(kbLines.join("\n\n"));
     }
   }
 

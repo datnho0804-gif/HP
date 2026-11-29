@@ -1,9 +1,9 @@
 {
-  "version": "2.5.0",
-  "versionCode": 13,
-  "publishedAt": "2026-11-29T07:30:00Z",
-  "releaseNotes": "Bản phát hành v2.5.0: AI Vision chẩn đoán hình ảnh (chụp HMI, mã lỗi biến tần, nhãn thông số, khay hạt; nén ảnh trên máy); tab DeepSeek V4.1-Flash suy luận sâu + tìm web có trích nguồn + Sổ tay tự học; icon app logo Hopphat Technologies; giao diện gọn (bỏ chọn vai trò, nút Sáng/Tối, giọng nói, tab Passport & Vật tư); Sao lưu & khôi phục trong Cài đặt — trên APK lưu vào Documents/HopPhatTechOps.",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.5.0.apk",
+  "version": "2.6.0",
+  "versionCode": 14,
+  "publishedAt": "2026-11-29T09:15:00Z",
+  "releaseNotes": "Bản phát hành v2.6.0: API AI tự nghiên cứu tài liệu & học thuật liên tục (18 chủ đề + hàng đợi tuỳ chỉnh, Web Search Grounding, tự ghi nhớ IndexedDB), bộ tính toán kỹ thuật định lượng (điện 3 pha, CB, kWh, áp suất MPa/bar/psi, động học rơi hạt ms), nạp trọn Kho tri thức Hợp Phát KB v1 (máy đa ngành Gạo/Đậu/Nhựa/Đá, X-Ray, OEM), kết hợp AI Vision đa hãng & DeepSeek V4.1-Flash suy luận sâu.",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.6.0.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false
