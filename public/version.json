@@ -1,9 +1,9 @@
 {
-  "version": "2.4.0",
-  "versionCode": 11,
-  "publishedAt": "2026-11-29T04:15:00Z",
-  "releaseNotes": "Bản phát hành v2.4.0: Cẩm nang hiệu chỉnh 2 bước lưu offline (Dexie v5), hệ thiết kế Field Modern đồng bộ 11 trang + sửa tương phản chế độ tối toàn app, Copilot tự học 👍/👎 & Kho tri thức tự học, bản sao lưu tách sạch token API & tài khoản ngân hàng, làm gọn trang AI Kỹ sư & chuẩn hoá token /hieu-chinh, tối ưu tải trễ (next/dynamic) cho AI/Canh chỉnh/Biên bản, và sẵn sàng ký APK bằng khoá cố định.",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.4.0.apk",
+  "version": "2.4.1",
+  "versionCode": 12,
+  "publishedAt": "2026-11-29T04:55:00Z",
+  "releaseNotes": "Bản phát hành v2.4.1: Cập nhật họ và tên kỹ sư mặc định toàn hệ thống (Ks. Nguyễn Thành Đạt) trên Biên bản hiện trường, PDF ký số, Hồ sơ HRM/HSTT, Passport & Cài đặt; cùng trọn bộ nâng cấp v2.4.0 (Cẩm nang hiệu chỉnh 2 bước offline, chế độ tối WCAG AA, tối ưu next/dynamic −142 KB và sẵn sàng ký APK khoá cố định).",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.4.1.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false
