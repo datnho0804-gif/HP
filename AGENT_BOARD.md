@@ -112,7 +112,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - [x] Engine hạ tầng (`infrastructure-calc.ts`), quang học (`optical-validator.ts`), đồng bộ Sổ HP (`drive-sync.ts` + `/api/sync-knowledge`), Local Rule-Engine fallback khi offline/chưa cài key
 - [x] Mở rộng `supabase/schema.sql` (5 bảng + `pgvector` + 3-role RLS chặn `customer` xem tài liệu nội bộ)
 - [x] Kho tri thức tự học + Copilot RAG có trích nguồn + thu thập web hằng đêm + chặn SSRF (PR #6, `contracts.ts` v2.1.0)
-- [x] Cẩm nang hiệu chỉnh 2 bước (engine + giao diện, Dexie v5, `contracts.ts` v2.2.0) + hệ thiết kế giao diện mới (PR #10)
+- [x] Cẩm nang hiệu chỉnh 2 bước (engine + giao diện, Dexie v5, `contracts.ts` v2.2.0) + hệ thiết kế giao diện mới (PR #10, đã merge)
 - [ ] Track B nối giao diện kho tri thức (Hộp thư #008)
 
 ### Track B
@@ -207,10 +207,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/lib/handbook-calibration.ts` (mới), `src/data/handbook-two-step.ts` (mới), `src/lib/__tests__/handbook-calibration.test.ts` (mới), `src/types/contracts.ts`, `src/lib/db.ts` | `track-a/backend` / PR Cẩm nang 2 bước + giao diện | 29/11/2026 |
-| Claude Code | `src/components/field-lab/HandbookTwoStepWizard.tsx` (mới), `src/components/ui/SegmentedNav.tsx` (mới), `src/app/(pages)/field-lab/page.tsx`, `src/app/(pages)/ai-copilot/page.tsx` (chỉ thanh tab) | `track-a/backend` / PR Cẩm nang 2 bước + giao diện | 29/11/2026 |
-| Claude Code | `src/app/globals.css`, `src/components/layout/AppShell.tsx`, `src/components/machines/Tab2SubNav.tsx`, `src/components/reports/Tab5SubNav.tsx`, `src/components/dashboard/DashboardWorkbench.tsx` (chỉ phần đầu trang) | `track-a/backend` / PR Cẩm nang 2 bước + giao diện | 29/11/2026 |
-| Claude Code | `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` (mục 4, 5) | `track-a/backend` / PR Cẩm nang 2 bước + giao diện | 29/11/2026 |
+| — | (trống) | — | — |
 
 ---
 
