@@ -255,6 +255,8 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
   - [ ] Kiểm thử APK trên điện thoại Android thật: tab Vision & API → "Chụp ảnh" mở camera sau, "Chọn ảnh có sẵn" mở thư viện, ảnh 4–12 MB nén còn vài trăm KB (dòng "Ảnh gốc … → gửi …"). Ghi kết quả vào đây.
   - [ ] Kiểm thử tab DeepSeek trên APK: gắn API key DeepSeek ở "Gắn API AI" (hãng DeepSeek) ⇒ hỏi 1 câu có bật Tìm web, thấy tiến trình "Đang tìm trên mạng…", trích nguồn [Web]; tắt mạng ⇒ trả lời "Chế độ Offline". Không cần sửa chuỗi phát hành (route `.ts` tự bị loại khỏi bản APK).
   - [ ] Vercel: đặt biến `DEEPSEEK_API_KEY` (tuỳ chọn — không đặt thì app dùng key BYOK của người dùng).
+- **Icon app (chủ dự án giao trực tiếp 29/11/2026):** thay biểu tượng PWA + APK bằng logo Hopphat Technologies, giữ nguyên kích thước điểm ảnh từng tệp; adaptive icon nền trắng `#FFFFFF`, logo nằm trong vùng an toàn 66/108. Màn hình splash `drawable*/splash.png` chưa đổi.
+  - [ ] Antigravity: khi phát hành APK kế tiếp, kiểm tra icon mới trên launcher Android thật (icon tròn / vuông / adaptive).
 - **Trạng thái:** Đang làm — PR AI Vision + DeepSeek
 
 ### 5.1 Đang sửa (khoá file)
@@ -268,6 +270,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 | Claude Code | `src/app/(pages)/ai-copilot/page.tsx` (tab Vision + tab DeepSeek), `src/lib/image.ts` | `track-a/backend` → PR AI Vision | 29/11/2026 |
 | Claude Code | `src/lib/ai/deepseek-agent.ts`, `src/lib/ai/deepseek-server.ts`, `src/lib/copilot-api-client.ts`, `src/lib/learned-cases-db.ts`, `src/lib/local-rag.ts` (mới) | `track-a/backend` → PR AI Vision + DeepSeek | 29/11/2026 |
 | Claude Code | `src/components/copilot/DeepSeekCopilotPanel.tsx`, `src/app/api/ai/extract-case/route.ts`, `src/data/deepseek-core-kb.ts` (mới) | `track-a/backend` → PR AI Vision + DeepSeek | 29/11/2026 |
+| Claude Code | Icon app: `public/icons/*`, `public/apple-touch-icon.png`, `public/icon.svg`, `android/app/src/main/res/mipmap-*/ic_launcher*.png`, `android/app/src/main/res/values/ic_launcher_background.xml` (chủ dự án giao trực tiếp) | `track-a/backend` → PR #21 | 29/11/2026 |
 | Claude Code | `src/app/api/ai/copilot/route.ts`, `src/types/contracts.ts` (2.3.0), `src/data/index.ts`, `docs/DATA_REGISTER.md` §9, `.env.example` | `track-a/backend` → PR AI Vision + DeepSeek | 29/11/2026 |
 
 ---
