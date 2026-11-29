@@ -31,6 +31,11 @@ const VisionDiagnosisPanel = dynamic(
   { ssr: false, loading: LazyPanelFallback },
 );
 
+const DeepSeekCopilotWithLocalKb = dynamic(
+  () => import("@/components/copilot/DeepSeekCopilotPanel").then((m) => m.DeepSeekCopilotWithLocalKb),
+  { ssr: false, loading: LazyPanelFallback },
+);
+
 const IterativeCalibrationWorkbench = dynamic(
   () => import("@/components/ai/IterativeCalibrationWorkbench").then((m) => m.IterativeCalibrationWorkbench),
   { ssr: false, loading: LazyPanelFallback },
@@ -66,7 +71,7 @@ interface AgentChatMessage extends ChatTurn {
   interactionId?: string;
 }
 
-type AgentViewTab = "agent" | "calibration" | "vision";
+type AgentViewTab = "agent" | "deepseek" | "calibration" | "vision";
 
 function speakVietnamese(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -352,6 +357,7 @@ function AiAgentHub() {
         ariaLabel="Chức năng AI Kỹ sư"
         items={[
           { id: "agent", label: "AI Agent hỏi đáp nhanh", shortLabel: "Hỏi đáp" },
+          { id: "deepseek", label: "DeepSeek suy luận sâu", shortLabel: "DeepSeek" },
           { id: "calibration", label: "Hiệu chuẩn 30 máy (suy luận lặp)", shortLabel: "Hiệu chuẩn" },
           { id: "vision", label: "AI Vision & Gắn API AI", shortLabel: "Vision & API" },
         ] as const}
@@ -585,6 +591,9 @@ function AiAgentHub() {
           </form>
         </section>
       ) : null}
+
+      {/* TAB: DEEPSEEK V4.1-FLASH AGENT (thinking + web tools + Sổ tay tự học) */}
+      {activeTab === "deepseek" ? <DeepSeekCopilotWithLocalKb modelCode={modelCode} onModelChange={setModelCode} /> : null}
 
       {/* TAB 2: FULL 30-MACHINE ITERATIVE CLOSED-LOOP CALIBRATION WORKBENCH */}
       {activeTab === "calibration" ? (

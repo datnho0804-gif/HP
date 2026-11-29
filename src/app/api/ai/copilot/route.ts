@@ -3,6 +3,7 @@ import type { BetaContentBlockParam, BetaMessageParam, BetaToolUnion } from "@an
 import { normalizeModelCode } from "@/data";
 import { FALLBACK_BETA, getAiModel, getAnthropic, isAiConfigured, mapAnthropicError } from "@/lib/ai/anthropic";
 import { collectSourceUrls } from "@/lib/ai/harvest";
+import { isDeepSeekPayload } from "@/lib/ai/deepseek-server";
 import { buildKnowledgeBase } from "@/lib/ai/knowledge";
 import { COPILOT_INSTRUCTIONS } from "@/lib/ai/prompts";
 import { appendSourcesSection, buildKnowledgeBlock, dedupeSources, liveWebSources, mergeSnippets, snippetSources, withLocalKnowledge } from "@/lib/ai/rag";
@@ -17,6 +18,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 const MAX_BODY = 256 * 1024;
+/** DeepSeek Agent gửi kèm lịch sử suy luận + ảnh data URL ⇒ cho phép body lớn hơn (Vercel giới hạn 4,5 MB). */
+const MAX_DEEPSEEK_BODY = 4 * 1024 * 1024;
 const MAX_CONTINUATIONS = 3;
 
 const ProviderConfigSchema = z
@@ -78,8 +81,18 @@ export async function POST(req: Request) {
   const denied = checkOptionalToken(req);
   if (denied) return denied;
 
-  const body = await readJsonBody(req, MAX_BODY);
+  const body = await readJsonBody(req, MAX_DEEPSEEK_BODY);
   if (!body.ok) return body.response;
+
+  // DeepSeek V4.1-Flash Agent (thinking + web tools, stream SSE) — payload có `engine: "deepseek"`.
+  if (isDeepSeekPayload(body.data)) {
+    const { handleDeepSeekAgent } = await import("@/lib/ai/deepseek-server");
+    return handleDeepSeekAgent(req, body.data);
+  }
+  if (body.bytes > MAX_BODY) {
+    return apiError(req, 413, "PAYLOAD_TOO_LARGE", `Dữ liệu vượt ${Math.round(MAX_BODY / 1024)} KB.`);
+  }
+
   const parsed = CopilotRequestSchema.safeParse(body.data);
   if (!parsed.success) {
     return apiError(req, 400, "BAD_REQUEST", parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));

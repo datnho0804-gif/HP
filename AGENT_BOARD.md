@@ -246,6 +246,17 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Chủ dự án cần tự làm (không code được):** đặt Root Directory của project Vercel `hp-docs` về gốc repo (hoặc gỡ project) · tạo keystore + 4 secret (#014) · đặt `ANTHROPIC_API_KEY`, `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` / `TECHOPS_API_TOKEN` trên máy chủ; biến `TECHOPS_API_URL` + secret `TECHOPS_API_TOKEN` trên GitHub cho job thu thập hằng đêm.
 - **Trạng thái:** Hoàn tất toàn bộ phần code, UI, hiệu năng & phát hành `v2.4.0` — chờ chủ dự án kiểm thử máy Android thật & cấu hình phần vận hành bên ngoài
 
+**[Chủ dự án → Claude Code] #016 · 29/11/2026 · AI Vision chẩn đoán hình ảnh + DeepSeek V4.1-Flash Agent**
+- Chủ dự án giao lại cho Claude Code 2 việc: "tích hợp api ai chẩn đoán hình ảnh ai vision" và tệp đặc tả DeepSeek V4.1-Flash Agent (7 tệp). Claude Code làm trên `track-a/backend`, 1 PR.
+- **AI Vision (tab Vision & API):** `VisionDiagnosisPanel` — 5 loại ảnh, nút Chụp ảnh / Chọn ảnh có sẵn, nén ảnh trên máy (≤ 1600 px JPEG), kết quả đầy đủ (số đọc + độ tin cậy, đối chiếu dải chuẩn, nhãn thông số, mã lỗi biến tần + bước kiểm tra), kỹ sư bấm Đúng / Sai ⇒ học vào Kho tri thức. API `/api/ai/vision` không đổi.
+- **DeepSeek (tab mới "DeepSeek"):** server route giữ ở `/api/ai/copilot` (nhánh `engine: "deepseek"`, luồng Claude / BYOK cũ giữ nguyên) + `/api/ai/extract-case`; Sổ tay tự học ở IndexedDB riêng `HopphatLearnedCasesDB` (không đụng `hopphat-techops-v2`); RAG offline gộp Sổ tay + tri thức lõi + Kho tri thức + `src/data`. Tham số API đã đối chiếu tài liệu DeepSeek ngày 29/11/2026.
+- **Hợp đồng `2.3.0`:** chỉ THÊM kiểu (`CopilotMessage`, `CopilotRequestPayload`, `CopilotStreamEvent`, `LearnedCase`, `LocalKbDocument`…) — không phá kiểu cũ.
+- **[A→B] Antigravity làm (việc đơn giản, sau khi PR merge):**
+  - [ ] Kiểm thử APK trên điện thoại Android thật: tab Vision & API → "Chụp ảnh" mở camera sau, "Chọn ảnh có sẵn" mở thư viện, ảnh 4–12 MB nén còn vài trăm KB (dòng "Ảnh gốc … → gửi …"). Ghi kết quả vào đây.
+  - [ ] Kiểm thử tab DeepSeek trên APK: gắn API key DeepSeek ở "Gắn API AI" (hãng DeepSeek) ⇒ hỏi 1 câu có bật Tìm web, thấy tiến trình "Đang tìm trên mạng…", trích nguồn [Web]; tắt mạng ⇒ trả lời "Chế độ Offline". Không cần sửa chuỗi phát hành (route `.ts` tự bị loại khỏi bản APK).
+  - [ ] Vercel: đặt biến `DEEPSEEK_API_KEY` (tuỳ chọn — không đặt thì app dùng key BYOK của người dùng).
+- **Trạng thái:** Đang làm — PR AI Vision + DeepSeek
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
@@ -254,7 +265,10 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 |---|---|---|---|
 | Claude Code | `src/components/ai/VisionDiagnosisPanel.tsx` (mới) | `track-a/backend` → PR AI Vision | 29/11/2026 |
 | Claude Code | `src/lib/ai/vision-report.ts` (mới), `src/lib/__tests__/vision-report.test.ts` (mới) | `track-a/backend` → PR AI Vision | 29/11/2026 |
-| Claude Code | `src/app/(pages)/ai-copilot/page.tsx` (khối tab Vision), `src/lib/image.ts` | `track-a/backend` → PR AI Vision | 29/11/2026 |
+| Claude Code | `src/app/(pages)/ai-copilot/page.tsx` (tab Vision + tab DeepSeek), `src/lib/image.ts` | `track-a/backend` → PR AI Vision | 29/11/2026 |
+| Claude Code | `src/lib/ai/deepseek-agent.ts`, `src/lib/ai/deepseek-server.ts`, `src/lib/copilot-api-client.ts`, `src/lib/learned-cases-db.ts`, `src/lib/local-rag.ts` (mới) | `track-a/backend` → PR AI Vision + DeepSeek | 29/11/2026 |
+| Claude Code | `src/components/copilot/DeepSeekCopilotPanel.tsx`, `src/app/api/ai/extract-case/route.ts`, `src/data/deepseek-core-kb.ts` (mới) | `track-a/backend` → PR AI Vision + DeepSeek | 29/11/2026 |
+| Claude Code | `src/app/api/ai/copilot/route.ts`, `src/types/contracts.ts` (2.3.0), `src/data/index.ts`, `docs/DATA_REGISTER.md` §9, `.env.example` | `track-a/backend` → PR AI Vision + DeepSeek | 29/11/2026 |
 
 ---
 

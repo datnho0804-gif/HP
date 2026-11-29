@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { MACHINES, PENDING } from "@/data";
 import type { HmiSystem, InverterFault, IssueLevel, VisionResponse, VisionTask } from "@/types/contracts";
-import { analyzeImage, isApiError, isOnline } from "@/lib/api/client";
+import { analyzeImage, isApiError, isOnline, isStaticBuildWithoutServer } from "@/lib/api/client";
 import { runLocalVisionFallback } from "@/lib/ai/local-rule-engine";
 import { hasActiveUserAiConfig, loadUserAiConfig, subscribeUserAiConfig } from "@/lib/ai/user-config";
 import { getDb } from "@/lib/db";
@@ -252,7 +252,9 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
     ? "Ngoại tuyến — chỉ có mốc chuẩn, chưa đọc được ảnh"
     : byok
       ? "AI Cloud · API AI riêng đã gắn"
-      : "AI Cloud · máy chủ Hợp Phát";
+      : isStaticBuildWithoutServer({})
+        ? "Chưa gắn API AI — chỉ có mốc chuẩn (gắn key ở bên dưới)"
+        : "AI Cloud · máy chủ Hợp Phát";
   const currentTask = visionTaskOption(task);
 
   return (
