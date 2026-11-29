@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { COMPANY } from "@/data";
 import type { UserRole } from "@/types/contracts";
-import { APP_VERSION, SETTING_KEYS, getDb } from "@/lib/db";
+import { APP_VERSION, SETTING_KEYS, getDb, resolveTechnicianName } from "@/lib/db";
 import { assetPath } from "@/lib/asset-path";
 import { AppUpdateBanner } from "@/components/layout/AppUpdateBanner";
 import { ROLE_LABELS, useUiPreferences } from "@/components/providers/UiPreferencesContext";
@@ -110,7 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const technicianName = useLiveQuery(async () => {
     const row = await getDb().settings.get(SETTING_KEYS.technicianName);
-    return typeof row?.value === "string" && row.value.trim() ? row.value.trim() : null;
+    return resolveTechnicianName(typeof row?.value === "string" ? row.value : "");
   }, []);
 
   const logoUrl = assetPath("/images/hopphat-logo.png");

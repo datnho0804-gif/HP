@@ -82,4 +82,13 @@ describe("tiện ích client", () => {
   it("tách khung QR dán tay", () => {
     expect(splitPastedFrames("HPQR1|A|1/2|x\n rác \nHPQR1|A|2/2|y")).toEqual(["HPQR1|A|1/2|x", "HPQR1|A|2/2|y"]);
   });
+
+  it("chuẩn hoá tên kỹ sư mặc định thành Ks. Nguyễn Thành Đạt", async () => {
+    const { DEFAULT_TECHNICIAN_NAME, resolveTechnicianName } = await import("@/lib/db");
+    expect(DEFAULT_TECHNICIAN_NAME).toBe("Ks. Nguyễn Thành Đạt");
+    expect(resolveTechnicianName("")).toBe("Ks. Nguyễn Thành Đạt");
+    expect(resolveTechnicianName("KS. Trần Minh Hợp Phát")).toBe("Ks. Nguyễn Thành Đạt");
+    expect(resolveTechnicianName("Kỹ sư Hợp Phát")).toBe("Ks. Nguyễn Thành Đạt");
+    expect(resolveTechnicianName("Ks. Lê Hoàng Minh")).toBe("Ks. Lê Hoàng Minh");
+  });
 });
