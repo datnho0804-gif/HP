@@ -258,7 +258,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="truncate">
               {technicianName && !isCustomer ? technicianName : ROLE_LABELS[role]}
             </span>
-            <span className="hp-mono shrink-0">v2.2</span>
+            <span className="hp-mono shrink-0">v2.3</span>
           </div>
         </div>
       </aside>

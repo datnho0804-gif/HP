@@ -20,7 +20,7 @@ import type {
  * Supabase chỉ là bản sao lưu / đồng bộ tùy chọn khi có mạng.
  */
 export const DB_NAME = "hopphat-techops-v2";
-export const APP_VERSION = "2.2.0";
+export const APP_VERSION = "2.3.0";
 
 export class TechOpsDB extends Dexie {
   passports!: EntityTable<MachinePassport, "id">;

@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 9),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-11-28T22:45:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 10),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-11-28T23:45:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Giao diện gọn gàng sắc nét, bổ sung 22 ảnh thật + bảng thông số kỹ thuật chuẩn Hợp Phát, khung chữ ký 2x HiDPI và cập nhật tự động trong ứng dụng.",
+      "Hopphat AI Agent siêu tốc 8 công cụ, hiệu chuẩn suy luận vòng lặp đủ 30 model, Cẩm nang Canh chỉnh Hợp Phát (C.kim, 14 chế độ màu HSV, nước bắn 1-2 tầng, Deep Learning P-LQS4), tự động tìm tài liệu máy và Watchdog nâng cấp.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:
