@@ -1,9 +1,9 @@
 {
-  "version": "2.4.1",
-  "versionCode": 12,
-  "publishedAt": "2026-11-29T04:55:00Z",
-  "releaseNotes": "Bản phát hành v2.4.1: Cập nhật họ và tên kỹ sư mặc định toàn hệ thống (Ks. Nguyễn Thành Đạt) trên Biên bản hiện trường, PDF ký số, Hồ sơ HRM/HSTT, Passport & Cài đặt; cùng trọn bộ nâng cấp v2.4.0 (Cẩm nang hiệu chỉnh 2 bước offline, chế độ tối WCAG AA, tối ưu next/dynamic −142 KB và sẵn sàng ký APK khoá cố định).",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.4.1.apk",
+  "version": "2.5.0",
+  "versionCode": 13,
+  "publishedAt": "2026-11-29T07:30:00Z",
+  "releaseNotes": "Bản phát hành v2.5.0: AI Vision chẩn đoán hình ảnh (chụp HMI, mã lỗi biến tần, nhãn thông số, khay hạt; nén ảnh trên máy); tab DeepSeek V4.1-Flash suy luận sâu + tìm web có trích nguồn + Sổ tay tự học; icon app logo Hopphat Technologies; giao diện gọn (bỏ chọn vai trò, nút Sáng/Tối, giọng nói, tab Passport & Vật tư); Sao lưu & khôi phục trong Cài đặt — trên APK lưu vào Documents/HopPhatTechOps.",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.5.0.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false
