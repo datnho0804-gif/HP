@@ -53,8 +53,8 @@
 }
 
 html[data-theme="dark"] {
-  --hp-blue: #4a8ff5;
-  --hp-blue-deep: #2f74e0;
+  --hp-blue: #6aa6ff;
+  --hp-blue-deep: #3f84ec;
   --hp-accent: #38a3f5;
   --hp-sky: #5cc2ff;
   --hp-blue-soft: rgba(74, 143, 245, 0.15);
@@ -446,12 +446,98 @@ html[data-theme="dark"] textarea {
   border-color: #34445f !important;
 }
 
-html[data-theme="dark"] .hp-panel .bg-white:not(.hp-photo-stage),
+html[data-theme="dark"] .hp-panel .bg-white:not(.hp-photo-stage):not(.hp-keep-white):not(.hp-keep-white *):not(.hp-hero *),
 html[data-theme="dark"] .hp-panel .bg-\[\#f8fafc\],
 html[data-theme="dark"] .hp-panel .bg-\[\#f1f5f9\] {
   background-color: #162036 !important;
   color: #f1f5f9 !important;
   border-color: #222f48 !important;
+}
+
+/* Nền sáng cố định (Tailwind arbitrary) ngoài .hp-panel → bề mặt tối.
+   Giữ trắng: .hp-keep-white (mã QR, khung chữ ký, logo, ô màu nền Trắng), ảnh sản phẩm, nút trong .hp-hero. */
+html[data-theme="dark"] .bg-white:not(.hp-photo-stage):not(.hp-keep-white):not(.hp-keep-white *):not(.hp-hero *),
+html[data-theme="dark"] .bg-\[\#f8fafc\],
+html[data-theme="dark"] .bg-\[\#f1f5f9\] {
+  background-color: #162036 !important;
+}
+
+html[data-theme="dark"] .bg-\[\#eaf3fc\] {
+  background-color: #16294a !important;
+}
+
+html[data-theme="dark"] .bg-\[\#fffbeb\],
+html[data-theme="dark"] .bg-\[\#fef3c7\] {
+  background-color: #2b2212 !important;
+}
+
+html[data-theme="dark"] .bg-\[\#f0fdf4\],
+html[data-theme="dark"] .bg-\[\#ecfdf5\] {
+  background-color: #0f2a22 !important;
+}
+
+html[data-theme="dark"] .bg-\[\#fef2f2\] {
+  background-color: #2d1619 !important;
+}
+
+html[data-theme="dark"] .hover\:bg-\[\#eaf3fc\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#f1f5f9\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#f8fafc\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#f0fdf4\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#ecfdf5\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#dcfce7\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#fef3c7\]:hover {
+  background-color: #1d3460 !important;
+}
+
+html[data-theme="dark"] .border-\[\#94a3b8\],
+html[data-theme="dark"] .border-\[\#cbd5e1\],
+html[data-theme="dark"] .border-\[\#e2e8f0\] {
+  border-color: #34445f !important;
+}
+
+/* Chữ màu ngữ nghĩa đậm (dành cho nền sáng) → tông sáng tương ứng trên nền tối */
+html[data-theme="dark"] .text-\[\#78350f\],
+html[data-theme="dark"] .text-\[\#92400e\],
+html[data-theme="dark"] .text-\[\#b45309\] {
+  color: #fcd34d !important;
+}
+
+html[data-theme="dark"] .text-\[\#b91c1c\],
+html[data-theme="dark"] .text-\[\#991b1b\],
+html[data-theme="dark"] .text-\[\#ef4444\] {
+  color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] .text-\[\#166534\],
+html[data-theme="dark"] .text-\[\#065f46\],
+html[data-theme="dark"] .text-\[\#047857\] {
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .text-\[\#00559b\],
+html[data-theme="dark"] .text-\[\#3b82f6\],
+html[data-theme="dark"] .text-\[\#0b4ea2\]:not(.bg-white) {
+  color: #93c5fd !important;
+}
+
+/* Chế độ sáng: chữ màu tươi (đỏ / lục / lam của sóng R-G-B) không đủ tương phản trên nền trắng → tông đậm cùng màu */
+html:not([data-theme="dark"]) .text-\[\#10b981\] {
+  color: #047857;
+}
+
+html:not([data-theme="dark"]) .text-\[\#ef4444\] {
+  color: #b91c1c;
+}
+
+html:not([data-theme="dark"]) .text-\[\#3b82f6\] {
+  color: #1d4ed8;
+}
+
+/* Trong khối giữ nền trắng: giữ chữ tối để đọc được */
+html[data-theme="dark"] .hp-keep-white .text-\[\#0f172a\],
+html[data-theme="dark"] .hp-keep-white.text-\[\#0f172a\] {
+  color: #0f172a !important;
 }
 
 html[data-theme="dark"] .text-\[\#0f172a\] {

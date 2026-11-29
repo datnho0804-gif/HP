@@ -199,7 +199,8 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Sửa lỗi chế độ tối:** `@custom-variant dark` — mọi lớp `dark:` giờ theo nút chuyển của app (`html[data-theme="dark"]`), trước đây chỉ theo hệ điều hành.
 - Component dùng chung `@/components/ui/SegmentedNav` thay các thanh tab xếp dọc (Canh chỉnh, AI Kỹ sư, `Tab2SubNav`, `Tab5SubNav`). AppShell: sidebar có thẻ thương hiệu, header kính mờ, thanh tab dưới dạng nổi. Trang chủ: khối hero.
 - Đề nghị Antigravity: chạy Visual QA hồi quy các trang còn lại ở chế độ tối (vì `dark:` nay có hiệu lực theo nút chuyển), dùng `SegmentedNav` / `.hp-*` cho màn hình mới.
-- **Trạng thái:** Mở
+- **Cập nhật 29/11/2026 (PR #12, chủ dự án giao Claude Code làm):** đã quét tương phản tự động 12 trang + tab con ở 390×844 & 1280×800, chế độ tối từ 82 → 0 lỗi thật (còn dấu `·` trang trí). Màn hình mới: nền trắng cần giữ (mã QR, khung chữ ký, logo, ô màu) thêm lớp `hp-keep-white`; tránh màu chữ tươi `#10b981` / `#ef4444` / `#3b82f6` cho chữ nhỏ trên nền sáng.
+- **Trạng thái:** Đóng
 
 ### 5.1 Đang sửa (khoá file)
 

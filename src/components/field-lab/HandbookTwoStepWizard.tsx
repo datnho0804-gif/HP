@@ -414,7 +414,7 @@ export function HandbookTwoStepWizard() {
                 <div className="mt-1 flex items-center gap-2.5">
                   <span
                     aria-hidden="true"
-                    className={`h-7 w-7 rounded-lg ring-1 ring-[var(--hp-border-strong)] ${proposal.backgroundPlate === "Xanh lam" ? "bg-[#1d6fd6]" : "bg-white"}`}
+                    className={`hp-keep-white h-7 w-7 rounded-lg ring-1 ring-[var(--hp-border-strong)] ${proposal.backgroundPlate === "Xanh lam" ? "bg-[#1d6fd6]" : "bg-white"}`}
                   />
                   <span className="text-base font-bold">
                     {proposal.backgroundPlate} <span className="text-[var(--hp-muted)]">· mã {proposal.backgroundCode}</span>

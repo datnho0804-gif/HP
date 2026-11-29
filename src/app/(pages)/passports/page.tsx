@@ -263,7 +263,7 @@ export default function PassportsAndRecipesPage() {
           </div>
           <div className="flex flex-wrap gap-4 justify-center">
             {qrImages.map((src, idx) => (
-              <div key={idx} className="rounded border border-[var(--hp-border)] bg-white p-2 text-center">
+              <div key={idx} className="hp-keep-white rounded border border-[var(--hp-border)] bg-white p-2 text-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src} alt={`Khung QR ${idx + 1}`} className="h-48 w-48" />
                 <span className="mt-1 block text-xs font-bold text-[#0f172a]">
@@ -489,14 +489,14 @@ export default function PassportsAndRecipesPage() {
               <button
                 type="button"
                 onClick={() => handleAddAndUseSparePart("nap-xe")}
-                className="hp-touch flex-1 rounded bg-[#10b981] px-3 py-2 text-xs font-bold text-white"
+                className="hp-touch flex-1 rounded bg-[#047857] px-3 py-2 text-xs font-bold text-white"
               >
                 + Nạp xe
               </button>
               <button
                 type="button"
                 onClick={() => handleAddAndUseSparePart("xuat-dung")}
-                className="hp-touch flex-1 rounded bg-[#f59e0b] px-3 py-2 text-xs font-bold text-white"
+                className="hp-touch flex-1 rounded bg-[#b45309] px-3 py-2 text-xs font-bold text-white"
               >
                 − Xuất dùng
               </button>
