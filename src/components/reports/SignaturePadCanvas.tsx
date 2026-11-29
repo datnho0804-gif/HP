@@ -193,7 +193,7 @@ export function SignaturePadCanvas({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex min-h-[34px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-2.5 py-1 text-xs font-semibold text-[var(--hp-ink-secondary)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-2.5 py-1 text-xs font-semibold text-[var(--hp-ink-secondary)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
           >
             Tải ảnh ký
           </button>
@@ -201,7 +201,7 @@ export function SignaturePadCanvas({
             type="button"
             id={`${id}-quick-sign`}
             onClick={quickSignStamp}
-            className="inline-flex min-h-[34px] items-center rounded-lg border border-[var(--hp-blue)] bg-[var(--hp-blue-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--hp-blue)] transition-colors hover:bg-[#0b4ea2] hover:text-white"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-blue)] bg-[var(--hp-blue-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--hp-blue)] transition-colors hover:bg-[#0b4ea2] hover:text-white"
           >
             Ký mẫu nhanh
           </button>
@@ -209,7 +209,7 @@ export function SignaturePadCanvas({
             type="button"
             id={`${id}-clear`}
             onClick={clearSignature}
-            className="inline-flex min-h-[34px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-2.5 py-1 text-xs font-semibold text-[var(--hp-ink-secondary)] transition-colors hover:border-red-400 hover:text-red-600"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-2.5 py-1 text-xs font-semibold text-[var(--hp-ink-secondary)] transition-colors hover:border-red-400 hover:text-red-600"
           >
             Xoá
           </button>

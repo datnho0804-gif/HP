@@ -275,9 +275,6 @@ function AiAgentHub() {
           <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">
             Hopphat AI Agent, Tự học &amp; AI Vision
           </h1>
-          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
-            Trả lời &amp; tính toán kỹ thuật chuẩn &lt; 15 ms, API AI tự tìm tài liệu/học thuật liên tục, ghi nhớ kiến thức offline và chẩn đoán hình ảnh AI Vision.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -285,7 +282,7 @@ function AiAgentHub() {
             type="button"
             id="btn-header-research-status"
             onClick={() => setActiveTab("research")}
-            className="hp-btn-ghost !min-h-[42px] gap-2 px-3.5 text-xs"
+            className="hp-btn-ghost !min-h-[44px] gap-2 px-3.5 text-xs"
           >
             <span
               aria-hidden="true"
@@ -307,7 +304,7 @@ function AiAgentHub() {
           </button>
           <Link
             href="/field-lab"
-            className="hp-btn-ghost !min-h-[42px] px-3.5 text-xs text-[var(--hp-blue)]"
+            className="hp-btn-ghost !min-h-[44px] px-3.5 text-xs text-[var(--hp-blue)]"
           >
             Cẩm nang Canh chỉnh →
           </Link>
@@ -331,35 +328,30 @@ function AiAgentHub() {
 
       {/* TAB 1: HOPPHAT FIELD AI AGENT CHAT */}
       {activeTab === "agent" ? (
-        <section aria-labelledby="copilot-chat-heading" className="hp-panel p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col gap-3 border-b border-[var(--hp-border)] pb-3.5 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 id="copilot-chat-heading" className="text-base font-bold sm:text-lg">
-                Hopphat Field AI Agent (9 công cụ chuyên ngành + KB Hợp Phát)
-              </h2>
-              <p className="text-xs text-[var(--hp-muted)]">
-                Hỏi thông số 30+ máy (cả đa ngành Gạo/Đậu/Nhựa/Đá/X-Ray), tính dòng điện 3 pha, áp suất MPa↔bar, động học rơi hạt, suy luận hiệu chuẩn vòng lặp &amp; tra cứu web trực tuyến.
-              </p>
-            </div>
+        <section aria-labelledby="copilot-chat-heading" className="space-y-3">
+          <h2 id="copilot-chat-heading" className="sr-only">
+            Hỏi đáp AI Agent Hợp Phát
+          </h2>
 
-            <div className="flex w-full md:w-auto">
+          {/* 1 thẻ nhóm phẳng: ngữ cảnh máy, chế độ phản hồi, tuỳ chọn AI Cloud */}
+          <div className="divide-y divide-slate-100 rounded-[14px] border border-[#e5e9f0] bg-white px-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 py-3">
+              <span className="text-[13px] text-[var(--hp-muted)]">
+                Ngữ cảnh máy: <strong className="hp-mono text-[var(--hp-ink)]">{modelCode}</strong>
+              </span>
               <button
                 type="button"
                 id="btn-agent-discover-docs"
                 disabled={discovering}
                 onClick={handleAutoDiscoverCurrentModel}
-                className="hp-btn-ghost !min-h-[44px] w-full justify-center border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)] px-4 text-sm text-[var(--hp-blue)] md:w-auto hover:bg-[#0b4ea2] hover:text-white disabled:opacity-60"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#d8dfe9] bg-white px-3.5 text-[13px] font-semibold text-[#0056b3] hover:border-[#0056b3] disabled:opacity-60"
               >
                 {discovering ? `Đang quét ${modelCode}...` : `Tự tìm tài liệu ${modelCode}`}
               </button>
-
             </div>
-          </div>
 
-          {/* Response Mode Segmented Control + Context */}
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
-              <span className="hp-kicker shrink-0">Chế độ phản hồi</span>
+            <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-[13px] font-semibold text-[var(--hp-ink)]">Chế độ phản hồi</span>
               <div className="hp-segment w-full sm:w-auto" role="radiogroup" aria-label="Chế độ phản hồi AI">
                 <button
                   type="button"
@@ -368,10 +360,9 @@ function AiAgentHub() {
                   aria-checked={enginePreference === "local-fast" || !hasByokKey}
                   aria-selected={enginePreference === "local-fast" || !hasByokKey}
                   onClick={() => setEnginePreference("local-fast")}
-                  className="hp-segment-item !min-h-[38px] flex-1 !px-2.5 text-xs sm:flex-none sm:!px-3"
+                  className="hp-segment-item flex-1 !px-2.5 text-xs sm:flex-none sm:!px-3"
                 >
-                  <span className="sm:hidden">Nội bộ (&lt; 15 ms)</span>
-                  <span className="hidden sm:inline">Siêu tốc nội bộ (&lt; 15 ms)</span>
+                  Nội bộ (&lt; 15 ms)
                 </button>
                 <button
                   type="button"
@@ -380,26 +371,15 @@ function AiAgentHub() {
                   aria-checked={enginePreference === "auto" && hasByokKey}
                   aria-selected={enginePreference === "auto" && hasByokKey}
                   onClick={() => setEnginePreference("auto")}
-                  className="hp-segment-item !min-h-[38px] flex-1 !px-2.5 text-xs sm:flex-none sm:!px-3"
+                  className="hp-segment-item flex-1 !px-2.5 text-xs sm:flex-none sm:!px-3"
                 >
-                  <span className="sm:hidden">{hasByokKey ? "AI Cloud" : "Cloud (Chưa Key)"}</span>
-                  <span className="hidden sm:inline">
-                    {hasByokKey ? "AI Cloud (BYOK) + Tri thức HP" : "AI Cloud (Chưa gắn Key)"}
-                  </span>
+                  {hasByokKey ? "AI Cloud" : "AI Cloud (chưa gắn key)"}
                 </button>
               </div>
             </div>
 
-            <span className="hp-mono text-xs text-[var(--hp-muted)]">
-              Ngữ cảnh máy: <strong className="text-[var(--hp-ink)]">{modelCode}</strong>
-            </span>
+            {enginePreference === "auto" && hasByokKey ? <CopilotCloudOptions layout="rows" /> : null}
           </div>
-
-          {enginePreference === "auto" && hasByokKey ? (
-            <div className="hp-subpanel p-3">
-              <CopilotCloudOptions />
-            </div>
-          ) : null}
 
           {discoverStatus ? (
             <div
@@ -418,7 +398,7 @@ function AiAgentHub() {
           ) : null}
 
           {/* Conversation Feed */}
-          <div id="agent-chat-feed" className="hp-subpanel max-h-[460px] overflow-y-auto p-3.5 space-y-3">
+          <div id="agent-chat-feed" className="max-h-[460px] space-y-3 overflow-y-auto rounded-[14px] border border-[#e5e9f0] bg-white p-3.5">
             {messages.length === 0 ? (
               <div className="space-y-3 text-xs sm:text-sm text-[var(--hp-muted)]">
                 <p className="font-medium text-[var(--hp-ink)]">

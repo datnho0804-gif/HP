@@ -206,42 +206,47 @@ export default function ReportsAndPdfPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <div className="hp-page-kicker">Hồ sơ &amp; Biên bản</div>
-        <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">7 Biên bản Ký tay Xuất PDF &amp; Ảnh nghiệm thu</h1>
-        <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
-          Biên bản điện tử có tiêu đề Hợp Phát, chữ ký cảm ứng 2 bên xuất PDF ngay trên máy không cần mạng.
-        </p>
-      </div>
+    <div className="space-y-4">
+      <h1 className="sr-only">Hồ sơ — 7 Biên bản ký tay xuất PDF</h1>
 
       {/* 1. 7 OFFLINE HOPPHAT E-FORMS + 2-PARTY SIGNATURE + PDF EXPORT */}
-      <section aria-labelledby="seven-eforms-heading" className="hp-panel p-4 sm:p-5 space-y-4">
-        <h2 id="seven-eforms-heading" className="text-xl font-bold">
-          1. Chọn mẫu Biên bản hiện trường (7 Biểu mẫu Hợp Phát)
+      <section aria-labelledby="seven-eforms-heading" className="space-y-2">
+        <h2 id="seven-eforms-heading" className="px-1 text-[15px] font-bold">
+          Chọn mẫu biên bản
         </h2>
-
-        <div className="flex flex-wrap gap-2">
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-[14px] border border-[#e5e9f0] bg-white">
           {templates.map((tpl, idx) => {
             const active = tpl.reportType === selectedType;
             return (
-              <button
-                key={tpl.reportType}
-                type="button"
-                id={`tpl-${tpl.reportType}`}
-                onClick={() => setSelectedType(tpl.reportType as HopphatReportType)}
-                className={`hp-touch rounded-md border px-3 py-2 text-left text-xs font-bold ${
-                  active
-                    ? "border-[#0b4ea2] bg-[#0b4ea2] text-white"
-                    : "border-[var(--hp-border)] bg-[var(--hp-subpanel)]"
-                }`}
-              >
-                {idx + 1}. {tpl.title.replace("Biên bản ", "").replace("Checklist ", "")}
-              </button>
+              <li key={tpl.reportType}>
+                <button
+                  type="button"
+                  id={`tpl-${tpl.reportType}`}
+                  aria-current={active ? "true" : undefined}
+                  onClick={() => setSelectedType(tpl.reportType as HopphatReportType)}
+                  className={`flex min-h-[52px] w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] ${
+                    active ? "bg-[#ebf3fc] font-semibold text-[#0056b3]" : "text-[var(--hp-ink)] hover:bg-slate-50"
+                  }`}
+                >
+                  <span
+                    className={`hp-num flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${
+                      active ? "bg-[#0056b3] text-white" : "bg-[#f4f6f9] text-[var(--hp-muted)]"
+                    }`}
+                  >
+                    {idx + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">{tpl.title.replace("Biên bản ", "").replace("Checklist ", "")}</span>
+                  <svg className="h-4 w-4 shrink-0 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
+      </section>
 
+      <section aria-label="Thông tin biên bản" className="hp-panel p-4 sm:p-5 space-y-4">
         {/* Common Header Metadata */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 pt-2">
           <div>
