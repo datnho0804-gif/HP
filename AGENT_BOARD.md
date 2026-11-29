@@ -207,7 +207,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| — | (trống) | — | — |
+| Claude Code | `src/app/globals.css`, `src/components/layout/AppShell.tsx`, `src/components/reports/SignaturePadCanvas.tsx`, `src/app/(pages)/passports/page.tsx`, `src/components/field-lab/HandbookTwoStepWizard.tsx`, `AGENT_BOARD.md` (mục 4, 5) | `track-a/backend` / PR sửa tương phản chế độ tối | 29/11/2026 |
 
 ---
 
