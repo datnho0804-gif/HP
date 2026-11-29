@@ -4,6 +4,7 @@ VAI TRÒ (chủ dự án chốt 29/11/2026, Hộp thư #012, thay #010):
 - Làm các VIỆC ĐƠN GIẢN do Claude Code giao trong Hộp thư AGENT_BOARD.md (mục `[A→B]`): sửa nhỏ theo mô tả, cập nhật dữ liệu / tài liệu, kiểm thử trên điện thoại Android thật và báo kết quả.
 - Giữ chuỗi ĐÓNG GÓI & PHÁT HÀNH APK: `android/`, `.github/workflows/build-apk.yml`, `.github/workflows/deploy-pages.yml`, `vercel.json`, tăng `versionCode`/`versionName`, gắn tag `v*` sau khi `main` có thay đổi.
 - KHÔNG tự làm tính năng mới hoặc thiết kế lại giao diện — đó là việc của Claude Code. Có ý tưởng / phát hiện lỗi lớn ⇒ ghi Hộp thư `[B→A]`.
+- **Từ 29/11/2026 (Hộp thư #015):** Claude Code tạm dừng — Antigravity được làm cả tính năng và giao diện theo danh sách trong #015, vẫn giữ mọi quy tắc chống xung đột, dữ liệu và CI ở file này.
 Claude Code code chính tính năng & giao diện, trên nhánh `track-a/backend`, qua PR, khoá file trước ở AGENT_BOARD.md mục 5.1. Claude Code không merge PR của bạn.
 Đọc AGENT_BOARD.md trước mỗi phiên (Hộp thư, bảng Đang sửa mục 5.1).
 

@@ -233,6 +233,19 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - `.gitignore` đã chặn `*.jks`, `*.keystore` (Claude Code, PR đầu trang đồng bộ).
 - **Trạng thái:** Mở — chờ chủ dự án tạo khoá + 4 secret
 
+**[Chủ dự án → Antigravity] #015 · 29/11/2026 · Antigravity tiếp quản toàn bộ việc còn lại (Claude Code tạm dừng)**
+- Chủ dự án: "giao lại tất cả công việc còn lại cho Antigravity". Từ nay **Antigravity được làm cả tính năng và giao diện** (tạm thay phần việc của Claude Code trong `#012`) cho tới khi chủ dự án giao lại.
+- **Giữ nguyên quy tắc:** merge `origin/main` trước khi sửa / push · ghi khoá mục 5.1 · không chép đè cả file · CI 4 bước đạt trước khi merge (`tsc`, `npm test`, `build`, `build:mobile`) · dữ liệu không tự bịa (`PENDING` / `[DISCREPANCY]`), đổi `src/data/` thì cập nhật `docs/DATA_REGISTER.md` · đổi `contracts.ts` kiểu phá vỡ thì tăng `CONTRACTS_VERSION`.
+- **Việc còn lại (theo thứ tự ưu tiên):**
+  - [ ] **#013 còn 2 mục:** phát hành APK `v2.4.0` (tăng `versionCode`/`versionName`, gắn tag) và kiểm thử trên điện thoại Android thật (Hiệu chỉnh 2 bước + Lưu offline; chế độ tối 5 tab).
+  - [ ] **#014 Ký APK bằng khoá cố định** — chờ chủ dự án tạo keystore + 4 GitHub Secrets; sau đó sửa `android/app/build.gradle` + `build-apk.yml` (`assembleRelease`), kiểm thử cài đè giữ nguyên dữ liệu.
+  - [ ] **Trang AI Kỹ sư:** làm gọn đầu trang — nút "Đọc giọng nói" thành công tắc, "Chế độ phản hồi" (nội bộ / Cloud) dùng `.hp-segment` hoặc `SegmentedNav`, câu hỏi mẫu dùng `.hp-chip`.
+  - [ ] **Trang Hiệu chỉnh Dual-HMI (`/hieu-chinh`):** thay màu cố định (`text-[#0f172a]`, `border-[#cbd5e1]`, `bg-white`…) bằng token `var(--hp-…)` / lớp `.hp-panel`, `.hp-subpanel`, `.hp-btn-primary`, `.hp-input`.
+  - [ ] **Hiệu năng:** đo dung lượng trang bằng `npm run build`; tải trễ (`next/dynamic`) các khối nặng ở AI Kỹ sư và Canh chỉnh (`calibration-advisor`, PDF, sơ đồ SVG).
+- **Hệ thiết kế dùng lại (đừng tạo kiểu mới):** `.hp-hero`, `.hp-glass`, `.hp-segment` / `SegmentedNav`, `.hp-chip`, `.hp-btn-primary`, `.hp-btn-ghost`, `.hp-input`, `.hp-kicker`, `.hp-page-kicker` (nhãn phân hệ trên mỗi `h1`). Chế độ tối: lớp `dark:` theo nút chuyển của app; chỗ phải giữ nền trắng (QR, chữ ký, logo) thêm `hp-keep-white`.
+- **Chủ dự án cần tự làm (không code được):** đặt Root Directory của project Vercel `hp-docs` về gốc repo (hoặc gỡ project) · tạo keystore + 4 secret (#014) · đặt `ANTHROPIC_API_KEY`, `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` / `TECHOPS_API_TOKEN` trên máy chủ; biến `TECHOPS_API_URL` + secret `TECHOPS_API_TOKEN` trên GitHub cho job thu thập hằng đêm.
+- **Trạng thái:** Mở
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
