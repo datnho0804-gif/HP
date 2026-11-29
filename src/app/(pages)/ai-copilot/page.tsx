@@ -5,8 +5,8 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { inferHmiSystem } from "@/data";
-import type { ChatTurn, VisionResponse, VisionTask } from "@/types/contracts";
-import { analyzeImage, askCopilot, blobToBase64, isApiError } from "@/lib/api/client";
+import type { ChatTurn } from "@/types/contracts";
+import { askCopilot, isApiError } from "@/lib/api/client";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
 import { AnswerFeedback, CopilotCloudOptions } from "@/components/ai/CopilotLearning";
 import { hasActiveUserAiConfig, loadUserAiConfig } from "@/lib/ai/user-config";
@@ -23,6 +23,11 @@ const LazyPanelFallback = () => (
 
 const AiProviderSettingsPanel = dynamic(
   () => import("@/components/ai/AiProviderSettingsPanel").then((m) => m.AiProviderSettingsPanel),
+  { ssr: false, loading: LazyPanelFallback },
+);
+
+const VisionDiagnosisPanel = dynamic(
+  () => import("@/components/ai/VisionDiagnosisPanel").then((m) => m.VisionDiagnosisPanel),
   { ssr: false, loading: LazyPanelFallback },
 );
 
@@ -104,15 +109,6 @@ function AiAgentHub() {
   // Auto-discover machine docs right from Agent bar
   const [discovering, setDiscovering] = useState(false);
   const [discoverStatus, setDiscoverStatus] = useState<AutoDiscoverResult | null>(null);
-
-  // Vision Diagnostics state
-  const [visionPreset, setVisionPreset] = useState<{ label: string; task: VisionTask }>({
-    label: "1. Màn hình HMI (Đọc thông số & sóng)",
-    task: "hmi-screen",
-  });
-  const [visionLoading, setVisionLoading] = useState(false);
-  const [visionResult, setVisionResult] = useState<VisionResponse | null>(null);
-  const [visionError, setVisionError] = useState<string | null>(null);
 
   useEffect(() => {
     const paramModel = searchParams.get("model")?.trim();
@@ -303,40 +299,6 @@ function AiAgentHub() {
     } finally {
       setDiscovering(false);
     }
-  }
-
-  async function handleVisionUpload(file: File | null) {
-    if (!file) return;
-    setVisionLoading(true);
-    setVisionError(null);
-    try {
-      const encoded = await blobToBase64(file);
-      const res = await analyzeImage({
-        ...encoded,
-        task: visionPreset.task,
-        hint: { modelCode, hmiSystem: activeHmiSystem },
-      });
-      if (isApiError(res)) setVisionError(res.message);
-      else setVisionResult(res);
-    } finally {
-      setVisionLoading(false);
-    }
-  }
-
-  async function runPresetQuickCheck() {
-    setVisionLoading(true);
-    setVisionError(null);
-    const tinyPng =
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-    const res = await analyzeImage({
-      imageBase64: tinyPng,
-      mediaType: "image/png",
-      task: visionPreset.task,
-      hint: { modelCode, hmiSystem: activeHmiSystem },
-    });
-    setVisionLoading(false);
-    if (isApiError(res)) setVisionError(res.message);
-    else setVisionResult(res);
   }
 
   return (
@@ -640,82 +602,16 @@ function AiAgentHub() {
       {/* TAB 3: AI VISION + UNIVERSAL BYOK API CONNECTOR */}
       {activeTab === "vision" ? (
         <div className="space-y-5">
+          <VisionDiagnosisPanel
+            modelCode={modelCode}
+            hmiSystem={activeHmiSystem}
+            onModelChange={setModelCode}
+            onAskAgent={(prompt) => {
+              setActiveTab("agent");
+              void submitQuestion(prompt);
+            }}
+          />
           <AiProviderSettingsPanel defaultExpanded />
-
-          <section aria-labelledby="vision-diag-heading" className="hp-panel p-4 sm:p-5 space-y-4">
-            <h2 id="vision-diag-heading" className="text-lg font-bold">
-              Chẩn đoán hình ảnh AI Vision (3 Chế độ)
-            </h2>
-
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {(
-                [
-                  { label: "1. Màn hình HMI (Đọc thông số & sóng)", task: "hmi-screen" as const },
-                  { label: "2. Tủ điện / Bo mạch (Đèn LED & ErrXX)", task: "alarm" as const },
-                  { label: "3. Khay hạt lỗi (Đánh giá sót / lẫn)", task: "product-sample" as const },
-                ]
-              ).map((preset) => {
-                const active = visionPreset.task === preset.task;
-                return (
-                  <button
-                    key={preset.task}
-                    type="button"
-                    onClick={() => setVisionPreset(preset)}
-                    className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-xs font-semibold ${
-                      active
-                        ? "border-[#0b4ea2] bg-[#0b4ea2] text-white"
-                        : "border-[var(--hp-border)] bg-[var(--hp-subpanel)]"
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <label className="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-xl bg-[#0b4ea2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#083b7c]">
-                <span>📷 Chụp / Tải ảnh ({visionPreset.label.split("(")[0]?.trim()})</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  className="hidden"
-                  onChange={(e) => handleVisionUpload(e.target.files?.[0] ?? null)}
-                />
-              </label>
-
-              <button
-                type="button"
-                id="btn-vision-quick-demo"
-                onClick={runPresetQuickCheck}
-                disabled={visionLoading}
-                className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-4 py-2 text-xs font-semibold"
-              >
-                {visionLoading ? "Đang chẩn đoán..." : "Chạy bộ đối chiếu chuẩn"}
-              </button>
-            </div>
-
-            {visionError ? (
-              <div className="rounded-xl border border-red-400/50 bg-red-500/10 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
-                {visionError}
-              </div>
-            ) : null}
-
-            {visionResult ? (
-              <div className="hp-subpanel p-4 space-y-2 text-xs sm:text-sm">
-                <div className="font-bold text-[var(--hp-blue)]">{visionResult.analysis.screenTitle}</div>
-                <p className="leading-relaxed text-[var(--hp-ink)]">{visionResult.analysis.summary}</p>
-                {visionResult.analysis.uncertainties.length > 0 ? (
-                  <ul className="list-disc pl-4 text-xs text-[var(--hp-muted)] space-y-0.5">
-                    {visionResult.analysis.uncertainties.map((u, i) => (
-                      <li key={i}>{u}</li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-            ) : null}
-          </section>
         </div>
       ) : null}
     </div>
