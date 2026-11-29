@@ -9,7 +9,8 @@ import type { ChatTurn } from "@/types/contracts";
 import { askCopilot, isApiError } from "@/lib/api/client";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
 import { AnswerFeedback, CopilotCloudOptions } from "@/components/ai/CopilotLearning";
-import { hasActiveUserAiConfig, loadUserAiConfig } from "@/lib/ai/user-config";
+import { useContinuousAi } from "@/components/providers/ContinuousAiProvider";
+import { hasActiveUserAiConfig, loadUserAiConfig, subscribeUserAiConfig } from "@/lib/ai/user-config";
 import {
   buildAgentGroundingContext,
   runHopphatAgent,
@@ -41,6 +42,11 @@ const IterativeCalibrationWorkbench = dynamic(
   { ssr: false, loading: LazyPanelFallback },
 );
 
+const ContinuousResearchPanel = dynamic(
+  () => import("@/components/ai/ContinuousResearchPanel").then((m) => m.ContinuousResearchPanel),
+  { ssr: false, loading: LazyPanelFallback },
+);
+
 interface AgentChatMessage extends ChatTurn {
   model?: string;
   latencyMs?: number;
@@ -51,7 +57,7 @@ interface AgentChatMessage extends ChatTurn {
   interactionId?: string;
 }
 
-type AgentViewTab = "agent" | "deepseek" | "calibration" | "vision";
+type AgentViewTab = "agent" | "research" | "deepseek" | "calibration" | "vision";
 
 function speakVietnamese(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -64,24 +70,30 @@ function speakVietnamese(text: string) {
 }
 
 const SAMPLE_AGENT_PROMPTS = [
-  "Thông số kỹ thuật máy P-LQL5 và CS-AP3/S?",
-  "So sánh LQ4 và LMS4",
-  "Hướng dẫn hiệu chuẩn KIX640 Pro",
+  "Tính dòng điện 3 pha cho 2 máy P-LQL5 và 1 máy LQ4 chạy 10 giờ/ngày",
+  "Áp suất khí tụt 0,52 MPa ảnh hưởng gì và thời gian rơi tự do 120 mm là bao nhiêu ms?",
   "Chưa được, máy LMS4 vẫn còn sót hạt sâu 3%",
-  "Quy trình dò Độ trễ mới / Mở mới / Giữ mới?",
+  "Thông số kỹ thuật máy P-LQL5 và CS-AP3/S?",
+  "Hướng dẫn hiệu chuẩn KIX640 Pro",
   "Biến tần băng tải báo Err04 xử lý thế nào?",
 ];
 
 function AiAgentHub() {
   const searchParams = useSearchParams();
   const initialModel = searchParams.get("model")?.trim() || "P-LQL5";
+  const initialTabParam = searchParams.get("tab")?.trim();
 
-  const [activeTab, setActiveTab] = useState<AgentViewTab>(() =>
-    searchParams.get("model") ? "calibration" : "agent",
-  );
+  const [activeTab, setActiveTab] = useState<AgentViewTab>(() => {
+    if (initialTabParam === "research") return "research";
+    if (initialTabParam === "vision") return "vision";
+    if (initialTabParam === "calibration" || searchParams.get("model")) return "calibration";
+    return "agent";
+  });
   const [modelCode, setModelCode] = useState(initialModel);
   const [enginePreference, setEnginePreference] = useState<"auto" | "local-fast">("auto");
   const [hasByokKey, setHasByokKey] = useState(false);
+
+  const { runningNow: researchRunning, config: researchConfig, runOneCycleNow } = useContinuousAi();
 
   // Agent Chat state
   const [question, setQuestion] = useState("");
@@ -94,16 +106,21 @@ function AiAgentHub() {
 
   useEffect(() => {
     const paramModel = searchParams.get("model")?.trim();
+    const paramTab = searchParams.get("tab")?.trim();
     if (paramModel) {
       setModelCode(paramModel);
       setActiveTab("calibration");
+    } else if (paramTab === "research" || paramTab === "vision" || paramTab === "calibration" || paramTab === "agent") {
+      setActiveTab(paramTab);
     }
   }, [searchParams]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    setHasByokKey(hasActiveUserAiConfig(loadUserAiConfig()));
-  }, [activeTab]);
+    const syncKey = () => setHasByokKey(hasActiveUserAiConfig(loadUserAiConfig()));
+    syncKey();
+    return subscribeUserAiConfig(syncKey);
+  }, []);
 
   const activeHmiSystem: "windows" | "linux" = inferHmiSystem(modelCode) === "linux" ? "linux" : "windows";
 
@@ -256,14 +273,38 @@ function AiAgentHub() {
         <div>
           <div className="hp-page-kicker">AI Kỹ sư</div>
           <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">
-            Hopphat AI Agent &amp; Hiệu chuẩn thông minh
+            Hopphat AI Agent, Tự học &amp; AI Vision
           </h1>
           <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
-            Trả lời kỹ thuật chính xác &lt; 15 ms, tự tìm tài liệu máy và suy luận hiệu chuẩn vòng lặp đóng cho đủ 30 model Hợp Phát.
+            Trả lời &amp; tính toán kỹ thuật chuẩn &lt; 15 ms, API AI tự tìm tài liệu/học thuật liên tục, ghi nhớ kiến thức offline và chẩn đoán hình ảnh AI Vision.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            id="btn-header-research-status"
+            onClick={() => setActiveTab("research")}
+            className="hp-btn-ghost !min-h-[42px] gap-2 px-3.5 text-xs"
+          >
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 rounded-full ${
+                researchRunning
+                  ? "animate-pulse bg-[var(--hp-blue)]"
+                  : hasByokKey && researchConfig.enabled
+                    ? "bg-emerald-500"
+                    : "bg-amber-500"
+              }`}
+            />
+            <span>
+              {researchRunning
+                ? "AI đang nghiên cứu…"
+                : hasByokKey && researchConfig.enabled
+                  ? `Tự học nền (${researchConfig.intervalMinutes}p)`
+                  : "Tự học & Bộ nhớ AI"}
+            </span>
+          </button>
           <Link
             href="/field-lab"
             className="hp-btn-ghost !min-h-[42px] px-3.5 text-xs text-[var(--hp-blue)]"
@@ -273,14 +314,15 @@ function AiAgentHub() {
         </div>
       </div>
 
-      {/* 3-tab switcher */}
+      {/* 5-tab switcher */}
       <SegmentedNav
         ariaLabel="Chức năng AI Kỹ sư"
         items={[
-          { id: "agent", label: "AI Agent hỏi đáp nhanh", shortLabel: "Hỏi đáp" },
+          { id: "agent", label: "Hỏi đáp & Tính toán AI", shortLabel: "Hỏi đáp" },
+          { id: "research", label: "Tự học & Bộ nhớ liên tục", shortLabel: "Tự học AI" },
           { id: "deepseek", label: "DeepSeek suy luận sâu", shortLabel: "DeepSeek" },
-          { id: "calibration", label: "Hiệu chuẩn 30 máy (suy luận lặp)", shortLabel: "Hiệu chuẩn" },
-          { id: "vision", label: "AI Vision & Gắn API AI", shortLabel: "Vision & API" },
+          { id: "calibration", label: "Hiệu chuẩn 30 máy", shortLabel: "Hiệu chuẩn" },
+          { id: "vision", label: "AI Vision & Gắn API", shortLabel: "Vision & API" },
         ] as const}
         activeId={activeTab}
         onSelect={setActiveTab}
@@ -293,10 +335,10 @@ function AiAgentHub() {
           <div className="flex flex-col gap-3 border-b border-[var(--hp-border)] pb-3.5 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 id="copilot-chat-heading" className="text-base font-bold sm:text-lg">
-                Hopphat Field AI Agent (8 công cụ chuyên ngành)
+                Hopphat Field AI Agent (9 công cụ chuyên ngành + KB Hợp Phát)
               </h2>
               <p className="text-xs text-[var(--hp-muted)]">
-                Hỏi thông số, so sánh máy, mã lỗi biến tần, tính hạ tầng, HSTT, Cẩm nang Canh chỉnh hoặc báo kết quả chạy thử (&ldquo;còn sót phế 3%&rdquo;) để AI suy luận chỉnh máy ngay.
+                Hỏi thông số 30+ máy (cả đa ngành Gạo/Đậu/Nhựa/Đá/X-Ray), tính dòng điện 3 pha, áp suất MPa↔bar, động học rơi hạt, suy luận hiệu chuẩn vòng lặp &amp; tra cứu web trực tuyến.
               </p>
             </div>
 
@@ -495,10 +537,13 @@ function AiAgentHub() {
         </section>
       ) : null}
 
-      {/* TAB: DEEPSEEK V4.1-FLASH AGENT (thinking + web tools + Sổ tay tự học) */}
+      {/* TAB 2: CONTINUOUS AUTONOMOUS AI RESEARCH & MEMORY */}
+      {activeTab === "research" ? <ContinuousResearchPanel /> : null}
+
+      {/* TAB 3: DEEPSEEK V4.1-FLASH AGENT (thinking + web tools + Sổ tay tự học) */}
       {activeTab === "deepseek" ? <DeepSeekCopilotWithLocalKb modelCode={modelCode} onModelChange={setModelCode} /> : null}
 
-      {/* TAB 2: FULL 30-MACHINE ITERATIVE CLOSED-LOOP CALIBRATION WORKBENCH */}
+      {/* TAB 4: FULL 30-MACHINE ITERATIVE CLOSED-LOOP CALIBRATION WORKBENCH */}
       {activeTab === "calibration" ? (
         <IterativeCalibrationWorkbench
           modelCode={modelCode}
@@ -511,7 +556,7 @@ function AiAgentHub() {
         />
       ) : null}
 
-      {/* TAB 3: AI VISION + UNIVERSAL BYOK API CONNECTOR */}
+      {/* TAB 5: AI VISION + UNIVERSAL BYOK API CONNECTOR */}
       {activeTab === "vision" ? (
         <div className="space-y-5">
           <VisionDiagnosisPanel

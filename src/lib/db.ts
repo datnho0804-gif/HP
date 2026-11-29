@@ -21,7 +21,7 @@ import type {
  * Supabase chỉ là bản sao lưu / đồng bộ tùy chọn khi có mạng.
  */
 export const DB_NAME = "hopphat-techops-v2";
-export const APP_VERSION = "2.5.0";
+export const APP_VERSION = "2.6.0";
 export const DEFAULT_TECHNICIAN_NAME = "Ks. Nguyễn Thành Đạt";
 export const DEFAULT_BANK_ACCOUNT_NAME = "NGUYỄN THÀNH ĐẠT";
 
@@ -141,6 +141,10 @@ export const SETTING_KEYS = {
   knowledgeLastContributeAt: "knowledge.lastContributeAt",
   aiWebSearch: "ai.webSearch",
   aiMode: "ai.mode",
+  aiAutoMemorize: "ai.autoMemorize",
+  aiResearchConfig: "ai.researchConfig",
+  aiResearchCustomTopics: "ai.researchCustomTopics",
+  aiResearchLogs: "ai.researchLogs",
   autoCheckUpdates: "app.autoCheckUpdates",
   updateManifestUrl: "app.updateManifestUrl",
   lastUpdateCheckAt: "app.lastUpdateCheckAt",
