@@ -5,8 +5,8 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { inferHmiSystem } from "@/data";
-import type { ChatTurn, VisionResponse, VisionTask } from "@/types/contracts";
-import { analyzeImage, askCopilot, blobToBase64, isApiError } from "@/lib/api/client";
+import type { ChatTurn } from "@/types/contracts";
+import { askCopilot, isApiError } from "@/lib/api/client";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
 import { AnswerFeedback, CopilotCloudOptions } from "@/components/ai/CopilotLearning";
 import { hasActiveUserAiConfig, loadUserAiConfig } from "@/lib/ai/user-config";
@@ -26,30 +26,20 @@ const AiProviderSettingsPanel = dynamic(
   { ssr: false, loading: LazyPanelFallback },
 );
 
+const VisionDiagnosisPanel = dynamic(
+  () => import("@/components/ai/VisionDiagnosisPanel").then((m) => m.VisionDiagnosisPanel),
+  { ssr: false, loading: LazyPanelFallback },
+);
+
+const DeepSeekCopilotWithLocalKb = dynamic(
+  () => import("@/components/copilot/DeepSeekCopilotPanel").then((m) => m.DeepSeekCopilotWithLocalKb),
+  { ssr: false, loading: LazyPanelFallback },
+);
+
 const IterativeCalibrationWorkbench = dynamic(
   () => import("@/components/ai/IterativeCalibrationWorkbench").then((m) => m.IterativeCalibrationWorkbench),
   { ssr: false, loading: LazyPanelFallback },
 );
-
-interface SpeechRecognitionAlternativeLike {
-  transcript: string;
-}
-interface SpeechRecognitionResultLike {
-  0: SpeechRecognitionAlternativeLike;
-}
-interface SpeechRecognitionEventLike {
-  results: ArrayLike<SpeechRecognitionResultLike>;
-}
-interface SpeechRecognitionLike {
-  lang: string;
-  interimResults: boolean;
-  maxAlternatives: number;
-  onresult: ((ev: SpeechRecognitionEventLike) => void) | null;
-  onerror: (() => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-}
 
 interface AgentChatMessage extends ChatTurn {
   model?: string;
@@ -61,7 +51,7 @@ interface AgentChatMessage extends ChatTurn {
   interactionId?: string;
 }
 
-type AgentViewTab = "agent" | "calibration" | "vision";
+type AgentViewTab = "agent" | "deepseek" | "calibration" | "vision";
 
 function speakVietnamese(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -97,22 +87,10 @@ function AiAgentHub() {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<AgentChatMessage[]>([]);
   const [asking, setAsking] = useState(false);
-  const [voiceReadout, setVoiceReadout] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [voiceStatus, setVoiceStatus] = useState<string | null>(null);
 
   // Auto-discover machine docs right from Agent bar
   const [discovering, setDiscovering] = useState(false);
   const [discoverStatus, setDiscoverStatus] = useState<AutoDiscoverResult | null>(null);
-
-  // Vision Diagnostics state
-  const [visionPreset, setVisionPreset] = useState<{ label: string; task: VisionTask }>({
-    label: "1. Màn hình HMI (Đọc thông số & sóng)",
-    task: "hmi-screen",
-  });
-  const [visionLoading, setVisionLoading] = useState(false);
-  const [visionResult, setVisionResult] = useState<VisionResponse | null>(null);
-  const [visionError, setVisionError] = useState<string | null>(null);
 
   useEffect(() => {
     const paramModel = searchParams.get("model")?.trim();
@@ -128,38 +106,6 @@ function AiAgentHub() {
   }, [activeTab]);
 
   const activeHmiSystem: "windows" | "linux" = inferHmiSystem(modelCode) === "linux" ? "linux" : "windows";
-
-  function startVoiceInput() {
-    if (typeof window === "undefined") return;
-    const win = window as unknown as {
-      SpeechRecognition?: new () => SpeechRecognitionLike;
-      webkitSpeechRecognition?: new () => SpeechRecognitionLike;
-    };
-    const Ctor = win.SpeechRecognition ?? win.webkitSpeechRecognition;
-    if (!Ctor) {
-      setVoiceStatus("Trình duyệt hiện tại không hỗ trợ thu giọng nói — hãy nhập trực tiếp bên dưới.");
-      return;
-    }
-
-    const rec = new Ctor();
-    rec.lang = "vi-VN";
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    setListening(true);
-    setVoiceStatus("Đang nghe tiếng Việt (vi-VN)... Hãy đọc mã máy, triệu chứng hoặc câu hỏi.");
-
-    rec.onresult = (ev) => {
-      const text = ev.results[0]?.[0]?.transcript ?? "";
-      if (text) setQuestion(text);
-      setVoiceStatus(text ? `Đã nhận giọng nói: "${text}"` : null);
-    };
-    rec.onerror = () => {
-      setListening(false);
-      setVoiceStatus("Không thu được âm thanh micro — kiểm tra quyền micro.");
-    };
-    rec.onend = () => setListening(false);
-    rec.start();
-  }
 
   async function submitQuestion(rawQuestion: string) {
     const q = rawQuestion.trim();
@@ -236,7 +182,6 @@ function AiAgentHub() {
         },
       ]);
       setAsking(false);
-      if (voiceReadout) speakVietnamese(finalAnswer);
       return;
     }
 
@@ -286,7 +231,6 @@ function AiAgentHub() {
         interactionId: res.interactionId,
       },
     ]);
-    if (voiceReadout) speakVietnamese(res.answer);
   }
 
   async function handleFormSubmit(e: React.FormEvent) {
@@ -305,40 +249,6 @@ function AiAgentHub() {
     }
   }
 
-  async function handleVisionUpload(file: File | null) {
-    if (!file) return;
-    setVisionLoading(true);
-    setVisionError(null);
-    try {
-      const encoded = await blobToBase64(file);
-      const res = await analyzeImage({
-        ...encoded,
-        task: visionPreset.task,
-        hint: { modelCode, hmiSystem: activeHmiSystem },
-      });
-      if (isApiError(res)) setVisionError(res.message);
-      else setVisionResult(res);
-    } finally {
-      setVisionLoading(false);
-    }
-  }
-
-  async function runPresetQuickCheck() {
-    setVisionLoading(true);
-    setVisionError(null);
-    const tinyPng =
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-    const res = await analyzeImage({
-      imageBase64: tinyPng,
-      mediaType: "image/png",
-      task: visionPreset.task,
-      hint: { modelCode, hmiSystem: activeHmiSystem },
-    });
-    setVisionLoading(false);
-    if (isApiError(res)) setVisionError(res.message);
-    else setVisionResult(res);
-  }
-
   return (
     <div className="space-y-5">
       {/* Compact Header */}
@@ -354,28 +264,6 @@ function AiAgentHub() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            id="btn-toggle-tts"
-            role="switch"
-            aria-checked={voiceReadout}
-            onClick={() => setVoiceReadout((v) => !v)}
-            className="hp-btn-ghost !min-h-[42px] gap-2.5 px-3.5 text-xs"
-          >
-            <span>Đọc giọng nói</span>
-            <span
-              aria-hidden="true"
-              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                voiceReadout ? "bg-emerald-600" : "bg-[var(--hp-border-strong)]"
-              }`}
-            >
-              <span
-                className={`hp-keep-white inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
-                  voiceReadout ? "translate-x-[18px]" : "translate-x-0.5"
-                }`}
-              />
-            </span>
-          </button>
           <Link
             href="/field-lab"
             className="hp-btn-ghost !min-h-[42px] px-3.5 text-xs text-[var(--hp-blue)]"
@@ -390,6 +278,7 @@ function AiAgentHub() {
         ariaLabel="Chức năng AI Kỹ sư"
         items={[
           { id: "agent", label: "AI Agent hỏi đáp nhanh", shortLabel: "Hỏi đáp" },
+          { id: "deepseek", label: "DeepSeek suy luận sâu", shortLabel: "DeepSeek" },
           { id: "calibration", label: "Hiệu chuẩn 30 máy (suy luận lặp)", shortLabel: "Hiệu chuẩn" },
           { id: "vision", label: "AI Vision & Gắn API AI", shortLabel: "Vision & API" },
         ] as const}
@@ -411,29 +300,17 @@ function AiAgentHub() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full md:w-auto">
               <button
                 type="button"
                 id="btn-agent-discover-docs"
                 disabled={discovering}
                 onClick={handleAutoDiscoverCurrentModel}
-                className="hp-btn-ghost !min-h-[40px] border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)] px-3 text-xs text-[var(--hp-blue)] hover:bg-[#0b4ea2] hover:text-white disabled:opacity-60"
+                className="hp-btn-ghost !min-h-[44px] w-full justify-center border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)] px-4 text-sm text-[var(--hp-blue)] md:w-auto hover:bg-[#0b4ea2] hover:text-white disabled:opacity-60"
               >
                 {discovering ? `Đang quét ${modelCode}...` : `Tự tìm tài liệu ${modelCode}`}
               </button>
 
-              <button
-                type="button"
-                id="btn-voice-mic"
-                onClick={startVoiceInput}
-                className={`inline-flex min-h-[40px] items-center rounded-xl border px-3 py-1.5 text-xs font-semibold ${
-                  listening
-                    ? "border-red-500 bg-red-600 text-white"
-                    : "border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] text-[var(--hp-ink)]"
-                }`}
-              >
-                {listening ? "🎙 Đang nghe..." : "🎙 Nói câu hỏi"}
-              </button>
             </div>
           </div>
 
@@ -496,12 +373,6 @@ function AiAgentHub() {
                 <div className="hp-mono truncate opacity-85">Nguồn web: {discoverStatus.fetchedUrls.join(" · ")}</div>
               ) : null}
             </div>
-          ) : null}
-
-          {voiceStatus ? (
-            <p className="rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3 py-2 text-xs font-medium">
-              {voiceStatus}
-            </p>
           ) : null}
 
           {/* Conversation Feed */}
@@ -624,6 +495,9 @@ function AiAgentHub() {
         </section>
       ) : null}
 
+      {/* TAB: DEEPSEEK V4.1-FLASH AGENT (thinking + web tools + Sổ tay tự học) */}
+      {activeTab === "deepseek" ? <DeepSeekCopilotWithLocalKb modelCode={modelCode} onModelChange={setModelCode} /> : null}
+
       {/* TAB 2: FULL 30-MACHINE ITERATIVE CLOSED-LOOP CALIBRATION WORKBENCH */}
       {activeTab === "calibration" ? (
         <IterativeCalibrationWorkbench
@@ -640,82 +514,16 @@ function AiAgentHub() {
       {/* TAB 3: AI VISION + UNIVERSAL BYOK API CONNECTOR */}
       {activeTab === "vision" ? (
         <div className="space-y-5">
+          <VisionDiagnosisPanel
+            modelCode={modelCode}
+            hmiSystem={activeHmiSystem}
+            onModelChange={setModelCode}
+            onAskAgent={(prompt) => {
+              setActiveTab("agent");
+              void submitQuestion(prompt);
+            }}
+          />
           <AiProviderSettingsPanel defaultExpanded />
-
-          <section aria-labelledby="vision-diag-heading" className="hp-panel p-4 sm:p-5 space-y-4">
-            <h2 id="vision-diag-heading" className="text-lg font-bold">
-              Chẩn đoán hình ảnh AI Vision (3 Chế độ)
-            </h2>
-
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {(
-                [
-                  { label: "1. Màn hình HMI (Đọc thông số & sóng)", task: "hmi-screen" as const },
-                  { label: "2. Tủ điện / Bo mạch (Đèn LED & ErrXX)", task: "alarm" as const },
-                  { label: "3. Khay hạt lỗi (Đánh giá sót / lẫn)", task: "product-sample" as const },
-                ]
-              ).map((preset) => {
-                const active = visionPreset.task === preset.task;
-                return (
-                  <button
-                    key={preset.task}
-                    type="button"
-                    onClick={() => setVisionPreset(preset)}
-                    className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-xs font-semibold ${
-                      active
-                        ? "border-[#0b4ea2] bg-[#0b4ea2] text-white"
-                        : "border-[var(--hp-border)] bg-[var(--hp-subpanel)]"
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <label className="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-xl bg-[#0b4ea2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#083b7c]">
-                <span>📷 Chụp / Tải ảnh ({visionPreset.label.split("(")[0]?.trim()})</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  className="hidden"
-                  onChange={(e) => handleVisionUpload(e.target.files?.[0] ?? null)}
-                />
-              </label>
-
-              <button
-                type="button"
-                id="btn-vision-quick-demo"
-                onClick={runPresetQuickCheck}
-                disabled={visionLoading}
-                className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-4 py-2 text-xs font-semibold"
-              >
-                {visionLoading ? "Đang chẩn đoán..." : "Chạy bộ đối chiếu chuẩn"}
-              </button>
-            </div>
-
-            {visionError ? (
-              <div className="rounded-xl border border-red-400/50 bg-red-500/10 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
-                {visionError}
-              </div>
-            ) : null}
-
-            {visionResult ? (
-              <div className="hp-subpanel p-4 space-y-2 text-xs sm:text-sm">
-                <div className="font-bold text-[var(--hp-blue)]">{visionResult.analysis.screenTitle}</div>
-                <p className="leading-relaxed text-[var(--hp-ink)]">{visionResult.analysis.summary}</p>
-                {visionResult.analysis.uncertainties.length > 0 ? (
-                  <ul className="list-disc pl-4 text-xs text-[var(--hp-muted)] space-y-0.5">
-                    {visionResult.analysis.uncertainties.map((u, i) => (
-                      <li key={i}>{u}</li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-            ) : null}
-          </section>
         </div>
       ) : null}
     </div>

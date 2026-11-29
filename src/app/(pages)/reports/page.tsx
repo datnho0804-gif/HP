@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -17,7 +18,6 @@ import {
 import { exportPdfFile, reshareSavedPdf, type PdfExportResult } from "@/lib/native-pdf-export";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
-import { Tab5SubNav } from "@/components/reports/Tab5SubNav";
 
 const HptHrmHsttWorkbench = dynamic(
   () => import("@/components/reports/HptHrmHsttWorkbench").then((m) => m.HptHrmHsttWorkbench),
@@ -207,8 +207,6 @@ export default function ReportsAndPdfPage() {
 
   return (
     <div className="space-y-6">
-      <Tab5SubNav />
-
       <div>
         <div className="hp-page-kicker">Hồ sơ &amp; Biên bản</div>
         <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">7 Biên bản Ký tay Xuất PDF &amp; Ảnh nghiệm thu</h1>
@@ -528,6 +526,17 @@ export default function ReportsAndPdfPage() {
           ) : null}
         </div>
       ) : null}
+
+      <Link
+        href="/cai-dat#sao-luu"
+        className="hp-panel hp-panel-interactive flex min-h-[56px] items-center justify-between gap-3 px-4 py-3"
+      >
+        <span>
+          <span className="block text-[15px] font-bold">Cài đặt &amp; Sao lưu dữ liệu</span>
+          <span className="block text-xs text-[var(--hp-muted)]">Tải tệp sao lưu trước khi gỡ / cài lại app · API AI · cập nhật</span>
+        </span>
+        <span aria-hidden className="text-[var(--hp-blue)]">→</span>
+      </Link>
     </div>
   );
 }
