@@ -121,11 +121,11 @@ export function DashboardWorkbench() {
       {/* Featured Machines Visual Showcase Strip */}
       <section aria-labelledby="featured-machines-heading" className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <h2 id="featured-machines-heading" className="text-sm font-bold text-[var(--hp-muted)]">
+          <h2 id="featured-machines-heading" className="text-[15px] font-bold text-[var(--hp-ink)]">
             Thiết bị chủ lực Hợp Phát
           </h2>
-          <Link href="/machines" className="text-xs font-semibold text-[var(--hp-blue)] hover:underline">
-            Xem đủ {machinesSeed.cashewCatalog.length} dòng máy →
+          <Link href="/machines" className="inline-flex min-h-[44px] items-center text-[13px] font-semibold text-[#0056b3] hover:underline">
+            Xem {machinesSeed.cashewCatalog.length} dòng máy
           </Link>
         </div>
 
@@ -134,17 +134,17 @@ export function DashboardWorkbench() {
             <Link
               key={m.code}
               href={`/machines?model=${encodeURIComponent(m.code)}`}
-              className="group hp-panel hp-panel-interactive overflow-hidden flex flex-col"
+              className="flex flex-col rounded-[14px] border border-[#e5e9f0] bg-white p-2.5 transition-colors hover:border-[var(--hp-blue-border)]"
             >
-              <div className="hp-photo-stage flex aspect-[4/3] w-full items-center justify-center border-b border-[var(--hp-border)] p-3">
+              <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[12px] bg-[#f8fafc] p-2">
                 <img
                   src={assetPath(m.image)}
                   alt={`${m.code} — ${m.displayName}`}
                   loading="lazy"
-                  className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.05]"
+                  className="max-h-full max-w-full object-contain"
                 />
               </div>
-              <div className="p-3">
+              <div className="px-0.5 pb-0.5 pt-2.5">
                 <div className="hp-mono text-sm font-bold text-[var(--hp-ink)]">{m.code}</div>
                 <div className="mt-0.5 truncate text-[11px] text-[var(--hp-muted)]">{m.groupLabel}</div>
                 <div className="hp-num mt-1.5 text-xs font-semibold text-[var(--hp-blue)]">{m.capacity}</div>
@@ -177,21 +177,20 @@ export function DashboardWorkbench() {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2 shrink-0">
+            <div className="flex gap-2 shrink-0">
               <a
                 href={baseWorkflows.soGhiChuHp.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 id="btn-open-so-hp"
-                className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-xl bg-[#0b4ea2] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#083b7c]"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-[#0056b3] px-4 text-[13px] font-semibold text-white sm:flex-none"
               >
-                <span>Mở Sổ HP</span>
-                <span aria-hidden="true">↗</span>
+                Mở Sổ HP
               </a>
               <Link
                 href="/settings/knowledge"
                 id="btn-goto-knowledge-sync"
-                className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3.5 py-1.5 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-[#d8dfe9] bg-white px-4 text-[13px] font-semibold text-[var(--hp-ink)] hover:border-[#0056b3] sm:flex-none"
               >
                 Kho tri thức
               </Link>
@@ -226,7 +225,7 @@ export function DashboardWorkbench() {
                   setPrefixSavedMsg(null);
                   setShowPrefixEditor((v) => !v);
                 }}
-                className="rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
               >
                 {workflowPrefix ? "Đổi tiền tố URL" : "Cài tiền tố URL"}
               </button>
@@ -291,7 +290,7 @@ export function DashboardWorkbench() {
                           href={resolvedUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="rounded-lg bg-[#0b4ea2] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#083b7c]"
+                          className="inline-flex min-h-[44px] items-center rounded-lg bg-[#0056b3] px-3 text-[12px] font-semibold text-white"
                         >
                           Mở ↗
                         </a>
@@ -299,7 +298,7 @@ export function DashboardWorkbench() {
                       <button
                         type="button"
                         onClick={() => handleCopy(link.key, copyTarget)}
-                        className="rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
+                        className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
                       >
                         {isCopied ? "Đã chép" : "Sao chép"}
                       </button>

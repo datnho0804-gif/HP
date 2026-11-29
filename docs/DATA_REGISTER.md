@@ -135,3 +135,8 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 
 - `machines.json` › P-LQS4 › `valves`: từ `Đang cập nhật từ Kỹ sư trưởng` ⇒ **512 súng hơi (64 súng/máng)**. Nguồn: hopphattech.vn (trang sản phẩm P-LQS4), đã ghi trong Kho tri thức KB v1 (`src/data/hopphat-kb-v1.json`). Chủ dự án đồng ý điền 29/11/2026.
 - Còn thiếu (giữ PENDING, chờ chủ dự án cung cấp): FX4805-BS & FX4850-BS (trọng lượng, kích thước); LZB-120-M3, LZB-150-M3/S, CS-AP3/S (trọng lượng).
+
+## 12. Giao diện Bản 1 — Tinh gọn Nguyên bản (29/11/2026)
+
+- `src/data/handbook-two-step.ts`: thêm chip lỗi **"Dầu"** (chủ dự án yêu cầu) và `HANDBOOK_DEFECT_ROWS` (bố cục 3 hàng chip). Chỉ là nhãn chọn nhanh — engine `handbook-calibration.ts` **không** có luật riêng cho "dầu" (không tự đặt chế độ bắn); kết quả theo luật chung. Cần Kỹ sư trưởng xác nhận chế độ bắn cho hạt dầu trước khi thêm luật.
+- Logo đầu trang: `public/hopphat-logo.png` (2048×1013, từ ảnh chủ dự án gửi, nền chuẩn hoá trắng).

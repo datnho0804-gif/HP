@@ -14,7 +14,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["vietnamese", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   variable: "--font-jetbrains-mono",
   display: "swap",
 });
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B4EA2",
+  themeColor: "#FFFFFF",
   width: "device-width",
   initialScale: 1,
 };
