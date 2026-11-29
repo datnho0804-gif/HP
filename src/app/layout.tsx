@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
+import { ContinuousAiProvider } from "@/components/providers/ContinuousAiProvider";
 import { UiPreferencesProvider } from "@/components/providers/UiPreferencesContext";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -56,7 +57,9 @@ export default function RootLayout({
     <html lang="vi" className={`${beVietnamPro.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <body>
         <UiPreferencesProvider>
-          <AppShell>{children}</AppShell>
+          <ContinuousAiProvider>
+            <AppShell>{children}</AppShell>
+          </ContinuousAiProvider>
         </UiPreferencesProvider>
       </body>
     </html>

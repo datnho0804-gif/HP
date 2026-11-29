@@ -1,0 +1,444 @@
+{
+  "metadata": {
+    "schema_version": "1.0.0",
+    "ten_kho_tri_thuc": "Kho Tri thuc Ky thuat & Nghiep vu Hop Phat - TechOps Pro",
+    "ung_dung_muc_tieu": "TechOps Pro (AI Agent DeepSeek V4.1-Flash, che do ngoai tuyen)",
+    "ngay_cap_nhat": "2026-11-29",
+    "ngon_ngu": "vi",
+    "nguyen_tac_truy_xuat_ai": [
+      "Uu tien 1: Ca da xu ly trong mang so_tay_tu_hoc_cases (khop theo models, trieu_chung, tu_khoa)",
+      "Uu tien 2: Thong so ky thuat, quy trinh van hanh va tieu chuan trong kho tri thuc noi bo",
+      "Uu tien 3: Tra cuu web co trich nguon khi co mang; tuyet doi khong suy dien thong so khi ngoai tuyen"
+    ],
+    "pham_vi_du_lieu": {
+      "da_xac_thuc_cong_khai": [
+        "Thong tin phap nhan va he sinh thai Cong ty TNHH Thiet bi Cong nghe Hop Phat",
+        "Danh muc & thong so ky thuat may tach mau nganh dieu (P-LQL5, P-LQS4, LMS4, LQ4, LM4, LM2, LM1, RC1-RC12, NY3)",
+        "Danh muc may tach mau da nganh (ca phe, gao, dau, nhua, khoang san)",
+        "May do tap chat X-Ray (X4808-BS, KIX640 Pro)",
+        "Can dong goi hut chan khong 6 canh (LZB-120-M3, LZB-150-M3/S, CS-AP3/S)",
+        "He thong may nen khi & may say khi ACOMP",
+        "Chuan lap dat, van hanh, an toan, bao tri may tach mau quang hoc CCD/AMD",
+        "Tieu chuan hat dieu xuat khau AFI 2016, TCVN 4850:2010, TCVN 12380/12381:2018, quy trinh hun trung PH3 va ISPM 15"
+      ],
+      "chua_truy_cap_duoc_can_bo_sung_noi_bo": [
+        "Tai lieu noi bo trong So ghi chu HP va thu muc Google Drive HP",
+        "Bang nut bam HMI Viet hoa chi tiet (14 che do HSV/RGB, 7 che do phan size, 40 bo nho) va moc Song nen / Bien Pixel noi bo",
+        "So do dau noi mach dien noi bo (HUB USB/LAN, relay K4/K5/K6) va huong dan VNC chi tiet",
+        "Danh sach loi tat Base.vn, 7 bieu mau E-Forms, checklist anh du an, quy che thanh toan & cong tac phi (HPT-TCKT-QTTT001), Base HRM, Noi quy, RBAC, sao luu Outlook"
+      ]
+    },
+    "ghi_chu_nap_du_lieu": "Đã nạp sạch toàn bộ phần hợp lệ của techops_pro_hopphat_kb_v1.json (hồ sơ công ty, 8 máy bắn màu băng tải, dòng RC1-RC12 & NY3, 8 dòng máy đa ngành Gạo/Đậu/Nhựa/Khoáng sản, 2 máy X-Ray). Phần can_dong_goi_hut_chan_khong bị cắt ở cuối tệp gốc nên kết hợp sẵn với danh mục machines.json nội bộ."
+  },
+  "ho_so_cong_ty": {
+    "ten_day_du": "Công ty TNHH Thiết bị Công nghệ Hợp Phát",
+    "ten_tieng_anh": "Hop Phat Technologies",
+    "ma_so_thue": "0314484873",
+    "nam_thanh_lap": {
+      "gia_tri_uu_tien": 2017,
+      "ghi_chu_sai_lech": "Website chinh thuc hopphattech.vn ghi thanh lap 2017; danh ba YellowPages VN ghi 2014. Can doi chieu Giay DKKD goc."
+    },
+    "quy_mo_nhan_su": ">100 nhân sự (theo website chính thức; danh bạ YellowPages ghi 51–100 người)",
+    "pham_vi_dich_vu": "Cung cấp giải pháp tự động hóa dây chuyền công – nông nghiệp (doanh nghiệp tự công bố hơn 70 sản phẩm thuộc 8 ngành, 7 trạm bảo trì toàn quốc, hỗ trợ 24/7)",
+    "su_menh": "Trở thành chuyên gia tư vấn và cung ứng giải pháp toàn diện về tự động hóa sản xuất, giúp doanh nghiệp giảm chi phí và tăng lợi nhuận.",
+    "tam_nhin": "Trở thành một trong những công ty hàng đầu Việt Nam về cung cấp giải pháp công nghệ hiện đại cho sản xuất và chế biến công – nông nghiệp.",
+    "dia_chi": {
+      "tru_so_chinh_hcm": "163 Nguyễn Thị Thập, Khu đô thị mới Him Lam, Phường Tân Hưng, TP. Hồ Chí Minh",
+      "van_phong_dong_nai": "ĐT741, Khu phố Bình Giang 2, Phường Phước Long, Đồng Nai (trước đây thuộc khu vực Bình Phước)",
+      "dia_chi_giao_dich_cu_ghi_nhan": [
+        "Số 1487 Đường Nguyễn Văn Linh, P. Tân Phong, Q. 7, TP. Hồ Chí Minh (ghi nhận trên YellowPages & video cũ)"
+      ]
+    },
+    "lien_he": {
+      "fax": "028 3620 2696",
+      "email_chinh_thuc": "info@hopphattech.vn",
+      "email_cu_tham_khao": [
+        "info@hopphatme.vn",
+        "tony@hopphatme.vn"
+      ],
+      "website_chinh_thuc": "https://hopphattech.vn/",
+      "website_cu_tham_khao": "https://www.hopphatsort.vn/"
+    },
+    "cac_moc_lich_su": [
+      {
+        "giai_doan": "2017",
+        "su_kien": "Thành lập Công ty Hợp Phát, hoạt động lĩnh vực Máy tách màu tại TP. Hồ Chí Minh."
+      },
+      {
+        "giai_doan": "2018",
+        "su_kien": "Thành lập văn phòng đại diện tại Bình Phước (nay cập nhật địa giới Phường Phước Long, Đồng Nai)."
+      },
+      {
+        "giai_doan": "2019",
+        "su_kien": "Đưa sản phẩm vào hệ thống nhà máy từ quy mô hộ kinh doanh đến tập đoàn lớn."
+      },
+      {
+        "giai_doan": "2020-2021",
+        "su_kien": "Mở rộng danh mục sang Cân đóng gói, hệ thống X-Ray dò tạp chất; triển khai chương trình Đồng hành kỹ thuật bố trí kỹ sư tại nhà máy khách hàng trong dịch Covid-19."
+      },
+      {
+        "giai_doan": "2022-2023",
+        "su_kien": "Hoàn thành dự án trị giá 1,2 triệu USD, khai trương Trung tâm bán hàng và dịch vụ tại TP.HCM, quy mô hơn 100 nhân sự; nâng cấp dòng máy tích hợp camera độ phân giải cao và AI."
+      },
+      {
+        "giai_doan": "2025",
+        "su_kien": "Mở rộng và nâng cấp văn phòng chính tại TP. Hồ Chí Minh, tăng cường năng lực vận hành và dịch vụ toàn quốc."
+      }
+    ],
+    "doi_tac_oem_he_sinh_thai": {
+      "may_tach_mau": "AMD (Anhui Zhongke Optic-electronic Color Sorter Machinery Co., Ltd.); camera Toshiba (Nhật Bản); súng hơi/ejector công nghệ Đức",
+      "can_hut_chan_khong": "Jialong (dòng LZB-120-M3, LZB-150-M3/S) và phiên bản cải tiến CS-AP3/S",
+      "khi_nen": "ACOMP (đồng phân phối và phối hợp dịch vụ bảo hành/bảo trì trong hệ sinh thái DTCGroup)"
+    }
+  },
+  "thiet_bi": {
+    "may_tach_mau_dieu_bang_tai": [
+      {
+        "model": "P-LQL5",
+        "ten_san_pham": "Máy bắn màu hạt điều nhân trắng P-LQL5",
+        "hang_oem": "AMD (Zhongke)",
+        "cau_truc": "Băng tải 2 tầng, có lớp silicon giảm va chạm tại điểm rơi",
+        "so_tang": 2,
+        "so_mang": "can_bo_sung_noi_bo",
+        "so_sung_hoi": 640,
+        "tuoi_tho_sung_hoi": "Lên đến 10 tỷ lần bắn (công nghệ Đức)",
+        "he_thong_camera": "44 camera thế hệ 6.0 kết hợp chip Toshiba và công nghệ đám mây; 6 góc nhìn mỗi máng (quan sát 360° không góc khuất)",
+        "nang_suat_tan_gio": "3.0 - 6.0",
+        "nang_suat_thuc_te_tham_khao": "17 tấn điều nhân/ngày (video khách hàng xưởng điều Tuấn Hạnh trên kênh YouTube Hợp Phát)",
+        "cong_suat_dien_kw": "8.5 (web hopphattech.vn) / 8.9 (dữ liệu nhập khẩu Volza)",
+        "dien_ap": "380V / 50Hz",
+        "may_nen_khi_khuyen_nghi": "can_bo_sung_noi_bo",
+        "ap_suat_khi_nen_mpa": "can_bo_sung_noi_bo",
+        "kich_thuoc_mm": "6357 x 2370 x 3020",
+        "trong_luong_kg": 2550,
+        "kha_nang_phan_loai": [
+          "Phân loại kích cỡ & hình dạng (size): LP-WS, hàng bể ngang, W nhỏ, phân size 240/320, phân hạt nửa và nguyên W-WS",
+          "Phân loại lỗi màu nhỏ & tương đồng: hạt teo, hạt dầu, hạt nám, lụa kim, lụa lưng, lụa bụng, sâu, đen hư, hạt vàng"
+        ],
+        "tinh_nang_noi_bat": [
+          "Thuật toán học sâu (Deep Learning/AI)",
+          "Tăng năng suất xử lý hàng 20-30% (theo thông số nhà cung cấp)",
+          "Điều khiển từ xa qua Smartphone / Máy tính bảng",
+          "Buồng quang học thiết kế thông minh dễ bảo trì"
+        ]
+      },
+      {
+        "model": "P-LQS4",
+        "ma_tham_chieu_khac": [
+          "LQL4",
+          "LQS4"
+        ],
+        "ten_san_pham": "Máy bắn màu hạt điều nhân trắng P-LQS4",
+        "hang_oem": "AMD (Zhongke)",
+        "cau_truc": "Băng tải 2 tầng chồng lên nhau (tiết kiệm đến 12 m² mặt bằng), kết hợp 3 băng tải phụ giảm vỡ dập",
+        "so_tang": 2,
+        "so_sung_hoi": 512,
+        "chi_tiet_sung_hoi": "64 súng/máng, ejector công nghệ Đức, tuổi thọ 5-10 tỷ lần bắn",
+        "he_thong_camera": "36 bộ camera thế hệ 6.0, hệ thống camera 4 chiều (4 góc nhìn đối xứng mỗi máng quan sát 360°)",
+        "nang_suat_tan_gio": "2.0 - 5.0",
+        "chat_luong_thanh_pham_pct": ">99",
+        "chat_luong_phe_pham_pct": "<20",
+        "ty_le_loai_bo_vo_lua_pct": ">97",
+        "cong_suat_dien_kw": 6.4,
+        "dien_ap": "380V / 50Hz",
+        "may_nen_khi_khuyen_nghi": "37 kW (~50 HP)",
+        "kich_thuoc_mm": "3641 x 2170 x 3280",
+        "trong_luong_kg": 1800,
+        "canh_bao_sai_lech": "Trang tiếng Anh hopphattech.vn/en/ ghi nhầm trọng lượng 180 kg (thiếu số 0); giá trị đúng là 1800 kg.",
+        "kha_nang_phan_loai": [
+          "Loại bỏ lụa kim, lụa lưng, lụa bụng, điểm đen, hạt sâu, hạt nám, hạt teo, hạt đen hư",
+          "Phân size 240, 320; phân hạt nửa và nguyên W-WS; bắn lấy hàng trắng nước 2"
+        ],
+        "tinh_nang_noi_bat": [
+          "Cấu trúc 2 tầng tiết kiệm 12 m²",
+          "Điều khiển từ xa bằng Smartphone / Máy tính bảng",
+          "Ứng dụng AI phân loại đa năng"
+        ]
+      },
+      {
+        "model": "LMS4",
+        "ten_san_pham": "Máy bắn màu hạt điều nhân trắng băng tải chậm LMS4",
+        "hang_oem": "AMD (Zhongke)",
+        "cau_truc": "Băng tải chậm tốc độ 4 m/s (điều chỉnh được), 4 máng, 2 tầng",
+        "so_tang": 2,
+        "so_mang": 4,
+        "so_sung_hoi": 512,
+        "chi_tiet_sung_hoi": "64 súng/máng, công nghệ Đức, tuổi thọ 5-10 tỷ lần",
+        "he_thong_camera": "Camera màu kỹ thuật số thế hệ 6.0 chụp xa siêu chính xác, chip Toshiba và công nghệ đám mây",
+        "nang_suat_tan_gio": "2.0 - 5.0 (theo hopphattech.vn)",
+        "chat_luong_thanh_pham_pct": ">97",
+        "cong_suat_dien_kw": 7.5,
+        "dien_nang_tieu_thu_kw": 6.4,
+        "may_nen_khi_khuyen_nghi": "can_bo_sung_noi_bo",
+        "kich_thuoc_mm": "2839 x 2057 x 2090",
+        "trong_luong_kg": 1800,
+        "canh_bao_sai_lech": "Trang tiếng Anh ghi chiều cao 1182 mm (1 tầng); catalog AMD 2024 bản LMS4(KP+Hi) ghi năng suất 1.5-3.0 t/h, chính xác >=99%, 380V/50Hz, 6.2 kW, 1690 kg, kích thước 2971x2300 mm.",
+        "kha_nang_phan_loai": [
+          "Lụa kim, lụa lưng, lụa bụng, sâu, nám, teo, đen hư; phân size 240, 320; tách W-WS",
+          "Giảm vỡ, bầm hạt điều xuống mức cực thấp nhờ băng tải chậm 4 m/s"
+        ]
+      },
+      {
+        "model": "LQ4",
+        "ten_san_pham": "Máy bắn màu hạt điều nhân trắng LQ4",
+        "hang_oem": "AMD (Zhongke)",
+        "cau_truc": "Băng tải 1 tầng, 4 máng, camera 4 chiều",
+        "so_tang": 1,
+        "so_mang": 4,
+        "so_sung_hoi": 256,
+        "chi_tiet_sung_hoi": "64 súng/máng, công nghệ Đức, tuổi thọ 5-10 tỷ lần",
+        "he_thong_camera": "36 bộ camera thế hệ 6.0, 4 góc nhìn đối xứng mỗi máng (360°), chip Toshiba + đám mây",
+        "nang_suat_tan_gio": "2.0 - 4.0",
+        "chat_luong_thanh_pham_pct": ">97",
+        "cong_suat_dien_kw": 3.5,
+        "may_nen_khi_khuyen_nghi": "22 kW (~30 HP)",
+        "kich_thuoc_mm": "3639 x 2130 x 2180",
+        "trong_luong_kg": 1200,
+        "canh_bao_sai_lech": "Trang tiếng Anh copy nhầm dòng mô tả 'Two-layer structure' của P-LQS4; bảng thông số tiếng Việt xác nhận 1 tầng, 256 van hơi."
+      },
+      {
+        "model": "LM4",
+        "ten_san_pham": "Máy bắn màu hạt điều 4 máng LM4 (có phiên bản Cà phê đa năng)",
+        "cau_truc": "Băng tải chậm 4 m/s, 4 máng, 1 tầng",
+        "so_mang": 4,
+        "so_sung_hoi": 256,
+        "chat_luong_thanh_pham_pct": ">97",
+        "cong_suat_dien_kw": 3.5,
+        "may_nen_khi_khuyen_nghi": "22 kW (~30 HP)",
+        "trong_luong_kg": 1000,
+        "thong_so_phien_ban_ca_phe": {
+          "kich_thuoc_mm": "2522 x 2117 x 1182",
+          "nang_suat_ca_phe_tuoi_tan_gio": "2.4 - 4.4",
+          "nang_suat_ca_phe_nhan_tan_gio": "1.6 - 2.4",
+          "khoang_cach_camera_an_toan_m": 0.7
+        }
+      },
+      {
+        "model": "LM2",
+        "ten_san_pham": "Máy bắn màu hạt điều 2 máng LM2 (có phiên bản Cà phê đa năng)",
+        "cau_truc": "Băng tải chậm 4 m/s (điều chỉnh được), 2 máng",
+        "so_mang": 2,
+        "chi_tiet_sung_hoi": "64 súng/máng (tương đương 128 súng cho 2 máng), công nghệ Đức, tuổi thọ 5-10 tỷ lần",
+        "he_thong_camera": "Camera thế hệ 6.0 (bản điều) / thế hệ 5 Toshiba (bản cà phê)",
+        "nang_suat_nhan_song_tan_gio": "0.5 - 2.4",
+        "kich_thuoc_mm": "2498 x 1647 x 1182",
+        "thong_so_phien_ban_ca_phe": {
+          "kich_thuoc_mm": "2522 x 1515 x 1182",
+          "nang_suat_ca_phe_tuoi_tan_gio": "1.2 - 2.2",
+          "khoang_cach_camera_an_toan_m": 0.7
+        }
+      },
+      {
+        "model": "LM1",
+        "ten_san_pham": "Máy tách màu băng tải chậm 1 máng LM1 (Điều / Cà phê đa năng)",
+        "cau_truc": "Băng tải chậm 4 m/s, 1 máng, thân vỏ 100% Inox chống ăn mòn dầu/nhựa/nước (bản cà phê)",
+        "so_mang": 1,
+        "khoang_cach_camera_an_toan_m": 0.7,
+        "kich_thuoc_mm": "2522 x 1214 x 1182 (bản cà phê)",
+        "nang_suat_ca_phe_tuoi_tan_gio": "0.6 - 1.1",
+        "thong_so_ban_dieu": "can_bo_sung_noi_bo"
+      },
+      {
+        "model": "BF1200CJ-2FX",
+        "ma_tham_chieu_khac": [
+          "BF1200CJ-FX",
+          "BF1200"
+        ],
+        "ten_san_pham": "Máy tách màu điều dòng BF1200CJ-2FX",
+        "du_an_ghi_nhan": "Dự án lắp đặt tại Bình Phước (đăng 27/07/2023 trên hopphattech.vn)",
+        "thong_so_ky_thuat": "can_bo_sung_noi_bo"
+      }
+    ],
+    "may_tach_mau_mang_truot_dung": [
+      {
+        "dong_may": "RC Series (RC1, RC2, RC3, RC5, RC7, RC10, RC12)",
+        "cong_nghe_chung": [
+          "Thiết kế máng trượt đứng, hệ thống dữ liệu lớn Zhongke",
+          "Van điện từ điều khiển từ tính tần số cao công nghệ Đức lên đến 1.500 Hz/s, tuổi thọ 5-10 tỷ lần",
+          "Xử lý ảnh DSP + FPGA phân loại theo màu sắc và hình dạng",
+          "Thanh lau kính Inox tự động cài đặt chu kỳ, hệ thống hút bụi lọc khí thông minh",
+          "Điều khiển qua Smartphone"
+        ],
+        "cac_model": [
+          {
+            "model": "RC1",
+            "so_mang": 1,
+            "so_kenh": 64,
+            "nang_suat_tan_gio": "0.5 - 1.2 (các loại hạt)",
+            "kich_thuoc_mm": "1550 x 870 x 1500",
+            "trong_luong_kg": 350
+          },
+          {
+            "model": "RC2",
+            "so_mang": 2,
+            "so_kenh": "can_bo_sung_noi_bo",
+            "nang_suat_tan_gio": "1.0 - 2.4 (các loại hạt)",
+            "kich_thuoc_mm": "1280 x 1775 x 1750"
+          },
+          {
+            "model": "RC3",
+            "so_mang": 3,
+            "so_kenh": 192,
+            "nang_suat_tan_gio": "1.5 - 3.5 (các loại hạt)",
+            "kich_thuoc_mm": "1590 x 1775 x 1750",
+            "trong_luong_kg": 750
+          },
+          {
+            "model": "RC5",
+            "so_mang": 5,
+            "so_kenh": 320,
+            "nang_suat_tan_gio": "2.5 - 6.0 (cà phê nhân; có cấu hình cho điều)"
+          },
+          {
+            "model": "RC7",
+            "so_mang": 7,
+            "so_kenh": 448,
+            "nang_suat_tan_gio": "3.5 - 8.5 (cà phê nhân; có cấu hình cho điều)"
+          },
+          {
+            "model": "RC10",
+            "so_mang": 10,
+            "so_kenh": 640,
+            "nang_suat_dieu_tan_gio": "4.0 - 7.0",
+            "nang_suat_ca_phe_hat_tan_gio": "5.0 - 12.0",
+            "ty_le_phe_pham_xau_tot": ">15:1",
+            "kich_thuoc_mm": "3800 x 1600 x 1800 (bản điều) / 3760 x 1700 x 1700 (bản hạt & cà phê)",
+            "trong_luong_kg": 1850
+          },
+          {
+            "model": "RC12",
+            "so_mang": 12,
+            "so_kenh": 768,
+            "nang_suat_dieu_tan_gio": "2.2 - 9.0",
+            "nang_suat_ca_phe_tan_gio": "6.0 - 14.0",
+            "ty_le_phe_pham_xau_tot": ">15:1",
+            "cong_suat_dien_kw": 8.8,
+            "dien_ap": "220V / 50Hz",
+            "kich_thuoc_mm": "4701 x 1829 x 1893",
+            "trong_luong_kg": "2500 (bản điều) / 2430 (bản cà phê)"
+          }
+        ]
+      },
+      {
+        "model": "NY3 / NY3-E / NY3(KP)-E",
+        "hang_oem": "AMD (Anhui Zhongke)",
+        "ung_dung": "Máy tách màu hạt điều vận hành điện (xác nhận dữ liệu nhập khẩu về Việt Nam)",
+        "nang_suat_tan_gio": "2.0 - 3.5",
+        "cong_suat_dien_kw": 2.2,
+        "trong_luong_kg": 947,
+        "kich_thuoc_mm": "1847 x 1777 x 1887"
+      }
+    ],
+    "may_tach_mau_da_nganh": [
+      {
+        "nganh": "Gạo",
+        "model": "RG*10-64X",
+        "cac_model_cung_dong": [
+          "RG*8-64X",
+          "RG*12-64X",
+          "M80"
+        ],
+        "so_mang": 10,
+        "so_kenh": 640,
+        "nang_suat_tan_gio": ">=7",
+        "kich_thuoc_mm": "3933 x 1707 x 1757",
+        "trong_luong_kg": 2048,
+        "cong_nghe": "Camera RGB-H tốc độ xử lý gấp đôi, AI, Big Data, giám sát từ xa và sao lưu đám mây"
+      },
+      {
+        "nganh": "Đậu / Đỗ tương",
+        "model": "P-LYS6",
+        "nang_suat_tan_gio": "3.0 - 6.0",
+        "do_chinh_xac_pct": ">=99"
+      },
+      {
+        "nganh": "Nhựa tái chế",
+        "model": "PA10-GV",
+        "ung_dung": "Tách màu nhựa mảnh 1 mặt và 2 mặt, loại bỏ mảnh màu nhạt và đen (PET tuyển và PET loại B)",
+        "cong_nghe": "Tách màu phiên bản 4.0, camera S-class chụp ảnh 3D"
+      },
+      {
+        "nganh": "Nhựa tái chế",
+        "model": "GI4 Pro / GI*4 Pro",
+        "ung_dung": "Nhận dạng & phân loại khác chất nhựa (PET/PP/PE/PC/Alloy/PMMA/ABS/PS/PVC/nylon/POM)",
+        "nang_suat_tan_gio": "0.8 - 3.0",
+        "do_chinh_xac_pct": ">99.98",
+        "tieu_thu_khi_nen": "<2 (web ghi m³/giây - khả năng lỗi dịch từ m³/phút, cần kiểm chứng)"
+      },
+      {
+        "nganh": "Nhựa tái chế",
+        "model": "PA7-GI Pro / GI7 Pro",
+        "ung_dung": "Máy All-in-One vừa tách màu vừa tách chất nhựa bằng camera hồng ngoại đa quang phổ",
+        "nang_suat_tan_gio": "1.8 - 5.3",
+        "do_chinh_xac_pct": ">99.98",
+        "tieu_thu_khi_nen": "<3.5 (web ghi m³/giây - khả năng lỗi dịch từ m³/phút, cần kiểm chứng)"
+      },
+      {
+        "nganh": "Nhựa tái chế",
+        "model": "GU10 / GU8 / PA4-GU",
+        "ung_dung": "Tách mảnh nhựa lão hóa bằng camera tia UV tùy chỉnh và công nghệ xử lý ảnh thế hệ E",
+        "nang_suat_tan_gio": "3.0 - 4.0 (GU10)",
+        "do_chinh_xac_pct": ">90 (GU10)"
+      },
+      {
+        "nganh": "Khoáng sản / Đá",
+        "model": "KD4",
+        "cau_truc": "Băng tải (Belt Type), 1 tầng",
+        "co_hat_mm": "30 - 80",
+        "nang_suat_tan_gio": "20 - 50",
+        "ty_le_phe_pham_xau_tot": ">15:1",
+        "do_chinh_xac_pct": ">=99"
+      },
+      {
+        "nganh": "Khoáng sản / Đá ướt",
+        "model": "KGS5 (và KG5)",
+        "cau_truc": "Sai lệch web: bản EN ghi Vertical Type 1 tầng, bản VN ghi 2 băng tải (cần xác minh)",
+        "nang_suat_theo_co_hat": {
+          "10_den_30_mm": "7 - 12 tấn/giờ",
+          "30_den_50_mm": "9 - 15 tấn/giờ"
+        },
+        "cong_nghe": "AI kết hợp điều khiển từ xa"
+      }
+    ],
+    "may_do_tap_chat_x_ray": [
+      {
+        "model": "X4808-BS",
+        "ma_tham_chieu_khac": [
+          "X4805-BS (hashtag video YouTube Hợp Phát)",
+          "FX4805 / FX4850 (cần đối chiếu nội bộ)"
+        ],
+        "cong_nghe_cam_bien": "Xử lý hình ảnh tia X (phát hiện dị vật có khối lượng riêng cao hơn hạt điều: vỏ sò, nhôm, thủy tinh, đá, inox, kim loại, phi kim)",
+        "so_sung_hoi": 64,
+        "vung_nhan_dang_mm": 400,
+        "nang_suat_tan_gio": "1.6 - 2.2",
+        "luong_ro_ri_tia_x_uSv_gio": "0.5",
+        "cong_suat_dien_kw": 3.5,
+        "cong_suat_may_nen_khi_hp": 10,
+        "trong_luong_kg": 800,
+        "kich_thuoc_mm": "2145 x 1179 x 2051",
+        "tinh_nang": [
+          "Nhận diện nhanh, lực hơi mạnh và thời gian thổi đủ dài bắn đá/kim loại nặng",
+          "Thiết kế thân máy an toàn bức xạ, chuẩn VSATTP",
+          "Điều khiển từ xa"
+        ]
+      },
+      {
+        "model": "KIX640 Pro",
+        "cong_nghe_cam_bien": [
+          "Tia X: dị vật khối lượng riêng cao hơn điều (vỏ sò, nhôm, thủy tinh, đá, inox, kim loại, phi kim)",
+          "Camera màu: dị vật cùng khối lượng riêng với điều nhưng khác màu (nhựa pallet, điều đen hư, hạt bắp, hạt khác màu)",
+          "Camera hồng ngoại (IR): dị vật khối lượng riêng nhỏ hơn điều (thuốc lá, que gỗ, cao su, dây cao su, dây rút, nhựa dẻo, thực phẩm lạ)"
+        ],
+        "so_sung_hoi": 128,
+        "vung_nhan_dang_mm": 600,
+        "nang_suat_tan_gio": "2.0 - 3.5",
+        "luong_ro_ri_tia_x_uSv_gio": "<0.5",
+        "cong_suat_dien_kw": "<3.6",
+        "cong_suat_may_nen_khi_hp": 10,
+        "trong_luong_kg": 910,
+        "kich_thuoc_mm": "3525 x 1400 x 2286"
+      }
+    ],
+    "can_dong_goi_hut_chan_khong": []
+  }
+}

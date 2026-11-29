@@ -88,14 +88,27 @@ export async function POST(req: Request) {
   const modelCode = context?.modelCode ? normalizeModelCode(context.modelCode) : null;
   const knowledge = mergeSnippets(parsed.data.knowledge ?? [], await serverSnippets(question, modelCode));
 
-  // API riêng của người dùng (BYOK, mọi hãng) → bộ chuyển đổi đa hãng, kèm tri thức truy xuất
+  // API riêng của người dùng (BYOK, mọi hãng) → bộ chuyển đổi đa hãng, kèm tri thức truy xuất + webSearch + mode
   if (providerConfig?.enabled) {
     const { callUniversalCopilot } = await import("@/lib/ai/providers");
-    const universalRes = await callUniversalCopilot({ question, history, context, knowledge }, providerConfig);
+    const universalRes = await callUniversalCopilot(
+      { question, history, context, knowledge, webSearch, mode },
+      providerConfig,
+    );
     return json(req, universalRes, universalRes.ok ? 200 : 502);
   }
 
   if (!isAiConfigured()) {
+    const { getServerFallbackAiConfig } = await import("@/lib/ai/server-env-provider");
+    const serverFallback = getServerFallbackAiConfig();
+    if (serverFallback) {
+      const { callUniversalCopilot } = await import("@/lib/ai/providers");
+      const universalRes = await callUniversalCopilot(
+        { question, history, context, knowledge, webSearch, mode },
+        serverFallback,
+      );
+      return json(req, universalRes, universalRes.ok ? 200 : 502);
+    }
     const { runLocalCopilotFallback } = await import("@/lib/ai/local-rule-engine");
     return json(req, withLocalKnowledge(runLocalCopilotFallback({ question, history, context }), knowledge));
   }

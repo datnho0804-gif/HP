@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import machinesSeed from "@/data/machines.json";
@@ -19,6 +20,16 @@ import { knowledgeStats } from "@/lib/knowledge/store";
 import { KnowledgeLearningPanel } from "@/components/ai/KnowledgeLearningPanel";
 import { formatDateVi } from "@/lib/text";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
+
+const ContinuousResearchPanel = dynamic(
+  () => import("@/components/ai/ContinuousResearchPanel").then((m) => m.ContinuousResearchPanel),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="hp-panel p-5 text-sm text-[var(--hp-muted)]">Đang tải Trung tâm Nghiên cứu AI liên tục…</div>
+    ),
+  },
+);
 
 export default function KnowledgeSyncPage() {
   const { role, isCustomer } = useUiPreferences();
@@ -134,6 +145,7 @@ export default function KnowledgeSyncPage() {
       </div>
 
       {!isCustomer ? <KnowledgeLearningPanel /> : null}
+      {!isCustomer ? <ContinuousResearchPanel /> : null}
 
       {/* AUTO-DISCOVER MACHINE DOCUMENTATION ENGINE (Available for all roles on public product pages!) */}
       <section

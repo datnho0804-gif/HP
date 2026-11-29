@@ -5,11 +5,12 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { inferHmiSystem } from "@/data";
-import type { ChatTurn, VisionResponse, VisionTask } from "@/types/contracts";
-import { analyzeImage, askCopilot, blobToBase64, isApiError } from "@/lib/api/client";
+import type { ChatTurn } from "@/types/contracts";
+import { askCopilot, isApiError } from "@/lib/api/client";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
 import { AnswerFeedback, CopilotCloudOptions } from "@/components/ai/CopilotLearning";
-import { hasActiveUserAiConfig, loadUserAiConfig } from "@/lib/ai/user-config";
+import { useContinuousAi } from "@/components/providers/ContinuousAiProvider";
+import { hasActiveUserAiConfig, loadUserAiConfig, subscribeUserAiConfig } from "@/lib/ai/user-config";
 import {
   buildAgentGroundingContext,
   runHopphatAgent,
@@ -28,6 +29,16 @@ const AiProviderSettingsPanel = dynamic(
 
 const IterativeCalibrationWorkbench = dynamic(
   () => import("@/components/ai/IterativeCalibrationWorkbench").then((m) => m.IterativeCalibrationWorkbench),
+  { ssr: false, loading: LazyPanelFallback },
+);
+
+const ContinuousResearchPanel = dynamic(
+  () => import("@/components/ai/ContinuousResearchPanel").then((m) => m.ContinuousResearchPanel),
+  { ssr: false, loading: LazyPanelFallback },
+);
+
+const VisionDiagnosticsWorkbench = dynamic(
+  () => import("@/components/ai/VisionDiagnosticsWorkbench").then((m) => m.VisionDiagnosticsWorkbench),
   { ssr: false, loading: LazyPanelFallback },
 );
 
@@ -61,7 +72,7 @@ interface AgentChatMessage extends ChatTurn {
   interactionId?: string;
 }
 
-type AgentViewTab = "agent" | "calibration" | "vision";
+type AgentViewTab = "agent" | "research" | "calibration" | "vision";
 
 function speakVietnamese(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -74,24 +85,30 @@ function speakVietnamese(text: string) {
 }
 
 const SAMPLE_AGENT_PROMPTS = [
-  "Thông số kỹ thuật máy P-LQL5 và CS-AP3/S?",
-  "So sánh LQ4 và LMS4",
-  "Hướng dẫn hiệu chuẩn KIX640 Pro",
+  "Tính dòng điện 3 pha cho 2 máy P-LQL5 và 1 máy LQ4 chạy 10 giờ/ngày",
+  "Áp suất khí tụt 0,52 MPa ảnh hưởng gì và thời gian rơi tự do 120 mm là bao nhiêu ms?",
   "Chưa được, máy LMS4 vẫn còn sót hạt sâu 3%",
-  "Quy trình dò Độ trễ mới / Mở mới / Giữ mới?",
+  "Thông số kỹ thuật máy P-LQL5 và CS-AP3/S?",
+  "Hướng dẫn hiệu chuẩn KIX640 Pro",
   "Biến tần băng tải báo Err04 xử lý thế nào?",
 ];
 
 function AiAgentHub() {
   const searchParams = useSearchParams();
   const initialModel = searchParams.get("model")?.trim() || "P-LQL5";
+  const initialTabParam = searchParams.get("tab")?.trim();
 
-  const [activeTab, setActiveTab] = useState<AgentViewTab>(() =>
-    searchParams.get("model") ? "calibration" : "agent",
-  );
+  const [activeTab, setActiveTab] = useState<AgentViewTab>(() => {
+    if (initialTabParam === "research") return "research";
+    if (initialTabParam === "vision") return "vision";
+    if (initialTabParam === "calibration" || searchParams.get("model")) return "calibration";
+    return "agent";
+  });
   const [modelCode, setModelCode] = useState(initialModel);
   const [enginePreference, setEnginePreference] = useState<"auto" | "local-fast">("auto");
   const [hasByokKey, setHasByokKey] = useState(false);
+
+  const { runningNow: researchRunning, config: researchConfig, runOneCycleNow } = useContinuousAi();
 
   // Agent Chat state
   const [question, setQuestion] = useState("");
@@ -105,27 +122,23 @@ function AiAgentHub() {
   const [discovering, setDiscovering] = useState(false);
   const [discoverStatus, setDiscoverStatus] = useState<AutoDiscoverResult | null>(null);
 
-  // Vision Diagnostics state
-  const [visionPreset, setVisionPreset] = useState<{ label: string; task: VisionTask }>({
-    label: "1. Màn hình HMI (Đọc thông số & sóng)",
-    task: "hmi-screen",
-  });
-  const [visionLoading, setVisionLoading] = useState(false);
-  const [visionResult, setVisionResult] = useState<VisionResponse | null>(null);
-  const [visionError, setVisionError] = useState<string | null>(null);
-
   useEffect(() => {
     const paramModel = searchParams.get("model")?.trim();
+    const paramTab = searchParams.get("tab")?.trim();
     if (paramModel) {
       setModelCode(paramModel);
       setActiveTab("calibration");
+    } else if (paramTab === "research" || paramTab === "vision" || paramTab === "calibration" || paramTab === "agent") {
+      setActiveTab(paramTab);
     }
   }, [searchParams]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    setHasByokKey(hasActiveUserAiConfig(loadUserAiConfig()));
-  }, [activeTab]);
+    const syncKey = () => setHasByokKey(hasActiveUserAiConfig(loadUserAiConfig()));
+    syncKey();
+    return subscribeUserAiConfig(syncKey);
+  }, []);
 
   const activeHmiSystem: "windows" | "linux" = inferHmiSystem(modelCode) === "linux" ? "linux" : "windows";
 
@@ -305,40 +318,6 @@ function AiAgentHub() {
     }
   }
 
-  async function handleVisionUpload(file: File | null) {
-    if (!file) return;
-    setVisionLoading(true);
-    setVisionError(null);
-    try {
-      const encoded = await blobToBase64(file);
-      const res = await analyzeImage({
-        ...encoded,
-        task: visionPreset.task,
-        hint: { modelCode, hmiSystem: activeHmiSystem },
-      });
-      if (isApiError(res)) setVisionError(res.message);
-      else setVisionResult(res);
-    } finally {
-      setVisionLoading(false);
-    }
-  }
-
-  async function runPresetQuickCheck() {
-    setVisionLoading(true);
-    setVisionError(null);
-    const tinyPng =
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-    const res = await analyzeImage({
-      imageBase64: tinyPng,
-      mediaType: "image/png",
-      task: visionPreset.task,
-      hint: { modelCode, hmiSystem: activeHmiSystem },
-    });
-    setVisionLoading(false);
-    if (isApiError(res)) setVisionError(res.message);
-    else setVisionResult(res);
-  }
-
   return (
     <div className="space-y-5">
       {/* Compact Header */}
@@ -346,14 +325,39 @@ function AiAgentHub() {
         <div>
           <div className="hp-page-kicker">AI Kỹ sư</div>
           <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">
-            Hopphat AI Agent &amp; Hiệu chuẩn thông minh
+            Hopphat AI Agent, Tự học &amp; AI Vision
           </h1>
           <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
-            Trả lời kỹ thuật chính xác &lt; 15 ms, tự tìm tài liệu máy và suy luận hiệu chuẩn vòng lặp đóng cho đủ 30 model Hợp Phát.
+            Trả lời &amp; tính toán kỹ thuật chuẩn &lt; 15 ms, API AI tự tìm tài liệu/học thuật liên tục, ghi nhớ kiến thức offline và chẩn đoán hình ảnh AI Vision.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            id="btn-header-research-status"
+            onClick={() => setActiveTab("research")}
+            className="hp-btn-ghost !min-h-[42px] gap-2 px-3.5 text-xs"
+          >
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 rounded-full ${
+                researchRunning
+                  ? "animate-pulse bg-[var(--hp-blue)]"
+                  : hasByokKey && researchConfig.enabled
+                    ? "bg-emerald-500"
+                    : "bg-amber-500"
+              }`}
+            />
+            <span>
+              {researchRunning
+                ? "AI đang nghiên cứu…"
+                : hasByokKey && researchConfig.enabled
+                  ? `Tự học nền (${researchConfig.intervalMinutes}p)`
+                  : "Tự học & Bộ nhớ AI"}
+            </span>
+          </button>
+
           <button
             type="button"
             id="btn-toggle-tts"
@@ -385,13 +389,14 @@ function AiAgentHub() {
         </div>
       </div>
 
-      {/* 3-tab switcher */}
+      {/* 4-tab switcher */}
       <SegmentedNav
         ariaLabel="Chức năng AI Kỹ sư"
         items={[
-          { id: "agent", label: "AI Agent hỏi đáp nhanh", shortLabel: "Hỏi đáp" },
-          { id: "calibration", label: "Hiệu chuẩn 30 máy (suy luận lặp)", shortLabel: "Hiệu chuẩn" },
-          { id: "vision", label: "AI Vision & Gắn API AI", shortLabel: "Vision & API" },
+          { id: "agent", label: "Hỏi đáp & Tính toán AI", shortLabel: "Hỏi đáp" },
+          { id: "research", label: "Tự học & Bộ nhớ liên tục", shortLabel: "Tự học AI" },
+          { id: "calibration", label: "Hiệu chuẩn 30 máy", shortLabel: "Hiệu chuẩn" },
+          { id: "vision", label: "AI Vision & Gắn API", shortLabel: "Vision & API" },
         ] as const}
         activeId={activeTab}
         onSelect={setActiveTab}
@@ -404,10 +409,10 @@ function AiAgentHub() {
           <div className="flex flex-col gap-3 border-b border-[var(--hp-border)] pb-3.5 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 id="copilot-chat-heading" className="text-base font-bold sm:text-lg">
-                Hopphat Field AI Agent (8 công cụ chuyên ngành)
+                Hopphat Field AI Agent (9 công cụ chuyên ngành + KB Hợp Phát)
               </h2>
               <p className="text-xs text-[var(--hp-muted)]">
-                Hỏi thông số, so sánh máy, mã lỗi biến tần, tính hạ tầng, HSTT, Cẩm nang Canh chỉnh hoặc báo kết quả chạy thử (&ldquo;còn sót phế 3%&rdquo;) để AI suy luận chỉnh máy ngay.
+                Hỏi thông số 30+ máy (cả đa ngành Gạo/Đậu/Nhựa/Đá/X-Ray), tính dòng điện 3 pha, áp suất MPa↔bar, động học rơi hạt, suy luận hiệu chuẩn vòng lặp &amp; tra cứu web trực tuyến.
               </p>
             </div>
 
@@ -624,7 +629,10 @@ function AiAgentHub() {
         </section>
       ) : null}
 
-      {/* TAB 2: FULL 30-MACHINE ITERATIVE CLOSED-LOOP CALIBRATION WORKBENCH */}
+      {/* TAB 2: CONTINUOUS AUTONOMOUS AI RESEARCH & MEMORY */}
+      {activeTab === "research" ? <ContinuousResearchPanel /> : null}
+
+      {/* TAB 3: FULL 30-MACHINE ITERATIVE CLOSED-LOOP CALIBRATION WORKBENCH */}
       {activeTab === "calibration" ? (
         <IterativeCalibrationWorkbench
           modelCode={modelCode}
@@ -637,85 +645,19 @@ function AiAgentHub() {
         />
       ) : null}
 
-      {/* TAB 3: AI VISION + UNIVERSAL BYOK API CONNECTOR */}
+      {/* TAB 4: AI VISION + UNIVERSAL BYOK API CONNECTOR */}
       {activeTab === "vision" ? (
         <div className="space-y-5">
+          <VisionDiagnosticsWorkbench
+            modelCode={modelCode}
+            hmiSystem={activeHmiSystem}
+            onAskDeepReasoning={(prompt) => {
+              setActiveTab("agent");
+              void submitQuestion(prompt);
+            }}
+          />
+
           <AiProviderSettingsPanel defaultExpanded />
-
-          <section aria-labelledby="vision-diag-heading" className="hp-panel p-4 sm:p-5 space-y-4">
-            <h2 id="vision-diag-heading" className="text-lg font-bold">
-              Chẩn đoán hình ảnh AI Vision (3 Chế độ)
-            </h2>
-
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {(
-                [
-                  { label: "1. Màn hình HMI (Đọc thông số & sóng)", task: "hmi-screen" as const },
-                  { label: "2. Tủ điện / Bo mạch (Đèn LED & ErrXX)", task: "alarm" as const },
-                  { label: "3. Khay hạt lỗi (Đánh giá sót / lẫn)", task: "product-sample" as const },
-                ]
-              ).map((preset) => {
-                const active = visionPreset.task === preset.task;
-                return (
-                  <button
-                    key={preset.task}
-                    type="button"
-                    onClick={() => setVisionPreset(preset)}
-                    className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-xs font-semibold ${
-                      active
-                        ? "border-[#0b4ea2] bg-[#0b4ea2] text-white"
-                        : "border-[var(--hp-border)] bg-[var(--hp-subpanel)]"
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <label className="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-xl bg-[#0b4ea2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#083b7c]">
-                <span>📷 Chụp / Tải ảnh ({visionPreset.label.split("(")[0]?.trim()})</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  className="hidden"
-                  onChange={(e) => handleVisionUpload(e.target.files?.[0] ?? null)}
-                />
-              </label>
-
-              <button
-                type="button"
-                id="btn-vision-quick-demo"
-                onClick={runPresetQuickCheck}
-                disabled={visionLoading}
-                className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-4 py-2 text-xs font-semibold"
-              >
-                {visionLoading ? "Đang chẩn đoán..." : "Chạy bộ đối chiếu chuẩn"}
-              </button>
-            </div>
-
-            {visionError ? (
-              <div className="rounded-xl border border-red-400/50 bg-red-500/10 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
-                {visionError}
-              </div>
-            ) : null}
-
-            {visionResult ? (
-              <div className="hp-subpanel p-4 space-y-2 text-xs sm:text-sm">
-                <div className="font-bold text-[var(--hp-blue)]">{visionResult.analysis.screenTitle}</div>
-                <p className="leading-relaxed text-[var(--hp-ink)]">{visionResult.analysis.summary}</p>
-                {visionResult.analysis.uncertainties.length > 0 ? (
-                  <ul className="list-disc pl-4 text-xs text-[var(--hp-muted)] space-y-0.5">
-                    {visionResult.analysis.uncertainties.map((u, i) => (
-                      <li key={i}>{u}</li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-            ) : null}
-          </section>
         </div>
       ) : null}
     </div>

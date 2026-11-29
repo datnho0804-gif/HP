@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 12),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-11-29T04:55:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 13),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-11-29T09:10:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Cập nhật họ và tên kỹ sư mặc định (Ks. Nguyễn Thành Đạt) toàn hệ thống; Cẩm nang hiệu chỉnh 2 bước offline, hệ thiết kế Field Modern & chế độ tối WCAG AA, tải trễ next/dynamic và hỗ trợ ký APK khoá cố định.",
+      "API AI tự nghiên cứu tài liệu & học thuật liên tục + bộ nhớ IndexedDB, bộ tính toán kỹ thuật định lượng, AI Vision 4 chế độ + quang học pixel nội bộ và Kho tri thức Hợp Phát KB v1.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

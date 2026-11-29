@@ -85,6 +85,13 @@ export async function POST(req: Request) {
   }
 
   if (!isAiConfigured()) {
+    const { getServerFallbackAiConfig } = await import("@/lib/ai/server-env-provider");
+    const serverFallback = getServerFallbackAiConfig({ requireVision: true });
+    if (serverFallback) {
+      const { callUniversalVision } = await import("@/lib/ai/providers");
+      const universalRes = await callUniversalVision({ imageBase64, mediaType, task, hint }, serverFallback);
+      return json(req, universalRes, universalRes.ok ? 200 : 502);
+    }
     const { runLocalVisionFallback } = await import("@/lib/ai/local-rule-engine");
     return json(req, runLocalVisionFallback({ imageBase64, mediaType, task, hint }));
   }
