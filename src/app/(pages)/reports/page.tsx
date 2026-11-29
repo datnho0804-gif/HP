@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -525,6 +526,17 @@ export default function ReportsAndPdfPage() {
           ) : null}
         </div>
       ) : null}
+
+      <Link
+        href="/cai-dat#sao-luu"
+        className="hp-panel hp-panel-interactive flex min-h-[56px] items-center justify-between gap-3 px-4 py-3"
+      >
+        <span>
+          <span className="block text-[15px] font-bold">Cài đặt &amp; Sao lưu dữ liệu</span>
+          <span className="block text-xs text-[var(--hp-muted)]">Tải tệp sao lưu trước khi gỡ / cài lại app · API AI · cập nhật</span>
+        </span>
+        <span aria-hidden className="text-[var(--hp-blue)]">→</span>
+      </Link>
     </div>
   );
 }
