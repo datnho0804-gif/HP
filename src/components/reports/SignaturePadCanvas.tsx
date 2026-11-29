@@ -216,7 +216,7 @@ export function SignaturePadCanvas({
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-[var(--hp-border-strong)] bg-white">
+      <div className="hp-keep-white relative overflow-hidden rounded-xl border border-[var(--hp-border-strong)] bg-white">
         <canvas
           id={id}
           ref={canvasRef}

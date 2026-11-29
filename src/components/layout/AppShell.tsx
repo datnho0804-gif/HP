@@ -126,7 +126,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {/* Brand card */}
           <Link href="/dashboard" className="hp-hero block p-4">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm">
+              <span className="hp-keep-white flex h-11 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm">
                 <img src={logoUrl} alt="Logo Hợp Phát" className="h-full w-full object-contain" />
               </span>
               <div className="min-w-0">
@@ -249,7 +249,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="hp-glass sticky top-0 z-30 border-b border-[var(--hp-border)] pt-[env(safe-area-inset-top)] lg:hidden">
           <div className="flex min-h-[58px] items-center justify-between gap-2 px-3.5 py-2">
             <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5 py-0.5">
-              <span className="flex h-9 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-[var(--hp-border)]">
+              <span className="hp-keep-white flex h-9 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-[var(--hp-border)]">
                 <img src={logoUrl} alt="Logo Hợp Phát" className="h-full w-full object-contain" />
               </span>
               <div className="min-w-0">
