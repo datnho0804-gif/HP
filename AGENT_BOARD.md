@@ -3,10 +3,10 @@
 | Document Control | |
 |---|---|
 | Mã tài liệu | HP-TOP2-BOARD |
-| Phiên bản | 1.4 |
-| Ngày cập nhật | 29/11/2026 |
+| Phiên bản | 1.5 |
+| Ngày cập nhật | 02/12/2026 |
 | Người cập nhật | Antigravity |
-| Trạng thái | Giai đoạn 2 — Antigravity hoàn thiện toàn bộ code, tối ưu & phát hành `v2.4.0` (#013–#015); chờ chủ dự án kiểm thử máy thật & cấu hình secret |
+| Trạng thái | Giai đoạn 2 — Đã đồng bộ PR #25–#29 (Giao diện Bản 1, Kho lỗi hạt điều v2, HopphatKnowledgePack + Drive sync, DeepSeek V4.1-Flash) và phát hành APK `v2.7.0` (`versionCode 15`); chờ chủ dự án kiểm thử máy Android thật & cấu hình secret |
 
 | Vai trò | Agent | Nhánh | Luật | Trách nhiệm chính |
 |---|---|---|---|---|
@@ -264,7 +264,13 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 **[Chủ dự án → Claude Code] #017 · 29/11/2026 · Phát hành APK v2.5.0 thay Antigravity**
 - Chủ dự án: Antigravity hết hạn mức ⇒ Claude Code làm luôn phần phát hành: tăng `versionCode 13` / `versionName "2.5.0"`, `APP_VERSION`, `public/version.json`; sau khi PR merge, gắn tag `v2.5.0` trên `main` để `build-apk.yml` đóng gói và tạo GitHub Release.
 - Nội dung: #016 (AI Vision, DeepSeek, icon logo, gỡ giao diện, Sao lưu & khôi phục) + PR #22 (lưu tệp trên APK).
-- **Trạng thái:** Đang làm
+- **Trạng thái:** Đã đóng (đã thay thế bởi `v2.6.0` và `v2.7.0`).
+
+**[B→Chủ dự án & A] #018 · 02/12/2026 · Đồng bộ PR #25–#29 & phát hành APK v2.7.0 (`versionCode 15`)**
+- Kiểm tra repo `origin/main` (6 commit mới sau `v2.6.0`: PR #25 sửa `MachineDetailModal` portal + Kho lỗi & cỡ hạt điều v2; PR #26 gói tri thức `HopphatKnowledgePack v1.0` + đồng bộ Google Drive Apps Script cho DeepSeek + `P-LQS4 512 súng hơi`; commit `07d6482`/`ac2070d` API & helper máy tách màu DeepSeek V4.1-Flash; PR #27/#29 Giao diện Bản 1 — Tinh gọn Nguyên bản).
+- Tăng đồng bộ `versionCode 15` / `versionName "2.7.0"` (`android/app/build.gradle`, `src/lib/db.ts`, `src/lib/app-updater.ts`, `public/version.json`, `/api/app-version`), kiểm chứng CI 4 cổng (`tsc`, `191/191` vitest, `build:mobile`, `build`) + Playwright Visual QA `390×844` & `1280×800` đạt.
+- Gắn tag `v2.7.0` kích hoạt `Build Android APK`, xuất bản `Hopphat-TechOps-Pro-v2.7.0.apk` lên GitHub Release `v2.7.0` và đồng bộ lên Google Drive `HP/`.
+- **Trạng thái:** Hoàn tất
 
 ### 5.1 Đang sửa (khoá file)
 
@@ -272,7 +278,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | Giao diện Bản 1: `src/app/globals.css`, `src/app/layout.tsx`, `src/components/layout/AppShell.tsx`, `src/components/dashboard/DashboardWorkbench.tsx`, `src/app/(pages)/machines/page.tsx`, `src/app/(pages)/ai-copilot/page.tsx`, `src/components/ai/CopilotLearning.tsx`, `src/components/field-lab/HandbookTwoStepWizard.tsx`, `src/data/handbook-two-step.ts`, `src/app/(pages)/reports/page.tsx`, `src/components/reports/SignaturePadCanvas.tsx`, `public/hopphat-logo.png` | `track-a/backend` → PR giao diện Bản 1 | 29/11/2026 |
+| — | (trống) | — | — |
 
 ---
 

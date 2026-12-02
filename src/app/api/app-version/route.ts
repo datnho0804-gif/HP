@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 14),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-11-29T09:15:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 15),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-02T08:10:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "API AI tự nghiên cứu tài liệu & học thuật liên tục + bộ nhớ IndexedDB, bộ tính toán kỹ thuật định lượng, AI Vision 4 chế độ + quang học pixel nội bộ và Kho tri thức Hợp Phát KB v1.",
+      "Giao diện Bản 1 Tinh gọn Nguyên bản, sửa bảng chi tiết thiết bị, Kho lỗi & cỡ hạt điều v2 (19 lỗi, W180–W500, AFI), gói tri thức HopphatKnowledgePack v1.0 + đồng bộ Google Drive cho DeepSeek, P-LQS4 512 súng hơi và trợ lý máy tách màu DeepSeek V4.1-Flash.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:
