@@ -124,3 +124,19 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
   - **Mới, gắn `[CẦN XÁC NHẬN]`:** sơ đồ nguồn PS01-15VDC / PS02-24VDC / PS03-12VDC / PS06-48VDC / PS07-48VDC, CB tổng 20 A / 32 A, relay K1 (KM3, Fuse 4) / K2 (KM2, Fuse 2); máy nén ~22 kW (30 HP) cho LQ4 / LM4 (4 máng, 256 súng) — chưa có trong `machines.ts`.
   - **Giữ PENDING:** ý nghĩa vị trí Canh biên BF 512 / 513; DIP #8 camera mặt trước; Err08 giữa các dòng MD.
 - Ca trong **Sổ tay tự học** (IndexedDB riêng `HopphatLearnedCasesDB`) do kỹ sư duyệt từng ca trước khi lưu; mỗi ca được chép sang Kho tri thức với `origin: "field-case"`, `trust: "field-verified"`, id `learned-case:<id>:<n>`. Sổ tay **không** nằm trong bản sao lưu JSON chính — dùng nút "Xuất JSON" của Sổ tay trước khi gỡ / cài lại app.
+
+## 10. Kho lỗi & cỡ hạt điều v2 (29/11/2026)
+
+- Tệp `src/data/cashew-defect-kb.json` (chủ dự án cung cấp): 19 nhóm lỗi nhân điều (lụa kim/lưng/bụng/lớn, sâu SK1–SK10, nám, teo, đen hư, mốc, sâu đục lỗ, ôi dầu, trầy/chém dao, dầu vỏ CNSL, vàng/cháy sém, lỗ rỗ, non, dị vật, bó cứng), 6 cỡ W180–W500, cấp vỡ W/B/WS/LP/SP/B-B, cấp màu AFI, luật phân biệt lỗi dễ nhầm, hướng dẫn chụp khay.
+- Nguồn ghi trong tệp: Tài liệu Đào tạo Kỹ sư Hợp Phát (2021), AFI Specifications 2016, VINACAS / TCVN 4850:2010 (kèm URL tham chiếu).
+- Nạp qua `src/lib/knowledge/cashew-kb-seed.ts` thành tri thức `trust: "reference"` (id `cashew-kb:*`): IndexedDB, ngữ cảnh AI Kỹ sư / DeepSeek và bảng tra cho AI Vision (chế độ Khay hạt). **Không** ghi vào bảng thông số máy (`machines.ts`). Ngưỡng dung sai AFI là tham chiếu; hợp đồng khách hàng có thể chặt hơn.
+
+## 11. Bổ sung danh mục máy (29/11/2026)
+
+- `machines.json` › P-LQS4 › `valves`: từ `Đang cập nhật từ Kỹ sư trưởng` ⇒ **512 súng hơi (64 súng/máng)**. Nguồn: hopphattech.vn (trang sản phẩm P-LQS4), đã ghi trong Kho tri thức KB v1 (`src/data/hopphat-kb-v1.json`). Chủ dự án đồng ý điền 29/11/2026.
+- Còn thiếu (giữ PENDING, chờ chủ dự án cung cấp): FX4805-BS & FX4850-BS (trọng lượng, kích thước); LZB-120-M3, LZB-150-M3/S, CS-AP3/S (trọng lượng).
+
+## 12. Giao diện Bản 1 — Tinh gọn Nguyên bản (29/11/2026)
+
+- `src/data/handbook-two-step.ts`: thêm chip lỗi **"Dầu"** (chủ dự án yêu cầu) và `HANDBOOK_DEFECT_ROWS` (bố cục 3 hàng chip). Chỉ là nhãn chọn nhanh — engine `handbook-calibration.ts` **không** có luật riêng cho "dầu" (không tự đặt chế độ bắn); kết quả theo luật chung. Cần Kỹ sư trưởng xác nhận chế độ bắn cho hạt dầu trước khi thêm luật.
+- Logo đầu trang: `public/hopphat-logo.png` (2048×1013, từ ảnh chủ dự án gửi, nền chuẩn hoá trắng).

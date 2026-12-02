@@ -12,6 +12,7 @@ import {
 } from "react";
 import { getDb, newId } from "@/lib/db";
 import { ensureKbV1Seeded } from "@/lib/knowledge/kb-v1-seed";
+import { ensureCashewKbSeeded } from "@/lib/knowledge/cashew-kb-seed";
 import { hasActiveUserAiConfig, loadUserAiConfig, subscribeUserAiConfig } from "@/lib/ai/user-config";
 import {
   DEFAULT_RESEARCH_CONFIG,
@@ -65,6 +66,7 @@ export function ContinuousAiProvider({ children }: { children: ReactNode }) {
     try {
       const db = getDb();
       await ensureKbV1Seeded(db).catch(() => undefined);
+      await ensureCashewKbSeeded(db).catch(() => undefined);
       const [cfg, topics, runLogs] = await Promise.all([
         loadResearchConfig(db),
         loadCustomResearchTopics(db),

@@ -68,27 +68,10 @@ function MachinesCatalogContent() {
   const activeIndustry = machinesSeed.expandableIndustries.find((ind) => ind.id === industryTab);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <Tab2SubNav />
 
-      {/* Clean Compact Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="hp-page-kicker">Thiết bị &amp; Hạ tầng</div>
-          <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">Danh mục thiết bị Hợp Phát</h1>
-          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
-            {CATALOG_ITEMS.length} dòng máy kèm ảnh thực tế &amp; thông số kỹ thuật chuẩn lưu ngoại tuyến.
-          </p>
-        </div>
-
-        <Link
-          href="/calculators"
-          className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0b4ea2] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#083b7c]"
-        >
-          <span>Tính hạ tầng xưởng</span>
-          <span aria-hidden="true">→</span>
-        </Link>
-      </div>
+      <h1 className="sr-only">Danh mục thiết bị Hợp Phát</h1>
 
       {/* Unified Compact Filter & Search Bar */}
       <section aria-label="Bộ lọc thiết bị" className="hp-panel p-3.5 space-y-3">
@@ -97,7 +80,7 @@ function MachinesCatalogContent() {
           <button
             type="button"
             onClick={() => setIndustryTab("hat-dieu")}
-            className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
+            className={`min-h-[44px] shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
               industryTab === "hat-dieu"
                 ? "bg-[#0b4ea2] text-white shadow-xs"
                 : "bg-[var(--hp-subpanel)] text-[var(--hp-ink-secondary)] hover:text-[var(--hp-ink)]"
@@ -110,7 +93,7 @@ function MachinesCatalogContent() {
               key={ind.id}
               type="button"
               onClick={() => setIndustryTab(ind.id)}
-              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
+              className={`min-h-[44px] shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
                 industryTab === ind.id
                   ? "bg-[#0b4ea2] text-white shadow-xs"
                   : "bg-[var(--hp-subpanel)] text-[var(--hp-ink-secondary)] hover:text-[var(--hp-ink)]"
@@ -130,7 +113,7 @@ function MachinesCatalogContent() {
                   key={g.id}
                   type="button"
                   onClick={() => setGroupFilter(g.id)}
-                  className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`min-h-[44px] shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     groupFilter === g.id
                       ? "border-[var(--hp-blue)] bg-[var(--hp-blue-soft)] text-[var(--hp-blue)]"
                       : "border-[var(--hp-border)] bg-[var(--hp-panel)] text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
@@ -164,7 +147,7 @@ function MachinesCatalogContent() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm mã máy: P-LQL5, LQ4, NY3, X-Ray..."
-                className="h-10 w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] pl-9 pr-3 text-sm text-[var(--hp-ink)] placeholder:text-[var(--hp-muted)]"
+                className="h-11 w-full rounded-xl border border-[var(--hp-border-strong)] bg-white pl-9 pr-3 text-sm text-[var(--hp-ink)] placeholder:text-[var(--hp-muted)]"
               />
             </div>
           </div>
@@ -310,13 +293,13 @@ function MachinesCatalogContent() {
                       type="button"
                       onClick={() => setSelectedMachine(m)}
                       data-open-spec={m.code}
-                      className="flex min-h-[40px] flex-1 items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
+                      className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
                     >
                       Thông số chi tiết
                     </button>
                     <Link
                       href={`/ai-copilot?model=${encodeURIComponent(m.code)}`}
-                      className="flex min-h-[40px] items-center justify-center rounded-xl bg-[#0b4ea2] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#083b7c]"
+                      className="flex min-h-[44px] items-center justify-center rounded-xl bg-[#0b4ea2] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#083b7c]"
                     >
                       Hiệu chỉnh
                     </Link>

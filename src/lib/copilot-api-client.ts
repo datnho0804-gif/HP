@@ -10,6 +10,7 @@ import { loadUserAiConfig } from "@/lib/ai/user-config";
 import { isStaticBuildWithoutServer, resolveApiBase } from "@/lib/api/client";
 import { SETTING_KEYS, getDb, getSetting } from "@/lib/db";
 import { retrieveLocalContext, type LocalRagResult } from "@/lib/local-rag";
+import { buildDeepSeekContext } from "@/components/ai/DeepSeekKnowledgeModule";
 import type {
   ApiError,
   CopilotCitation,
@@ -138,8 +139,12 @@ export async function runCopilotTurn(
   // Bước 1: RAG nội bộ (100% offline)
   const rag = await retrieveLocalContext(query, { modelCodeHint: params.modelCodeHint, extraKbDocs: params.extraKbDocs });
 
+  // Gói tri thức HopphatKnowledgePack đã nạp ở Sổ tay ⇒ ghép lên đầu ngữ cảnh (vào systemPrompt DeepSeek).
+  const packContext = buildDeepSeekContext(query);
+
   const offline = (reason: string) => {
-    callbacks.onText?.(buildOfflineAnswer(rag, reason));
+    const base = buildOfflineAnswer(rag, reason);
+    callbacks.onText?.(packContext ? `${base}\n\n${packContext}` : base);
     callbacks.onDone?.({ citations: rag.localCitations, isOfflineFallback: true });
   };
 
@@ -151,7 +156,7 @@ export async function runCopilotTurn(
   const conn = await resolveConnection();
   const chatInput = {
     messages: params.messages,
-    localContext: rag.localContext,
+    localContext: [packContext, rag.localContext].filter(Boolean).join("\n\n").slice(0, 16000),
     modelCodeHint: params.modelCodeHint,
     effort: params.effort,
     enableWebSearch: params.enableWebSearch,

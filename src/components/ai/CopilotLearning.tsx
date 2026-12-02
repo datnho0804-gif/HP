@@ -10,7 +10,7 @@ type AiMode = "fast" | "deep";
  * Tuỳ chọn khi hỏi AI Cloud: chế độ Nhanh / Suy luận kỹ và tra cứu web.
  * Lưu vào setting `ai.mode`, `ai.webSearch` — `askCopilot()` tự đọc khi gửi câu hỏi.
  */
-export function CopilotCloudOptions() {
+export function CopilotCloudOptions({ layout = "inline" }: { layout?: "inline" | "rows" } = {}) {
   const [mode, setMode] = useState<AiMode>("fast");
   const [webSearch, setWebSearch] = useState(true);
   const [autoMemorize, setAutoMemorize] = useState(true);
@@ -48,6 +48,78 @@ export function CopilotCloudOptions() {
   function toggleAutoMem(next: boolean) {
     setAutoMemorize(next);
     void setSetting(getDb(), SETTING_KEYS.aiAutoMemorize, next).catch(() => undefined);
+  }
+
+  if (layout === "rows") {
+    return (
+      <>
+        <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-[13px] font-semibold text-[var(--hp-ink)]">Mức suy luận</span>
+          <div className="hp-segment sm:max-w-xs" role="radiogroup" aria-label="Chế độ AI Cloud">
+            {(
+              [
+                { id: "fast", label: "Nhanh" },
+                { id: "deep", label: "Suy luận kỹ" },
+              ] as const
+            ).map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                role="radio"
+                aria-checked={mode === o.id}
+                aria-selected={mode === o.id}
+                onClick={() => chooseMode(o.id)}
+                className="hp-segment-item"
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="py-1">          <label className="flex min-h-[48px] cursor-pointer items-center gap-2.5 text-xs sm:text-sm">
+            <span className="relative inline-flex shrink-0">
+              <input
+                type="checkbox"
+                checked={webSearch}
+                onChange={(e) => toggleWeb(e.target.checked)}
+                className="peer sr-only"
+                aria-describedby="copilot-web-hint"
+              />
+              <span className="h-6 w-11 rounded-full bg-[var(--hp-border-strong)] transition-colors peer-checked:[background-image:var(--hp-gradient-brand)] peer-focus-visible:ring-4 peer-focus-visible:ring-[var(--hp-accent)]/30" />
+              <span className="hp-keep-white absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+            </span>
+            <span>
+              <strong>Tra cứu web</strong>
+              <span id="copilot-web-hint" className="block text-[11px] text-[var(--hp-muted)]">
+                Tìm web trực tuyến &amp; trích nguồn
+              </span>
+            </span>
+          </label>
+        </div>
+        <div className="py-1">
+
+          <label className="flex min-h-[48px] cursor-pointer items-center gap-2.5 text-xs sm:text-sm">
+            <span className="relative inline-flex shrink-0">
+              <input
+                type="checkbox"
+                checked={autoMemorize}
+                onChange={(e) => toggleAutoMem(e.target.checked)}
+                className="peer sr-only"
+                aria-describedby="copilot-mem-hint"
+              />
+              <span className="h-6 w-11 rounded-full bg-[var(--hp-border-strong)] transition-colors peer-checked:bg-emerald-600 peer-focus-visible:ring-4 peer-focus-visible:ring-emerald-500/30" />
+              <span className="hp-keep-white absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+            </span>
+            <span>
+              <strong>Tự ghi nhớ</strong>
+              <span id="copilot-mem-hint" className="block text-[11px] text-[var(--hp-muted)]">
+                Lưu câu trả lời sâu vào bộ nhớ AI
+              </span>
+            </span>
+          </label>
+        </div>
+      </>
+    );
   }
 
   return (

@@ -27,7 +27,15 @@ export const HANDBOOK_DEFECT_PRESETS = [
   "Teo",
   "Đen",
   "Vỏ / 50-50 / Sọ khỉ",
+  "Dầu",
 ] as const;
+
+/** Bố cục 3 hàng chip lỗi trên giao diện (Bản 1 — Tinh gọn Nguyên bản). */
+export const HANDBOOK_DEFECT_ROWS: readonly (readonly (typeof HANDBOOK_DEFECT_PRESETS)[number][])[] = [
+  ["Lụa kim", "Lụa lưng", "Lụa bụng"],
+  ["Sâu", "Nám", "Teo", "Đen"],
+  ["Vỏ / 50-50 / Sọ khỉ", "Dầu"],
+];
 
 /**
  * Nhận biết yêu cầu phân size trong phần "lỗi cần loại" (chữ thường, GIỮ dấu để phân biệt

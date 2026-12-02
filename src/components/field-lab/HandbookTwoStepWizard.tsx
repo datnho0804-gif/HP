@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { MACHINES } from "@/data";
 import machinesSeed from "@/data/machines.json";
-import { HANDBOOK_DEFECT_PRESETS, HANDBOOK_GOOD_PRESETS, HANDBOOK_TWO_STEP_SOURCE } from "@/data/handbook-two-step";
+import { HANDBOOK_DEFECT_ROWS, HANDBOOK_GOOD_PRESETS, HANDBOOK_TWO_STEP_SOURCE } from "@/data/handbook-two-step";
 import { getDb, newId } from "@/lib/db";
 import {
   createHandbookBookmark,
@@ -48,26 +48,6 @@ const PRIORITIES: { id: HandbookPriority; label: string }[] = [
 type Stage = "input" | "proposal" | "guide";
 
 // ---------------------------------------------------------------------------
-// Nhập liệu giọng nói (Web Speech API, vi-VN) — ẩn nút nếu thiết bị không hỗ trợ
-// ---------------------------------------------------------------------------
-
-interface SpeechRecognitionLike {
-  lang: string;
-  interimResults: boolean;
-  maxAlternatives: number;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: (() => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-}
-
-function getSpeechCtor(): (new () => SpeechRecognitionLike) | null {
-  if (typeof window === "undefined") return null;
-  const w = window as unknown as Record<string, unknown>;
-  return ((w.SpeechRecognition ?? w.webkitSpeechRecognition) as (new () => SpeechRecognitionLike) | undefined) ?? null;
-}
-
-// ---------------------------------------------------------------------------
 // Biểu tượng nhỏ
 // ---------------------------------------------------------------------------
 
@@ -81,7 +61,6 @@ function Icon({ d, className = "h-4 w-4" }: { d: string; className?: string }) {
 
 const ICONS = {
   spark: "M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z",
-  mic: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3",
   check: "M20 6L9 17l-5-5",
   save: "M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7",
   copy: "M9 9h11v11H9zM5 15H4V4h11v1",
@@ -98,31 +77,35 @@ const ICONS = {
 function StepRail({ stage, bypass }: { stage: Stage; bypass: boolean }) {
   const steps = [
     { id: "input", label: "Nhập yêu cầu" },
-    { id: "proposal", label: bypass ? "Đề xuất" : "Đề xuất & xác nhận" },
+    { id: "proposal", label: bypass ? "Đề xuất" : "Xác nhận" },
     { id: "guide", label: "Hướng dẫn HMI" },
   ] as const;
   const index = steps.findIndex((s) => s.id === stage);
   return (
-    <ol className="flex items-center gap-2" aria-label="Tiến trình hiệu chỉnh">
+    <ol className="flex items-center gap-1.5" aria-label="Tiến trình hiệu chỉnh">
       {steps.map((s, i) => {
         const done = i < index;
         const current = i === index;
         return (
-          <li key={s.id} className={`flex min-w-0 items-center gap-2 ${current ? "flex-1" : "sm:flex-1"}`}>
-            <span
-              aria-current={current ? "step" : undefined}
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                current
-                  ? "bg-white text-[#0b4ea2] shadow"
-                  : done
-                    ? "bg-emerald-400 text-white"
-                    : "bg-white/15 text-white ring-1 ring-white/30"
-              }`}
-            >
-              {done ? <Icon d={ICONS.check} /> : i + 1}
+          <li key={s.id} className={`flex items-center gap-1.5 ${i < steps.length - 1 ? "min-w-0 flex-1" : "shrink-0"}`}>
+            <span className="flex shrink-0 items-center gap-2">
+              <span
+                aria-current={current ? "step" : undefined}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                  current
+                    ? "bg-[#0056b3] text-white"
+                    : done
+                      ? "bg-[#ebf3fc] text-[#0056b3]"
+                      : "border border-[#d8dfe9] bg-white text-[var(--hp-muted)]"
+                }`}
+              >
+                {done ? <Icon d={ICONS.check} /> : i + 1}
+              </span>
+              <span className={`whitespace-nowrap text-[12.5px] font-semibold ${current ? "text-[#0056b3]" : "hidden text-[var(--hp-muted)] sm:inline"}`}>
+                {s.label}
+              </span>
             </span>
-            <span className={`truncate text-[13px] font-semibold ${current ? "text-white" : "hp-hero-muted hidden sm:inline"}`}>{s.label}</span>
-            {i < steps.length - 1 ? <span aria-hidden="true" className="hidden h-px flex-1 bg-white/30 sm:block" /> : null}
+            {i < steps.length - 1 ? <span aria-hidden="true" className="h-px min-w-[10px] flex-1 bg-[#d8dfe9]" /> : null}
           </li>
         );
       })}
@@ -148,10 +131,6 @@ export function HandbookTwoStepWizard() {
   const [guideInput, setGuideInput] = useState<HandbookStep1Input | null>(null);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [notice, setNotice] = useState<string | null>(null);
-  const [listening, setListening] = useState(false);
-  const [voiceSupported, setVoiceSupported] = useState(false);
-
-  useEffect(() => setVoiceSupported(Boolean(getSpeechCtor())), []);
 
   const defectText = useMemo(
     () => [...defects, ...defectExtra.split(/[,;]/).map((s) => s.trim())].filter(Boolean).join(", "),
@@ -191,23 +170,6 @@ export function HandbookTwoStepWizard() {
     setGuideInput(input);
     setChecked({});
     setStage("guide");
-  }
-
-  function voiceFill() {
-    const Ctor = getSpeechCtor();
-    if (!Ctor) return;
-    const rec = new Ctor();
-    rec.lang = "vi-VN";
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    rec.onresult = (e) => {
-      const text = e.results[0]?.[0]?.transcript ?? "";
-      if (text) setDefectExtra((prev) => [prev, text].filter(Boolean).join(", "));
-    };
-    rec.onerror = () => setListening(false);
-    rec.onend = () => setListening(false);
-    setListening(true);
-    rec.start();
   }
 
   async function saveGuide() {
@@ -253,18 +215,10 @@ export function HandbookTwoStepWizard() {
 
   return (
     <div className="space-y-4">
-      {/* Hero */}
-      <section className="hp-hero px-5 py-5 sm:px-6">
-        <div className="flex flex-col gap-4">
-          <div>
-            <div className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-white/80">Cẩm nang Hợp Phát</div>
-            <h2 className="mt-1 text-xl font-bold sm:text-2xl">Hiệu chỉnh 2 bước</h2>
-            <p className="hp-hero-muted mt-1 text-sm">
-              Đề xuất nước bắn, bảng nền và chế độ bắn → xác nhận nhanh → hướng dẫn cài đặt HMI giữ nguyên tên nút trên máy. Chạy hoàn toàn offline.
-            </p>
-          </div>
-          <StepRail stage={stage} bypass={bypass} />
-        </div>
+      {/* Thanh chỉ báo bước (thay banner) */}
+      <section className="rounded-[14px] border border-[#e5e9f0] bg-white px-4 py-3">
+        <h2 className="sr-only">Hiệu chỉnh 2 bước — Cẩm nang Hợp Phát</h2>
+        <StepRail stage={stage} bypass={bypass} />
       </section>
 
       {/* STAGE: INPUT */}
@@ -295,7 +249,10 @@ export function HandbookTwoStepWizard() {
           </div>
 
           <div>
-            <div className="text-sm font-semibold">Thành phẩm cần giữ</div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-sm font-semibold">Thành phẩm cần giữ</div>
+              {goodProduct ? <span className="hp-mono text-[13px] font-semibold text-[#0056b3]">{goodProduct}</span> : null}
+            </div>
             <div className="mt-2 flex flex-wrap gap-2">
               {HANDBOOK_GOOD_PRESETS.map((g) => (
                 <button key={g} type="button" className="hp-chip" aria-pressed={goodProduct === g} onClick={() => setGoodProduct(g)}>
@@ -303,31 +260,20 @@ export function HandbookTwoStepWizard() {
                 </button>
               ))}
             </div>
-            <input
-              aria-label="Thành phẩm khác"
-              value={goodProduct}
-              onChange={(e) => setGoodProduct(e.target.value)}
-              className="hp-input mt-2"
-              placeholder="Hoặc nhập thành phẩm khác"
-            />
           </div>
 
           <div>
-            <div className="flex items-center justify-between gap-2">
-              <div className="text-sm font-semibold">Lỗi / phế cần loại</div>
-              {voiceSupported ? (
-                <button type="button" onClick={voiceFill} disabled={listening} className="hp-btn-ghost min-h-[40px] px-3 text-xs">
-                  <Icon d={ICONS.mic} />
-                  {listening ? "Đang nghe…" : "Nói lỗi"}
-                </button>
-              ) : null}
-            </div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {HANDBOOK_DEFECT_PRESETS.map((d) => (
-                <button key={d} type="button" className="hp-chip" aria-pressed={defects.includes(d)} onClick={() => toggleDefect(d)}>
-                  {defects.includes(d) ? <Icon d={ICONS.check} className="h-3.5 w-3.5" /> : null}
-                  {d}
-                </button>
+            <div className="text-sm font-semibold">Lỗi / phế cần loại</div>
+            <div className="mt-2 space-y-2">
+              {HANDBOOK_DEFECT_ROWS.map((row, ri) => (
+                <div key={ri} className="flex flex-wrap gap-2">
+                  {row.map((d) => (
+                    <button key={d} type="button" className="hp-chip" aria-pressed={defects.includes(d)} onClick={() => toggleDefect(d)}>
+                      {defects.includes(d) ? <Icon d={ICONS.check} className="h-3.5 w-3.5" /> : null}
+                      {d}
+                    </button>
+                  ))}
+                </div>
               ))}
             </div>
             <input

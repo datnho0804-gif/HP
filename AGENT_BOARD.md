@@ -272,7 +272,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | Phát hành v2.5.0: `android/app/build.gradle` (versionCode 13), `public/version.json`, `src/lib/db.ts` (APP_VERSION) — chủ dự án giao trực tiếp | `track-a/backend` → PR v2.5.0 | 29/11/2026 |
+| Claude Code | Giao diện Bản 1: `src/app/globals.css`, `src/app/layout.tsx`, `src/components/layout/AppShell.tsx`, `src/components/dashboard/DashboardWorkbench.tsx`, `src/app/(pages)/machines/page.tsx`, `src/app/(pages)/ai-copilot/page.tsx`, `src/components/ai/CopilotLearning.tsx`, `src/components/field-lab/HandbookTwoStepWizard.tsx`, `src/data/handbook-two-step.ts`, `src/app/(pages)/reports/page.tsx`, `src/components/reports/SignaturePadCanvas.tsx`, `public/hopphat-logo.png` | `track-a/backend` → PR giao diện Bản 1 | 29/11/2026 |
 
 ---
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { assetPath } from "@/lib/asset-path";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 
@@ -59,7 +60,7 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
     };
   }, [machine, onClose]);
 
-  if (!machine) return null;
+  if (!machine || typeof document === "undefined") return null;
 
   const specRows: Array<{ label: string; value: string | null }> = [
     { label: "Năng suất", value: machine.capacity },
@@ -74,7 +75,7 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
     { label: "Hệ điều khiển HMI", value: machine.hmi },
   ].filter((row) => Boolean(row.value));
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
@@ -258,6 +259,7 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
           </Link>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

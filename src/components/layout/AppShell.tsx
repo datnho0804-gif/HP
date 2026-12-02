@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { COMPANY } from "@/data";
 import { APP_VERSION, SETTING_KEYS, getDb, resolveTechnicianName } from "@/lib/db";
 import { assetPath } from "@/lib/asset-path";
 import { AppUpdateBanner } from "@/components/layout/AppUpdateBanner";
@@ -97,7 +96,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return resolveTechnicianName(typeof row?.value === "string" ? row.value : "");
   }, []);
 
-  const logoUrl = assetPath("/images/hopphat-logo.png");
+  const logoUrl = assetPath("/hopphat-logo.png");
 
   return (
     <div className="min-h-dvh text-[var(--hp-ink)] lg:flex">
@@ -108,25 +107,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-5 space-y-5">
           <div className="space-y-2">
-            {/* Brand card */}
-            <Link href="/dashboard" className="hp-hero block p-4">
-              <div className="flex items-center gap-3">
-                <span className="hp-keep-white flex h-11 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm">
-                  <img src={logoUrl} alt="Logo Hợp Phát" className="h-full w-full object-contain" />
-                </span>
-                <div className="min-w-0">
-                  <div className="truncate text-base font-bold tracking-tight">TechOps Pro</div>
-                  <div className="hp-hero-muted truncate text-xs font-medium">{COMPANY.shortName} · Kỹ thuật</div>
-                </div>
-              </div>
-              <div
-                role="status"
-                aria-live="polite"
-                className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/25"
-              >
-                <span aria-hidden="true" className={`h-2 w-2 rounded-full ${online ? "bg-emerald-300" : "bg-amber-300"}`} />
-                {online ? "Sẵn sàng ngoại tuyến" : "Đang ngoại tuyến"}
-              </div>
+            {/* Logo công ty — bấm về Trang chủ */}
+            <Link
+              href="/"
+              aria-label="Về Trang chủ"
+              className="hp-keep-white flex min-h-[64px] items-center justify-center rounded-[14px] border border-[var(--hp-border)] bg-white px-4 py-3"
+            >
+              <img src={logoUrl} alt="Hopphat Technologies" className="h-12 w-auto object-contain" />
             </Link>
 
             {runningNow || (hasCloudKey && researchCfg.enabled) ? (
@@ -223,27 +210,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main column */}
-      <div className="flex min-w-0 flex-1 flex-col pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10">
+      <div className="flex min-w-0 flex-1 flex-col pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-10">
         {/* Mobile frosted top bar */}
-        <header className="hp-glass sticky top-0 z-30 border-b border-[var(--hp-border)] pt-[env(safe-area-inset-top)] lg:hidden">
-          <div className="flex min-h-[58px] items-center justify-between gap-2 px-3.5 py-2">
-            <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5 py-0.5">
-              <span className="hp-keep-white flex h-9 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-[var(--hp-border)]">
-                <img src={logoUrl} alt="Logo Hợp Phát" className="h-full w-full object-contain" />
-              </span>
-              <div className="min-w-0">
-                <span className="block truncate text-[15px] font-bold leading-tight tracking-tight text-[var(--hp-ink)]">
-                  TechOps Pro
-                </span>
-                <span
-                  className={`flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-semibold ${
-                    online ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"
-                  }`}
-                >
-                  <span className={`h-1.5 w-1.5 rounded-full ${online ? "bg-emerald-500" : "bg-amber-500"}`} />
-                  {online ? "Sẵn sàng ngoại tuyến" : "Đang ngoại tuyến"}
-                </span>
-              </div>
+        <header className="hp-keep-white sticky top-0 z-30 border-b border-slate-200/80 bg-white pt-[env(safe-area-inset-top)] lg:hidden">
+          <div className="flex min-h-[56px] items-center justify-center px-3.5 py-1.5">
+            <Link href="/" aria-label="Về Trang chủ" className="flex min-h-[44px] items-center justify-center px-2">
+              <img src={logoUrl} alt="Hopphat Technologies" className="h-11 w-auto object-contain" />
             </Link>
           </div>
 
@@ -264,9 +236,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile floating 5-tab bar */}
       <nav
         aria-label="5 phân hệ chính"
-        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 lg:hidden"
+        className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 lg:hidden"
       >
-        <ul className="hp-glass grid grid-cols-5 rounded-[22px] border border-[var(--hp-border)] p-1.5 shadow-[var(--hp-shadow-float)]">
+        <ul className="grid grid-cols-5 rounded-[28px] border border-[var(--hp-border)] bg-[rgba(255,255,255,0.96)] p-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.10)] backdrop-blur-md">
           {PRIMARY_TABS.map((tab) => {
             const active = isTabActive(pathname, tab);
             return (
@@ -274,13 +246,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[11px] font-semibold tracking-tight transition-colors ${
-                    active ? "text-[var(--hp-blue)]" : "text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
+                  className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-[22px] px-0.5 text-[10.5px] tracking-tight transition-colors ${
+                    active ? "font-bold text-[#0056b3]" : "font-medium text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
                   }`}
                 >
                   <span
                     className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
-                      active ? "bg-[var(--hp-blue-soft)]" : ""
+                      active ? "bg-[#ebf3fc] text-[#0056b3]" : ""
                     }`}
                   >
                     {tab.icon()}
