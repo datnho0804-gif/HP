@@ -99,6 +99,12 @@ function getEffectiveProviderConfig(explicit?: UserAiConfig): UserAiConfig | und
   return hasActiveUserAiConfig(saved) ? saved : undefined;
 }
 
+/** Nhận diện model nội bộ chạy trên thiết bị (bao gồm hopphat-local-* và hopphat-ai-agent-v3-local). */
+export function isLocalAiModel(model: string): boolean {
+  const m = model.trim().toLowerCase();
+  return m.startsWith("hopphat-local") || m.endsWith("-local") || m.startsWith("hopphat-ai-agent");
+}
+
 /**
  * Hỏi Copilot. Trên thiết bị có IndexedDB:
  *  1. tự truy xuất tri thức liên quan (ca hiện trường, công thức, kỹ sư sửa, tài liệu web đã thu thập) gửi kèm (RAG);
@@ -129,7 +135,7 @@ export async function askCopilot(body: CopilotRequest, opts: ApiClientOptions = 
   }
 
   let res = await askCopilotRaw(enriched, opts);
-  if (res.ok && res.model.startsWith("hopphat-local") && enriched.knowledge?.length && !res.sources?.length) {
+  if (res.ok && isLocalAiModel(res.model) && enriched.knowledge?.length && !res.sources?.length) {
     const { withLocalKnowledge } = await import("@/lib/ai/rag");
     res = withLocalKnowledge(res, enriched.knowledge);
   }
@@ -147,7 +153,7 @@ export async function askCopilot(body: CopilotRequest, opts: ApiClientOptions = 
       res = { ...res, interactionId: it.id };
 
       // Tự động chưng cất & ghi nhớ tri thức từ các lượt hỏi đáp Cloud AI có chiều sâu
-      if (!res.model.startsWith("hopphat-local")) {
+      if (!isLocalAiModel(res.model)) {
         const { SETTING_KEYS, getSetting } = await import("@/lib/db");
         const autoMem = await getSetting<boolean>(db, SETTING_KEYS.aiAutoMemorize, true);
         if (autoMem !== false) {

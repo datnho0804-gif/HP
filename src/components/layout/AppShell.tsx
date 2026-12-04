@@ -184,7 +184,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex min-h-[42px] items-center justify-between rounded-xl px-3 py-1.5 text-[13.5px] font-medium transition-colors ${
+                    className={`flex min-h-[44px] items-center justify-between rounded-xl px-3 py-1.5 text-[13.5px] font-medium transition-colors ${
                       active
                         ? "bg-[var(--hp-blue-soft)] font-semibold text-[var(--hp-blue)]"
                         : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)] hover:text-[var(--hp-ink)]"

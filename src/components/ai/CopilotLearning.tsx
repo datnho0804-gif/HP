@@ -67,16 +67,16 @@ export function CopilotCloudOptions({ layout = "inline" }: { layout?: "inline" |
                 type="button"
                 role="radio"
                 aria-checked={mode === o.id}
-                aria-selected={mode === o.id}
                 onClick={() => chooseMode(o.id)}
-                className="hp-segment-item"
+                className="hp-segment-item min-h-[44px]"
               >
                 {o.label}
               </button>
             ))}
           </div>
         </div>
-        <div className="py-1">          <label className="flex min-h-[48px] cursor-pointer items-center gap-2.5 text-xs sm:text-sm">
+        <div className="py-1">
+          <label className="flex min-h-[48px] cursor-pointer items-center gap-2.5 text-xs sm:text-sm">
             <span className="relative inline-flex shrink-0">
               <input
                 type="checkbox"
@@ -97,7 +97,6 @@ export function CopilotCloudOptions({ layout = "inline" }: { layout?: "inline" |
           </label>
         </div>
         <div className="py-1">
-
           <label className="flex min-h-[48px] cursor-pointer items-center gap-2.5 text-xs sm:text-sm">
             <span className="relative inline-flex shrink-0">
               <input
@@ -136,16 +135,15 @@ export function CopilotCloudOptions({ layout = "inline" }: { layout?: "inline" |
             type="button"
             role="radio"
             aria-checked={mode === o.id}
-            aria-selected={mode === o.id}
             onClick={() => chooseMode(o.id)}
-            className="hp-segment-item"
+            className="hp-segment-item min-h-[44px]"
           >
             {o.label}
           </button>
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-4">
-        <label className="flex min-h-[40px] cursor-pointer items-center gap-2.5 text-xs sm:text-sm">
+        <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-xs sm:text-sm">
           <span className="relative inline-flex shrink-0">
             <input
               type="checkbox"
@@ -165,7 +163,7 @@ export function CopilotCloudOptions({ layout = "inline" }: { layout?: "inline" |
           </span>
         </label>
 
-        <label className="flex min-h-[40px] cursor-pointer items-center gap-2.5 text-xs sm:text-sm">
+        <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-xs sm:text-sm">
           <span className="relative inline-flex shrink-0">
             <input
               type="checkbox"
@@ -231,7 +229,7 @@ export function AnswerFeedback({ interactionId }: { interactionId: string }) {
   return (
     <div className="mt-3 border-t border-[var(--hp-border)] pt-2.5">
       {saved && !editing ? (
-        <p role="status" className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+        <p role="status" className="text-xs font-semibold text-emerald-700">
           {saved}
         </p>
       ) : (
@@ -242,7 +240,7 @@ export function AnswerFeedback({ interactionId }: { interactionId: string }) {
             disabled={busy}
             onClick={rateUp}
             aria-pressed={rating === "up"}
-            className="hp-chip min-h-[36px] px-3 text-xs"
+            className="hp-chip min-h-[44px] px-3.5 text-xs"
           >
             👍 Đúng
           </button>
@@ -254,7 +252,7 @@ export function AnswerFeedback({ interactionId }: { interactionId: string }) {
               setRating("down");
             }}
             aria-pressed={rating === "down"}
-            className="hp-chip min-h-[36px] px-3 text-xs"
+            className="hp-chip min-h-[44px] px-3.5 text-xs"
           >
             👎 Sai / thiếu
           </button>
@@ -275,13 +273,13 @@ export function AnswerFeedback({ interactionId }: { interactionId: string }) {
             className="hp-input py-2.5 text-sm"
           />
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={busy || !correction.trim()} onClick={() => saveCorrection(true)} className="hp-btn-primary min-h-[40px] px-4 text-sm">
+            <button type="button" disabled={busy || !correction.trim()} onClick={() => saveCorrection(true)} className="hp-btn-primary min-h-[44px] px-4 text-sm">
               Lưu câu trả lời đúng
             </button>
-            <button type="button" disabled={busy} onClick={() => saveCorrection(false)} className="hp-btn-ghost min-h-[40px] px-4 text-sm">
+            <button type="button" disabled={busy} onClick={() => saveCorrection(false)} className="hp-btn-ghost min-h-[44px] px-4 text-sm">
               Chỉ báo sai
             </button>
-            <button type="button" onClick={() => setEditing(false)} className="min-h-[40px] px-3 text-sm text-[var(--hp-muted)] underline-offset-2 hover:underline">
+            <button type="button" onClick={() => setEditing(false)} className="min-h-[44px] px-3 text-sm text-[var(--hp-muted)] underline-offset-2 hover:underline">
               Huỷ
             </button>
           </div>

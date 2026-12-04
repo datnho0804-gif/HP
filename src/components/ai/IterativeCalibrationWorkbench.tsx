@@ -356,7 +356,7 @@ export function IterativeCalibrationWorkbench({
           <button
             type="submit"
             id="btn-generate-round1"
-            className="ml-auto inline-flex min-h-[38px] items-center justify-center rounded-xl bg-[#0b4ea2] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#083b7c]"
+            className="ml-auto inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#0056b3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004494]"
           >
             Tính lại thông số Vòng 1
           </button>
@@ -371,9 +371,9 @@ export function IterativeCalibrationWorkbench({
               key={r.roundNo}
               type="button"
               onClick={() => setActiveRoundIndex(idx)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
                 idx === activeRoundIndex
-                  ? "bg-[#0b4ea2] text-white shadow-xs"
+                  ? "bg-[#0056b3] text-white shadow-xs"
                   : "border border-[var(--hp-border)] bg-[var(--hp-subpanel)] text-[var(--hp-ink-secondary)] hover:text-[var(--hp-ink)]"
               }`}
             >
@@ -394,7 +394,7 @@ export function IterativeCalibrationWorkbench({
                     .join(" "),
               )
             }
-            className="rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3.5 py-2 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
           >
             🔊 Đọc hướng dẫn Vòng {currentRound.roundNo}
           </button>
@@ -573,9 +573,9 @@ export function IterativeCalibrationWorkbench({
                   type="button"
                   data-symptom={sym.id}
                   onClick={() => toggleSymptom(sym.id)}
-                  className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition-all ${
+                  className={`flex min-h-[44px] flex-col items-start justify-center rounded-xl border p-2.5 text-left transition-all ${
                     active
-                      ? "border-[#0b4ea2] bg-[var(--hp-blue-soft)] text-[var(--hp-ink)]"
+                      ? "border-[#0056b3] bg-[var(--hp-blue-soft)] text-[var(--hp-ink)]"
                       : "border-[var(--hp-border)] bg-[var(--hp-subpanel)] text-[var(--hp-ink-secondary)] hover:border-[var(--hp-blue-border)]"
                   }`}
                 >
@@ -607,7 +607,7 @@ export function IterativeCalibrationWorkbench({
                   value={defectEscapePct}
                   onChange={(e) => setDefectEscapePct(e.target.value)}
                   placeholder="VD: 3.5"
-                  className="hp-mono h-10 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
+                  className="hp-mono h-11 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
                 />
               </div>
               <div>
@@ -623,7 +623,7 @@ export function IterativeCalibrationWorkbench({
                   value={goodRejectPct}
                   onChange={(e) => setGoodRejectPct(e.target.value)}
                   placeholder="VD: 5.0"
-                  className="hp-mono h-10 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
+                  className="hp-mono h-11 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
                 />
               </div>
             </>
@@ -641,7 +641,7 @@ export function IterativeCalibrationWorkbench({
                 value={weightErrorG}
                 onChange={(e) => setWeightErrorG(e.target.value)}
                 placeholder="VD: +35 hoặc -25"
-                className="hp-mono h-10 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
+                className="hp-mono h-11 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
               />
             </div>
           ) : null}
@@ -659,7 +659,7 @@ export function IterativeCalibrationWorkbench({
               value={measuredAirMpa}
               onChange={(e) => setMeasuredAirMpa(e.target.value)}
               placeholder="VD: 0.68"
-              className="hp-mono h-10 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
+              className="hp-mono h-11 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
             />
           </div>
         </div>
@@ -674,7 +674,7 @@ export function IterativeCalibrationWorkbench({
             value={engineerNote}
             onChange={(e) => setEngineerNote(e.target.value)}
             placeholder="VD: Hạt sâu chấm nhỏ vẫn lọt 3%, van bắn hơi trễ vào đuôi hạt..."
-            className="h-10 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
+            className="h-11 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
           />
         </div>
 
@@ -684,7 +684,7 @@ export function IterativeCalibrationWorkbench({
             <button
               type="submit"
               id="btn-recalibrate-next-round"
-              className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#0b4ea2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#083b7c] sm:text-sm"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#0056b3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004494] sm:text-sm"
             >
               <span>Chưa đạt → AI suy luận Vòng {latestRound.roundNo + 1}</span>
               <span aria-hidden="true">→</span>
@@ -697,7 +697,7 @@ export function IterativeCalibrationWorkbench({
                   const summary = `Máy ${latestRound.modelCode} (Vòng ${latestRound.roundNo}). Thông số hiện nhập: ${latestRound.params.map((p) => `${p.label}=${p.value}${p.unit}`).join(", ")}. Triệu chứng thực tế: ${selectedSymptoms.join(", ") || engineerNote || "cần phân tích sâu thêm"}. % sót=${defectEscapePct || "?"}, % bắn nhầm=${goodRejectPct || "?"}. Hãy suy luận chuyên sâu nguyên nhân và đề xuất thông số tối ưu hơn.`;
                   onAskCloudAboutRound(summary);
                 }}
-                className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3.5 py-2 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3.5 py-2 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
               >
                 Hỏi AI Agent phân tích sâu thêm
               </button>
@@ -713,14 +713,14 @@ export function IterativeCalibrationWorkbench({
                 max={40}
                 value={recipeSlot}
                 onChange={(e) => setRecipeSlot(Math.min(40, Math.max(1, Number(e.target.value) || 1)))}
-                className="hp-mono h-9 w-14 rounded-lg border border-[var(--hp-border-strong)] px-2 text-center text-xs font-bold"
+                className="hp-mono h-11 w-16 rounded-lg border border-[var(--hp-border-strong)] px-2 text-center text-xs font-bold"
               />
             </label>
             <button
               type="button"
               id="btn-save-calibrated-recipe"
               onClick={handleSaveAchievedRecipe}
-              className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 sm:text-sm"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 sm:text-sm"
             >
               ✓ Đã đạt — Lưu Recipe
             </button>

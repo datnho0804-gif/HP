@@ -137,7 +137,7 @@ export function AppUpdatePanel() {
           id="btn-check-app-update"
           disabled={checking || installing}
           onClick={handleCheckNow}
-          className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0b4ea2] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#083b7c] disabled:opacity-60 sm:text-sm"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0056b3] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#004494] disabled:opacity-60 sm:text-sm"
         >
           <svg
             className={`h-4 w-4 ${checking ? "animate-spin" : ""}`}
@@ -156,13 +156,13 @@ export function AppUpdatePanel() {
 
       {/* Auto-check toggle & last check timestamp */}
       <div className="hp-subpanel flex flex-col gap-2.5 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-[var(--hp-ink)]">
+        <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm font-semibold text-[var(--hp-ink)]">
           <input
             id="toggle-auto-update"
             type="checkbox"
             checked={autoCheck}
             onChange={(e) => toggleAutoCheck(e.target.checked)}
-            className="h-4 w-4 rounded accent-[#0b4ea2]"
+            className="h-4 w-4 rounded accent-[#0056b3]"
           />
           <span>Tự động kiểm tra bản mới mỗi khi mở ứng dụng (chu kỳ 6 giờ)</span>
         </label>
@@ -190,7 +190,7 @@ export function AppUpdatePanel() {
                 id="btn-install-app-update"
                 disabled={installing}
                 onClick={handleInstallNow}
-                className="inline-flex min-h-[38px] items-center justify-center rounded-xl bg-[#0b4ea2] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#083b7c] disabled:opacity-60"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#0056b3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004494] disabled:opacity-60"
               >
                 {installing
                   ? pct !== null
@@ -239,7 +239,7 @@ export function AppUpdatePanel() {
         <button
           type="button"
           onClick={() => setShowAdvanced((v) => !v)}
-          className="font-semibold text-[var(--hp-blue)] hover:underline"
+          className="inline-flex min-h-[44px] items-center font-semibold text-[var(--hp-blue)] hover:underline"
         >
           {showAdvanced ? "Ẩn cài đặt máy chủ cập nhật" : "Cấu hình URL máy chủ cập nhật (tuỳ chọn)"}
         </button>
@@ -247,7 +247,7 @@ export function AppUpdatePanel() {
           href={DEFAULT_DRIVE_RELEASE_FOLDER}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-[var(--hp-muted)] hover:text-[var(--hp-blue)] hover:underline"
+          className="inline-flex min-h-[44px] items-center font-semibold text-[var(--hp-muted)] hover:text-[var(--hp-blue)] hover:underline"
         >
           Mở thư mục APK Google Drive HP ↗
         </a>
@@ -269,11 +269,11 @@ export function AppUpdatePanel() {
               value={manifestUrl}
               onChange={(e) => setManifestUrl(e.target.value)}
               placeholder="https://hp-techops.vercel.app/api/app-version"
-              className="hp-mono h-10 flex-1 rounded-xl border border-[var(--hp-border-strong)] px-3 text-xs"
+              className="hp-mono min-h-[44px] flex-1 rounded-xl border border-[var(--hp-border-strong)] px-3 text-xs"
             />
             <button
               type="submit"
-              className="h-10 rounded-xl bg-[#0b4ea2] px-4 text-xs font-semibold text-white hover:bg-[#083b7c]"
+              className="min-h-[44px] rounded-xl bg-[#0056b3] px-4 text-xs font-semibold text-white hover:bg-[#004494]"
             >
               Lưu nguồn cập nhật
             </button>
