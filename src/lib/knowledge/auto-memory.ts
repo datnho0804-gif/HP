@@ -152,6 +152,27 @@ export async function listAiMemories(db: TechOpsDB, limit = 25): Promise<Knowled
   return all.filter((c) => c.id.startsWith("ai-research:") || c.id.startsWith("ai-memory:")).slice(0, limit);
 }
 
+export async function getAiMemoryStats(
+  db: TechOpsDB,
+  limit = 40,
+): Promise<{ total: number; researchedTopicIds: string[]; recent: KnowledgeChunk[] }> {
+  const all = await db.knowledgeChunks.orderBy("updatedAt").reverse().toArray();
+  const memories = all.filter((c) => c.id.startsWith("ai-research:") || c.id.startsWith("ai-memory:"));
+  const topicIds = Array.from(
+    new Set(
+      memories
+        .filter((m) => m.id.startsWith("ai-research:"))
+        .map((m) => m.id.split(":")[1] ?? "")
+        .filter(Boolean),
+    ),
+  );
+  return {
+    total: memories.length,
+    researchedTopicIds: topicIds,
+    recent: memories.slice(0, limit),
+  };
+}
+
 export async function deleteMemoryChunk(db: TechOpsDB, id: string): Promise<void> {
   await db.knowledgeChunks.delete(id);
 }

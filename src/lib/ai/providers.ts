@@ -126,9 +126,9 @@ export const AI_PROVIDER_PRESETS: readonly AiProviderPreset[] = [
     keyPlaceholder: "sk-...",
     keyPrefixHints: ["sk-"],
     requiresKey: true,
-    supportsVision: false,
+    supportsVision: true,
     docsUrl: "https://platform.deepseek.com/api_keys",
-    note: "Chi phí cực thấp cho hỏi đáp kỹ thuật tiếng Việt (chế độ Vision sẽ tự chuyển hướng dẫn nội bộ).",
+    note: "Hỗ trợ DeepSeek V4.1-Flash (hỏi đáp, suy luận sâu & chẩn đoán ảnh Vision chi phí thấp). Lưu ý: key sk- dùng chung tiền tố với OpenAI nên chọn rõ hãng DeepSeek.",
   },
   {
     id: "groq",

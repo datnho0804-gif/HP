@@ -116,7 +116,7 @@ export const BUILT_IN_RESEARCH_CURRICULUM: readonly ResearchTopic[] = [
     id: "doc-xray-empty-belt",
     title: "Vận hành máy X-Ray thực phẩm: Hiệu chuẩn Empty Belt & nhận diện tạp chất",
     category: "tai-lieu-may",
-    machineCodes: ["AMD-XRAY"],
+    machineCodes: ["X4808-BS", "KIX640 Pro"],
     prompt:
       "Nghiên cứu tài liệu kỹ thuật máy kiểm tra dị vật tia X (X-Ray) trong chế biến hạt điều xuất khẩu: quy trình hiệu chuẩn nền băng tải trống (Empty Belt), phân ngưỡng mật độ phát hiện kim loại, đá, thủy tinh, nhựa cứng và an toàn bức xạ công nghiệp.",
   },

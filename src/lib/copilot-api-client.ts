@@ -6,7 +6,8 @@
  *  4. APK không có máy chủ nhưng đã gắn API key DeepSeek (BYOK) ⇒ gọi thẳng api.deepseek.com từ thiết bị.
  */
 import { DEEPSEEK_CHAT_URL, buildDeepSeekChatBody, buildExtractCaseBody, fallbackCaseDraft, parseCaseDraft, pumpDeepSeekStream } from "@/lib/ai/deepseek-agent";
-import { loadUserAiConfig } from "@/lib/ai/user-config";
+import { resolveEffectiveAiConfig } from "@/lib/ai/providers";
+import { hasActiveUserAiConfig, loadUserAiConfig } from "@/lib/ai/user-config";
 import { isStaticBuildWithoutServer, resolveApiBase } from "@/lib/api/client";
 import { SETTING_KEYS, getDb, getSetting } from "@/lib/db";
 import { retrieveLocalContext, type LocalRagResult } from "@/lib/local-rag";
@@ -51,7 +52,8 @@ async function resolveConnection(): Promise<Connection> {
     /* IndexedDB không sẵn sàng — dùng cấu hình build */
   }
   const cfg = loadUserAiConfig();
-  const byokKey = cfg.enabled && cfg.provider === "deepseek" && cfg.apiKey.trim() ? cfg.apiKey.trim() : null;
+  const effective = hasActiveUserAiConfig(cfg) ? resolveEffectiveAiConfig(cfg) : null;
+  const byokKey = effective?.provider === "deepseek" && effective.apiKey ? effective.apiKey : null;
   const opts = { baseUrl: baseSetting };
   return { baseUrl: resolveApiBase(opts), token: token?.trim() || null, byokKey, serverless: isStaticBuildWithoutServer(opts) };
 }

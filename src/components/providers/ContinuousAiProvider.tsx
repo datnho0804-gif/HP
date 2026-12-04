@@ -120,6 +120,11 @@ export function ContinuousAiProvider({ children }: { children: ReactNode }) {
           setLastNotice(outcome.skippedReason);
         }
         return outcome;
+      } catch (err) {
+        if (opts.forceManual) {
+          setLastNotice(`⚠ Lỗi chu kỳ nghiên cứu: ${err instanceof Error ? err.message : "Không xác định."}`);
+        }
+        return null;
       } finally {
         busyRef.current = false;
         setRunningNow(false);

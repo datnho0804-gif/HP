@@ -82,12 +82,14 @@ export function getServerFallbackAiConfig(opts: { requireVision?: boolean } = {}
     };
   }
 
-  if (!opts.requireVision && env.DEEPSEEK_API_KEY?.trim()) {
+  if (env.DEEPSEEK_API_KEY?.trim()) {
     return {
       enabled: true,
       provider: "deepseek",
       apiKey: env.DEEPSEEK_API_KEY.trim(),
-      model: env.DEEPSEEK_MODEL?.trim() || "deepseek-chat",
+      model: opts.requireVision
+        ? env.DEEPSEEK_VISION_MODEL?.trim() || env.DEEPSEEK_MODEL?.trim() || "deepseek-flash"
+        : env.DEEPSEEK_MODEL?.trim() || "deepseek-flash",
       baseUrl: "",
     };
   }

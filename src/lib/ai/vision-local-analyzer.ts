@@ -157,6 +157,36 @@ export async function prepareVisionImage(file: File): Promise<PreparedVisionImag
   };
 }
 
+/** Đo nhanh thông số quang học RGB/độ sáng/loá (< 5 ms trên canvas 240 px) từ object URL hoặc data URL. */
+export async function measureOpticalMetricsFromImageUrl(imgUrl: string): Promise<OpticalImageMetrics | null> {
+  if (typeof document === "undefined") return null;
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Không nạp được ảnh để đo quang học."));
+      el.src = imgUrl;
+    });
+    const natW = img.naturalWidth || 800;
+    const natH = img.naturalHeight || 600;
+    const sampleDim = fitWithin(natW, natH, 240);
+    const canvas = document.createElement("canvas");
+    canvas.width = sampleDim.width;
+    canvas.height = sampleDim.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, sampleDim.width, sampleDim.height);
+    const imgData = ctx.getImageData(0, 0, sampleDim.width, sampleDim.height);
+    return {
+      ...computeOpticalMetricsFromRgba(imgData.data, natW, natH),
+      width: natW,
+      height: natH,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** Tạo chuỗi đo quang học gọn gàng để gửi bổ trợ vào `hint.note` cho Cloud AI Vision API. */
 export function formatOpticalTelemetryHint(metrics: OpticalImageMetrics): string {
   return `[Đo quang học ảnh thực tế: ${metrics.width}×${metrics.height}px · Độ sáng ${metrics.meanBrightness}/255 (${metrics.exposureLabel}) · Tương phản σ=${metrics.contrastStd} · Điểm ảnh đỏ=${metrics.redAlertPct}% · Vàng/hổ phách=${metrics.amberAlertPct}% · Vùng tối=${metrics.darkSpotPct}% · Vùng sáng nhân trắng=${metrics.brightKernelPct}%]`;

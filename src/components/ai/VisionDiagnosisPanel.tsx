@@ -10,6 +10,12 @@ import { runLocalVisionFallback } from "@/lib/ai/local-rule-engine";
 import { hasActiveUserAiConfig, loadUserAiConfig, subscribeUserAiConfig } from "@/lib/ai/user-config";
 import { getDb } from "@/lib/db";
 import { prepareVisionImage, type PreparedVisionImage } from "@/lib/image";
+import {
+  buildLocalOpticalVisionResponse,
+  formatOpticalTelemetryHint,
+  measureOpticalMetricsFromImageUrl,
+  type OpticalImageMetrics,
+} from "@/lib/ai/vision-local-analyzer";
 import { recordInteraction } from "@/lib/knowledge/learning";
 import {
   CONFIDENCE_LABELS,
@@ -40,6 +46,7 @@ interface PickedImage {
   file: File;
   previewUrl: string;
   prepared: PreparedVisionImage | null;
+  metrics: OpticalImageMetrics | null;
 }
 
 interface ResultState {
@@ -50,15 +57,15 @@ interface ResultState {
 }
 
 const ISSUE_TONE: Record<IssueLevel, string> = {
-  error: "border-l-red-500 bg-red-500/10 text-red-900 dark:text-red-100",
-  warning: "border-l-amber-500 bg-amber-500/10 text-amber-950 dark:text-amber-100",
-  info: "border-l-sky-500 bg-sky-500/10 text-sky-950 dark:text-sky-100",
+  error: "border-l-red-500 bg-red-500/10 text-red-900",
+  warning: "border-l-amber-500 bg-amber-500/10 text-amber-950",
+  info: "border-l-sky-500 bg-sky-500/10 text-sky-950",
 };
 
 const CONFIDENCE_TONE = {
-  high: "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200",
-  medium: "bg-sky-500/15 text-sky-800 dark:text-sky-200",
-  low: "bg-amber-500/20 text-amber-900 dark:text-amber-200",
+  high: "bg-emerald-500/15 text-emerald-800",
+  medium: "bg-sky-500/15 text-sky-800",
+  low: "bg-amber-500/20 text-amber-900",
 } as const;
 
 function faultStatusLabel(f: InverterFault): string {
@@ -89,7 +96,7 @@ function useEngineStatus() {
   return { online, byok };
 }
 
-/** Tab AI Vision: chụp / chọn ảnh → nén trên máy → AI đọc ảnh → đối chiếu dữ liệu Hợp Phát → kỹ sư xác nhận. */
+/** Tab AI Vision: chụp / chọn ảnh → nén & đo quang học trên máy → AI đọc ảnh → đối chiếu dữ liệu Hợp Phát → kỹ sư xác nhận. */
 export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAskAgent }: Props) {
   const { online, byok } = useEngineStatus();
   const [task, setTask] = useState<VisionTask>("hmi-screen");
@@ -103,6 +110,7 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const pickSeqRef = useRef(0);
   const resultRef = useRef<HTMLDivElement>(null);
 
   const history = useLiveQuery(
@@ -127,7 +135,7 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
   useEffect(() => () => abortRef.current?.abort(), []);
 
   const runAnalysis = useCallback(
-    async (prepared: PreparedVisionImage, runTask: VisionTask, runNote: string) => {
+    async (prepared: PreparedVisionImage, runTask: VisionTask, runNote: string, metrics: OpticalImageMetrics | null) => {
       abortRef.current?.abort();
       const ctrl = new AbortController();
       abortRef.current = ctrl;
@@ -136,20 +144,30 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
       setCopied(false);
       try {
         const trimmedNote = runNote.trim();
-        const res = await analyzeImage(
+        const telemetry = metrics ? formatOpticalTelemetryHint(metrics) : "";
+        const combinedNote = [trimmedNote, telemetry].filter(Boolean).join("\n").slice(0, 980);
+        const rawRes = await analyzeImage(
           {
             imageBase64: prepared.imageBase64,
             mediaType: prepared.mediaType,
             task: runTask,
-            hint: { modelCode, hmiSystem, ...(trimmedNote ? { note: trimmedNote } : {}) },
+            hint: { modelCode, hmiSystem, ...(combinedNote ? { note: combinedNote } : {}) },
           },
           { signal: ctrl.signal },
         );
         if (ctrl.signal.aborted) return;
-        if (isApiError(res)) {
-          setError(res.message);
+        if (isApiError(rawRes)) {
+          setError(rawRes.message);
           return;
         }
+        // Khi offline hoặc chưa gắn Cloud AI key, nâng cấp từ mốc chuẩn chung lên chẩn đoán quang học định lượng theo pixel ảnh
+        const res: VisionResponse =
+          isVisionGuideOnly(rawRes) && metrics
+            ? buildLocalOpticalVisionResponse(metrics, {
+                task: runTask,
+                hint: { modelCode, hmiSystem, ...(trimmedNote ? { note: trimmedNote } : {}) },
+              })
+            : rawRes;
         let interactionId: string | null = null;
         if (!isVisionGuideOnly(res)) {
           const ctx = { task: runTask, modelCode, note: trimmedNote };
@@ -185,21 +203,29 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
         setError("Tệp đã chọn không phải ảnh.");
         return;
       }
+      const seq = ++pickSeqRef.current;
+      abortRef.current?.abort();
       setError(null);
       setResult(null);
       const previewUrl = URL.createObjectURL(file);
-      setPicked({ file, previewUrl, prepared: null });
+      setPicked({ file, previewUrl, prepared: null, metrics: null });
       setPhase("preparing");
       let prepared: PreparedVisionImage;
+      let metrics: OpticalImageMetrics | null = null;
       try {
-        prepared = await prepareVisionImage(file);
+        [prepared, metrics] = await Promise.all([
+          prepareVisionImage(file),
+          measureOpticalMetricsFromImageUrl(previewUrl),
+        ]);
       } catch (err) {
+        if (pickSeqRef.current !== seq) return;
         setPhase("idle");
         setError(err instanceof Error ? err.message : "Không xử lý được ảnh.");
         return;
       }
-      setPicked((p) => (p && p.file === file ? { ...p, prepared } : p));
-      await runAnalysis(prepared, task, note);
+      if (pickSeqRef.current !== seq) return;
+      setPicked((p) => (p && p.file === file ? { ...p, prepared, metrics } : p));
+      await runAnalysis(prepared, task, note, metrics);
     },
     [runAnalysis, task, note],
   );
@@ -229,6 +255,7 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
   }
 
   function clearImage() {
+    pickSeqRef.current += 1;
     abortRef.current?.abort();
     setPicked(null);
     setResult(null);
@@ -248,12 +275,14 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
   }
 
   const busy = phase !== "idle";
+  const staticNoServer = isStaticBuildWithoutServer({});
+  const isCloudReady = online && (byok || !staticNoServer);
   const engineText = !online
-    ? "Ngoại tuyến — chỉ có mốc chuẩn, chưa đọc được ảnh"
+    ? "Ngoại tuyến — phân tích quang học pixel nội bộ"
     : byok
       ? "AI Cloud · API AI riêng đã gắn"
-      : isStaticBuildWithoutServer({})
-        ? "Chưa gắn API AI — chỉ có mốc chuẩn (gắn key ở bên dưới)"
+      : staticNoServer
+        ? "Chưa gắn API AI — phân tích quang học nội bộ (gắn key bên dưới)"
         : "AI Cloud · máy chủ Hợp Phát";
   const currentTask = visionTaskOption(task);
 
@@ -266,19 +295,18 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
             Chẩn đoán hình ảnh
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-[var(--hp-muted)]">
-            Chụp màn hình HMI, mã lỗi biến tần, nhãn thông số hoặc khay hạt. Ảnh được nén ngay trên máy rồi gửi AI đọc; kết quả đối chiếu với dải chuẩn và
-            bảng lỗi trong dữ liệu Hợp Phát.
+            Chụp màn hình HMI, mã lỗi biến tần, nhãn thông số hoặc khay hạt. Ảnh được nén &amp; đo quang học ngay trên máy rồi gửi AI đọc; khi mất mạng vẫn trả số đo quang học thực tế cùng dải chuẩn Hợp Phát.
           </p>
         </div>
         <span
           role="status"
           className={`inline-flex min-h-[32px] shrink-0 items-center gap-2 self-start rounded-full border px-3 text-xs font-semibold ${
-            online
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-              : "border-amber-400/60 bg-amber-500/10 text-amber-900 dark:text-amber-200"
+            isCloudReady
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800"
+              : "border-amber-400/60 bg-amber-500/10 text-amber-900"
           }`}
         >
-          <span aria-hidden className={`h-2 w-2 rounded-full ${online ? "bg-emerald-500" : "bg-amber-500"}`} />
+          <span aria-hidden className={`h-2 w-2 rounded-full ${isCloudReady ? "bg-emerald-500" : "bg-amber-500"}`} />
           {engineText}
         </span>
       </div>
@@ -431,24 +459,52 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
                   <>Ảnh gốc {formatBytes(picked.file.size)}</>
                 )}
               </p>
+              {picked.metrics ? (
+                <div
+                  aria-label="Thông số quang học đo trực tiếp trên ảnh"
+                  className="flex flex-wrap gap-1.5 text-[11px] font-semibold"
+                >
+                  <span className="hp-num rounded-lg border border-[#e5e9f0] bg-[#f4f6f9] px-2.5 py-1 text-slate-700">
+                    Sáng: {picked.metrics.meanBrightness}/255 ({picked.metrics.exposureLabel})
+                  </span>
+                  <span className="hp-num rounded-lg border border-[#e5e9f0] bg-[#f4f6f9] px-2.5 py-1 text-slate-700">
+                    Tương phản σ={picked.metrics.contrastStd}
+                  </span>
+                  {picked.metrics.glareClipPct >= 8 ? (
+                    <span className="hp-num rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-amber-800">
+                      Lóa: {picked.metrics.glareClipPct}%
+                    </span>
+                  ) : null}
+                  {task === "product-sample" ? (
+                    <span className="hp-num rounded-lg border border-[#d8e6f8] bg-[#ebf3fc] px-2.5 py-1 text-[#0056b3]">
+                      Vùng tối {picked.metrics.darkSpotPct}% · Nhân sáng {picked.metrics.brightKernelPct}%
+                    </span>
+                  ) : null}
+                  {task === "alarm" && picked.metrics.redAlertPct >= 0.8 ? (
+                    <span className="hp-num rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-rose-700">
+                      Điểm ảnh đỏ: {picked.metrics.redAlertPct}%
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   disabled={busy || !picked.prepared}
-                  onClick={() => picked.prepared && void runAnalysis(picked.prepared, task, note)}
-                  className="hp-btn-primary px-5"
+                  onClick={() => picked.prepared && void runAnalysis(picked.prepared, task, note, picked.metrics)}
+                  className="hp-btn-primary min-h-[44px] px-5"
                 >
                   {phase === "analyzing" ? "Đang chẩn đoán…" : result ? `Phân tích lại (${currentTask.title})` : "Phân tích ảnh"}
                 </button>
                 {phase === "analyzing" ? (
-                  <button type="button" onClick={() => abortRef.current?.abort()} className="hp-btn-ghost px-4">
+                  <button type="button" onClick={() => abortRef.current?.abort()} className="hp-btn-ghost min-h-[44px] px-4">
                     Huỷ
                   </button>
                 ) : null}
-                <button type="button" disabled={busy} onClick={() => cameraRef.current?.click()} className="hp-btn-ghost px-4">
+                <button type="button" disabled={busy} onClick={() => cameraRef.current?.click()} className="hp-btn-ghost min-h-[44px] px-4">
                   Chụp lại
                 </button>
-                <button type="button" disabled={busy} onClick={() => galleryRef.current?.click()} className="hp-btn-ghost px-4">
+                <button type="button" disabled={busy} onClick={() => galleryRef.current?.click()} className="hp-btn-ghost min-h-[44px] px-4">
                   Đổi ảnh
                 </button>
                 <button type="button" disabled={busy} onClick={clearImage} className="min-h-[44px] px-3 text-sm text-[var(--hp-muted)] underline-offset-2 hover:underline">
@@ -473,7 +529,7 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
       </div>
 
       {error ? (
-        <div role="alert" className="rounded-xl border border-red-400/50 bg-red-500/10 px-3.5 py-3 text-sm font-semibold text-red-800 dark:text-red-200">
+        <div role="alert" className="rounded-xl border border-red-400/50 bg-red-500/10 px-3.5 py-3 text-sm font-semibold text-red-800">
           {error}
         </div>
       ) : null}
@@ -496,7 +552,7 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
 
       {history && history.length > 0 ? (
         <details className="hp-subpanel px-4 py-3">
-          <summary className="min-h-[36px] cursor-pointer text-sm font-bold">Ảnh đã chẩn đoán gần đây ({history.length})</summary>
+          <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-bold">Ảnh đã chẩn đoán gần đây ({history.length})</summary>
           <ul className="mt-2 divide-y divide-[var(--hp-border)]">
             {history.map((h) => (
               <li key={h.id} className="py-2.5 text-sm">
