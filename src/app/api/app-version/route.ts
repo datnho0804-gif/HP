@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 15),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-02T08:10:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 16),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-04T11:45:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Giao diện Bản 1 Tinh gọn Nguyên bản, sửa bảng chi tiết thiết bị, Kho lỗi & cỡ hạt điều v2 (19 lỗi, W180–W500, AFI), gói tri thức HopphatKnowledgePack v1.0 + đồng bộ Google Drive cho DeepSeek, P-LQS4 512 súng hơi và trợ lý máy tách màu DeepSeek V4.1-Flash.",
+      "Sửa lỗi APK & bảo mật API (SSRF/OOM/429), an toàn dữ liệu Biên bản PDF, tích hợp phân tích quang học offline cho AI Vision, bật DeepSeek Vision, chuẩn vùng chạm >= 44px và tối ưu dung lượng APK.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

@@ -1,9 +1,9 @@
 {
-  "version": "2.7.0",
-  "versionCode": 15,
-  "publishedAt": "2026-12-02T08:10:00Z",
-  "releaseNotes": "Bản phát hành v2.7.0: Giao diện Bản 1 — Tinh gọn Nguyên bản (token phẳng #0056B3, logo Hợp Phát căn giữa, thanh điều hướng pill nổi, danh sách 7 biên bản đều 100%, chip lỗi Dầu), sửa bảng Thông số thiết bị bị khuất (portal), nạp Kho lỗi & cỡ hạt điều v2 (19 lỗi, W180–W500, AFI) cho AI & AI Vision, bổ sung gói tri thức HopphatKnowledgePack v1.0 + đồng bộ Google Drive cho Sổ tay DeepSeek, cập nhật P-LQS4 512 súng hơi và trợ lý máy tách màu DeepSeek V4.1-Flash.",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.7.0.apk",
+  "version": "2.8.0",
+  "versionCode": 16,
+  "publishedAt": "2026-12-04T11:45:00Z",
+  "releaseNotes": "Bản phát hành v2.8.0: Sửa lỗi xuất gói tri thức trên Android APK (Documents/HopPhatTechOps), sửa Watchdog Dexie index, áp dụng api.baseUrl từ Cài đặt cho toàn bộ API trên APK, siết chống SSRF/OOM & map HTTP 429, bỏ điền sẵn tên khách hàng mẫu ở Biên bản PDF, tích hợp phân tích quang học pixel offline vào AI Vision, bật DeepSeek V4.1-Flash Vision, đếm đúng tổng bộ nhớ AI, chuẩn vùng chạm >= 44px & giảm 88,7% dung lượng logo header.",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.8.0.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false

@@ -27,10 +27,11 @@ jobs:
           cache: npm
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
 
       - name: Install dependencies
         run: npm ci
@@ -105,7 +106,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "${{ steps.keystore.outputs.signed }}" = "true" ]; then
-            NOTES="Tải trực tiếp tệp \`.apk\` ký khoá phát hành cố định bên dưới để cài đặt **Hopphat TechOps Pro ${{ github.ref_name }}** (Offline-First, Android 7.0+).\n\n> **Lưu ý khi nâng cấp lần đầu từ bản debug cũ sang bản ký khoá cố định:** Mở app cũ → **Hồ sơ → Tải Backup JSON** → gỡ app cũ → cài bản mới → **Nhập JSON** để giữ nguyên toàn bộ dữ liệu (chỉ cần làm 1 lần duy nhất; từ bản sau trở đi tự cập nhật đè trực tiếp trong app)."
+            NOTES="Tải trực tiếp tệp \`.apk\` ký khoá phát hành cố định bên dưới để cài đặt **Hopphat TechOps Pro ${{ github.ref_name }}** (Offline-First, Android 7.0+).\n\n> **Lưu ý khi nâng cấp lần đầu từ bản debug cũ sang bản ký khoá cố định:** Mở app cũ → **Cài đặt → Sao lưu & khôi phục → Tải tệp sao lưu** (và Sổ tay tự học) → gỡ app cũ → cài bản mới → **Khôi phục từ tệp** để giữ nguyên toàn bộ dữ liệu (chỉ cần làm 1 lần duy nhất; từ bản sau trở đi tự cập nhật đè trực tiếp trong app)."
           else
             NOTES="Tải trực tiếp tệp \`.apk\` bên dưới để cài đặt ứng dụng **Hopphat TechOps Pro ${{ github.ref_name }}** (Offline-First, Android 7.0+).\n\n*(Lưu ý: Bản này build chế độ debug vì chưa cấu hình 4 secret ký khoá cố định \`ANDROID_KEYSTORE_*\` theo Hộp thư #014.)*"
           fi
