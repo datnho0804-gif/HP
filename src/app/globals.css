@@ -29,7 +29,7 @@
 
   --hp-ink: #0f172a;
   --hp-ink-secondary: #334155;
-  --hp-muted: #64748b;
+  --hp-muted: #556378;
 
   --hp-border: #e5e9f0;
   --hp-border-strong: #d8dfe9;
@@ -336,6 +336,7 @@ html[data-theme="dark"] .hp-segment-item[aria-selected="true"] {
 
 .hp-chip[aria-pressed="true"] {
   border-color: transparent;
+  background-color: #0056b3;
   background-image: var(--hp-gradient-brand);
   color: #ffffff;
 }
@@ -349,6 +350,7 @@ html[data-theme="dark"] .hp-segment-item[aria-selected="true"] {
   gap: 8px;
   padding: 0 20px;
   border-radius: var(--hp-radius-sm);
+  background-color: #0056b3;
   background-image: var(--hp-gradient-brand);
   color: #ffffff;
   font-weight: 700;
@@ -481,7 +483,9 @@ html[data-theme="dark"] .bg-\[\#f1f5f9\] {
   background-color: #162036 !important;
 }
 
-html[data-theme="dark"] .bg-\[\#eaf3fc\] {
+html[data-theme="dark"] .bg-\[\#eaf3fc\],
+html[data-theme="dark"] .bg-\[\#ebf3fc\],
+html[data-theme="dark"] .bg-\[\#f5faff\] {
   background-color: #16294a !important;
 }
 
@@ -500,6 +504,7 @@ html[data-theme="dark"] .bg-\[\#fef2f2\] {
 }
 
 html[data-theme="dark"] .hover\:bg-\[\#eaf3fc\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#ebf3fc\]:hover,
 html[data-theme="dark"] .hover\:bg-\[\#f1f5f9\]:hover,
 html[data-theme="dark"] .hover\:bg-\[\#f8fafc\]:hover,
 html[data-theme="dark"] .hover\:bg-\[\#f0fdf4\]:hover,
@@ -511,7 +516,10 @@ html[data-theme="dark"] .hover\:bg-\[\#fef3c7\]:hover {
 
 html[data-theme="dark"] .border-\[\#94a3b8\],
 html[data-theme="dark"] .border-\[\#cbd5e1\],
-html[data-theme="dark"] .border-\[\#e2e8f0\] {
+html[data-theme="dark"] .border-\[\#e2e8f0\],
+html[data-theme="dark"] .border-\[\#d8dfe9\],
+html[data-theme="dark"] .border-\[\#e5e9f0\],
+html[data-theme="dark"] .border-\[\#d8e6f8\] {
   border-color: #34445f !important;
 }
 
@@ -535,9 +543,15 @@ html[data-theme="dark"] .text-\[\#047857\] {
 }
 
 html[data-theme="dark"] .text-\[\#00559b\],
+html[data-theme="dark"] .text-\[\#0056b3\]:not(.hp-keep-white):not(.hp-keep-white *):not(.hp-hero *),
+html[data-theme="dark"] .text-\[\#004494\]:not(.hp-keep-white):not(.hp-keep-white *):not(.hp-hero *),
 html[data-theme="dark"] .text-\[\#3b82f6\],
 html[data-theme="dark"] .text-\[\#0b4ea2\]:not(.bg-white) {
   color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .hover\:text-white:hover {
+  color: #ffffff !important;
 }
 
 /* Chế độ sáng: chữ màu tươi (đỏ / lục / lam của sóng R-G-B) không đủ tương phản trên nền trắng → tông đậm cùng màu */

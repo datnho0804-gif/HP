@@ -31,12 +31,64 @@ export interface StreamCopilotCallbacks {
   onError?: (message: string) => void;
 }
 
+const STREAM_TIMEOUT_MS = 120_000;
+const EXTRACT_TIMEOUT_MS = 25_000;
+
 interface Connection {
   baseUrl: string;
   token: string | null;
   byokKey: string | null;
+  byokChatUrl: string;
   /** Bản APK / Pages không có máy chủ API */
   serverless: boolean;
+}
+
+/**
+ * Chuẩn hoá endpoint Chat Completions cho DeepSeek BYOK.
+ * Chỉ chấp nhận HTTPS để không bao giờ gửi API key qua HTTP thuần; mặc định trả DEEPSEEK_CHAT_URL.
+ */
+export function resolveDeepSeekChatUrl(baseUrl?: string | null): string {
+  const raw = baseUrl?.trim();
+  if (!raw) return DEEPSEEK_CHAT_URL;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "https:") return DEEPSEEK_CHAT_URL;
+    const clean = raw.replace(/\/+$/, "");
+    return clean.endsWith("/chat/completions") ? clean : `${clean}/chat/completions`;
+  } catch {
+    return DEEPSEEK_CHAT_URL;
+  }
+}
+
+/** Định dạng lỗi HTTP từ DeepSeek BYOK sang thông điệp tiếng Việt ngắn gọn, không đổ JSON thô. */
+export function formatDeepSeekHttpError(status: number, rawBody: string): string {
+  const trimmed = rawBody.trim().slice(0, 400);
+  let detail = trimmed;
+  try {
+    const parsed = JSON.parse(trimmed) as { error?: { message?: string }; message?: string };
+    if (parsed.error?.message) detail = parsed.error.message;
+    else if (parsed.message) detail = parsed.message;
+  } catch {
+    /* giữ nguyên văn bản đã cắt gọn */
+  }
+  const hint =
+    status === 401 || status === 403
+      ? " (API key DeepSeek sai hoặc đã thu hồi)"
+      : status === 402
+        ? " (tài khoản DeepSeek hết số dư)"
+        : status === 429
+          ? " (vượt hạn mức gọi DeepSeek — thử lại sau ít phút)"
+          : "";
+  return `DeepSeek API lỗi ${status}${hint}: ${detail.slice(0, 300) || "không có nội dung"}`;
+}
+
+function combineAbortSignal(userSignal: AbortSignal | undefined, timeoutMs: number): AbortSignal | undefined {
+  const hasTimeout = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function";
+  if (!hasTimeout) return userSignal;
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  if (!userSignal) return timeoutSignal;
+  if (typeof AbortSignal.any === "function") return AbortSignal.any([userSignal, timeoutSignal]);
+  return userSignal;
 }
 
 async function resolveConnection(): Promise<Connection> {
@@ -53,9 +105,11 @@ async function resolveConnection(): Promise<Connection> {
   }
   const cfg = loadUserAiConfig();
   const effective = hasActiveUserAiConfig(cfg) ? resolveEffectiveAiConfig(cfg) : null;
-  const byokKey = effective?.provider === "deepseek" && effective.apiKey ? effective.apiKey : null;
+  const isDeepSeekByok = effective?.provider === "deepseek" && Boolean(effective.apiKey);
+  const byokKey = isDeepSeekByok ? effective!.apiKey : null;
+  const byokChatUrl = resolveDeepSeekChatUrl(isDeepSeekByok ? effective?.baseUrl : null);
   const opts = { baseUrl: baseSetting };
-  return { baseUrl: resolveApiBase(opts), token: token?.trim() || null, byokKey, serverless: isStaticBuildWithoutServer(opts) };
+  return { baseUrl: resolveApiBase(opts), token: token?.trim() || null, byokKey, byokChatUrl, serverless: isStaticBuildWithoutServer(opts) };
 }
 
 /** Câu trả lời dựng từ RAG nội bộ khi không gọi được AI. Hàm thuần — test được. */
@@ -171,15 +225,19 @@ export async function runCopilotTurn(
       return;
     }
     try {
-      const res = await fetch(DEEPSEEK_CHAT_URL, {
+      const res = await fetch(conn.byokChatUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${conn.byokKey}` },
         body: JSON.stringify(buildDeepSeekChatBody(chatInput)),
-        signal: params.signal,
+        signal: combineAbortSignal(params.signal, STREAM_TIMEOUT_MS),
       });
       if (!res.ok || !res.body) {
-        const txt = (await res.text().catch(() => "")).slice(0, 300);
-        callbacks.onError?.(`DeepSeek API lỗi ${res.status}: ${txt || "không có nội dung"}`);
+        if (res.status >= 502 && res.status <= 504) {
+          offline(`Dịch vụ DeepSeek đang gián đoạn (HTTP ${res.status})`);
+          return;
+        }
+        const txt = await res.text().catch(() => "");
+        callbacks.onError?.(formatDeepSeekHttpError(res.status, txt));
         return;
       }
       await pumpDeepSeekStream(res.body, (ev) => dispatch(ev, callbacks), rag.localCitations);
@@ -203,7 +261,7 @@ export async function runCopilotTurn(
       method: "POST",
       headers: { "Content-Type": "application/json", ...(conn.token ? { Authorization: `Bearer ${conn.token}` } : {}) },
       body: JSON.stringify(payload),
-      signal: params.signal,
+      signal: combineAbortSignal(params.signal, STREAM_TIMEOUT_MS),
     });
   } catch (err) {
     if (isAbort(err)) return;
@@ -216,6 +274,11 @@ export async function runCopilotTurn(
     const data = (await response.json().catch(() => null)) as ApiError | null;
     if (data?.error === "AI_NOT_CONFIGURED") {
       offline("Máy chủ chưa đặt DEEPSEEK_API_KEY — gắn API key DeepSeek ở tab Vision & API hoặc nhờ quản trị đặt khoá");
+      return;
+    }
+    // Cổng mạng / Vercel 502–504 không trả JSON lỗi chuẩn ⇒ tự hạ cánh sang tri thức Offline thay vì treo trắng
+    if (!data && response.status >= 502 && response.status <= 504) {
+      offline(`Máy chủ AI đang gián đoạn (HTTP ${response.status})`);
       return;
     }
     callbacks.onError?.(data?.message ?? `Lỗi máy chủ AI (HTTP ${response.status}).`);
@@ -236,12 +299,14 @@ export async function extractLearnedCaseFromTurn(params: { question: string; ans
   if (typeof navigator !== "undefined" && !navigator.onLine) return fallback;
   try {
     const conn = await resolveConnection();
+    const signal = combineAbortSignal(undefined, EXTRACT_TIMEOUT_MS);
     if (conn.serverless) {
       if (!conn.byokKey) return fallback;
-      const res = await fetch(DEEPSEEK_CHAT_URL, {
+      const res = await fetch(conn.byokChatUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${conn.byokKey}` },
         body: JSON.stringify(buildExtractCaseBody(params)),
+        signal,
       });
       if (!res.ok) return fallback;
       const out = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
@@ -251,6 +316,7 @@ export async function extractLearnedCaseFromTurn(params: { question: string; ans
       method: "POST",
       headers: { "Content-Type": "application/json", ...(conn.token ? { Authorization: `Bearer ${conn.token}` } : {}) },
       body: JSON.stringify({ ...params, ...(conn.byokKey ? { byokApiKey: conn.byokKey } : {}) }),
+      signal,
     });
     if (!res.ok) return fallback;
     const data = (await res.json()) as { ok?: boolean; draft?: unknown };

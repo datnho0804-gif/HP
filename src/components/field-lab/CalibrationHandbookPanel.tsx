@@ -566,7 +566,7 @@ export function CalibrationHandbookPanel() {
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs font-bold">
                 <span>Tiến độ kiểm tra</span>
-                <span id="handbook-check-progress" className="hp-num text-emerald-600 dark:text-emerald-400">
+                <span id="handbook-check-progress" className="hp-num text-emerald-700 dark:text-emerald-400">
                   {checkedItems.length} / {PRESTART_7_CHECKLIST.length} hạng mục ({checkPct}%)
                 </span>
               </div>

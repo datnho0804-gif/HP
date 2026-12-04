@@ -57,15 +57,15 @@ interface ResultState {
 }
 
 const ISSUE_TONE: Record<IssueLevel, string> = {
-  error: "border-l-red-500 bg-red-500/10 text-red-900",
-  warning: "border-l-amber-500 bg-amber-500/10 text-amber-950",
-  info: "border-l-sky-500 bg-sky-500/10 text-sky-950",
+  error: "border-l-red-500 bg-red-500/10 text-red-900 dark:text-red-200",
+  warning: "border-l-amber-500 bg-amber-500/10 text-amber-950 dark:text-amber-200",
+  info: "border-l-sky-500 bg-sky-500/10 text-sky-950 dark:text-sky-200",
 };
 
 const CONFIDENCE_TONE = {
-  high: "bg-emerald-500/15 text-emerald-800",
-  medium: "bg-sky-500/15 text-sky-800",
-  low: "bg-amber-500/20 text-amber-900",
+  high: "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300",
+  medium: "bg-sky-500/15 text-sky-800 dark:text-sky-300",
+  low: "bg-amber-500/20 text-amber-900 dark:text-amber-200",
 } as const;
 
 function faultStatusLabel(f: InverterFault): string {
@@ -302,8 +302,8 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
           role="status"
           className={`inline-flex min-h-[32px] shrink-0 items-center gap-2 self-start rounded-full border px-3 text-xs font-semibold ${
             isCloudReady
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800"
-              : "border-amber-400/60 bg-amber-500/10 text-amber-900"
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
+              : "border-amber-400/60 bg-amber-500/10 text-amber-900 dark:text-amber-200"
           }`}
         >
           <span aria-hidden className={`h-2 w-2 rounded-full ${isCloudReady ? "bg-emerald-500" : "bg-amber-500"}`} />
