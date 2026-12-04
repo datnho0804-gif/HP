@@ -198,7 +198,7 @@ export default function KnowledgeSyncPage() {
               id="btn-auto-discover-one"
               disabled={discoveringOne || discoveringAll}
               onClick={handleDiscoverOne}
-              className="h-11 w-full rounded-xl bg-[#0b4ea2] px-4 text-xs font-semibold text-white hover:bg-[#083b7c] disabled:opacity-60 sm:text-sm"
+              className="min-h-[44px] w-full rounded-xl bg-[#0056b3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004494] disabled:opacity-60 sm:text-sm"
             >
               {discoveringOne ? "Đang tìm tài liệu..." : "Tìm tài liệu máy này"}
             </button>
@@ -210,7 +210,7 @@ export default function KnowledgeSyncPage() {
               id="btn-auto-discover-all"
               disabled={discoveringOne || discoveringAll}
               onClick={handleDiscoverAll}
-              className="h-11 w-full rounded-xl border border-[var(--hp-blue)] bg-[var(--hp-blue-soft)] px-4 text-xs font-semibold text-[var(--hp-blue)] hover:bg-[#0b4ea2] hover:text-white disabled:opacity-60 sm:text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-[var(--hp-blue)] bg-[var(--hp-blue-soft)] px-4 py-2 text-xs font-semibold text-[var(--hp-blue)] hover:bg-[#0056b3] hover:text-white disabled:opacity-60 sm:text-sm"
             >
               {discoveringAll && batchProgress
                 ? `Đang quét ${batchProgress.cur}/${batchProgress.total}: ${batchProgress.model}`
@@ -296,7 +296,7 @@ export default function KnowledgeSyncPage() {
                 type="text"
                 value={folderId}
                 onChange={(e) => setFolderId(e.target.value)}
-                className="hp-mono h-11 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm font-semibold"
+                className="hp-mono min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] px-3 py-2 text-sm font-semibold"
               />
             </div>
             <div className="sm:col-span-4">
@@ -304,7 +304,7 @@ export default function KnowledgeSyncPage() {
                 type="submit"
                 id="btn-sync-hp-knowledge"
                 disabled={syncing}
-                className="h-11 w-full rounded-xl bg-[#0b4ea2] px-4 text-xs font-semibold text-white hover:bg-[#083b7c] disabled:opacity-60 sm:text-sm"
+                className="min-h-[44px] w-full rounded-xl bg-[#0056b3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004494] disabled:opacity-60 sm:text-sm"
               >
                 {syncing ? "Đang nạp…" : `Nạp danh mục ${visibleSources.length} nguồn Sổ HP`}
               </button>

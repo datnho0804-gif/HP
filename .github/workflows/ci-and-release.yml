@@ -119,7 +119,7 @@ jobs:
           fi
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Hopphat-TechOps-Pro-APK-main
           path: Hopphat-TechOps-Pro-ci.apk
