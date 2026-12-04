@@ -1,9 +1,9 @@
 {
-  "version": "2.8.1",
-  "versionCode": 17,
-  "publishedAt": "2026-12-04T12:30:00Z",
-  "releaseNotes": "Bản phát hành v2.8.1: Vá lỗi nhận diện model nội bộ giúp gắn đúng nguồn tri thức RAG offline và tránh ghi lặp bộ nhớ AI; chuẩn hoá 100% vùng chạm >= 44px, sửa ARIA role=radio và đồng nhất màu Bản 1 #0056B3 trên toàn bộ màn hình; tối ưu subset font tiếng Việt DejaVuSans (-897 KB, -62,5%) giúp giảm tiếp dung lượng APK; mở rộng kiểm thử tự động vượt mốc 250 test phủ đủ 13/13 API routes.",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.8.1.apk",
+  "version": "2.8.2",
+  "versionCode": 18,
+  "publishedAt": "2026-12-04T13:15:00Z",
+  "releaseNotes": "Bản phát hành v2.8.2: Xuất PDF 7 biên bản kỹ thuật tự động đính kèm lưới ảnh hiện trường theo mã dự án, logo công ty Hợp Phát, chân trang số trang & khoá chống xé khối chữ ký qua trang (cả 7 biên bản lẫn 12 mẫu HRM/HSTT); chặn chia 0 ở khung ký tay SignaturePadCanvas; đạt 100% nút >= 44px trên cả 11/11 màn hình (682/682 nút); nâng GitHub Actions Node 24 & mở rộng kiểm thử end-to-end toàn bộ 19 mẫu PDF Hợp Phát.",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.8.2.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false
