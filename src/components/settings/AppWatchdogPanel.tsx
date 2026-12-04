@@ -124,7 +124,7 @@ export function AppWatchdogPanel() {
 
   async function copyAntigravityDigest() {
     const db = getDb();
-    const recent = await db.aiInteractions.orderBy("createdAt").reverse().limit(5).toArray().catch(() => []);
+    const recent = await db.aiInteractions.orderBy("at").reverse().limit(5).toArray().catch(() => []);
     const kStats = await knowledgeStats(db).catch(() => null);
     const lines = [
       `# Gói chẩn đoán nâng cấp Hopphat TechOps Pro (gửi Antigravity)`,

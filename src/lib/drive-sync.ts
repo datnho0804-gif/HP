@@ -9,7 +9,7 @@ import type {
   KnowledgeSyncStatus,
   UserRole,
 } from "@/types/contracts";
-import { isOnline, resolveApiBase } from "./api/client";
+import { isOnline, resolveApiBase, resolveRuntimeApiOptions } from "./api/client";
 
 export const DEFAULT_HP_FOLDER_ID = manifestData.defaultFolderId;
 export const HP_NOTEBOOK_URL = manifestData.notebookUrl;
@@ -53,10 +53,13 @@ export async function syncHpKnowledge(opts: {
   }
 
   try {
-    const base = resolveApiBase({ baseUrl: opts.baseUrl });
+    const runtimeOpts = await resolveRuntimeApiOptions({ baseUrl: opts.baseUrl });
+    const base = resolveApiBase(runtimeOpts);
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (runtimeOpts.token) headers.Authorization = `Bearer ${runtimeOpts.token}`;
     const res = await fetch(`${base}/api/sync-knowledge`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({ folderId }),
     });
     if (!res.ok) {

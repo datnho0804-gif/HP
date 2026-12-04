@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { getDb } from "@/lib/db";
@@ -9,7 +10,7 @@ import {
 } from "@/lib/ai/continuous-research";
 import {
   deleteMemoryChunk,
-  listAiMemories,
+  getAiMemoryStats,
   type ResearchCategory,
 } from "@/lib/knowledge/auto-memory";
 import { useContinuousAi } from "@/components/providers/ContinuousAiProvider";
@@ -47,22 +48,20 @@ export function ContinuousResearchPanel() {
   const [expandedMemoryId, setExpandedMemoryId] = useState<string | null>(null);
   const [memorySearch, setMemorySearch] = useState("");
 
-  const memories = useLiveQuery(async () => {
+  const memoryStats = useLiveQuery(async () => {
     const db = getDb();
-    return listAiMemories(db, 40);
+    return getAiMemoryStats(db, 40);
   }, []);
 
-  const researchedTopicIds = new Set(
-    (memories ?? [])
-      .filter((m) => m.id.startsWith("ai-research:"))
-      .map((m) => m.id.split(":")[1] ?? ""),
-  );
+  const memories = memoryStats?.recent ?? [];
+  const totalMemories = memoryStats?.total ?? 0;
+  const researchedTopicIds = new Set(memoryStats?.researchedTopicIds ?? []);
 
   const allTopics = [...customTopics, ...BUILT_IN_RESEARCH_CURRICULUM];
   const filteredTopics =
     topicFilter === "all" ? allTopics : allTopics.filter((t) => t.category === topicFilter);
 
-  const filteredMemories = (memories ?? []).filter((m) => {
+  const filteredMemories = memories.filter((m) => {
     const q = memorySearch.trim().toLowerCase();
     if (!q) return true;
     return m.title.toLowerCase().includes(q) || m.content.toLowerCase().includes(q);
@@ -105,7 +104,7 @@ export function ContinuousResearchPanel() {
             role="switch"
             aria-checked={config.enabled}
             onClick={() => void updateConfig({ enabled: !config.enabled })}
-            className="hp-btn-ghost !min-h-[42px] gap-2.5 px-3.5 text-xs"
+            className="hp-btn-ghost !min-h-[44px] gap-2.5 px-3.5 text-xs"
           >
             <span>Chạy nền liên tục</span>
             <span
@@ -127,7 +126,7 @@ export function ContinuousResearchPanel() {
             id="btn-run-research-now"
             disabled={runningNow}
             onClick={() => void runOneCycleNow()}
-            className="hp-btn-primary !min-h-[42px] px-4 text-xs disabled:opacity-60"
+            className="hp-btn-primary !min-h-[44px] px-4 text-xs disabled:opacity-60"
           >
             {runningNow ? "Đang nghiên cứu…" : "Nghiên cứu ngay 1 chủ đề"}
           </button>
@@ -184,16 +183,19 @@ export function ContinuousResearchPanel() {
           <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--hp-muted)]">
             Bộ nhớ AI đã lưu
           </div>
-          <div className="hp-num mt-1 text-base font-bold text-emerald-700 dark:text-emerald-300">
-            {memories?.length ?? 0} đoạn nhớ
+          <div className="hp-num mt-1 text-base font-bold text-emerald-700">
+            {totalMemories} đoạn nhớ
           </div>
         </div>
       </div>
 
       {!hasCloudKey ? (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200">
-          <strong>Chưa gắn API Key AI Cloud:</strong> Bạn vẫn bấm &ldquo;Nghiên cứu ngay&rdquo; để lập chỉ mục dữ liệu xưởng nội bộ, hoặc vào tab{" "}
-          <strong>Vision &amp; API</strong> gắn khóa Gemini / Vertex AI / OpenAI / Claude / DeepSeek / Ollama để AI tự tra cứu web, đọc học thuật và suy luận liên tục.
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-900">
+          <strong>Chưa gắn API Key AI Cloud:</strong> Bạn vẫn bấm &ldquo;Nghiên cứu ngay&rdquo; để lập chỉ mục dữ liệu xưởng nội bộ, hoặc mở{" "}
+          <Link href="/ai-copilot?tab=vision" className="font-bold text-[#0056b3] underline underline-offset-2">
+            AI Kỹ sư → Vision &amp; API
+          </Link>{" "}
+          để gắn khóa Gemini / Vertex AI / OpenAI / Claude / DeepSeek / Ollama cho AI tự tra cứu web, đọc học thuật và suy luận liên tục.
         </div>
       ) : null}
 
@@ -210,7 +212,7 @@ export function ContinuousResearchPanel() {
         <div
           id="continuous-ai-notice"
           role="status"
-          className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-900 dark:text-emerald-200"
+          className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-900"
         >
           {lastNotice}
         </div>
@@ -228,9 +230,8 @@ export function ContinuousResearchPanel() {
                   type="button"
                   role="radio"
                   aria-checked={config.intervalMinutes === mins}
-                  aria-selected={config.intervalMinutes === mins}
                   onClick={() => void updateConfig({ intervalMinutes: mins })}
-                  className="hp-segment-item !min-h-[36px] !px-3 text-xs"
+                  className="hp-segment-item !min-h-[44px] !px-3 text-xs"
                 >
                   {mins} phút
                 </button>
@@ -247,7 +248,7 @@ export function ContinuousResearchPanel() {
                 id="research-daily-limit"
                 value={config.dailyLimit}
                 onChange={(e) => void updateConfig({ dailyLimit: Number(e.target.value) })}
-                className="hp-input !min-h-[38px] !w-auto px-3 py-1.5 text-xs font-semibold"
+                className="hp-input !min-h-[44px] !w-auto px-3 py-1.5 text-xs font-semibold"
               >
                 {[4, 8, 12, 20, 30, 50].map((n) => (
                   <option key={n} value={n}>
@@ -280,10 +281,10 @@ export function ContinuousResearchPanel() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => void updateConfig({ [item.key]: !active })}
-                className={`hp-chip !min-h-[34px] text-xs ${
+                className={`hp-chip !min-h-[44px] text-xs ${
                   active
                     ? "!border-[var(--hp-blue-border)] !bg-[var(--hp-blue-soft)] !text-[var(--hp-blue)]"
-                    : "opacity-70"
+                    : "opacity-75"
                 }`}
               >
                 {active ? "✓ " : "+ "}
@@ -313,7 +314,7 @@ export function ContinuousResearchPanel() {
             aria-label="Phân nhóm chủ đề nghiên cứu"
             value={newCategory}
             onChange={(e) => setNewCategory(e.target.value as ResearchCategory)}
-            className="hp-input !min-h-[42px] sm:!w-44 text-xs font-semibold"
+            className="hp-input !min-h-[44px] sm:!w-44 text-xs font-semibold"
           >
             <option value="tai-lieu-may">Tài liệu máy</option>
             <option value="hoc-thuat">Học thuật</option>
@@ -325,12 +326,12 @@ export function ContinuousResearchPanel() {
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             placeholder="VD: Phổ NIR phân biệt nhân điều dính vỏ lụa độ ẩm cao, hoặc thông số van Matrix…"
-            className="hp-input !min-h-[42px] flex-1 text-xs"
+            className="hp-input !min-h-[44px] flex-1 text-xs"
           />
           <button
             type="submit"
             disabled={!newTitle.trim() || runningNow}
-            className="hp-btn-ghost !min-h-[42px] shrink-0 px-3.5 text-xs disabled:opacity-50"
+            className="hp-btn-ghost !min-h-[44px] shrink-0 px-3.5 text-xs disabled:opacity-50"
           >
             + Vào hàng đợi
           </button>
@@ -338,7 +339,7 @@ export function ContinuousResearchPanel() {
             type="button"
             disabled={!newTitle.trim() || runningNow}
             onClick={(e) => void handleAddTopic(e, true)}
-            className="hp-btn-primary !min-h-[42px] shrink-0 px-3.5 text-xs disabled:opacity-50"
+            className="hp-btn-primary !min-h-[44px] shrink-0 px-3.5 text-xs disabled:opacity-50"
           >
             Tìm &amp; nhớ ngay
           </button>
@@ -364,7 +365,7 @@ export function ContinuousResearchPanel() {
                 key={f.id}
                 type="button"
                 onClick={() => setTopicFilter(f.id)}
-                className={`hp-chip !min-h-[30px] !px-2.5 text-[11px] ${
+                className={`hp-chip !min-h-[44px] !px-3 text-xs ${
                   topicFilter === f.id
                     ? "!border-[var(--hp-blue-border)] !bg-[var(--hp-blue-soft)] !text-[var(--hp-blue)]"
                     : ""
@@ -376,7 +377,7 @@ export function ContinuousResearchPanel() {
           </div>
         </div>
 
-        <div className="grid max-h-[320px] grid-cols-1 gap-2 overflow-y-auto pr-1 md:grid-cols-2">
+        <div className="grid max-h-[340px] grid-cols-1 gap-2 overflow-y-auto pr-1 md:grid-cols-2">
           {filteredTopics.map((topic) => {
             const done = researchedTopicIds.has(topic.id);
             return (
@@ -390,12 +391,12 @@ export function ContinuousResearchPanel() {
                       {CATEGORY_LABELS[topic.category]}
                     </span>
                     {topic.custom ? (
-                      <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                      <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
                         Kỹ sư giao
                       </span>
                     ) : null}
                     {done ? (
-                      <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
+                      <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
                         ✓ Đã ghi nhớ
                       </span>
                     ) : null}
@@ -410,7 +411,7 @@ export function ContinuousResearchPanel() {
                     type="button"
                     disabled={runningNow}
                     onClick={() => void runOneCycleNow(topic.id)}
-                    className="hp-btn-ghost !min-h-[32px] !px-2.5 text-[11px] disabled:opacity-50"
+                    className="hp-btn-ghost !min-h-[44px] !px-3 text-xs disabled:opacity-50"
                   >
                     {done ? "Cập nhật" : "Chạy"}
                   </button>
@@ -419,7 +420,7 @@ export function ContinuousResearchPanel() {
                       type="button"
                       aria-label={`Xoá chủ đề ${topic.title}`}
                       onClick={() => void removeCustomTopic(topic.id)}
-                      className="hp-btn-ghost !min-h-[32px] !px-2 text-[11px] text-red-600 dark:text-red-400"
+                      className="hp-btn-ghost !min-h-[44px] !min-w-[44px] !px-2 text-xs text-red-600"
                     >
                       ✕
                     </button>
@@ -437,14 +438,15 @@ export function ContinuousResearchPanel() {
         <div className="hp-subpanel p-3.5 space-y-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--hp-muted)]">
-              Bộ nhớ AI đã ghi nhận ({filteredMemories.length})
+              Bộ nhớ AI đã ghi nhận ({filteredMemories.length}
+              {totalMemories > memories.length ? ` / ${totalMemories}` : ""})
             </h3>
             <input
               type="search"
               value={memorySearch}
               onChange={(e) => setMemorySearch(e.target.value)}
               placeholder="Lọc trong bộ nhớ AI…"
-              className="hp-input !min-h-[34px] sm:!w-48 px-2.5 py-1 text-xs"
+              className="hp-input !min-h-[44px] sm:!w-48 px-3 py-1.5 text-xs"
             />
           </div>
 
@@ -462,7 +464,7 @@ export function ContinuousResearchPanel() {
                       <button
                         type="button"
                         onClick={() => setExpandedMemoryId(expanded ? null : m.id)}
-                        className="min-w-0 flex-1 text-left text-xs font-bold text-[var(--hp-ink)] hover:text-[var(--hp-blue)]"
+                        className="min-h-[44px] min-w-0 flex-1 text-left text-xs font-bold text-[var(--hp-ink)] hover:text-[var(--hp-blue)]"
                       >
                         {m.title}
                       </button>
@@ -470,7 +472,7 @@ export function ContinuousResearchPanel() {
                         type="button"
                         onClick={() => void deleteMemoryChunk(getDb(), m.id)}
                         aria-label={`Xoá ghi nhớ ${m.title}`}
-                        className="shrink-0 text-[11px] font-semibold text-red-600 hover:underline dark:text-red-400"
+                        className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-2.5 text-xs font-semibold text-red-600 hover:bg-red-50"
                       >
                         Xoá
                       </button>

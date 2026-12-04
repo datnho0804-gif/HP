@@ -84,6 +84,7 @@ function AiAgentHub() {
   const initialTabParam = searchParams.get("tab")?.trim();
 
   const [activeTab, setActiveTab] = useState<AgentViewTab>(() => {
+    if (initialTabParam === "deepseek") return "deepseek";
     if (initialTabParam === "research") return "research";
     if (initialTabParam === "vision") return "vision";
     if (initialTabParam === "calibration" || searchParams.get("model")) return "calibration";
@@ -93,7 +94,7 @@ function AiAgentHub() {
   const [enginePreference, setEnginePreference] = useState<"auto" | "local-fast">("auto");
   const [hasByokKey, setHasByokKey] = useState(false);
 
-  const { runningNow: researchRunning, config: researchConfig, runOneCycleNow } = useContinuousAi();
+  const { runningNow: researchRunning, config: researchConfig } = useContinuousAi();
 
   // Agent Chat state
   const [question, setQuestion] = useState("");
@@ -110,7 +111,13 @@ function AiAgentHub() {
     if (paramModel) {
       setModelCode(paramModel);
       setActiveTab("calibration");
-    } else if (paramTab === "research" || paramTab === "vision" || paramTab === "calibration" || paramTab === "agent") {
+    } else if (
+      paramTab === "deepseek" ||
+      paramTab === "research" ||
+      paramTab === "vision" ||
+      paramTab === "calibration" ||
+      paramTab === "agent"
+    ) {
       setActiveTab(paramTab);
     }
   }, [searchParams]);
@@ -358,9 +365,8 @@ function AiAgentHub() {
                   role="radio"
                   id="btn-engine-local"
                   aria-checked={enginePreference === "local-fast" || !hasByokKey}
-                  aria-selected={enginePreference === "local-fast" || !hasByokKey}
                   onClick={() => setEnginePreference("local-fast")}
-                  className="hp-segment-item flex-1 !px-2.5 text-xs sm:flex-none sm:!px-3"
+                  className="hp-segment-item min-h-[44px] flex-1 !px-2.5 text-xs sm:flex-none sm:!px-3"
                 >
                   Nội bộ (&lt; 15 ms)
                 </button>
@@ -369,11 +375,16 @@ function AiAgentHub() {
                   role="radio"
                   id="btn-engine-cloud"
                   aria-checked={enginePreference === "auto" && hasByokKey}
-                  aria-selected={enginePreference === "auto" && hasByokKey}
-                  onClick={() => setEnginePreference("auto")}
-                  className="hp-segment-item flex-1 !px-2.5 text-xs sm:flex-none sm:!px-3"
+                  onClick={() => {
+                    if (!hasByokKey) {
+                      setActiveTab("vision");
+                      return;
+                    }
+                    setEnginePreference("auto");
+                  }}
+                  className="hp-segment-item min-h-[44px] flex-1 !px-2.5 text-xs sm:flex-none sm:!px-3"
                 >
-                  {hasByokKey ? "AI Cloud" : "AI Cloud (chưa gắn key)"}
+                  {hasByokKey ? "AI Cloud" : "Gắn API Cloud →"}
                 </button>
               </div>
             </div>
@@ -385,7 +396,7 @@ function AiAgentHub() {
             <div
               id="agent-discover-status"
               role="status"
-              className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-900 dark:text-emerald-200 space-y-0.5"
+              className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-900 space-y-0.5"
             >
               <div className="font-bold">
                 ✓ Đã nạp tài liệu cho {discoverStatus.modelCode} ({discoverStatus.mode === "live-web" ? "Quét trực tuyến hopphattech.vn / AMD" : "Bộ chuẩn nội bộ"}):{" "}
@@ -410,7 +421,7 @@ function AiAgentHub() {
                       key={sampleQ}
                       type="button"
                       onClick={() => submitQuestion(sampleQ)}
-                      className="hp-chip text-left !rounded-2xl py-2 text-xs leading-snug"
+                      className="hp-chip min-h-[44px] text-left !rounded-2xl py-2 text-xs leading-snug"
                     >
                       {sampleQ}
                     </button>
@@ -423,7 +434,7 @@ function AiAgentHub() {
                   key={idx}
                   className={`rounded-xl p-3.5 text-xs sm:text-sm space-y-2 ${
                     turn.role === "user"
-                      ? "ml-auto max-w-[90%] bg-[#0b4ea2] text-white font-semibold"
+                      ? "ml-auto max-w-[90%] bg-[#0056b3] text-white font-semibold"
                       : "border border-[var(--hp-border)] bg-[var(--hp-panel)] text-[var(--hp-ink)]"
                   }`}
                 >
@@ -438,7 +449,7 @@ function AiAgentHub() {
                         </span>
                       ))}
                       {turn.latencyMs ? (
-                        <span className="hp-mono ml-auto text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                        <span className="hp-mono ml-auto text-[10px] font-semibold text-emerald-700">
                           {turn.latencyMs} ms · {turn.model}
                         </span>
                       ) : null}
@@ -454,7 +465,7 @@ function AiAgentHub() {
                           key={fu}
                           type="button"
                           onClick={() => submitQuestion(fu)}
-                          className="hp-chip !min-h-[34px] !px-3 text-[11px] text-[var(--hp-blue)] border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)]"
+                          className="hp-chip !min-h-[44px] !px-3 text-xs text-[var(--hp-blue)] border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)]"
                         >
                           {fu}
                         </button>

@@ -108,7 +108,8 @@ export async function POST(req: Request) {
       { question, history, context, knowledge, webSearch, mode },
       providerConfig,
     );
-    return json(req, universalRes, universalRes.ok ? 200 : 502);
+    const status = universalRes.ok ? 200 : universalRes.error === "RATE_LIMITED" ? 429 : universalRes.error === "BAD_REQUEST" ? 400 : 502;
+    return json(req, universalRes, status);
   }
 
   if (!isAiConfigured()) {
@@ -120,7 +121,8 @@ export async function POST(req: Request) {
         { question, history, context, knowledge, webSearch, mode },
         serverFallback,
       );
-      return json(req, universalRes, universalRes.ok ? 200 : 502);
+      const status = universalRes.ok ? 200 : universalRes.error === "RATE_LIMITED" ? 429 : universalRes.error === "BAD_REQUEST" ? 400 : 502;
+      return json(req, universalRes, status);
     }
     const { runLocalCopilotFallback } = await import("@/lib/ai/local-rule-engine");
     return json(req, withLocalKnowledge(runLocalCopilotFallback({ question, history, context }), knowledge));

@@ -58,14 +58,44 @@ export async function readJsonBody(
   maxBytes: number,
 ): Promise<{ ok: true; data: unknown; bytes: number } | { ok: false; response: NextResponse }> {
   const declared = Number(req.headers.get("content-length") ?? "0");
-  if (declared > maxBytes) {
+  if (Number.isFinite(declared) && declared > maxBytes) {
     return { ok: false, response: apiError(req, 413, "PAYLOAD_TOO_LARGE", `Dữ liệu vượt ${Math.round(maxBytes / 1024)} KB.`) };
   }
-  const text = await req.text();
-  const bytes = Buffer.byteLength(text, "utf8");
-  if (bytes > maxBytes) {
-    return { ok: false, response: apiError(req, 413, "PAYLOAD_TOO_LARGE", `Dữ liệu vượt ${Math.round(maxBytes / 1024)} KB.`) };
+
+  let text: string;
+  let bytes = 0;
+
+  if (req.body) {
+    const reader = req.body.getReader();
+    const chunks: Uint8Array[] = [];
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          bytes += value.byteLength;
+          if (bytes > maxBytes) {
+            await reader.cancel().catch(() => undefined);
+            return {
+              ok: false,
+              response: apiError(req, 413, "PAYLOAD_TOO_LARGE", `Dữ liệu vượt ${Math.round(maxBytes / 1024)} KB.`),
+            };
+          }
+          chunks.push(value);
+        }
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    text = Buffer.concat(chunks.map((c) => Buffer.from(c.buffer, c.byteOffset, c.byteLength))).toString("utf8");
+  } else {
+    text = await req.text();
+    bytes = Buffer.byteLength(text, "utf8");
+    if (bytes > maxBytes) {
+      return { ok: false, response: apiError(req, 413, "PAYLOAD_TOO_LARGE", `Dữ liệu vượt ${Math.round(maxBytes / 1024)} KB.`) };
+    }
   }
+
   try {
     return { ok: true, data: JSON.parse(text), bytes };
   } catch {

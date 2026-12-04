@@ -106,10 +106,14 @@ export async function discoverMachineDocs(modelCode: string): Promise<AutoDiscov
 
   if (isOnline()) {
     try {
-      const base = resolveApiBase();
+      const { resolveRuntimeApiOptions } = await import("@/lib/api/client");
+      const runtimeOpts = await resolveRuntimeApiOptions();
+      const base = resolveApiBase(runtimeOpts);
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (runtimeOpts.token) headers.Authorization = `Bearer ${runtimeOpts.token}`;
       const res = await fetch(`${base}/api/knowledge/auto-discover`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ modelCode: cleanCode, includeWeb: true }),
       });
 

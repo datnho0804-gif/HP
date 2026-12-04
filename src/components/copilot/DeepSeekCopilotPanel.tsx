@@ -178,7 +178,12 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
           },
           onDone: ({ citations, serverToolCalls, isOfflineFallback }) =>
             patch((m) => ({ ...m, citations, ...(serverToolCalls ? { serverToolCalls } : {}), isOfflineFallback })),
-          onError: (msg) => setErrorBanner(msg),
+          onError: (msg) => {
+            setErrorBanner(msg);
+            setMessages((prev) =>
+              prev.filter((m) => !(m.id === assistantId && !m.content.trim() && !(m.reasoningContent ?? "").trim())),
+            );
+          },
         },
       );
     } finally {
@@ -214,8 +219,13 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
   }
 
   async function exportCases() {
-    const saved = await saveTextFile(`hopphat-so-tay-tu-hoc-${new Date().toISOString().slice(0, 10)}.json`, await exportLearnedCasesJson());
-    setToast(`Đã lưu Sổ tay vào ${saved.displayPath}.`);
+    setErrorBanner(null);
+    try {
+      const saved = await saveTextFile(`hopphat-so-tay-tu-hoc-${new Date().toISOString().slice(0, 10)}.json`, await exportLearnedCasesJson());
+      setToast(`Đã lưu Sổ tay vào ${saved.displayPath}.`);
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : "Không thể xuất tệp Sổ tay tự học.");
+    }
   }
 
   async function importCases(file: File | undefined) {
