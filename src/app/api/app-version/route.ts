@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 17),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-04T12:30:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 18),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-04T13:15:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Vá lỗi RAG offline cho Hopphat AI Agent nội bộ, chuẩn hoá 100% vùng chạm >= 44px & màu Bản 1 #0056B3, nén subset font PDF tiếng Việt (-62,5%) giảm dung lượng APK và mở rộng bộ kiểm thử vượt mốc 250 test.",
+      "Xuất PDF 7 biên bản kỹ thuật tự động kèm ảnh hiện trường dự án, logo Hợp Phát, số trang & chống xé chữ ký qua trang (cả 7 biên bản & 12 mẫu HRM/HSTT), 100% nút >= 44px trên 11/11 màn hình và kiểm thử end-to-end đủ 19 mẫu PDF.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:
