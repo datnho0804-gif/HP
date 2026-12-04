@@ -176,7 +176,7 @@ export function AppWatchdogPanel() {
             id="btn-run-app-watchdog"
             disabled={running}
             onClick={runFullDiagnostics}
-            className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#0b4ea2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#083b7c] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#0056b3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004494] disabled:opacity-60"
           >
             {running ? "Đang chạy thử..." : "Chạy kiểm tra toàn bộ chức năng"}
           </button>
@@ -184,7 +184,7 @@ export function AppWatchdogPanel() {
             type="button"
             id="btn-copy-antigravity-digest"
             onClick={copyAntigravityDigest}
-            className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3.5 py-2 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3.5 py-2 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
           >
             {copiedDigest ? "✓ Đã chép gói chẩn đoán" : "Xuất báo cáo gửi Antigravity"}
           </button>
@@ -194,7 +194,7 @@ export function AppWatchdogPanel() {
       {checks.length > 0 ? (
         <div id="watchdog-results-list" className="space-y-2">
           <div className="flex items-center justify-between text-xs text-[var(--hp-muted)]">
-            <span className="font-bold text-emerald-700 dark:text-emerald-300">
+            <span className="font-bold text-emerald-700">
               Kết quả: {passCount}/{checks.length} hạng mục đạt chuẩn
             </span>
             <span>Lúc {ranAt}</span>

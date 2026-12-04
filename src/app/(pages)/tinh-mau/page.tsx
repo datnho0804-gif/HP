@@ -258,7 +258,7 @@ export default function SampleCalculatorPage() {
             type="button"
             id="btn-fill-sample-demo"
             onClick={fillExampleSample}
-            className="hp-touch rounded-md border border-[#0072ce] bg-[#eaf3fc] px-3.5 py-2 text-sm font-bold text-[#00559b] hover:bg-[#0072ce] hover:text-white"
+            className="hp-touch rounded-md border border-[#0056b3] bg-[#eaf3fc] px-3.5 py-2 text-sm font-bold text-[#004494] hover:bg-[#0056b3] hover:text-white"
           >
             Nạp số liệu mẫu thử
           </button>
@@ -565,7 +565,7 @@ export default function SampleCalculatorPage() {
 
                   {/* % Tỷ lệ thu hồi */}
                   <div className="rounded-md border border-[#8ec2f2] bg-[#eaf3fc] p-3">
-                    <span className="block text-xs font-bold text-[#00559b]">% Tỷ lệ thu hồi</span>
+                    <span className="block text-xs font-bold text-[#004494]">% Tỷ lệ thu hồi</span>
                     <span id="res-ty-le-thu-hoi" className="hp-num mt-1 block text-2xl font-bold text-[#0f172a]">
                       {formatPct(calcOutcome.result.tyLeThuHoiPct)}
                     </span>
@@ -594,7 +594,7 @@ export default function SampleCalculatorPage() {
                     type="button"
                     id="btn-push-bb-chay-thu"
                     onClick={handlePushBBChayThu}
-                    className="hp-touch flex w-full items-center justify-center gap-2 rounded-md bg-[#0072ce] px-4 py-3 text-base font-bold text-white hover:bg-[#00559b]"
+                    className="hp-touch flex w-full items-center justify-center gap-2 rounded-md bg-[#0056b3] px-4 py-3 text-base font-bold text-white hover:bg-[#004494]"
                   >
                     <span>Đẩy sang Biên bản Chạy thử</span>
                   </button>
@@ -639,7 +639,7 @@ export default function SampleCalculatorPage() {
                       type="button"
                       id="btn-push-form-luu-mau"
                       onClick={handlePushFormLuuMau}
-                      className="hp-touch flex w-full items-center justify-center rounded-md border-2 border-[#0072ce] bg-white px-4 py-2 text-sm font-bold text-[#0072ce] hover:bg-[#eaf3fc]"
+                      className="hp-touch flex w-full items-center justify-center rounded-md border-2 border-[#0056b3] bg-white px-4 py-2 text-sm font-bold text-[#0056b3] hover:bg-[#eaf3fc]"
                     >
                       Đẩy sang Form lưu mẫu ({loaiMau})
                     </button>
@@ -672,7 +672,7 @@ export default function SampleCalculatorPage() {
                         onClick={() => setActiveEformId(isOpen ? null : ef.id)}
                         className={`hp-touch flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors ${
                           isOpen
-                            ? "border-[#0072ce] bg-[#eaf3fc] text-[#0f172a]"
+                            ? "border-[#0056b3] bg-[#eaf3fc] text-[#0f172a]"
                             : "border-[#cbd5e1] bg-[#f8fafc] text-[#0f172a] hover:bg-white"
                         }`}
                       >
@@ -686,7 +686,7 @@ export default function SampleCalculatorPage() {
                             {ef.status === "hoan-tat" ? "Hoàn tất" : "Bản nháp"}
                           </span>
                         </div>
-                        <span className="shrink-0 text-xs font-bold text-[#0072ce]">
+                        <span className="shrink-0 text-xs font-bold text-[#0056b3]">
                           {isOpen ? "Đang mở" : "Xem / Sửa"}
                         </span>
                       </button>

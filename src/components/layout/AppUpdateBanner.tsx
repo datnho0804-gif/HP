@@ -121,7 +121,7 @@ export function AppUpdateBanner() {
             id="btn-banner-install-update"
             disabled={installing}
             onClick={handleInstall}
-            className="inline-flex min-h-[36px] items-center justify-center rounded-lg bg-[#0b4ea2] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#083b7c] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#0056b3] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#004494] disabled:opacity-60"
           >
             {installing
               ? pct !== null
@@ -134,7 +134,7 @@ export function AppUpdateBanner() {
               type="button"
               onClick={handleDismiss}
               disabled={installing}
-              className="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink-secondary)] hover:text-[var(--hp-ink)]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-2 text-xs font-semibold text-[var(--hp-ink-secondary)] hover:text-[var(--hp-ink)]"
             >
               Để sau
             </button>

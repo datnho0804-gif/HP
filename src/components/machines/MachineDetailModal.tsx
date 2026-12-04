@@ -245,14 +245,14 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
           <Link
             href="/calculators"
             onClick={onClose}
-            className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-4 py-2 text-xs font-semibold text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)] sm:text-sm"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-4 py-2 text-xs font-semibold text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)] sm:text-sm"
           >
             Tính hạ tầng xưởng
           </Link>
           <Link
             href={`/ai-copilot?model=${encodeURIComponent(machine.code)}`}
             onClick={onClose}
-            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#0b4ea2] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#083b7c] sm:text-sm"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#0056b3] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#004494] sm:text-sm"
           >
             <span>Hiệu chỉnh {machine.code}</span>
             <span aria-hidden="true">→</span>
