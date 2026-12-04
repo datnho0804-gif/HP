@@ -39,6 +39,7 @@ export function SignaturePadCanvas({
     if (value) {
       const img = new Image();
       img.onload = () => {
+        if (!img.width || !img.height) return;
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         // Preserve aspect ratio centered inside signature pad
@@ -56,9 +57,11 @@ export function SignaturePadCanvas({
   function getPoint(e: React.PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
+    const safeW = rect.width > 0 ? rect.width : canvas.width;
+    const safeH = rect.height > 0 ? rect.height : canvas.height;
     return {
-      x: ((e.clientX - rect.left) / rect.width) * canvas.width,
-      y: ((e.clientY - rect.top) / rect.height) * canvas.height,
+      x: ((e.clientX - rect.left) / safeW) * canvas.width,
+      y: ((e.clientY - rect.top) / safeH) * canvas.height,
     };
   }
 
@@ -70,8 +73,8 @@ export function SignaturePadCanvas({
     const pt = getPoint(e);
     lastPointRef.current = pt;
 
-    ctx.strokeStyle = "#0b4ea2";
-    ctx.fillStyle = "#0b4ea2";
+    ctx.strokeStyle = "#0056b3";
+    ctx.fillStyle = "#0056b3";
     ctx.lineWidth = 4.6;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -128,7 +131,7 @@ export function SignaturePadCanvas({
     if (!canvas || !ctx) return;
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "#0b4ea2";
+    ctx.strokeStyle = "#0056b3";
     ctx.lineWidth = 5;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -160,6 +163,7 @@ export function SignaturePadCanvas({
       }
       const img = new Image();
       img.onload = () => {
+        if (!img.width || !img.height) return;
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         const pad = 18;
@@ -201,7 +205,7 @@ export function SignaturePadCanvas({
             type="button"
             id={`${id}-quick-sign`}
             onClick={quickSignStamp}
-            className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-blue)] bg-[var(--hp-blue-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--hp-blue)] transition-colors hover:bg-[#0b4ea2] hover:text-white"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-blue)] bg-[var(--hp-blue-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--hp-blue)] transition-colors hover:bg-[#0056b3] hover:text-white"
           >
             Ký mẫu nhanh
           </button>

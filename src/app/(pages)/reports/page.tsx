@@ -159,9 +159,12 @@ export default function ReportsAndPdfPage() {
     try {
       const record = buildCurrentReportObject();
       await getDb().fieldReports.put(record);
+      const cleanProj = (projectCode.trim() || "HP26").replace(/[^A-Za-z0-9_-]/g, "");
+      const projectPhotos = (stored?.photos ?? []).filter((p) => p.projectCode === cleanProj);
       const { generateFieldReportPdfBlob } = await import("@/lib/pdf-report");
-      const blob = await generateFieldReportPdfBlob(record, activeTemplate.fields);
+      const blob = await generateFieldReportPdfBlob(record, activeTemplate.fields, { photos: projectPhotos });
 
+      const photoNote = projectPhotos.length > 0 ? ` · kèm ${projectPhotos.length} ảnh hiện trường` : "";
       const exported = await exportPdfFile(blob, {
         modelCode: record.modelCode || record.projectCode,
         title: record.title,
@@ -169,7 +172,7 @@ export default function ReportsAndPdfPage() {
         onSaved: (savedInfo) => {
           setPdfToast(savedInfo);
           setReportNotice(
-            `✓ Đã kết xuất PDF tiếng Việt có chữ ký tại: ${savedInfo.displayPath} (${savedInfo.sizeKb} KB).`,
+            `✓ Đã kết xuất PDF tiếng Việt có chữ ký${photoNote} tại: ${savedInfo.displayPath} (${savedInfo.sizeKb} KB).`,
           );
         },
       });
