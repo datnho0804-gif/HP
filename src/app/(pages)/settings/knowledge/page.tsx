@@ -322,7 +322,7 @@ export default function KnowledgeSyncPage() {
                   : "Chưa nạp — đang dùng danh mục có sẵn trong app"}
               </strong>
             </span>
-            <span className="hp-num font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="hp-num font-bold text-emerald-700 dark:text-emerald-400">
               {driveCount} Google Drive Files + {webCount} Web URLs
             </span>
           </div>

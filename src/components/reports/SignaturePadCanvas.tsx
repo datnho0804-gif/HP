@@ -235,7 +235,7 @@ export function SignaturePadCanvas({
         />
         {!value && !drawing ? (
           <div className="pointer-events-none absolute inset-x-6 bottom-5 border-b border-dashed border-slate-300 text-center">
-            <span className="inline-block translate-y-2 bg-white px-2 text-[11px] font-medium text-slate-400">
+            <span className="inline-block translate-y-2 bg-white px-2 text-[11px] font-medium text-slate-600">
               Ký trực tiếp bằng tay hoặc bút cảm ứng
             </span>
           </div>
@@ -243,7 +243,7 @@ export function SignaturePadCanvas({
       </div>
 
       <p className="flex items-center justify-between gap-2 text-xs text-[var(--hp-muted)]">
-        <span className={value ? "font-semibold text-emerald-600 dark:text-emerald-400" : ""}>
+        <span className={value ? "font-semibold text-emerald-700 dark:text-emerald-400" : ""}>
           {value ? "✓ Đã ghi nhận chữ ký điện tử sắc nét (2× HiDPI)" : "Chưa có chữ ký"}
         </span>
         {signerName ? <span className="truncate font-medium">{signerName}</span> : null}

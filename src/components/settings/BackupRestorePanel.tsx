@@ -133,8 +133,8 @@ export function BackupRestorePanel() {
           role="status"
           className={`rounded-xl border px-3.5 py-2.5 text-sm font-semibold ${
             msg.tone === "ok"
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800"
-              : "border-amber-400/60 bg-amber-500/10 text-amber-900"
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
+              : "border-amber-400/60 bg-amber-500/10 text-amber-900 dark:text-amber-200"
           }`}
         >
           {msg.text}

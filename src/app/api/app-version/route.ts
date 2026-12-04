@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 18),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-04T13:15:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 19),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-04T14:15:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Xuất PDF 7 biên bản kỹ thuật tự động kèm ảnh hiện trường dự án, logo Hợp Phát, số trang & chống xé chữ ký qua trang (cả 7 biên bản & 12 mẫu HRM/HSTT), 100% nút >= 44px trên 11/11 màn hình và kiểm thử end-to-end đủ 19 mẫu PDF.",
+      "Khắc phục triệt để tương phản Factory Dark Mode cho màu thương hiệu Bản 1 và nâng --hp-muted đạt chuẩn WCAG AA >= 4,5:1 trên 13/13 màn hình; gia cố DeepSeek Agent BYOK/Server thêm timeout chống treo 4G, hỗ trợ custom HTTPS proxy, dịch lỗi 401/402/429 tiếng Việt và tự hạ cánh RAG Offline khi 502–504 gián đoạn.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

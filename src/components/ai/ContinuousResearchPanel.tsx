@@ -190,7 +190,7 @@ export function ContinuousResearchPanel() {
       </div>
 
       {!hasCloudKey ? (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-900">
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200">
           <strong>Chưa gắn API Key AI Cloud:</strong> Bạn vẫn bấm &ldquo;Nghiên cứu ngay&rdquo; để lập chỉ mục dữ liệu xưởng nội bộ, hoặc mở{" "}
           <Link href="/ai-copilot?tab=vision" className="font-bold text-[#0056b3] underline underline-offset-2">
             AI Kỹ sư → Vision &amp; API

@@ -238,7 +238,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="5 phân hệ chính"
         className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 lg:hidden"
       >
-        <ul className="grid grid-cols-5 rounded-[28px] border border-[var(--hp-border)] bg-[rgba(255,255,255,0.96)] p-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.10)] backdrop-blur-md">
+        <ul className="grid grid-cols-5 rounded-[28px] border border-[var(--hp-border)] bg-[var(--hp-glass)] p-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.10)] backdrop-blur-md">
           {PRIMARY_TABS.map((tab) => {
             const active = isTabActive(pathname, tab);
             return (
