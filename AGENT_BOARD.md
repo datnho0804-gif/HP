@@ -3,10 +3,10 @@
 | Document Control | |
 |---|---|
 | Mã tài liệu | HP-TOP2-BOARD |
-| Phiên bản | 1.5 |
-| Ngày cập nhật | 02/12/2026 |
+| Phiên bản | 1.6 |
+| Ngày cập nhật | 04/12/2026 |
 | Người cập nhật | Antigravity |
-| Trạng thái | Giai đoạn 2 — Đã đồng bộ PR #25–#29 (Giao diện Bản 1, Kho lỗi hạt điều v2, HopphatKnowledgePack + Drive sync, DeepSeek V4.1-Flash) và phát hành APK `v2.7.0` (`versionCode 15`); chờ chủ dự án kiểm thử máy Android thật & cấu hình secret |
+| Trạng thái | Giai đoạn 2 — Đã hoàn tất 3 đợt kiểm toán, vá lỗi APK/bảo mật/biên bản, nâng cấp AI Vision quang học offline, tối ưu APK & CI, phát hành `v2.8.0` (`versionCode 16`); bật chế độ giám sát repo liên tục theo yêu cầu chủ dự án |
 
 | Vai trò | Agent | Nhánh | Luật | Trách nhiệm chính |
 |---|---|---|---|---|
@@ -271,6 +271,12 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - Tăng đồng bộ `versionCode 15` / `versionName "2.7.0"` (`android/app/build.gradle`, `src/lib/db.ts`, `src/lib/app-updater.ts`, `public/version.json`, `/api/app-version`), kiểm chứng CI 4 cổng (`tsc`, `191/191` vitest, `build:mobile`, `build`) + Playwright Visual QA `390×844` & `1280×800` đạt.
 - Gắn tag `v2.7.0` kích hoạt `Build Android APK`, xuất bản `Hopphat-TechOps-Pro-v2.7.0.apk` lên GitHub Release `v2.7.0` và đồng bộ lên Google Drive `HP/`.
 - **Trạng thái:** Hoàn tất
+
+**[Chủ dự án → Antigravity] #019 · 04/12/2026 · Theo dõi repo liên tục, tự kiểm toán, sửa lỗi, nâng cấp & phát hành `v2.8.0` (`versionCode 16`)**
+- Chủ dự án yêu cầu theo dõi repo liên tục, tự lên kế hoạch nâng cấp tính năng, kiểm tra & sửa lỗi, chạy kiểm thử và chỉ dừng khi có lệnh dừng.
+- **Đợt 1 & 2 (PR #31, đã merge `9f3d324`):** sửa xuất gói tri thức APK (`saveTextFile`), sửa Watchdog `orderBy("at")`, tự đọc `api.baseUrl`/`api.token` từ IndexedDB cho mọi API client, chặn SSRF redirect + giới hạn stream 350 KB ở `/api/knowledge/auto-discover`, chuẩn hoá & siết `/api/color-sorter-assistant` + hợp nhất `hp.userAiConfig.v1`, siết đồng bộ Drive HTTPS + `normalizeVi`, timeout + `redirect: "error"` + map HTTP `429` cho AI routes, bỏ điền sẵn khách hàng mẫu ở Biên bản PDF, tích hợp phân tích quang học pixel offline vào `VisionDiagnosisPanel`, bật DeepSeek V4.1-Flash Vision, đếm tổng bộ nhớ thực `getAiMemoryStats`, chuẩn vùng chạm `≥ 44 px` trên `ContinuousResearchPanel` & `ai-copilot`; bổ sung **+23 unit test** (**26 file · 214/214 test đạt**).
+- **Đợt 3 (PR #32 → tag `v2.8.0`):** tối ưu `public/hopphat-logo.png` (`547 KB → 62 KB`, −88,7%), hiện đại hoá & khử chạy trùng lặp CI/APK workflows (`checkout@v5`, `setup-node@v5`, `setup-java@v5` + `cache: gradle`, validate `BATCH`), đồng bộ `versionCode 16` / `versionName "2.8.0"` (`package.json`, `build.gradle`, `db.ts`, `app-updater.ts`, `version.json`, `/api/app-version`), xuất bản `Hopphat-TechOps-Pro-v2.8.0.apk` lên GitHub Release + Google Drive `HP/` và kích hoạt sentinel giám sát repo liên tục.
+- **Trạng thái:** Đang giám sát liên tục (chờ lệnh dừng từ chủ dự án)
 
 ### 5.1 Đang sửa (khoá file)
 

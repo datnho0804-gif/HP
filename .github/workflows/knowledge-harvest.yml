@@ -36,6 +36,10 @@ jobs:
           BATCH: ${{ github.event.inputs.batch || '2' }}
         run: |
           set -euo pipefail
+          if ! [[ "${BATCH}" =~ ^[1-5]$ ]]; then
+            echo "Invalid batch value: ${BATCH} (expected 1-5)" >&2
+            exit 1
+          fi
           curl -fsS --max-time 600 \
             -X POST "${API_URL%/}/api/knowledge/harvest" \
             -H "Authorization: Bearer ${API_TOKEN}" \
