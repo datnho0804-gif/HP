@@ -327,6 +327,25 @@ type CompletionResult =
     }
   | { ok: false; status: number; message: string };
 
+const DEFAULT_PROVIDER_TIMEOUT_MS = 45_000;
+
+function mergeProviderSignal(callerSignal?: AbortSignal, timeoutMs = DEFAULT_PROVIDER_TIMEOUT_MS): AbortSignal {
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  if (!callerSignal) return timeoutSignal;
+  if (typeof AbortSignal.any === "function") {
+    return AbortSignal.any([callerSignal, timeoutSignal]);
+  }
+  return callerSignal;
+}
+
+function parseProviderJson<T>(raw: string, providerLabel: string): { ok: true; data: T } | { ok: false; message: string } {
+  try {
+    return { ok: true, data: JSON.parse(raw) as T };
+  } catch {
+    return { ok: false, message: `${providerLabel} trả về phản hồi không phải JSON hợp lệ.` };
+  }
+}
+
 async function runTextCompletion(
   resolved: ResolvedAiConfig,
   systemPrompt: string,
@@ -349,6 +368,8 @@ async function runTextCompletion(
     const blocked = checkServerProviderUrl(baseUrl, preset.defaultBaseUrl);
     if (blocked) return { ok: false, status: 400, message: blocked };
   }
+
+  const effectiveSignal = mergeProviderSignal(signal, isDeep ? 60_000 : DEFAULT_PROVIDER_TIMEOUT_MS);
 
   try {
     if (preset.protocol === "gemini") {
@@ -394,8 +415,9 @@ async function runTextCompletion(
       let res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        redirect: "error",
         body: JSON.stringify(makeBody(useExtras)),
-        signal,
+        signal: effectiveSignal,
       });
       let raw = await res.text();
 
@@ -404,14 +426,15 @@ async function runTextCompletion(
         res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          redirect: "error",
           body: JSON.stringify(makeBody(false)),
-          signal,
+          signal: effectiveSignal,
         });
         raw = await res.text();
       }
 
       if (!res.ok) return { ok: false, status: res.status, message: extractErrorDetail(res.status, raw) };
-      const data = JSON.parse(raw) as {
+      const parsedJson = parseProviderJson<{
         candidates?: Array<{
           content?: { parts?: Array<{ text?: string; thought?: boolean }> };
           groundingMetadata?: {
@@ -419,7 +442,9 @@ async function runTextCompletion(
           };
         }>;
         usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
-      };
+      }>(raw, preset.label);
+      if (!parsedJson.ok) return { ok: false, status: 502, message: parsedJson.message };
+      const data = parsedJson.data;
       const parts = data.candidates?.[0]?.content?.parts ?? [];
       const nonThought = parts.filter((p) => !p.thought && typeof p.text === "string").map((p) => p.text!);
       const text = (nonThought.length ? nonThought : parts.map((p) => p.text ?? "")).join("\n").trim();
@@ -484,22 +509,24 @@ async function runTextCompletion(
       let res = await fetch(url, {
         method: "POST",
         headers: anthropicHeaders,
+        redirect: "error",
         body: JSON.stringify(makeAnthropicBody(useExtras)),
-        signal,
+        signal: effectiveSignal,
       });
       let raw = await res.text();
       if (!res.ok && res.status === 400 && useExtras) {
         res = await fetch(url, {
           method: "POST",
           headers: anthropicHeaders,
+          redirect: "error",
           body: JSON.stringify(makeAnthropicBody(false)),
-          signal,
+          signal: effectiveSignal,
         });
         raw = await res.text();
       }
 
       if (!res.ok) return { ok: false, status: res.status, message: extractErrorDetail(res.status, raw) };
-      const data = JSON.parse(raw) as {
+      const parsedJson = parseProviderJson<{
         model?: string;
         content?: Array<{
           type?: string;
@@ -508,7 +535,9 @@ async function runTextCompletion(
           content?: Array<{ type?: string; url?: string; title?: string }>;
         }>;
         usage?: { input_tokens?: number; output_tokens?: number };
-      };
+      }>(raw, preset.label);
+      if (!parsedJson.ok) return { ok: false, status: 502, message: parsedJson.message };
+      const data = parsedJson.data;
       const webSources = new Map<string, string>();
       for (const b of data.content ?? []) {
         for (const c of b.citations ?? []) {
@@ -573,12 +602,13 @@ async function runTextCompletion(
     const res = await fetch(url, {
       method: "POST",
       headers,
+      redirect: "error",
       body: JSON.stringify(bodyPayload),
-      signal,
+      signal: effectiveSignal,
     });
     const raw = await res.text();
     if (!res.ok) return { ok: false, status: res.status, message: extractErrorDetail(res.status, raw) };
-    const data = JSON.parse(raw) as {
+    const parsedJson = parseProviderJson<{
       model?: string;
       citations?: string[];
       choices?: Array<{
@@ -588,7 +618,9 @@ async function runTextCompletion(
         };
       }>;
       usage?: { prompt_tokens?: number; completion_tokens?: number };
-    };
+    }>(raw, preset.label);
+    if (!parsedJson.ok) return { ok: false, status: 502, message: parsedJson.message };
+    const data = parsedJson.data;
     const msgObj = data.choices?.[0]?.message;
     const msgContent = msgObj?.content;
     const text = Array.isArray(msgContent)

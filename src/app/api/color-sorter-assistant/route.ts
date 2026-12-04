@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { checkOptionalToken, json, preflight, readJsonBody } from "@/lib/api/http";
 
 // ============================================================================
 // 1. TypeScript Contracts (Request & Structured JSON Output)
@@ -63,7 +64,7 @@ const SYSTEM_PROMPT = `Bạn là Kỹ sư trưởng chuyên vận hành, chẩn 
 2. Van điện từ (solenoid) lau kính hỏng/xì hơi: Kiểm tra đèn cuộn coil; kiểm tra đúng điện áp AC/DC trước khi thay tránh cháy nổ; tháo van (giữ lò xo, nhớ chiều) kiểm tra ron cao su phải bằng mép rãnh, nếu rách/chai hoặc còn xì khí thì thay mới.
 3. Lỗi cụm súng hơi (Ejector): Chạy Ejector Test trên HMI để khoanh vùng; khi thay cụm (16 lỗ/cụm), ngắt khí, nhấn vòng nhựa đen rút ống nhanh, tháo 4 ốc, lắp cụm mới và cắm lại ống đúng thứ tự trái->phải, trên->dưới (1->16).
 4. Khí nén & van điều áp: Xoay tay nắm van điều áp kiểm tra độ nhạy đồng hồ; khóa khí, tháo van bằng kìm phe lau gạc sạch & bôi mỡ mỏng; tháo 4 ốc lục giác cốc lọc kiểm tra lõi lọc (filter sponge) và van xả đáy.
-5. Lỗi Wi-Fi / sai IP (0.0.0.0) trên màn hình Android: Thoát app -> Settings -> WLAN -> chọn đúng Wi-Fi máy (TP-LINK_...) -> nhấn giữ -> Modify network -> Advanced options -> đổi IPv4 sang Static (VD: 192.168.0.2, Gateway 255.255.255.0) -> Save -> mở lại app.
+5. Lỗi Wi-Fi / sai IP (0.0.0.0) trên màn hình Android: Thoát app -> Settings -> WLAN -> chọn đúng Wi-Fi máy (TP-LINK_...) -> nhấn giữ -> Modify network -> Advanced options -> đổi IPv4 sang Static (VD: 192.168.0.2, Subnet Mask 255.255.255.0) -> Save -> mở lại app.
 
 [HIỆU CHỈNH & AN TOÀN]
 - Chỉnh bộ rung từng máng (mốc tham chiếu 30-40) cho liệu chảy mỏng đều; tách độ nhạy theo nhóm lỗi & từng pass, đặt Giới hạn dưới (~10) lọc bụi; luôn hứng mẫu tay kiểm tra đồng thời Thành phẩm, Phế pass 1 và Phế pass 2.
@@ -99,6 +100,43 @@ type ChatContentPart =
   | { type: "text"; text: string }
   | { type: "image_url"; image_url: { url: string } };
 
+const MAX_REQUEST_BYTES = 7 * 1024 * 1024;
+const UPSTREAM_TIMEOUT_MS = 30_000;
+
+const ALLOWED_MODELS: Record<"deepseek" | "openrouter", ReadonlySet<string>> = {
+  deepseek: new Set(["deepseek-flash", "deepseek-chat", "deepseek-reasoner"]),
+  openrouter: new Set(["deepseek/deepseek-v4.1-flash", "deepseek/deepseek-chat", "deepseek/deepseek-r1"]),
+};
+
+class UpstreamApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function isSafeImageUrl(raw: string): boolean {
+  if (/^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(raw)) {
+    return raw.length <= 6_800_000;
+  }
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === "localhost" ||
+      host.endsWith(".local") ||
+      /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.|::1|\[::1\])/.test(host)
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function parseJsonSafely(raw: string): ColorSorterTechResponse {
   const cleaned = raw
     .trim()
@@ -114,7 +152,7 @@ function parseJsonSafely(raw: string): ColorSorterTechResponse {
     !Array.isArray(parsed.action_steps) ||
     !parsed.diagnosis
   ) {
-    throw new Error("Phản hồi JSON từ DeepSeek không đúng cấu trúc yêu cầu.");
+    throw new UpstreamApiError(502, "Phản hồi JSON từ DeepSeek không đúng cấu trúc yêu cầu.");
   }
   return parsed;
 }
@@ -131,10 +169,11 @@ async function callDeepSeekV41Flash(params: {
     : process.env.OPENROUTER_API_KEY;
 
   if (!apiKey) {
-    throw new Error(
+    throw new UpstreamApiError(
+      503,
       isDirect
         ? "Thiếu biến môi trường DEEPSEEK_API_KEY."
-        : "Thiếu biến môi trường OPENROUTER_API_KEY."
+        : "Thiếu biến môi trường OPENROUTER_API_KEY.",
     );
   }
 
@@ -155,6 +194,8 @@ async function callDeepSeekV41Flash(params: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
+    redirect: "error",
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     body: JSON.stringify({
       model: params.model,
       temperature: 0.2,
@@ -168,21 +209,28 @@ async function callDeepSeekV41Flash(params: {
   });
 
   if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`DeepSeek API error (${res.status}): ${errText}`);
+    const errText = (await res.text()).slice(0, 400);
+    throw new UpstreamApiError(
+      res.status === 429 ? 429 : 502,
+      res.status === 429
+        ? "DeepSeek API đang vượt giới hạn tốc độ (HTTP 429). Vui lòng thử lại sau ít phút."
+        : `DeepSeek API error (${res.status}): ${errText}`,
+    );
   }
 
-  const data = await res.json();
+  const data = (await res.json().catch(() => null)) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  } | null;
   const content: string | undefined = data?.choices?.[0]?.message?.content;
   if (!content) {
-    throw new Error("DeepSeek API trả về nội dung rỗng.");
+    throw new UpstreamApiError(502, "DeepSeek API trả về nội dung rỗng.");
   }
 
   return parseJsonSafely(content);
 }
 
 // ============================================================================
-// 4. Next.js App Router Handler (POST /api/color-sorter-assistant)
+// 4. Next.js App Router Handler (OPTIONS + POST /api/color-sorter-assistant)
 // ============================================================================
 
 const VALID_TASK_TYPES = new Set<ColorSorterTaskType>([
@@ -192,60 +240,106 @@ const VALID_TASK_TYPES = new Set<ColorSorterTaskType>([
   "maintenance",
 ]);
 
+export function OPTIONS(req: Request) {
+  return preflight(req);
+}
+
 export async function POST(req: NextRequest) {
+  const denied = checkOptionalToken(req);
+  if (denied) return denied;
+
+  const read = await readJsonBody(req, MAX_REQUEST_BYTES);
+  if (!read.ok) return read.response;
+
+  const body = (read.data && typeof read.data === "object" ? read.data : {}) as Partial<ColorSorterRequest>;
+
+  if (
+    !body.task_type ||
+    !VALID_TASK_TYPES.has(body.task_type) ||
+    typeof body.machine_type !== "string" ||
+    !body.machine_type.trim() ||
+    body.machine_type.trim().length > 120 ||
+    typeof body.material !== "string" ||
+    !body.material.trim() ||
+    body.material.trim().length > 120 ||
+    typeof body.symptom_or_goal !== "string" ||
+    !body.symptom_or_goal.trim() ||
+    body.symptom_or_goal.trim().length > 2000
+  ) {
+    return json(
+      req,
+      {
+        error:
+          "Thiếu hoặc sai dữ liệu đầu vào. Cần có: task_type, machine_type, material và symptom_or_goal.",
+      },
+      400,
+    );
+  }
+
+  const imageUrl = typeof body.image_url === "string" ? body.image_url.trim() : "";
+  if (imageUrl && !isSafeImageUrl(imageUrl)) {
+    return json(
+      req,
+      {
+        error: "image_url không hợp lệ — chỉ chấp nhận ảnh data:image/* (base64) hoặc đường dẫn HTTPS công khai.",
+      },
+      400,
+    );
+  }
+
+  const provider: "deepseek" | "openrouter" =
+    body.provider === "openrouter" || body.provider === "deepseek"
+      ? body.provider
+      : process.env.DEEPSEEK_API_KEY
+        ? "deepseek"
+        : "openrouter";
+
+  const defaultModel =
+    provider === "deepseek"
+      ? "deepseek-flash"
+      : "deepseek/deepseek-v4.1-flash";
+
+  const requestedModel = typeof body.model === "string" ? body.model.trim() : "";
+  if (requestedModel && !ALLOWED_MODELS[provider].has(requestedModel)) {
+    return json(
+      req,
+      {
+        error: `Model "${requestedModel}" không nằm trong danh sách cho phép của ${provider}.`,
+      },
+      400,
+    );
+  }
+
+  const userText = JSON.stringify({
+    task_type: body.task_type,
+    machine_type: body.machine_type.trim(),
+    material: body.material.trim(),
+    symptom_or_goal: body.symptom_or_goal.trim(),
+    ...(typeof body.air_pressure_mpa === "number" && Number.isFinite(body.air_pressure_mpa)
+      ? { air_pressure_mpa: body.air_pressure_mpa }
+      : {}),
+    ...(typeof body.led_status === "string" && body.led_status.trim()
+      ? { led_status: body.led_status.trim().slice(0, 200) }
+      : {}),
+  });
+
   try {
-    const body = (await req.json()) as Partial<ColorSorterRequest>;
-
-    if (
-      !body.task_type ||
-      !VALID_TASK_TYPES.has(body.task_type) ||
-      !body.machine_type?.trim() ||
-      !body.material?.trim() ||
-      !body.symptom_or_goal?.trim()
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "Thiếu hoặc sai dữ liệu đầu vào. Cần có: task_type, machine_type, material và symptom_or_goal.",
-        },
-        { status: 400 }
-      );
-    }
-
-    const userText = JSON.stringify({
-      task_type: body.task_type,
-      machine_type: body.machine_type.trim(),
-      material: body.material.trim(),
-      symptom_or_goal: body.symptom_or_goal.trim(),
-      ...(typeof body.air_pressure_mpa === "number"
-        ? { air_pressure_mpa: body.air_pressure_mpa }
-        : {}),
-      ...(body.led_status?.trim()
-        ? { led_status: body.led_status.trim() }
-        : {}),
-    });
-
-    const provider: "deepseek" | "openrouter" =
-      body.provider ?? (process.env.DEEPSEEK_API_KEY ? "deepseek" : "openrouter");
-
-    const defaultModel =
-      provider === "deepseek"
-        ? "deepseek-flash"
-        : "deepseek/deepseek-v4.1-flash";
-
     const result = await callDeepSeekV41Flash({
       provider,
-      model: body.model ?? defaultModel,
+      model: requestedModel || defaultModel,
       userText,
-      imageUrl: body.image_url?.trim() || undefined,
+      imageUrl: imageUrl || undefined,
     });
 
-    return NextResponse.json(result, { status: 200 });
+    return json(req, result, 200);
   } catch (err) {
+    if (err instanceof UpstreamApiError) {
+      return json(req, { error: err.message }, err.status);
+    }
     const message =
       err instanceof Error
         ? err.message
         : "Lỗi không xác định khi gọi DeepSeek V4.1 Flash API.";
-    return NextResponse.json({ error: message }, { status: 502 });
+    return json(req, { error: message }, 502);
   }
 }

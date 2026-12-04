@@ -3,6 +3,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { saveTextFile } from '@/lib/save-text-file';
+import { normalizeVi } from '@/lib/text';
 
 /* ============================================================================
  * 1. CHUẨN DỮ LIỆU HOPPHAT KNOWLEDGE PACK v1.0
@@ -53,7 +54,12 @@ const DRIVE_CFG_KEY = 'hp_drive_backup_config_v1';
  * Khoá localStorage KHÔNG gửi lên Drive và KHÔNG bị ghi đè khi khôi phục:
  * API key AI (BYOK) và chính URL/mã bảo mật Drive — chỉ nằm trên máy này.
  */
-export const DRIVE_PRIVATE_KEYS: ReadonlySet<string> = new Set(['hp.userAiConfig.v1', DRIVE_CFG_KEY]);
+export const DRIVE_PRIVATE_KEYS: ReadonlySet<string> = new Set([
+  'hp.userAiConfig.v1',
+  'hp_deepseek_api_key',
+  'hp_openrouter_api_key',
+  DRIVE_CFG_KEY,
+]);
 const VALID_CATEGORIES = new Set<KnowledgeCategory>([
   'calibration',
   'troubleshooting',
@@ -173,7 +179,11 @@ export function importKnowledgePack(
   }
 
   const merged = Array.from(map.values());
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+  } catch {
+    throw new Error('Bộ nhớ trình duyệt (localStorage) đã đầy — hãy xuất sao lưu rồi xoá bớt mục cũ trước khi nạp gói lớn.');
+  }
   return { total: merged.length, added, updated };
 }
 
@@ -195,23 +205,30 @@ export function clearAllKnowledge(): void {
 
 /**
  * Gọi hàm này trước khi gửi request tới DeepSeek API để nhúng tri thức liên quan nhất vào systemPrompt.
+ * Chuẩn hoá không dấu (normalizeVi) và loại dấu câu để câu hỏi tiếng Việt không dấu hoặc có dấu hỏi vẫn khớp chính xác.
  */
 export function buildDeepSeekContext(userQuery: string, topK = 6): string {
   const entries = loadAllKnowledge();
   if (entries.length === 0) return '';
 
-  const q = userQuery.toLowerCase();
-  const tokens = q.split(/\s+/).filter((t) => t.length >= 2);
+  const normalizedQuery = normalizeVi(userQuery).replace(/[^\p{L}\p{N}\-/.]+/gu, ' ');
+  const tokens = normalizedQuery.split(/\s+/).filter((t) => t.length >= 2);
+  if (tokens.length === 0) return '';
 
   const scored = entries
     .map((entry) => {
       let score = entry.priority === 'high' ? 2 : 0;
-      const haystack = `${entry.title} ${entry.models.join(' ')} ${entry.keywords.join(' ')} ${entry.content}`.toLowerCase();
+      const normModels = entry.models.map((m) => normalizeVi(m));
+      const normKeywords = entry.keywords.map((k) => normalizeVi(k));
+      const normTitle = normalizeVi(entry.title);
+      const haystack = normalizeVi(
+        `${entry.title} ${entry.models.join(' ')} ${entry.keywords.join(' ')} ${entry.content}`
+      );
 
       for (const token of tokens) {
-        if (entry.models.some((m) => m.toLowerCase() === token)) score += 6;
-        if (entry.keywords.some((k) => k.toLowerCase().includes(token))) score += 4;
-        if (entry.title.toLowerCase().includes(token)) score += 3;
+        if (normModels.some((m) => m === token)) score += 6;
+        if (normKeywords.some((k) => k.includes(token))) score += 4;
+        if (normTitle.includes(token)) score += 3;
         if (haystack.includes(token)) score += 1;
       }
       return { entry, score };
@@ -236,6 +253,20 @@ export function buildDeepSeekContext(userQuery: string, topK = 6): string {
  *    Phạm vi: dữ liệu localStorage của app (Sổ tay gói tri thức DeepSeek, tuỳ chọn giao diện…).
  *    Dữ liệu chính trong IndexedDB (biên bản, công thức, Sổ tay ca) dùng Cài đặt → Sao lưu & khôi phục.
  * ============================================================================ */
+const DRIVE_SYNC_TIMEOUT_MS = 20_000;
+
+export function validateDriveWebhookUrl(rawUrl: string): { ok: true; url: URL } | { ok: false; error: string } {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== 'https:') {
+      return { ok: false, error: 'URL Google Apps Script bắt buộc dùng giao thức HTTPS (https://...).' };
+    }
+    return { ok: true, url: parsed };
+  } catch {
+    return { ok: false, error: 'URL Google Apps Script không hợp lệ.' };
+  }
+}
+
 export function getDriveConfig(): { url: string; token: string } {
   if (typeof window === 'undefined') return { url: '', token: '' };
   try {
@@ -252,7 +283,11 @@ export function getDriveConfig(): { url: string; token: string } {
 
 export function saveDriveConfig(url: string, token: string): void {
   if (typeof window !== 'undefined') {
-    localStorage.setItem(DRIVE_CFG_KEY, JSON.stringify({ url: url.trim(), token: token.trim() }));
+    try {
+      localStorage.setItem(DRIVE_CFG_KEY, JSON.stringify({ url: url.trim(), token: token.trim() }));
+    } catch {
+      /* bỏ qua nếu bộ nhớ đầy */
+    }
   }
 }
 
@@ -280,6 +315,8 @@ export async function backupAllToDrive(
   if (!url || !token) {
     return { ok: false, error: 'Chưa cấu hình URL hoặc Mã bảo mật (Token) Google Drive.' };
   }
+  const checkedUrl = validateDriveWebhookUrl(url);
+  if (!checkedUrl.ok) return { ok: false, error: checkedUrl.error };
 
   const backup: FullAppBackup = {
     backupVersion: '1.0',
@@ -289,12 +326,20 @@ export async function backupAllToDrive(
 
   try {
     // Dùng text/plain để tránh lỗi CORS Preflight trên Android WebView
-    const res = await fetch(url, {
+    const res = await fetch(checkedUrl.url.toString(), {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ token, data: backup }),
+      signal: AbortSignal.timeout(DRIVE_SYNC_TIMEOUT_MS),
     });
-    return await res.json();
+    if (!res.ok) {
+      return { ok: false, error: `Google Apps Script trả về lỗi HTTP ${res.status}.` };
+    }
+    const payload = (await res.json().catch(() => null)) as { ok?: boolean; savedAt?: string; error?: string } | null;
+    if (!payload || typeof payload !== 'object') {
+      return { ok: false, error: 'Phản hồi từ Google Apps Script không phải JSON hợp lệ (kiểm tra quyền triển khai Web App).' };
+    }
+    return { ok: Boolean(payload.ok), savedAt: payload.savedAt, error: payload.error };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Lỗi kết nối mạng.' };
   }
@@ -311,21 +356,37 @@ export async function restoreAllFromDrive(
   if (!url || !token) {
     return { ok: false, error: 'Chưa cấu hình URL hoặc Mã bảo mật (Token) Google Drive.' };
   }
+  const checkedUrl = validateDriveWebhookUrl(url);
+  if (!checkedUrl.ok) return { ok: false, error: checkedUrl.error };
 
   try {
-    const res = await fetch(`${url}?token=${encodeURIComponent(token)}`, {
+    const restoreUrl = new URL(checkedUrl.url.toString());
+    restoreUrl.searchParams.set('token', token);
+    const res = await fetch(restoreUrl.toString(), {
       method: 'GET',
+      signal: AbortSignal.timeout(DRIVE_SYNC_TIMEOUT_MS),
     });
-    const json = await res.json();
-    if (!json.ok || !json.data?.localStorageData) {
-      return { ok: false, error: json.error || 'Dữ liệu sao lưu không hợp lệ.' };
+    if (!res.ok) {
+      return { ok: false, error: `Google Apps Script trả về lỗi HTTP ${res.status}.` };
+    }
+    const json = (await res.json().catch(() => null)) as {
+      ok?: boolean;
+      error?: string;
+      data?: { exportedAt?: string; localStorageData?: Record<string, string> };
+    } | null;
+    if (!json || !json.ok || !json.data?.localStorageData) {
+      return { ok: false, error: json?.error || 'Dữ liệu sao lưu không hợp lệ.' };
     }
 
-    const entries = Object.entries(json.data.localStorageData as Record<string, string>).filter(
+    const entries = Object.entries(json.data.localStorageData).filter(
       ([key, value]) => !DRIVE_PRIVATE_KEYS.has(key) && typeof value === 'string'
     );
-    for (const [key, value] of entries) {
-      localStorage.setItem(key, value);
+    try {
+      for (const [key, value] of entries) {
+        localStorage.setItem(key, value);
+      }
+    } catch {
+      return { ok: false, error: 'Bộ nhớ trình duyệt không đủ dung lượng để khôi phục toàn bộ dữ liệu.' };
     }
 
     return {
@@ -397,7 +458,14 @@ export function DeepSeekKnowledgeImporter({
 
   const handleConfirmImport = async (mode: 'merge' | 'replace') => {
     if (!previewPack) return;
-    const res = importKnowledgePack(previewPack, mode);
+    setErrors([]);
+    let res: { total: number; added: number; updated: number };
+    try {
+      res = importKnowledgePack(previewPack, mode);
+    } catch (err) {
+      setErrors([err instanceof Error ? err.message : 'Không thể lưu gói tri thức vào bộ nhớ máy.']);
+      return;
+    }
     setCount(res.total);
     onCountChange?.(res.total);
     setPreviewPack(null);
@@ -418,12 +486,17 @@ export function DeepSeekKnowledgeImporter({
 
   // Dùng saveTextFile: trên APK Android ghi vào Documents/HopPhatTechOps (WebView chặn tải blob:).
   const handleExport = async () => {
-    const pack = exportKnowledgeAsPack();
-    const saved = await saveTextFile(
-      `hopphat-ai-knowledge-${new Date().toISOString().slice(0, 10)}.json`,
-      JSON.stringify(pack, null, 2)
-    );
-    setStatusMsg(`Đã xuất ${pack.entries.length} mục vào ${saved.displayPath}.`);
+    setErrors([]);
+    try {
+      const pack = exportKnowledgeAsPack();
+      const saved = await saveTextFile(
+        `hopphat-ai-knowledge-${new Date().toISOString().slice(0, 10)}.json`,
+        JSON.stringify(pack, null, 2)
+      );
+      setStatusMsg(`Đã xuất ${pack.entries.length} mục vào ${saved.displayPath}.`);
+    } catch (err) {
+      setErrors([err instanceof Error ? err.message : 'Không thể xuất tệp Sổ tay tri thức.']);
+    }
   };
 
   const handleDriveBackup = async () => {

@@ -65,11 +65,12 @@ export async function POST(req: Request) {
     effectiveConfig = getServerFallbackAiConfig();
   }
   if (!effectiveConfig && process.env.ANTHROPIC_API_KEY?.trim()) {
+    const { getAiModel } = await import("@/lib/ai/anthropic");
     effectiveConfig = {
       enabled: true,
       provider: "anthropic",
       apiKey: process.env.ANTHROPIC_API_KEY.trim(),
-      model: process.env.ANTHROPIC_MODEL?.trim() || "claude-sonnet-4-20250514",
+      model: getAiModel(),
       baseUrl: "",
     };
   }

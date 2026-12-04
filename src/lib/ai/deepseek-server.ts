@@ -94,18 +94,34 @@ export async function handleDeepSeekAgent(req: Request, data: unknown): Promise<
 
   const encoder = new TextEncoder();
   const upstreamBody = upstream.body;
+  let closed = false;
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (ev: CopilotStreamEvent) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(ev)}\n\n`));
+      const send = (ev: CopilotStreamEvent) => {
+        if (closed) return;
+        try {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(ev)}\n\n`));
+        } catch {
+          closed = true;
+        }
+      };
       try {
         await pumpDeepSeekStream(upstreamBody, send, body.localCitations);
       } catch {
         /* client huỷ — dừng im lặng */
       } finally {
-        controller.close();
+        if (!closed) {
+          closed = true;
+          try {
+            controller.close();
+          } catch {
+            /* stream đã đóng */
+          }
+        }
       }
     },
     cancel() {
+      closed = true;
       void upstreamBody.cancel().catch(() => undefined);
     },
   });

@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import machinesSeed from "@/data/machines.json";
 import { buildInitialCalibrationRound, findCalibrationModel } from "@/lib/calibration-advisor";
-import { apiError, json, preflight, readJsonBody } from "@/lib/api/http";
+import { apiError, checkOptionalToken, json, preflight, readJsonBody } from "@/lib/api/http";
 import type { KnowledgeChunk } from "@/types/contracts";
 
 export const runtime = "nodejs";
@@ -112,6 +112,39 @@ function isAllowedDocUrl(rawUrl: string): boolean {
   }
 }
 
+const MAX_HTML_BYTES = 350_000;
+const MAX_REDIRECTS = 3;
+
+async function readStreamCapped(res: Response, maxBytes: number): Promise<string> {
+  if (!res.body) return (await res.text()).slice(0, maxBytes);
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      const remaining = maxBytes - total;
+      if (remaining <= 0) {
+        await reader.cancel().catch(() => undefined);
+        break;
+      }
+      if (value.byteLength > remaining) {
+        chunks.push(value.subarray(0, remaining));
+        total += remaining;
+        await reader.cancel().catch(() => undefined);
+        break;
+      }
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks.map((c) => Buffer.from(c.buffer, c.byteOffset, c.byteLength))).toString("utf8");
+}
+
 async function fetchSafeHtml(url: string): Promise<{ ok: boolean; html: string; finalUrl: string; error?: string }> {
   if (!isAllowedDocUrl(url)) {
     return { ok: false, html: "", finalUrl: url, error: "Domain không nằm trong danh sách tin cậy." };
@@ -119,21 +152,45 @@ async function fetchSafeHtml(url: string): Promise<{ ok: boolean; html: string; 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 9000);
   try {
-    const res = await fetch(url, {
-      method: "GET",
-      headers: {
-        "User-Agent": "HopphatTechOpsBot/2.2 (+https://hopphattech.vn)",
-        Accept: "text/html,application/xhtml+xml",
-      },
-      redirect: "follow",
-      signal: controller.signal,
-    });
-    if (!res.ok) return { ok: false, html: "", finalUrl: res.url, error: `HTTP ${res.status}` };
-    if (!isAllowedDocUrl(res.url)) {
-      return { ok: false, html: "", finalUrl: res.url, error: "Chuyển hướng ra ngoài domain cho phép." };
+    let currentUrl = url;
+    for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+      const res = await fetch(currentUrl, {
+        method: "GET",
+        headers: {
+          "User-Agent": "HopphatTechOpsBot/2.2 (+https://hopphattech.vn)",
+          Accept: "text/html,application/xhtml+xml",
+        },
+        redirect: "manual",
+        signal: controller.signal,
+      });
+
+      if (res.status >= 300 && res.status < 400) {
+        const loc = res.headers.get("location");
+        await res.body?.cancel().catch(() => undefined);
+        if (!loc) {
+          return { ok: false, html: "", finalUrl: currentUrl, error: `Chuyển hướng không có Location (HTTP ${res.status}).` };
+        }
+        let nextUrl: string;
+        try {
+          nextUrl = new URL(loc, currentUrl).toString();
+        } catch {
+          return { ok: false, html: "", finalUrl: currentUrl, error: "Địa chỉ chuyển hướng không hợp lệ." };
+        }
+        if (!isAllowedDocUrl(nextUrl)) {
+          return { ok: false, html: "", finalUrl: nextUrl, error: "Chuyển hướng ra ngoài domain cho phép." };
+        }
+        if (hop === MAX_REDIRECTS) {
+          return { ok: false, html: "", finalUrl: nextUrl, error: "Quá nhiều lần chuyển hướng." };
+        }
+        currentUrl = nextUrl;
+        continue;
+      }
+
+      if (!res.ok) return { ok: false, html: "", finalUrl: currentUrl, error: `HTTP ${res.status}` };
+      const text = await readStreamCapped(res, MAX_HTML_BYTES);
+      return { ok: true, html: text, finalUrl: currentUrl };
     }
-    const text = (await res.text()).slice(0, 350_000);
-    return { ok: true, html: text, finalUrl: res.url };
+    return { ok: false, html: "", finalUrl: currentUrl, error: "Quá nhiều lần chuyển hướng." };
   } catch (err) {
     return {
       ok: false,
@@ -147,6 +204,9 @@ async function fetchSafeHtml(url: string): Promise<{ ok: boolean; html: string; 
 }
 
 export async function POST(req: Request) {
+  const denied = checkOptionalToken(req);
+  if (denied) return denied;
+
   const body = await readJsonBody(req, 16 * 1024);
   if (!body.ok) return body.response;
 

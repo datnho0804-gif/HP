@@ -6,6 +6,7 @@ import { SETTING_KEYS, getDb, getSetting } from "@/lib/db";
 import { runDailyLearning, type DailyLearningReport } from "@/lib/knowledge/daily";
 import { createKnowledgePack, validateKnowledgePack } from "@/lib/knowledge/pack";
 import { knowledgeStats, upsertChunks } from "@/lib/knowledge/store";
+import { saveTextFile } from "@/lib/save-text-file";
 import type { KnowledgeOrigin } from "@/types/contracts";
 
 const ORIGIN_LABELS: Record<KnowledgeOrigin, string> = {
@@ -53,6 +54,11 @@ export function KnowledgeLearningPanel() {
         tone: r.errors.length ? "warn" : "ok",
         text: `${parts.length ? `Đã học: ${parts.join("; ")}.` : "Đã chạy học."}${r.errors.length ? ` Lưu ý: ${r.errors.join(" · ")}` : ""}`,
       });
+    } catch (err) {
+      setMessage({
+        tone: "warn",
+        text: `Không thể chạy học ngay: ${err instanceof Error ? err.message : "Lỗi không xác định."}`,
+      });
     } finally {
       setBusy(null);
     }
@@ -64,14 +70,19 @@ export function KnowledgeLearningPanel() {
     try {
       const chunks = await getDb().knowledgeChunks.toArray();
       const pack = await createKnowledgePack(chunks);
-      const blob = new Blob([JSON.stringify(pack)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `kho-tri-thuc-hopphat-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      setMessage({ tone: "ok", text: `Đã xuất ${chunks.length} đoạn tri thức. Gửi tệp cho kỹ sư khác để nhập vào máy của họ.` });
+      const saved = await saveTextFile(
+        `kho-tri-thuc-hopphat-${new Date().toISOString().slice(0, 10)}.json`,
+        JSON.stringify(pack, null, 2),
+      );
+      setMessage({
+        tone: "ok",
+        text: `Đã xuất ${chunks.length} đoạn tri thức vào ${saved.displayPath}. Gửi tệp cho kỹ sư khác để nhập vào máy của họ.`,
+      });
+    } catch (err) {
+      setMessage({
+        tone: "warn",
+        text: `Không thể xuất gói tri thức: ${err instanceof Error ? err.message : "Lỗi lưu tệp."}`,
+      });
     } finally {
       setBusy(null);
     }
