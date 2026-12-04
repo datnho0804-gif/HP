@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 16),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-04T11:45:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 17),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-04T12:30:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Sửa lỗi APK & bảo mật API (SSRF/OOM/429), an toàn dữ liệu Biên bản PDF, tích hợp phân tích quang học offline cho AI Vision, bật DeepSeek Vision, chuẩn vùng chạm >= 44px và tối ưu dung lượng APK.",
+      "Vá lỗi RAG offline cho Hopphat AI Agent nội bộ, chuẩn hoá 100% vùng chạm >= 44px & màu Bản 1 #0056B3, nén subset font PDF tiếng Việt (-62,5%) giảm dung lượng APK và mở rộng bộ kiểm thử vượt mốc 250 test.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

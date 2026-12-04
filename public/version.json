@@ -1,9 +1,9 @@
 {
-  "version": "2.8.0",
-  "versionCode": 16,
-  "publishedAt": "2026-12-04T11:45:00Z",
-  "releaseNotes": "Bản phát hành v2.8.0: Sửa lỗi xuất gói tri thức trên Android APK (Documents/HopPhatTechOps), sửa Watchdog Dexie index, áp dụng api.baseUrl từ Cài đặt cho toàn bộ API trên APK, siết chống SSRF/OOM & map HTTP 429, bỏ điền sẵn tên khách hàng mẫu ở Biên bản PDF, tích hợp phân tích quang học pixel offline vào AI Vision, bật DeepSeek V4.1-Flash Vision, đếm đúng tổng bộ nhớ AI, chuẩn vùng chạm >= 44px & giảm 88,7% dung lượng logo header.",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.8.0.apk",
+  "version": "2.8.1",
+  "versionCode": 17,
+  "publishedAt": "2026-12-04T12:30:00Z",
+  "releaseNotes": "Bản phát hành v2.8.1: Vá lỗi nhận diện model nội bộ giúp gắn đúng nguồn tri thức RAG offline và tránh ghi lặp bộ nhớ AI; chuẩn hoá 100% vùng chạm >= 44px, sửa ARIA role=radio và đồng nhất màu Bản 1 #0056B3 trên toàn bộ màn hình; tối ưu subset font tiếng Việt DejaVuSans (-897 KB, -62,5%) giúp giảm tiếp dung lượng APK; mở rộng kiểm thử tự động vượt mốc 250 test phủ đủ 13/13 API routes.",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.8.1.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false

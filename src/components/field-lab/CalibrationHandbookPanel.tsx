@@ -88,9 +88,9 @@ export function CalibrationHandbookPanel() {
                 type="button"
                 id={`btn-handbook-${item.id}`}
                 onClick={() => setTab(item.id)}
-                className={`min-h-[40px] rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
+                className={`min-h-[44px] rounded-lg px-2.5 py-2 text-xs font-semibold transition-all sm:text-[13px] ${
                   active
-                    ? "bg-[#0b4ea2] text-white shadow-xs"
+                    ? "bg-[#0056b3] text-white shadow-xs"
                     : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)] hover:text-[var(--hp-ink)]"
                 }`}
               >

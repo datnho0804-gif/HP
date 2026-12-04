@@ -136,7 +136,7 @@ export default function KnowledgeSyncPage() {
             href={HP_NOTEBOOK_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0b4ea2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#083b7c] sm:text-sm"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0056b3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004494] sm:text-sm"
           >
             <span>Mở Sổ ghi chú HP</span>
             <span aria-hidden="true">↗</span>
