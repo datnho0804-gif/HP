@@ -6,15 +6,26 @@
  *   2. Bộ tri thức lõi `CORE_HOPPHAT_KB` + `extraKbDocs` (Kho tri thức trên máy, truyền từ ngoài vào).
  */
 import { CORE_HOPPHAT_KB } from "@/data/deepseek-core-kb";
-import { buildAgentGroundingContext } from "@/lib/ai/hopphat-agent";
-import { LEARNED_CASE_CHUNK_PREFIX, listLearnedCases } from "@/lib/learned-cases-db";
+import { buildAgentGroundingContext, extractMentionedModels } from "@/lib/ai/hopphat-agent";
+import { isPoisonedLearnedCaseText, LEARNED_CASE_CHUNK_PREFIX, listLearnedCases } from "@/lib/learned-cases-db";
 import type { CopilotCitation, KnowledgeChunk, LearnedCase, LocalKbDocument } from "@/types/contracts";
+
+const VI_STOPWORDS = new Set(
+  "la cua va cho khi co the nao gi bao nhieu duoc trong voi nhu mot cac nhung thi de tren duoi ra vao lai roi se da dang hay hoac neu ma vi bang tu den theo cung nen can phai lam sao bi khong ve toi giup xem dung huong dan cach xu ly giu anh em chi hoi".split(
+    " ",
+  ),
+);
+
+/** Từ miền rất phổ biến xuất hiện ở hầu hết tài liệu — chỉ dùng làm trọng số phụ, không tự kích hoạt kết quả lạc đề. */
+const GENERIC_DOMAIN_TOKENS = new Set(
+  "may hat dieu tach mau chinh hieu chuan loi thong so ky thuat van hanh kiem tra cai dat bao tri".split(" "),
+);
 
 export function normalizeVietnamese(input: string): string {
   return input
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/đ/g, "d")
     .replace(/[^a-z0-9\s./_-]/g, " ")
     .replace(/\s+/g, " ")
@@ -24,27 +35,81 @@ export function normalizeVietnamese(input: string): string {
 function tokenize(text: string): string[] {
   const norm = normalizeVietnamese(text);
   if (!norm) return [];
-  return norm.split(" ").filter((w) => w.length >= 2);
+  return [...new Set(norm.split(" ").filter((w) => w.length >= 2 && !VI_STOPWORDS.has(w)))];
 }
 
-function scoreText(queryTokens: string[], rawQueryNorm: string, docText: string, modelCode?: string, modelCodeHint?: string): number {
+function isGenericModelLabel(modelCode?: string): boolean {
+  if (!modelCode) return true;
+  const n = normalizeVietnamese(modelCode);
+  return !n || n === "chung" || n === "all" || n === "tat ca" || n.includes("chung");
+}
+
+function modelsOverlap(docModel: string, targetModels: readonly string[]): boolean {
+  const docTokens = normalizeVietnamese(docModel).split(/[\s,./_-]+/).filter(Boolean);
+  for (const target of targetModels) {
+    const tNorm = normalizeVietnamese(target);
+    if (!tNorm) continue;
+    const tParts = tNorm.split(/[\s,./_-]+/).filter(Boolean);
+    if (
+      docTokens.some(
+        (dt) =>
+          dt === tNorm ||
+          tParts.includes(dt) ||
+          (dt.length >= 3 && tNorm.startsWith(dt)) ||
+          (tNorm.length >= 3 && dt.startsWith(tNorm)),
+      )
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function scoreText(
+  queryTokens: string[],
+  rawQueryNorm: string,
+  docText: string,
+  docModelCode?: string,
+  targetModels: readonly string[] = [],
+): number {
   if (queryTokens.length === 0) return 0;
   const docNorm = normalizeVietnamese(docText);
   const docTokens = new Set(tokenize(docText));
   let score = 0;
+  let specificHits = 0;
+  const queryHasSpecific = queryTokens.some((t) => !GENERIC_DOMAIN_TOKENS.has(t));
+
   for (const token of queryTokens) {
-    if (docTokens.has(token)) score += 2.0;
-    else if (docNorm.includes(token)) score += 1.1;
+    const isGeneric = GENERIC_DOMAIN_TOKENS.has(token);
+    if (docTokens.has(token)) {
+      score += isGeneric ? 0.35 : 2.2;
+      if (!isGeneric) specificHits += 1;
+    } else if (token.length >= 3 && docNorm.includes(token)) {
+      score += isGeneric ? 0.15 : 1.1;
+      if (!isGeneric) specificHits += 1;
+    }
   }
-  // Thưởng cụm từ dài khớp nguyên văn
-  if (rawQueryNorm.length >= 6 && docNorm.includes(rawQueryNorm)) score += 4.0;
-  // Thưởng khớp model máy đang chọn (chỉ khi đã có điểm nội dung — tránh kéo tài liệu không liên quan)
-  if (score > 0 && modelCodeHint && modelCode) {
-    const hintNorm = normalizeVietnamese(modelCodeHint);
-    const modelTokens = normalizeVietnamese(modelCode).split(/[\s,./_-]+/).filter(Boolean);
-    if (hintNorm && modelTokens.some((t) => t === hintNorm || hintNorm.startsWith(t))) score += 3.5;
+
+  // Nếu câu hỏi có từ khóa chuyên môn cụ thể mà tài liệu không khớp nổi 1 từ cụ thể nào ⇒ loại (chống trả lời lạc đề)
+  if (queryHasSpecific && specificHits === 0) return 0;
+
+  // Thưởng cụm từ dài khớp nguyên văn (chỉ khi đã khớp nội dung chuyên môn)
+  if (rawQueryNorm.length >= 8 && docNorm.includes(rawQueryNorm)) score += 3.5;
+
+  // Đối chiếu model máy: thưởng khớp model, phạt nặng nếu tài liệu chỉ dành cho model KHÁC (VD: hỏi RC7 không kéo ca P-LQL5)
+  if (targetModels.length > 0 && !isGenericModelLabel(docModelCode)) {
+    if (modelsOverlap(docModelCode!, targetModels)) {
+      score += 3.5;
+    } else {
+      // Khác model máy cụ thể ⇒ chỉ giữ nếu triệu chứng kỹ thuật khớp cực mạnh (≥ 2 từ khóa đặc trưng)
+      if (specificHits < 2 || score < 4.2) return 0;
+      score *= 0.35;
+    }
   }
-  return score;
+
+  // Ngưỡng tối thiểu để loại khớp mờ nhạt
+  const minThreshold = queryHasSpecific ? 1.5 : 0.8;
+  return score >= minThreshold ? score : 0;
 }
 
 /** Kho tri thức trên máy (knowledgeChunks) → LocalKbDocument; bỏ bản nhân từ Sổ tay tự học để không trùng. */
@@ -82,11 +147,18 @@ export async function retrieveLocalContext(
   },
 ): Promise<LocalRagResult> {
   const maxCases = options?.maxCases ?? 4;
-  const maxDocs = options?.maxDocs ?? 5;
+  const maxDocs = options?.maxDocs ?? 4;
   const maxChars = options?.maxChars ?? 10000;
   const modelCodeHint = options?.modelCodeHint;
   const queryNorm = normalizeVietnamese(query);
   const queryTokens = tokenize(query);
+  const mentionedModels = extractMentionedModels(query);
+  const targetModels =
+    mentionedModels.length > 0
+      ? mentionedModels
+      : modelCodeHint && !isGenericModelLabel(modelCodeHint)
+        ? [modelCodeHint]
+        : [];
 
   let allCases: readonly LearnedCase[] = options?.cases ?? [];
   if (!options?.cases) {
@@ -96,11 +168,13 @@ export async function retrieveLocalContext(
       allCases = [];
     }
   }
+  // Loại bỏ hoàn toàn các ca bị lưu nhầm thông báo Chế độ Offline / lỗi kết nối
+  const cleanCases = allCases.filter((c) => !isPoisonedLearnedCaseText(c.verifiedFix));
 
-  const matchedCases = allCases
+  const matchedCases = cleanCases
     .map((c) => {
       const fullText = `${c.modelCode} ${c.subsystem} ${c.symptom} ${c.rootCause} ${c.verifiedFix} ${c.parameters ?? ""} ${c.tags.join(" ")}`;
-      return { item: c, score: scoreText(queryTokens, queryNorm, fullText, c.modelCode, modelCodeHint) * 1.5 };
+      return { item: c, score: scoreText(queryTokens, queryNorm, fullText, c.modelCode, targetModels) * 1.5 };
     })
     .filter((e) => e.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -111,7 +185,7 @@ export async function retrieveLocalContext(
   const matchedDocs = combinedKb
     .map((doc) => ({
       item: doc,
-      score: scoreText(queryTokens, queryNorm, `${doc.title} ${doc.modelCode ?? ""} ${doc.subsystem ?? ""} ${doc.content}`, doc.modelCode, modelCodeHint),
+      score: scoreText(queryTokens, queryNorm, `${doc.title} ${doc.modelCode ?? ""} ${doc.subsystem ?? ""} ${doc.content}`, doc.modelCode, targetModels),
     }))
     .filter((e) => e.score > 0)
     .sort((a, b) => b.score - a.score)

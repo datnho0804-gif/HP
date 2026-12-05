@@ -554,10 +554,23 @@ export function runHopphatAgent(req: CopilotRequest): HopphatAgentResponse {
 
   if (wantsCalibration) {
     const calModel = findCalibrationModel(activeModelCode);
+    const keepMatch = /\bgiữ\s+(.+)$/i.exec(qRaw);
+    const extractedMaterial = keepMatch?.[1]?.trim()
+      ? `${calModel.defaultMaterial} (giữ ${keepMatch[1].trim()})`
+      : calModel.defaultMaterial;
+    const withoutKeep = keepMatch ? qRaw.slice(0, keepMatch.index).trim() : qRaw;
+    const defectPart = withoutKeep
+      .replace(/^(hướng dẫn|cách|cho tôi|giúp|vui lòng)\s+/i, "")
+      .replace(/^(hiệu chỉnh|hiệu chuẩn|chỉnh|cài đặt|vận hành)\s+(máy\s+)?/i, "")
+      .replace(/^(?:[a-z]+-[a-z0-9-]+|[a-z]+\d[a-z0-9-]*)\s+/i, "")
+      .replace(/^(tách|bắn|loại bỏ|lọc)\s+/i, "")
+      .trim();
+    const cleanTargetDefect = defectPart.length >= 3 && defectPart.length <= 80 ? defectPart : calModel.defaultTarget;
+
     const baseRound = buildInitialCalibrationRound({
       modelCode: calModel.code,
-      material: calModel.defaultMaterial,
-      targetDefect: qRaw.length > 10 ? qRaw : calModel.defaultTarget,
+      material: extractedMaterial,
+      targetDefect: cleanTargetDefect,
       sortBySize: q.includes("kich co") || q.includes("be manh") || q.includes("vo manh"),
       dusty: q.includes("bui"),
     });
@@ -602,6 +615,26 @@ export function runHopphatAgent(req: CopilotRequest): HopphatAgentResponse {
     }
   }
 
+  // 6.2) Tool: Kho Lỗi & Cỡ Hạt Điều AFI (hạt dầu, hạt sâu, nám, đen, vỏ lụa, LP, SP, WS, W320, B-B, sọ khỉ...)
+  const asksCashewDefectOrGrade =
+    /\b(hat dau|dieu dau|nhiem dau|oily|hat den|hat sau|hat nam|hat moc|hat teo|hat cham|hat vo|hat be|vo lua|lua kim|so khi|50-50|vo cung|dieu tho|cap mau|phan co|phan size|lp|sp|ws|bb|w180|w240|w320|w450|sk|afi|tap chat)\b/.test(
+      q,
+    );
+  if (asksCashewDefectOrGrade) {
+    const cashewHits = searchCashewKbSync(qRaw, 2);
+    if (cashewHits.length > 0) {
+      toolsUsed.push({
+        tool: "cashew_defect_kb",
+        label: `Kho lỗi & cỡ hạt điều AFI (${cashewHits.length} mục)`,
+      });
+      const lines = ["### Tiêu chuẩn nhận diện & phân tách hạt điều (AFI / Hợp Phát)"];
+      for (const hit of cashewHits) {
+        lines.push(`**${hit.title}**\n${hit.content.slice(0, 750)}${hit.content.length > 750 ? "…" : ""}`);
+      }
+      sections.push(lines.join("\n\n"));
+    }
+  }
+
   // 6.5) Tool: Kho tri thức Hợp Phát KB v1 (máy đa ngành Gạo/Đậu/Nhựa/Khoáng sản, X-Ray, hồ sơ OEM, cảnh báo sai lệch)
   const hasExtraKbModel = mentionedModels.some((code) => !findCatalogEntry(code));
   const asksCompanyOrOem =
@@ -616,8 +649,17 @@ export function runHopphatAgent(req: CopilotRequest): HopphatAgentResponse {
     q.includes("tuan hanh") ||
     q.includes("volza");
 
-  if (sections.length === 0 || hasExtraKbModel || asksCompanyOrOem) {
-    const kbMatches = searchKbV1Sync(qRaw, { machineCode: mentionedModels[0] ?? null, k: 2 });
+  const asksDomainKbV1 =
+    /\b(hop phat|hopphat|may|tach mau|ban mau|x-ray|xray|gao|dau tuong|dau xanh|dau phong|ca phe|nhua|khoang san|thach anh|can|dong goi|hut chan khong|bang tai|mang truot|camera|sung hoi|van dien tu|amd|toshiba|jialong|acomp|cong ty|dia chi|chi nhanh|bao hanh|thiet bi|model|nang suat|thong so)\b/.test(
+      q,
+    );
+
+  if (hasExtraKbModel || asksCompanyOrOem || (sections.length === 0 && asksDomainKbV1)) {
+    const kbMatches = searchKbV1Sync(qRaw, {
+      machineCode: mentionedModels[0] ?? null,
+      k: 2,
+      minScore: hasExtraKbModel || asksCompanyOrOem ? 1.5 : 2.8,
+    });
     if (kbMatches.length > 0) {
       toolsUsed.push({
         tool: "hopphat_kb_v1",
@@ -631,11 +673,20 @@ export function runHopphatAgent(req: CopilotRequest): HopphatAgentResponse {
     }
   }
 
-  // 7) Fallback: check troubleshooting trees + general helpful overview if nothing matched yet
+  // 7) Fallback: tra cây xử lý sự cố (lọc stop-word chống khớp nhầm) + phản hồi trung thực thay vì đổ bảng hiệu chuẩn lạc đề
   if (sections.length === 0) {
-    const matchedTree = troubleshootingData.trees.find((t) =>
-      normalizeVi(`${t.title} ${t.symptom}`).split(" ").some((w) => w.length > 3 && q.includes(w)),
-    );
+    const treeStop = new Set(["chinh", "thong", "huong", "trang", "trong", "nhieu", "khong", "duoc", "thanh", "hien", "cach"]);
+    const qWords = q.split(/\s+/).filter((w) => w.length >= 3 && !treeStop.has(w));
+    const scoredTrees = troubleshootingData.trees
+      .map((t) => {
+        const hay = normalizeVi(`${t.title} ${t.symptom}`);
+        const hits = qWords.filter((w) => hay.includes(w)).length;
+        return { tree: t, hits };
+      })
+      .filter((x) => x.hits >= 2 || (qWords.length === 1 && x.hits === 1))
+      .sort((a, b) => b.hits - a.hits);
+
+    const matchedTree = scoredTrees[0]?.tree;
     if (matchedTree) {
       toolsUsed.push({ tool: "fault_and_electrical", label: `Cây xử lý lỗi: ${matchedTree.title}` });
       const firstNode = Object.values(matchedTree.nodes).find((n) => Boolean(n && "prompt" in n)) as
@@ -652,14 +703,22 @@ export function runHopphatAgent(req: CopilotRequest): HopphatAgentResponse {
           .join("\n"),
       );
     } else {
-      const calModel = findCalibrationModel(activeModelCode);
-      const round1 = buildInitialCalibrationRound({
-        modelCode: calModel.code,
-        material: calModel.defaultMaterial,
-        targetDefect: qRaw,
-      });
-      toolsUsed.push({ tool: "calibration_advisor", label: `Trợ lý kỹ thuật ${calModel.code}` });
-      sections.push(formatCalibrationMarkdown(round1));
+      toolsUsed.push({ tool: "honest_guard", label: `Xác nhận phạm vi offline (${activeModelCode})` });
+      sections.push(
+        [
+          `### Chưa có mục khớp trực tiếp trong bộ quy tắc offline cho câu hỏi này`,
+          `Thiết bị đang chọn: **${activeModelCode}**. Để AI nội bộ trả lời đúng trọng tâm không lạc đề, anh có thể nêu rõ một trong các dữ kiện sau:`,
+          `- **Hiệu chỉnh / tách lỗi hạt:** ví dụ *"Hướng dẫn hiệu chỉnh ${activeModelCode} tách hạt dầu giữ hạt LP"*, *"${activeModelCode} còn sót hạt sâu 3%"*, *"Dò độ trễ mới"*.`,
+          `- **Lỗi điện / biến tần / khí nén:** ví dụ *"Biến tần báo Err04"*, *"Sóng nền thấp 40"*, *"Mất toàn bộ súng hơi"*.`,
+          `- **Thông số / tính toán:** ví dụ *"Thông số kỹ thuật ${activeModelCode}"*, *"Tính hạ tầng máy nén khí cho ${activeModelCode}"*.`,
+          `- **Hỏi mở / tra tài liệu web:** gắn API Key (**DeepSeek, Gemini, OpenAI, Claude, OpenRouter...**) tại tab **Vision & API** để AI Cloud suy luận chuyên sâu theo đúng câu hỏi.`,
+        ].join("\n"),
+      );
+      followUps.push(
+        `Hướng dẫn hiệu chuẩn ${activeModelCode}`,
+        `Thông số kỹ thuật ${activeModelCode}`,
+        `Biến tần báo Err04 xử lý thế nào?`,
+      );
     }
   }
 
