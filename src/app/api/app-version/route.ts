@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 20),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-05T03:15:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 21),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-05T09:00:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Khắc phục triệt để Hỏi đáp AI trả lời lạc đề: tự dọn ca lỗi Offline trong Sổ tay tự học, lọc stop-word & cách ly model trong RAG, nối Hopphat AI Agent + Kho lỗi hạt điều AFI vào offline, hỗ trợ mọi API Key BYOK (Gemini/OpenAI/Claude/OpenRouter...) trên APK và thu gọn đầu trang điện thoại.",
+      "Bật suy luận sâu & tìm web OpenRouter cho DeepSeek, sửa 4 lỗi logic Hiệu chuẩn/Hạ tầng (2×50 HP, khớp nguyên từ), hiển thị bảng Markdown cuộn ngang; nạp Knowledge Base máy tách màu Linux đời mới (ZL_LS / AMD RC7 Linux & phương án BAN CAPHE TUOI); thêm bộ chọn model máy trực tiếp trên Tab Hỏi đáp AI & lọc sạch đoạn Offline lỗi.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

@@ -38,6 +38,7 @@ import { calculateInfrastructure, compressorPlan } from "../infrastructure-calc"
 import { normalizeVi } from "../text";
 import { getKbV1MachineCodes, searchKbV1Sync } from "../knowledge/kb-v1-seed";
 import { searchCashewKbSync } from "../knowledge/cashew-kb-seed";
+import { searchLinuxZlLsKbSync } from "../knowledge/linux-zl-ls-seed";
 import { solveEngineeringCalculations } from "./reasoning-calc";
 
 export interface AgentToolExecution {
@@ -64,6 +65,7 @@ const BASE_CATALOG_CODES = [
     tokens: [r.hmiCode.toLowerCase()],
   })),
   { code: "PA10-GV", tokens: ["pa10-gv", "pa10"] },
+  { code: "ZL_LS", tokens: ["zl_ls", "zl-ls", "zlls"] },
 ];
 
 const EXTRA_KB_CODES = getKbV1MachineCodes()
@@ -184,6 +186,9 @@ function parseWeightErrorGrams(text: string): number | null {
   return val;
 }
 
+const LINUX_ZL_LS_QUERY_RE =
+  /\b(zl_ls|zl-ls|zlls|linux|hsv|hsv-a|svmb|ban caphe tuoi|ca phe tuoi|chia pixel|tt may anh|nguon ccs|cat canh|mau khac a|mau khac b|xam a|thuoc xam|chinh xanh l|chinh do xanh|thoi thong minh|lau eject|valvephong|valveundefend|ejectstart|ejectend|nguoi mau|tri hoan2|gh duoi anh|vi tri xien|dat ca vung toi|ds pixel|tin hieu goc)\b/;
+
 /**
  * Tạo ngữ cảnh sự thật đã kiểm chứng để nhúng thêm cho Cloud AI (Gemini/OpenAI/Claude/DeepSeek)
  * giúp AI đám mây trả lời cực nhanh, đúng chuẩn Hợp Phát và không bịa thông số.
@@ -219,6 +224,14 @@ export function buildAgentGroundingContext(question: string, fallbackModelCode?:
   const calc = solveEngineeringCalculations(question);
   if (calc.groundingBlock) {
     blocks.push(calc.groundingBlock);
+  }
+
+  const qNorm = normalizeVi(question);
+  if (LINUX_ZL_LS_QUERY_RE.test(qNorm) || codes.some((c) => c.toUpperCase() === "ZL_LS")) {
+    const linuxHits = searchLinuxZlLsKbSync(question, { machineCode: codes[0] ?? "ZL_LS", k: 3, minScore: 0.5 });
+    for (const hit of linuxHits) {
+      blocks.push(`[LINUX_ZL_LS ${hit.title}] ${hit.content.slice(0, 950).replace(/\n+/g, " | ")}`);
+    }
   }
 
   const kbHits = searchKbV1Sync(question, { machineCode: codes[0] ?? null, k: 2 });
@@ -559,7 +572,10 @@ export function runHopphatAgent(req: CopilotRequest): HopphatAgentResponse {
     }
   }
 
-  if (wantsCalibration) {
+  const isLinuxZlLsContext =
+    LINUX_ZL_LS_QUERY_RE.test(q) || activeModelCode.toUpperCase() === "ZL_LS";
+
+  if (wantsCalibration && activeModelCode.toUpperCase() !== "ZL_LS") {
     const calModel = findCalibrationModel(activeModelCode);
     const keepMatch = /\bgiữ\s+(.+)$/i.exec(qRaw);
     const extractedMaterial = keepMatch?.[1]?.trim()
@@ -617,6 +633,31 @@ export function runHopphatAgent(req: CopilotRequest): HopphatAgentResponse {
     }
   }
 
+  // 6.1) Tool: Knowledge Base Máy tách màu Linux đời mới (ZL_LS / AMD RC7 Linux — 6 menu tiếng Việt, HSV-A, SVMB, BAN CAPHE TUOI)
+  if (isLinuxZlLsContext) {
+    const linuxHits = searchLinuxZlLsKbSync(qRaw, {
+      machineCode: activeModelCode,
+      k: 3,
+      minScore: 0.4,
+    });
+    if (linuxHits.length > 0) {
+      toolsUsed.push({
+        tool: "linux_zl_ls_kb",
+        label: `KB Linux đời mới ZL_LS / RC7 (${linuxHits.length} mục)`,
+      });
+      const lines = ["### Hướng dẫn & Thông số HMI Linux đời mới (Dòng ZL_LS / AMD RC7 Linux)"];
+      for (const hit of linuxHits) {
+        lines.push(`**${hit.title}**\n${hit.content}`);
+      }
+      sections.push(lines.join("\n\n"));
+      followUps.push(
+        "Thông số chuẩn phương án BAN CAPHE TUOI trên ZL_LS",
+        "Cách chỉnh vòng tròn màu HSV-A và SVMB trên máy Linux ZL_LS",
+        "Canh biên Chia pixel và cân chỉnh sóng TT máy ảnh trên ZL_LS",
+      );
+    }
+  }
+
   // 6.2) Tool: Kho Lỗi & Cỡ Hạt Điều AFI (hạt dầu, hạt sâu, nám, đen, vỏ lụa, LP, SP, WS, W320, B-B, sọ khỉ...)
   const asksCashewDefectOrGrade =
     /\b(hat dau|dieu dau|nhiem dau|oily|hat den|hat sau|hat nam|hat moc|hat teo|hat cham|hat vo|hat be|vo lua|lua kim|so khi|50-50|vo cung|dieu tho|cap mau|phan co|phan size|lp|sp|ws|bb|w180|w240|w320|w450|sk|afi|tap chat)\b/.test(
@@ -638,7 +679,7 @@ export function runHopphatAgent(req: CopilotRequest): HopphatAgentResponse {
   }
 
   // 6.5) Tool: Kho tri thức Hợp Phát KB v1 (máy đa ngành Gạo/Đậu/Nhựa/Khoáng sản, X-Ray, hồ sơ OEM, cảnh báo sai lệch)
-  const hasExtraKbModel = mentionedModels.some((code) => !findCatalogEntry(code));
+  const hasExtraKbModel = mentionedModels.some((code) => !findCatalogEntry(code) && code.toUpperCase() !== "ZL_LS");
   const asksCompanyOrOem =
     q.includes("0314484873") ||
     q.includes("lich su") ||

@@ -77,21 +77,33 @@ function scoreText(
   const docTokens = new Set(tokenize(docText));
   let score = 0;
   let specificHits = 0;
-  const queryHasSpecific = queryTokens.some((t) => !GENERIC_DOMAIN_TOKENS.has(t));
+  let hasHighSignalHit = false;
+  const specificQueryTokens = queryTokens.filter((t) => !GENERIC_DOMAIN_TOKENS.has(t));
+  const queryHasSpecific = specificQueryTokens.length > 0;
 
   for (const token of queryTokens) {
     const isGeneric = GENERIC_DOMAIN_TOKENS.has(token);
+    const isHighSignal = /\d/.test(token) || token.length >= 6 || token.includes("-") || token.includes("_");
     if (docTokens.has(token)) {
       score += isGeneric ? 0.35 : 2.2;
-      if (!isGeneric) specificHits += 1;
+      if (!isGeneric) {
+        specificHits += 1;
+        if (isHighSignal) hasHighSignalHit = true;
+      }
     } else if (token.length >= 3 && docNorm.includes(token)) {
       score += isGeneric ? 0.15 : 1.1;
-      if (!isGeneric) specificHits += 1;
+      if (!isGeneric) {
+        specificHits += 1;
+        if (isHighSignal) hasHighSignalHit = true;
+      }
     }
   }
 
   // Nếu câu hỏi có từ khóa chuyên môn cụ thể mà tài liệu không khớp nổi 1 từ cụ thể nào ⇒ loại (chống trả lời lạc đề)
   if (queryHasSpecific && specificHits === 0) return 0;
+
+  // Chống khớp nhầm 1 từ đồng âm không dấu (vd. "thời tiết" trùng "thổi bụi") trên câu nhiều từ
+  if (specificQueryTokens.length >= 3 && specificHits === 1 && !hasHighSignalHit) return 0;
 
   // Thưởng cụm từ dài khớp nguyên văn (chỉ khi đã khớp nội dung chuyên môn)
   if (rawQueryNorm.length >= 8 && docNorm.includes(rawQueryNorm)) score += 3.5;

@@ -85,4 +85,32 @@ export const CORE_HOPPHAT_KB: readonly LocalKbDocument[] = [
       "Err10: Quá tải biến tần. Err11: Quá tải motor. Err12: Mất pha đầu vào. Err13: Mất pha đầu ra. Err14: Quá nhiệt IGBT (kiểm tra quạt làm mát và bụi điều). " +
       `Err08 không thống nhất giữa các dòng MD: ${PENDING}.`,
   },
+  {
+    id: "kb-linux-zl-ls-ui-menu",
+    title: "Máy tách màu Linux đời mới (ZL_LS / AMD RC7 Linux) — Giao diện 6 menu, HSV-A, SVMB & Cài đặt Cao cấp",
+    modelCode: "ZL_LS, RC7",
+    subsystem: "hmi",
+    sourceLabel: "Ghi nhận hiện trường Hợp Phát (HMI Linux đời mới)",
+    content:
+      "Giao diện Linux phẳng tông xanh dương-trắng; thanh dưới có 2 nút gạt cam/xanh 'Lưu lượng' (bộ rung) & 'Súng hơi' (van khí) cùng 'Người mẫu', 'Mô phỏng', 'Quay lại'. " +
+      "6 Menu chính bên trái: 1. Độ nhạy | 2. Tốc độ | 3. Thổi bụi | 4. Súng hơi | 5. Cấu hình | 6. Cài đặt. " +
+      "Phần cứng mẫu ZL_LS: 7 cửa (máng), 1 bảng điều khiển, 64 van/cửa (Van chính: 7, tỷ lệ 1:1), camera Chính trước/Chính sau/Phụ trước/Phụ sau (X 7 - 64). " +
+      "Trong 'Độ nhạy': kênh màu chuẩn ('Màu khác A', 'XANH', 'Xám A'; màu 'Chỉnh xanh l'/'Chỉnh đỏ xanh'/'Thước xám Đỏ'; 'Sáng'/'Tối'; 'Tỉ lệ'; liên kết 'Lưu' chống bắn nhầm), vòng tròn màu 'HSV-A' (Sắc độ / Tinh khiết / Bão hòa), và 'SVMB' ('Nhận hình' + 'AI'). " +
+      "Bộ lọc chung: 'Kích thước', 'Đốm', 'Cắt cạnh', 'GH dưới ánh sáng', 'Trì hoãn' ('Trì hoãn' / 'Trì hoãn2'). " +
+      "Trong 'Cài đặt → Cao cấp': 'TT máy ảnh' (sóng RGB, Độ lệch, Hiệu chỉnh, Vị trí xiên, Bội số, Mục tiêu, Chỉnh sáng/tối, Đặt cả vùng tối), 'Chia pixel' (Pixel đầu – PX cuối, ejectstart 1 – ejectend 64, DS pixel, Tín hiệu gốc), 'Nguồn CCS' (CCS1/CCS2 kênh 1–6).",
+  },
+  {
+    id: "kb-linux-zl-ls-ban-caphe-tuoi",
+    title: "Thông số chuẩn phương án BAN CAPHE TUOI (Cà phê tươi — ZL_LS / AMD RC7 Linux)",
+    modelCode: "ZL_LS, RC7",
+    subsystem: "optical",
+    sourceLabel: "Ghi nhận hiện trường Hợp Phát (Phương án BAN CAPHE TUOI)",
+    content:
+      "Súng hơi → Khác: Bình thường Thời gian trễ = 1.5 ms; Thời gian trễ 2 = 5.5 ms; Mô hình Thời gian trễ = 5.5 ms; TG thổi = 3.0 ms; Thổi 2 = 3.0 ms; ValvePhòng thủThời gian = 2000.0; ValveUndefendTime = 10000.0; Chế độ hạt tích chọn 'Nặng'. " +
+      "Kênh 'Màu khác A': Giá trị cơ sở 40.0 (tinh chỉnh 41.5), Màu 'Chỉnh xanh l', Chế độ 'Tối', Tỉ lệ Tắt, Cắt cạnh 0, Kích thước 16, Đốm 60, Trì hoãn 'Trì hoãn2', GH dưới ánh 0, liên kết 'Lưu' (Thước xám Đỏ 0/0, Màu Khác B Chỉnh đỏ xanh 0.0/0.0). " +
+      "Kênh 'XANH': Giá trị cơ sở 44.0, Màu 'Chỉnh xanh l', Chế độ 'Sáng', Cắt cạnh 0, Kích thước 16, Đốm 60. " +
+      "Kênh 'HSV-A': Giá trị cơ sở 150.0, Màu 'Sắc độ', Chế độ 'Sáng', Trì hoãn 'Trì hoãn2', Kích thước 16, Đốm 80; dải Sắc độ 19.9–150.0, Tinh khiết 50–100, Bão hòa 0–255. " +
+      "Kênh 'SVMB' (AI/Nhận hình): Kích thước 16, Đốm 80, GH dưới ánh sáng 0, Cắt cạnh 0, Tỉ lệ Tắt, Trì hoãn 'Trì hoãn'. " +
+      "Canh biên Chia pixel (Máng 1): Pixel đầu = 45, PX cuối = 2003, ejectstart = 1, ejectend = 64.",
+  },
 ];

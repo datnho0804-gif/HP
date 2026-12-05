@@ -140,3 +140,9 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 
 - `src/data/handbook-two-step.ts`: thêm chip lỗi **"Dầu"** (chủ dự án yêu cầu) và `HANDBOOK_DEFECT_ROWS` (bố cục 3 hàng chip). Chỉ là nhãn chọn nhanh — engine `handbook-calibration.ts` **không** có luật riêng cho "dầu" (không tự đặt chế độ bắn); kết quả theo luật chung. Cần Kỹ sư trưởng xác nhận chế độ bắn cho hạt dầu trước khi thêm luật.
 - Logo đầu trang: `public/hopphat-logo.png` (nén tối ưu `512×253` từ ảnh gốc `2048×1013` do chủ dự án gửi, nền trắng, giảm 88,7% dung lượng cho APK).
+
+## 13. Knowledge Base máy tách màu Linux đời mới — Dòng ZL_LS / AMD RC7 Linux (05/12/2026)
+
+- Tệp mới `src/data/linux-color-sorter-zl-ls.json` + bộ nạp `src/lib/knowledge/linux-zl-ls-seed.ts` (`linux-zl-ls:*`, `trust: "field-verified"`) và 2 mục lõi bổ sung trong `src/data/deepseek-core-kb.ts` (`kb-linux-zl-ls-ui-menu`, `kb-linux-zl-ls-ban-caphe-tuoi`).
+- Nguồn: dữ liệu giao diện & thông số máy thực tế do chủ dự án / kỹ sư hiện trường cung cấp ngày 05/12/2026 (mã máy `ZL_LS`, 7 cửa / 64 van/cửa, camera `X 7 - 64`, cấu trúc 6 menu tiếng Việt `Độ nhạy` / `Tốc độ` / `Thổi bụi` / `Súng hơi` / `Cấu hình` / `Cài đặt`, thuật toán `Màu khác A` / `XANH` / `Xám A` / `HSV-A` / `SVMB`, mục `Cài đặt → Cao cấp` gồm `TT máy ảnh` / `Chia pixel` / `Nguồn CCS`, và bộ thông số tham chiếu phương án `BAN CAPHE TUOI`).
+- Tự động nạp vào IndexedDB qua `ContinuousAiProvider`, nhúng trực tiếp vào `runHopphatAgent`, `buildAgentGroundingContext` và RAG nội bộ DeepSeek (`CORE_HOPPHAT_KB`). Không thay đổi thông số catalog máy ngành điều trong `machines.json` hay cờ `PENDING` / `[DISCREPANCY]` sẵn có.
