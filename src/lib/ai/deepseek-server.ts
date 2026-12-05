@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { apiError, corsHeaders, json } from "@/lib/api/http";
 import type { CopilotRequestPayload, CopilotStreamEvent } from "@/types/contracts";
-import { DEEPSEEK_CHAT_URL, buildDeepSeekChatBody, buildExtractCaseBody, parseCaseDraft, pumpDeepSeekStream } from "./deepseek-agent";
+import { buildDeepSeekChatBody, buildExtractCaseBody, parseCaseDraft, pumpDeepSeekStream, resolveDeepSeekGateway } from "./deepseek-agent";
 
 /** Ảnh data URL ≤ ~3 MB; tổng body do route giới hạn. */
 const MAX_IMAGE_DATA_URL = 3 * 1024 * 1024;
@@ -46,9 +46,12 @@ export function isDeepSeekPayload(data: unknown): boolean {
   return Boolean(data && typeof data === "object" && (data as { engine?: unknown }).engine === "deepseek");
 }
 
-/** Ưu tiên khoá máy chủ; chưa đặt thì dùng khoá DeepSeek người dùng tự gắn trong app (BYOK). */
+/**
+ * Ưu tiên khoá máy chủ (DEEPSEEK_API_KEY, rồi OPENROUTER_API_KEY); chưa đặt thì dùng khoá người dùng tự gắn trong app (BYOK).
+ * Key `sk-or-…` tự đi qua OpenRouter với model deepseek/deepseek-v4.1-flash-1017.
+ */
 export function resolveDeepSeekKey(byok?: string | null): string | null {
-  return process.env.DEEPSEEK_API_KEY?.trim() || byok?.trim() || null;
+  return process.env.DEEPSEEK_API_KEY?.trim() || process.env.OPENROUTER_API_KEY?.trim() || byok?.trim() || null;
 }
 
 function issues(err: z.ZodError): string {
@@ -83,13 +86,13 @@ async function upstreamError(req: Request, res: Response): Promise<Response> {
   const code = res.status === 429 ? "RATE_LIMITED" : res.status === 400 ? "BAD_REQUEST" : "UPSTREAM_ERROR";
   const hint =
     res.status === 401
-      ? " (API key DeepSeek sai hoặc đã thu hồi)"
+      ? " (API key DeepSeek / OpenRouter sai hoặc đã thu hồi)"
       : res.status === 402
-        ? " (tài khoản DeepSeek hết số dư)"
+        ? " (tài khoản DeepSeek / OpenRouter hết số dư)"
         : res.status === 429
           ? " (vượt hạn mức gọi DeepSeek — thử lại sau ít phút)"
           : "";
-  return apiError(req, status, code, `DeepSeek API lỗi ${res.status}${hint}: ${message || "không có nội dung"}`);
+  return apiError(req, status, code, `AI (DeepSeek) lỗi ${res.status}${hint}: ${message || "không có nội dung"}`);
 }
 
 export async function handleDeepSeekAgent(req: Request, data: unknown): Promise<Response> {
@@ -103,10 +106,11 @@ export async function handleDeepSeekAgent(req: Request, data: unknown): Promise<
 
   let upstream: Response;
   try {
-    upstream = await fetch(DEEPSEEK_CHAT_URL, {
+    const gateway = resolveDeepSeekGateway(apiKey);
+    upstream = await fetch(gateway.url, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify(buildDeepSeekChatBody(body)),
+      body: JSON.stringify(buildDeepSeekChatBody(body, gateway)),
       signal: withServerTimeout(req.signal, DEEPSEEK_STREAM_TIMEOUT_MS),
     });
   } catch (err) {
@@ -176,10 +180,11 @@ export async function handleExtractCase(req: Request, data: unknown): Promise<Re
   if (!apiKey) return apiError(req, 503, "AI_NOT_CONFIGURED", "Máy chủ chưa đặt DEEPSEEK_API_KEY.");
 
   try {
-    const res = await fetch(DEEPSEEK_CHAT_URL, {
+    const gateway = resolveDeepSeekGateway(apiKey);
+    const res = await fetch(gateway.url, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify(buildExtractCaseBody(input)),
+      body: JSON.stringify(buildExtractCaseBody(input, gateway)),
       signal: withServerTimeout(req.signal, DEEPSEEK_EXTRACT_TIMEOUT_MS),
     });
     if (!res.ok) return upstreamError(req, res);

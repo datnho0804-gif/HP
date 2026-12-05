@@ -212,16 +212,22 @@ describe("Wave 8 — runCopilotTurn & extractLearnedCaseFromTurn Resilience", ()
         new Response(JSON.stringify({ error: { message: "Insufficient Balance" } }), { status: 402 }),
       ),
     );
-    let err402 = "";
+    // (05/12) Không bỏ trống câu trả lời: báo lý do ở đầu + trả lời bằng tri thức trên máy.
+    let text402 = "";
+    let offline402 = false;
     await runCopilotTurn(
       { messages: [makeMsg("Err04")], effort: "high", enableWebSearch: false },
       {
-        onError: (m) => {
-          err402 = m;
+        onText: (t) => {
+          text402 += t;
+        },
+        onDone: (r) => {
+          offline402 = r.isOfflineFallback;
         },
       },
     );
-    expect(err402).toContain("tài khoản DeepSeek hết số dư");
+    expect(text402).toContain("tài khoản DeepSeek hết số dư");
+    expect(offline402).toBe(true);
 
     // 3. HTTP 503 → tự hạ cánh offline RAG
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("Service Unavailable", { status: 503 })));

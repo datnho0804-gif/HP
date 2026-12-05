@@ -26,6 +26,35 @@ export const DEEPSEEK_CHAT_URL = "https://api.deepseek.com/chat/completions";
 export const DEEPSEEK_MODEL = "deepseek-flash";
 export const DEEPSEEK_WEB_TOOLS = [{ type: "deepseek_web_search" }, { type: "deepseek_read_url" }] as const;
 
+/**
+ * Cổng OpenRouter cho cùng model DeepSeek V4.1-Flash (snapshot 17/10/2026).
+ * Khác DeepSeek gốc: suy luận qua `reasoning.effort`, stream `delta.reasoning`, tìm web bằng server tool
+ * `openrouter:web_search` (model tự quyết khi nào tra), trích nguồn qua `annotations[].url_citation`.
+ */
+export const OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
+export const OPENROUTER_DEEPSEEK_MODEL = "deepseek/deepseek-v4.1-flash-1017";
+
+export type DeepSeekGatewayKind = "deepseek" | "openrouter";
+export interface DeepSeekGateway {
+  kind: DeepSeekGatewayKind;
+  url: string;
+  model: string;
+}
+
+export const DEEPSEEK_DIRECT_GATEWAY: DeepSeekGateway = { kind: "deepseek", url: DEEPSEEK_CHAT_URL, model: DEEPSEEK_MODEL };
+
+/** Key OpenRouter có tiền tố `sk-or-`. */
+export function isOpenRouterKey(key?: string | null): boolean {
+  return Boolean(key && key.trim().startsWith("sk-or-"));
+}
+
+/** Chọn cổng theo key: `sk-or-…` ⇒ OpenRouter (model `deepseek/…` tuỳ chọn), còn lại ⇒ DeepSeek gốc. */
+export function resolveDeepSeekGateway(key?: string | null, openRouterModel?: string | null): DeepSeekGateway {
+  if (!isOpenRouterKey(key)) return DEEPSEEK_DIRECT_GATEWAY;
+  const m = openRouterModel?.trim();
+  return { kind: "openrouter", url: OPENROUTER_CHAT_URL, model: m && /^deepseek\//.test(m) ? m : OPENROUTER_DEEPSEEK_MODEL };
+}
+
 export const MACHINE_SUBSYSTEMS: readonly MachineSubsystem[] = ["optical", "vfd", "pneumatic", "hmi", "electrical", "mechanical", "other"];
 
 const OMITTED_IMAGE_NOTE = "[Ảnh đính kèm ở lượt này đã được lược bớt khỏi lịch sử để giảm dung lượng]";
@@ -105,7 +134,21 @@ export function buildDeepSeekChatBody(input: {
   modelCodeHint?: string;
   effort: ThinkingEffort;
   enableWebSearch: boolean;
-}): Record<string, unknown> {
+}, gateway: DeepSeekGateway = DEEPSEEK_DIRECT_GATEWAY): Record<string, unknown> {
+  if (gateway.kind === "openrouter") {
+    const orBody: Record<string, unknown> = {
+      model: gateway.model,
+      reasoning: { effort: input.effort === "max" ? "xhigh" : "high" },
+      messages: [
+        { role: "system", content: buildDeepSeekSystemPrompt(input.localContext, input.modelCodeHint) },
+        // OpenRouter không nhận reasoning_content / server_tool_calls của DeepSeek gốc ⇒ chỉ gửi nội dung.
+        ...mapMessagesForDeepSeek(input.messages).map((m) => (m.role === "assistant" ? { role: "assistant", content: m.content } : m)),
+      ],
+      stream: true,
+    };
+    if (input.enableWebSearch) orBody.tools = [{ type: "openrouter:web_search", parameters: { max_results: 5 } }];
+    return orBody;
+  }
   const body: Record<string, unknown> = {
     model: DEEPSEEK_MODEL,
     thinking: { type: "enabled" },
@@ -185,6 +228,7 @@ export async function pumpDeepSeekStream(
     }
     const delta = asRecord(choice.delta);
     if (typeof delta.reasoning_content === "string" && delta.reasoning_content) emit({ type: "thinking", delta: delta.reasoning_content });
+    else if (typeof delta.reasoning === "string" && delta.reasoning) emit({ type: "thinking", delta: delta.reasoning });
     if (typeof delta.content === "string" && delta.content) emit({ type: "text", delta: delta.content });
     if (Array.isArray(delta.server_tool_calls)) serverToolCalls = delta.server_tool_calls;
     if (Array.isArray(delta.annotations)) {
@@ -228,7 +272,10 @@ export async function pumpDeepSeekStream(
 // Trích xuất ca hiện trường (JSON Output, thinking tắt, không tools)
 // ---------------------------------------------------------------------------
 
-export function buildExtractCaseBody(input: { question: string; answer: string; modelCodeHint?: string }): Record<string, unknown> {
+export function buildExtractCaseBody(
+  input: { question: string; answer: string; modelCodeHint?: string },
+  gateway: DeepSeekGateway = DEEPSEEK_DIRECT_GATEWAY,
+): Record<string, unknown> {
   const prompt = `Trích xuất đoạn trao đổi kỹ thuật sau thành 1 object JSON duy nhất (không giải thích thêm) với đúng các khóa:
 {
   "modelCode": "string (VD: NY3, P-LQL5, RC5, Inovance VFD...)",
@@ -245,8 +292,8 @@ Model gợi ý: ${input.modelCodeHint || "Không rõ"}
 Câu hỏi hiện trường: ${input.question}
 Kết quả xử lý / chẩn đoán: ${input.answer}`;
   return {
-    model: DEEPSEEK_MODEL,
-    thinking: { type: "disabled" },
+    model: gateway.model,
+    ...(gateway.kind === "openrouter" ? { reasoning: { effort: "low" } } : { thinking: { type: "disabled" } }),
     response_format: { type: "json_object" },
     max_tokens: 2000,
     messages: [

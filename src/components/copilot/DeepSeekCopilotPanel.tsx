@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import { MACHINES } from "@/data";
@@ -20,6 +20,7 @@ import {
 import { prepareVisionImage } from "@/lib/image";
 import { saveTextFile } from "@/lib/save-text-file";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
+import { MarkdownText } from "@/components/ui/MarkdownText";
 import { DeepSeekKnowledgeImporter } from "@/components/ai/DeepSeekKnowledgeModule";
 import { getDb } from "@/lib/db";
 import { knowledgeChunksToKbDocs } from "@/lib/local-rag";
@@ -57,44 +58,6 @@ interface Props {
 
 function newMsgId(prefix: string): string {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-}
-
-/** Hiển thị markdown tối giản an toàn (không innerHTML): **đậm**, *nghiêng*, `mã`, tiêu đề #, trích dẫn >, gạch đầu dòng, đánh số. */
-function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|_\([^)]*\)_|\*[^*\n]+\*)/g).map((part, i) => {
-    if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={i}>{part.slice(2, -2)}</strong>;
-    if (/^`[^`]+`$/.test(part)) return <code key={i} className="rounded bg-[var(--hp-blue-soft)] px-1 font-mono text-[0.92em]">{part.slice(1, -1)}</code>;
-    if (/^_\(.*\)_$/.test(part)) return <em key={i} className="text-[var(--hp-muted)]">{part.slice(1, -1)}</em>;
-    if (/^\*[^*\n]+\*$/.test(part)) return <em key={i} className="text-[var(--hp-ink-secondary)]">{part.slice(1, -1)}</em>;
-    return <Fragment key={i}>{part}</Fragment>;
-  });
-}
-
-function RichText({ text }: { text: string }) {
-  const lines = text.split("\n");
-  return (
-    <div className="space-y-1.5 text-[15px] leading-relaxed sm:text-base">
-      {lines.map((raw, i) => {
-        const line = raw.trimEnd();
-        if (!line.trim()) return <div key={i} className="h-1" aria-hidden />;
-        const h = /^(#{1,4})\s+(.*)$/.exec(line);
-        if (h) return <p key={i} className="pt-1 font-bold">{inline(h[2] ?? "")}</p>;
-        const quote = /^\s*>\s+(.*)$/.exec(line);
-        if (quote) {
-          return (
-            <p key={i} className="rounded-lg border-l-2 border-[var(--hp-blue)] bg-[var(--hp-subpanel)] px-2.5 py-1.5 text-sm">
-              {inline(quote[1] ?? "")}
-            </p>
-          );
-        }
-        const bullet = /^\s*[-*•]\s+(.*)$/.exec(line);
-        if (bullet) return <p key={i} className="flex gap-2 pl-1"><span aria-hidden>•</span><span>{inline(bullet[1] ?? "")}</span></p>;
-        const num = /^\s*(\d+)[.)]\s+(.*)$/.exec(line);
-        if (num) return <p key={i} className="flex gap-2 pl-1"><span className="hp-num font-semibold">{num[1]}.</span><span>{inline(num[2] ?? "")}</span></p>;
-        return <p key={i}>{inline(line)}</p>;
-      })}
-    </div>
-  );
 }
 
 function CitationChip({ cit }: { cit: CopilotCitation }) {
@@ -430,7 +393,7 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
                       <pre className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-[var(--hp-muted)]">{msg.reasoningContent}</pre>
                     </details>
                   ) : null}
-                  {msg.content ? <RichText text={msg.content} /> : isStreaming && isLast ? <p className="text-sm text-[var(--hp-muted)]">…</p> : null}
+                  {msg.content ? <MarkdownText text={msg.content} /> : isStreaming && isLast ? <p className="text-sm text-[var(--hp-muted)]">…</p> : null}
                   {msg.citations && msg.citations.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {msg.citations.map((c, i) => (
