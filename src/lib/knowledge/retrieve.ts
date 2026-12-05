@@ -20,6 +20,23 @@ export function tokenize(text: string): string[] {
     .filter((t) => t.length >= 2 && !STOPWORDS.has(t));
 }
 
+/** Mã "neo" trong câu hỏi: token vừa có chữ vừa có số (err04, w320, lms4, p-lql5, rc7). */
+export function anchorTokens(query: string): string[] {
+  return [...new Set(tokenize(query))].filter((t) => t.length >= 3 && /[a-z]/.test(t) && /\d/.test(t));
+}
+
+/**
+ * Câu hỏi có mã neo (vd. "Err04", "W320") ⇒ đoạn tài liệu phải chứa ít nhất 1 mã đó mới được ghép kèm.
+ * Chống ghép đoạn chỉ trùng từ chung ("băng tải", "máy") vào câu trả lời tra mã lỗi.
+ */
+export function passesAnchorFilter(query: string, text: string): boolean {
+  const anchors = anchorTokens(query);
+  if (anchors.length === 0) return true;
+  const docTokens = new Set(tokenize(text));
+  const docNorm = normalizeVi(text);
+  return anchors.some((a) => docTokens.has(a) || docNorm.includes(a));
+}
+
 const TRUST_WEIGHT: Record<KnowledgeTrust, number> = {
   verified: 1.3,
   "field-verified": 1.2,
@@ -36,6 +53,8 @@ export interface SearchOptions {
   k?: number;
   /** Bỏ đoạn có điểm thấp hơn ngưỡng (mặc định 0.5) */
   minScore?: number;
+  /** Câu hỏi có mã neo (err04, w320…) ⇒ chỉ giữ đoạn chứa mã đó (xem passesAnchorFilter). */
+  requireAnchor?: boolean;
 }
 
 export function searchChunks(chunks: KnowledgeChunk[], query: string, opts: SearchOptions = {}): ScoredChunk[] {
@@ -52,6 +71,7 @@ export function searchChunks(chunks: KnowledgeChunk[], query: string, opts: Sear
   const b = 0.75;
   const N = docs.length;
   const code = opts.machineCode ? normalizeModelCode(opts.machineCode) : null;
+  const anchors = opts.requireAnchor ? anchorTokens(query) : [];
 
   const scored: ScoredChunk[] = [];
   docs.forEach((tokens, i) => {
@@ -67,6 +87,7 @@ export function searchChunks(chunks: KnowledgeChunk[], query: string, opts: Sear
       score += idf * ((f * (k1 + 1)) / (f + k1 * (1 - b + (b * tokens.length) / avgLen)));
     }
     if (score <= 0) return;
+    if (anchors.length > 0 && !anchors.some((a) => tf.has(a) || normalizeVi(`${chunk.title} ${chunk.content}`).includes(a))) return;
     if (code && chunk.machineCodes.length > 0) {
       if (chunk.machineCodes.includes(code)) score *= 1.5;
       else score *= 0.35;

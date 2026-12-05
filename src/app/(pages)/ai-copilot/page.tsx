@@ -179,6 +179,7 @@ function AiAgentHub() {
             machineCode: localRes.detectedModels[0] ?? modelCode,
             k: 3,
             minScore: 1.8,
+            requireAnchor: true,
           });
           if (rag.snippets.length > 0) {
             const ragBlock = [
