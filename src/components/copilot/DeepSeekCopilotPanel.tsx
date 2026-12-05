@@ -35,7 +35,7 @@ const SUBSYSTEM_LABELS: Record<MachineSubsystem, string> = {
   other: "Khác",
 };
 
-const EXTRA_MODELS = ["Inovance VFD", "X-Ray FX/IX", "LZB-120-M3"];
+const EXTRA_MODELS = ["ZL_LS", "Inovance VFD", "X-Ray FX/IX", "LZB-120-M3"];
 
 const SAMPLE_PROMPTS = [
   "Biến tần băng tải báo Err04 khi chạy ổn định, xử lý thế nào?",

@@ -183,7 +183,7 @@ export function inferHmiSystem(code: string | null | undefined): HmiSystem | nul
   if (found?.hmiSystem) return found.hmiSystem;
   const c = normalizeModelCode(code);
   if (isRcCode(c) || isBsBfCode(c)) return "windows";
-  if (c.startsWith("NY3")) return "linux";
+  if (c.startsWith("NY3") || c.startsWith("ZL_LS") || c.startsWith("ZL-LS") || c.startsWith("ZLLS")) return "linux";
   return null;
 }
 

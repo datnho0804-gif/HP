@@ -1,0 +1,211 @@
+{
+  "schemaVersion": "1.0",
+  "id": "linux_color_sorter_zl_ls",
+  "title": "Máy tách màu hệ điều hành Linux đời mới (Dòng ZL_LS / AMD RC7 Linux)",
+  "recordedBy": "Kỹ sư hiện trường Hợp Phát (dữ liệu giao diện & thông số máy thực tế)",
+  "updatedAt": "2026-12-05",
+  "machineCodes": ["ZL_LS", "RC7"],
+  "tags": [
+    "Linux",
+    "ZL_LS",
+    "RC7",
+    "HSV",
+    "HSV-A",
+    "SVMB",
+    "AI",
+    "cà phê tươi",
+    "BAN CAPHE TUOI",
+    "canh biên",
+    "chia pixel",
+    "súng hơi",
+    "thời gian trễ",
+    "TT máy ảnh",
+    "Nguồn CCS"
+  ],
+  "uiIdentification": {
+    "visualStyle": "Thiết kế phẳng hiện đại, tông xanh dương – trắng; thanh trạng thái trên cùng hiển thị tên phương án đang chạy (VD: BAN CAPHE TUOI), biểu tượng thông tin (i), kết nối mạng/hệ thống, lưu trữ và đồng hồ ngày giờ.",
+    "bottomQuickControls": {
+      "toggles": ["Lưu lượng (bộ rung)", "Súng hơi (van khí)"],
+      "toggleStyle": "2 nút gạt trượt màu cam/xanh",
+      "buttons": ["Người mẫu (lấy mẫu)", "Mô phỏng", "Quay lại"]
+    },
+    "mainMenu6Items": [
+      "Độ nhạy",
+      "Tốc độ",
+      "Thổi bụi",
+      "Súng hơi",
+      "Cấu hình",
+      "Cài đặt"
+    ],
+    "hardwareSampleProfile": {
+      "machineCode": "ZL_LS",
+      "chutes": 7,
+      "controlBoards": 1,
+      "valvesPerChute": 64,
+      "mainValvesLabel": "Van chính: 7 (tỷ lệ 1:1)",
+      "cameraLayout": "Chính trước / Chính sau / Phụ trước / Phụ sau (X 7 - 64)"
+    }
+  },
+  "functionalModules": {
+    "sensitivityAlgorithms": {
+      "menu": "Độ nhạy",
+      "standardColorChannels": {
+        "channels": ["Màu khác A", "XANH", "Xám A"],
+        "colorModes": ["Chỉnh xanh l", "Chỉnh đỏ xanh", "Thước xám Đỏ"],
+        "polarityModes": ["Sáng", "Tối"],
+        "options": ["Tỉ lệ", "Giá trị cơ sở", "Tinh chỉnh theo từng cửa (1–7)"],
+        "protectionLink": "Phần mở rộng 'Lưu': kết hợp 'Thước xám' và 'Màu Khác B' để bảo vệ/loại trừ chống bắn nhầm."
+      },
+      "hsvColorWheel": {
+        "channel": "HSV-A",
+        "chart": "Biểu đồ vòng tròn màu trực quan (0°–360°) khoanh vùng sắc độ cần loại bỏ",
+        "parameters": [
+          { "name": "Sắc độ", "en": "Hue", "bounds": "Giới hạn dưới – Giới hạn trên" },
+          { "name": "Tinh khiết", "en": "Saturation / Purity", "bounds": "Giới hạn dưới – Giới hạn trên" },
+          { "name": "Bão hòa", "en": "Value / Brightness", "bounds": "Giới hạn dưới – Giới hạn trên" }
+        ]
+      },
+      "smartSvmAi": {
+        "channel": "SVMB",
+        "modes": [
+          "Nhận hình (phân loại theo hình dạng / kích thước)",
+          "AI (nhận diện đặc trưng phức tạp bằng học sâu)"
+        ]
+      },
+      "commonGeometricFilters": [
+        { "name": "Kích thước", "meaning": "Ngưỡng diện tích tổng của hạt / vùng lỗi" },
+        { "name": "Đốm", "meaning": "Ngưỡng diện tích đốm lỗi nhỏ trên bề mặt hạt" },
+        { "name": "Cắt cạnh", "meaning": "Cắt bỏ viền ngoài của hạt để tránh nhiễu bóng rìa" },
+        { "name": "GH dưới ánh sáng", "meaning": "Giới hạn ngưỡng sáng tối thiểu" },
+        { "name": "Trì hoãn", "meaning": "Chọn bộ thời gian trễ áp dụng riêng cho kênh (Trì hoãn / Trì hoãn2)" }
+      ]
+    },
+    "speed": {
+      "menu": "Tốc độ",
+      "controls": [
+        "Sản lượng mong muốn",
+        "Chế độ chỉnh: Theo số máng hoặc Theo số lần",
+        "Chỉnh độ rung độc lập cho từng máng (1–7)"
+      ]
+    },
+    "dustCleaning": {
+      "menu": "Thổi bụi",
+      "controls": [
+        "Chu kỳ thổi",
+        "Thời gian cách",
+        "Chế độ: Cài thời gian thổi bụi / 1 lần / Thổi thông minh",
+        "Lau Eject On",
+        "Xóa nguồn cấp dữ liệu",
+        "Thổi thủ công"
+      ]
+    },
+    "ejectors": {
+      "menu": "Súng hơi",
+      "submenus": {
+        "valveCheck": "Kiểm tra van khí: test từng van theo số Cửa, Số van (kiểm tra đơn / nhanh / tín hiệu).",
+        "other": "Khác: cài đặt thời gian trễ, thời gian thổi, thời gian bảo vệ van (ValvePhòng thủThời gian / ValveUndefendTime) và chế độ trọng lượng hạt (Nặng)."
+      }
+    },
+    "profiles": {
+      "menu": "Cấu hình",
+      "actions": ["Tạo mới", "Xóa", "Đổi tên", "Sao chép", "Ứng dụng"]
+    },
+    "advancedSettings": {
+      "menu": "Cài đặt → Cao cấp",
+      "cameraWaveform": {
+        "name": "TT máy ảnh (Cân chỉnh sóng)",
+        "details": "Xem sóng RGB theo cửa và mặt trước/sau; chỉnh Độ lệch, Hiệu chỉnh, Vị trí xiên, Bội số, Mục tiêu; thao tác Chỉnh sáng, Chỉnh tối, Lưu, Đặt cả vùng tối."
+      },
+      "pixelDivision": {
+        "name": "Chia pixel (Canh biên)",
+        "details": "Cài đặt Pixel đầu – PX cuối và ánh xạ van ejectstart (1) – ejectend (64); hỗ trợ DS pixel, Tín hiệu gốc, Dừng."
+      },
+      "ccsLighting": {
+        "name": "Nguồn CCS",
+        "details": "Chỉnh cường độ đèn nền / đèn liệu: Nguồn CCS1, Nguồn CCS2, kênh 1–6."
+      },
+      "systemUtilities": [
+        "Ngôn ngữ (hỗ trợ chuyển Anh/Việt)",
+        "Model",
+        "Cài máy ảnh",
+        "IPC",
+        "Nâng cấp",
+        "Cài hệ thống",
+        "Khôi phục",
+        "Cảnh báo",
+        "Chụp nhanh"
+      ]
+    }
+  },
+  "referenceRecipe": {
+    "recipeName": "BAN CAPHE TUOI",
+    "material": "Cà phê tươi",
+    "machineCode": "ZL_LS / AMD RC7 Linux",
+    "ejectorSettings": {
+      "menu": "Súng hơi → Khác",
+      "normalDelayMs": 1.5,
+      "delay2Ms": 5.5,
+      "modelDelayMs": 5.5,
+      "blowTimeMs": 3.0,
+      "blow2Ms": 3.0,
+      "valveDefendTime": 2000.0,
+      "valveUndefendTime": 10000.0,
+      "grainWeightMode": "Nặng (tích chọn)"
+    },
+    "colorChannels": [
+      {
+        "channel": "Màu khác A",
+        "baseValue": "40.0 (hoặc 41.5 khi tinh chỉnh)",
+        "color": "Chỉnh xanh l",
+        "mode": "Tối",
+        "ratio": "Tắt",
+        "edgeCut": 0,
+        "size": 16,
+        "spot": 60,
+        "delayChannel": "Trì hoãn2",
+        "lightLowerLimit": 0,
+        "saveProtectionLink": "Thước xám Đỏ (0 / 0), Màu Khác B Chỉnh đỏ xanh (0.0 / 0.0)"
+      },
+      {
+        "channel": "XANH",
+        "baseValue": "44.0",
+        "color": "Chỉnh xanh l",
+        "mode": "Sáng",
+        "edgeCut": 0,
+        "size": 16,
+        "spot": 60
+      },
+      {
+        "channel": "HSV-A",
+        "baseValue": "150.0",
+        "color": "Sắc độ",
+        "mode": "Sáng",
+        "delayChannel": "Trì hoãn2",
+        "size": 16,
+        "spot": 80,
+        "hsvRanges": {
+          "sacDo": "19.9 – 150.0",
+          "tinhKhiet": "50 – 100",
+          "baoHoa": "0 – 255"
+        }
+      },
+      {
+        "channel": "SVMB",
+        "type": "AI / Nhận hình",
+        "size": 16,
+        "spot": 80,
+        "lightLowerLimit": 0,
+        "edgeCut": 0,
+        "ratio": "Tắt",
+        "delayChannel": "Trì hoãn"
+      }
+    ],
+    "pixelDivisionChute1": {
+      "menu": "Cài đặt → Cao cấp → Chia pixel (Máng 1)",
+      "pixelStart": 45,
+      "pixelEnd": 2003,
+      "ejectStart": 1,
+      "ejectEnd": 64
+    }
+  }
+}

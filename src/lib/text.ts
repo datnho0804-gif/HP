@@ -32,3 +32,21 @@ export function formatDateVi(iso: string): string {
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   return `${dd}/${mm}/${d.getFullYear()}`;
 }
+
+const POISONED_OFFLINE_PATTERNS = [
+  "che do offline —",
+  "che do offline -",
+  "ban apk chua co may chu api",
+  "may chu chua dat deepseek_api_key",
+  "khong ket noi duoc may chu ai",
+  "khong ket noi duoc deepseek",
+  "thiet bi dang ngoai tuyen",
+  "gan api key deepseek o tab vision",
+] as const;
+
+/** Nhận diện văn bản lỗi/thông báo Chế độ Offline bị lưu nhầm vào Sổ tay tự học hoặc Kho tri thức. */
+export function isPoisonedOfflineText(text: string | null | undefined): boolean {
+  if (!text) return false;
+  const norm = normalizeVi(text);
+  return POISONED_OFFLINE_PATTERNS.some((p) => norm.includes(p));
+}

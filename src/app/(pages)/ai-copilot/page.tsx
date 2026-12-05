@@ -4,13 +4,15 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { inferHmiSystem } from "@/data";
+import { MACHINES, inferHmiSystem } from "@/data";
 import type { ChatTurn } from "@/types/contracts";
 import { askCopilot, isApiError } from "@/lib/api/client";
+import { MarkdownText } from "@/components/ui/MarkdownText";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
 import { AnswerFeedback, CopilotCloudOptions } from "@/components/ai/CopilotLearning";
 import { useContinuousAi } from "@/components/providers/ContinuousAiProvider";
 import { hasActiveUserAiConfig, loadUserAiConfig, subscribeUserAiConfig } from "@/lib/ai/user-config";
+import { purgePoisonedLearnedCases } from "@/lib/learned-cases-db";
 import {
   buildAgentGroundingContext,
   extractMentionedModels,
@@ -125,12 +127,16 @@ function AiAgentHub() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    void purgePoisonedLearnedCases();
     const syncKey = () => setHasByokKey(hasActiveUserAiConfig(loadUserAiConfig()));
     syncKey();
     return subscribeUserAiConfig(syncKey);
   }, []);
 
   const activeHmiSystem: "windows" | "linux" = inferHmiSystem(modelCode) === "linux" ? "linux" : "windows";
+  const agentModelOptions = Array.from(
+    new Set([...MACHINES.map((m) => m.code), "ZL_LS", "PA10-GV", "GI4 Pro", "KD4", "X4808-BS", "KIX640 Pro"]),
+  );
 
   async function submitQuestion(rawQuestion: string) {
     const q = rawQuestion.trim();
@@ -157,7 +163,9 @@ function AiAgentHub() {
         setModelCode(localRes.detectedModels[0]);
       }
 
-      // Also fetch IndexedDB harvested knowledge snippets via askCopilot if needed, or merge instantaneously
+      // Chỉ ghép thêm đoạn tài liệu trong máy khi câu hỏi thuộc phạm vi kỹ thuật (không ghép đoạn yếu vào honest_guard)
+      const isHonestGuardOnly =
+        localRes.toolsUsed.length > 0 && localRes.toolsUsed.every((t) => t.tool === "honest_guard");
       let finalAnswer = localRes.answer;
       let sources = localRes.sources ?? [];
       let interactionId: string | undefined;
@@ -166,18 +174,24 @@ function AiAgentHub() {
         const { retrieveForQuestion } = await import("@/lib/knowledge/store");
         const { recordInteraction } = await import("@/lib/knowledge/learning");
         const db = getDb();
-        const rag = await retrieveForQuestion(db, q, { machineCode: localRes.detectedModels[0] ?? modelCode, k: 3 });
-        if (rag.snippets.length > 0) {
-          const ragBlock = [
-            "",
-            "---",
-            `**Tài liệu tự động đã nạp trong máy (${rag.snippets.length} đoạn):**`,
-            ...rag.snippets.map(
-              (s) => `- **${s.title}:** ${s.content.slice(0, 220).replace(/\n+/g, " ")}${s.content.length > 220 ? "…" : ""}`,
-            ),
-          ].join("\n");
-          finalAnswer = `${finalAnswer}\n${ragBlock}`;
-          sources = [...sources, ...rag.sources];
+        if (!isHonestGuardOnly) {
+          const rag = await retrieveForQuestion(db, q, {
+            machineCode: localRes.detectedModels[0] ?? modelCode,
+            k: 3,
+            minScore: 1.8,
+          });
+          if (rag.snippets.length > 0) {
+            const ragBlock = [
+              "",
+              "---",
+              `**Tài liệu tự động đã nạp trong máy (${rag.snippets.length} đoạn):**`,
+              ...rag.snippets.map(
+                (s) => `- **${s.title}:** ${s.content.slice(0, 220).replace(/\n+/g, " ")}${s.content.length > 220 ? "…" : ""}`,
+              ),
+            ].join("\n");
+            finalAnswer = `${finalAnswer}\n${ragBlock}`;
+            sources = [...sources, ...rag.sources];
+          }
         }
         const rec = await recordInteraction(db, {
           kind: "copilot",
@@ -347,16 +361,31 @@ function AiAgentHub() {
 
           {/* 1 thẻ nhóm phẳng: ngữ cảnh máy, chế độ phản hồi, tuỳ chọn AI Cloud */}
           <div className="divide-y divide-slate-100 rounded-[14px] border border-[#e5e9f0] bg-white px-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 py-3">
-              <span className="text-[13px] text-[var(--hp-muted)]">
-                Ngữ cảnh máy: <strong className="hp-mono text-[var(--hp-ink)]">{modelCode}</strong>
-              </span>
+            <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <label htmlFor="agent-model-select" className="shrink-0 text-[13px] font-medium text-[var(--hp-muted)]">
+                  Máy đang xử lý:
+                </label>
+                <select
+                  id="agent-model-select"
+                  value={modelCode}
+                  onChange={(e) => setModelCode(e.target.value)}
+                  className="hp-input hp-mono !min-h-[44px] min-w-[132px] flex-1 !py-1.5 text-[13px] font-semibold sm:max-w-[200px]"
+                >
+                  {!agentModelOptions.includes(modelCode) ? <option value={modelCode}>{modelCode}</option> : null}
+                  {agentModelOptions.map((code) => (
+                    <option key={code} value={code}>
+                      {code}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <button
                 type="button"
                 id="btn-agent-discover-docs"
                 disabled={discovering}
                 onClick={handleAutoDiscoverCurrentModel}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#d8dfe9] bg-white px-3.5 text-[13px] font-semibold text-[#0056b3] hover:border-[#0056b3] disabled:opacity-60"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#d8dfe9] bg-white px-3.5 text-[13px] font-semibold text-[#0056b3] hover:border-[#0056b3] disabled:opacity-60 sm:w-auto"
               >
                 {discovering ? `Đang quét ${modelCode}...` : `Tự tìm tài liệu ${modelCode}`}
               </button>
@@ -401,7 +430,7 @@ function AiAgentHub() {
             <div
               id="agent-discover-status"
               role="status"
-              className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-900 space-y-0.5"
+              className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-900 dark:text-emerald-200 space-y-0.5"
             >
               <div className="font-bold">
                 ✓ Đã nạp tài liệu cho {discoverStatus.modelCode} ({discoverStatus.mode === "live-web" ? "Quét trực tuyến hopphattech.vn / AMD" : "Bộ chuẩn nội bộ"}):{" "}
@@ -454,14 +483,18 @@ function AiAgentHub() {
                         </span>
                       ))}
                       {turn.latencyMs ? (
-                        <span className="hp-mono ml-auto text-[10px] font-semibold text-emerald-700">
+                        <span className="hp-mono ml-auto text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
                           {turn.latencyMs} ms · {turn.model}
                         </span>
                       ) : null}
                     </div>
                   ) : null}
 
-                  <div className="whitespace-pre-wrap leading-relaxed">{turn.content}</div>
+                  {turn.role === "assistant" ? (
+                    <MarkdownText text={turn.content} />
+                  ) : (
+                    <div className="whitespace-pre-wrap leading-relaxed">{turn.content}</div>
+                  )}
 
                   {turn.role === "assistant" && turn.followUps && turn.followUps.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5 pt-1">

@@ -1,6 +1,7 @@
 /** Lưu & truy xuất kho tri thức trong IndexedDB (Dexie bảng knowledgeChunks). Chỉ chạy phía trình duyệt. */
 import type { AiSource, KnowledgeChunk, KnowledgeOrigin, KnowledgeSnippet, KnowledgeTrust } from "@/types/contracts";
 import type { TechOpsDB } from "../db";
+import { isPoisonedOfflineText } from "../text";
 import { searchChunks, snippetsToSources, toSnippets } from "./retrieve";
 
 export interface UpsertResult {
@@ -55,14 +56,18 @@ export interface RetrievalResult {
   sources: AiSource[];
 }
 
-/** Lấy các đoạn liên quan nhất tới câu hỏi (ưu tiên đúng mã máy, ưu tiên nguồn tin cậy hơn). */
+/** Lấy các đoạn liên quan nhất tới câu hỏi (ưu tiên đúng mã máy, loại đoạn thông báo Offline bị nhiễm bẩn). */
 export async function retrieveForQuestion(
   db: TechOpsDB,
   question: string,
-  ctx: { machineCode?: string | null; k?: number; maxTotalChars?: number } = {},
+  ctx: { machineCode?: string | null; k?: number; maxTotalChars?: number; minScore?: number } = {},
 ): Promise<RetrievalResult> {
-  const all = await db.knowledgeChunks.toArray();
-  const scored = searchChunks(all, question, { machineCode: ctx.machineCode, k: ctx.k ?? 6 });
+  const all = (await db.knowledgeChunks.toArray()).filter((c) => !isPoisonedOfflineText(c.content));
+  const scored = searchChunks(all, question, {
+    machineCode: ctx.machineCode,
+    k: ctx.k ?? 6,
+    minScore: ctx.minScore,
+  });
   const snippets = toSnippets(scored, ctx.maxTotalChars ?? 6000);
   return { snippets, sources: snippetsToSources(snippets) };
 }
