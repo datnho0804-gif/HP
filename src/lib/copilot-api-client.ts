@@ -23,6 +23,7 @@ import { isStaticBuildWithoutServer, resolveApiBase } from "@/lib/api/client";
 import { SETTING_KEYS, getDb, getSetting } from "@/lib/db";
 import { isPoisonedLearnedCaseText } from "@/lib/learned-cases-db";
 import { retrieveLocalContext, type LocalRagResult } from "@/lib/local-rag";
+import { passesAnchorFilter } from "@/lib/knowledge/retrieve";
 import { buildDeepSeekContext } from "@/components/ai/DeepSeekKnowledgeModule";
 import type {
   AiProviderId,
@@ -186,9 +187,10 @@ export function buildOfflineAnswer(
       sections.push(caseLines.join("\n"));
     }
 
-    if (rag.matchedDocs.length > 0) {
+    const relevantDocs = rag.matchedDocs.filter((d) => passesAnchorFilter(query, `${d.title} ${d.content}`));
+    if (relevantDocs.length > 0) {
       const docLines = ["### Tài liệu nội bộ liên quan"];
-      for (const d of rag.matchedDocs.slice(0, 2)) {
+      for (const d of relevantDocs.slice(0, 2)) {
         const snippet = d.content.length > 320 ? `${d.content.slice(0, 320)}…` : d.content;
         docLines.push(`- **${d.title}:** ${snippet}`);
       }
@@ -341,7 +343,11 @@ export async function runCopilotTurn(
   const offline = (reason: string) => {
     const answer = buildOfflineAnswer(rag, reason, { query, modelCodeHint: params.modelCodeHint });
     callbacks.onText?.(answer);
-    callbacks.onDone?.({ citations: rag.localCitations, isOfflineFallback: true });
+    const droppedDocIds = new Set(
+      rag.matchedDocs.filter((d) => !passesAnchorFilter(query, `${d.title} ${d.content}`)).map((d) => d.id),
+    );
+    const citations = rag.localCitations.filter((c) => c.type !== "local_kb" || !droppedDocIds.has(c.sourceId ?? ""));
+    callbacks.onDone?.({ citations, isOfflineFallback: true });
   };
 
   if (typeof navigator !== "undefined" && !navigator.onLine) {

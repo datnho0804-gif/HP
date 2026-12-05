@@ -60,13 +60,14 @@ export interface RetrievalResult {
 export async function retrieveForQuestion(
   db: TechOpsDB,
   question: string,
-  ctx: { machineCode?: string | null; k?: number; maxTotalChars?: number; minScore?: number } = {},
+  ctx: { machineCode?: string | null; k?: number; maxTotalChars?: number; minScore?: number; requireAnchor?: boolean } = {},
 ): Promise<RetrievalResult> {
   const all = (await db.knowledgeChunks.toArray()).filter((c) => !isPoisonedOfflineText(c.content));
   const scored = searchChunks(all, question, {
     machineCode: ctx.machineCode,
     k: ctx.k ?? 6,
     minScore: ctx.minScore,
+    requireAnchor: ctx.requireAnchor,
   });
   const snippets = toSnippets(scored, ctx.maxTotalChars ?? 6000);
   return { snippets, sources: snippetsToSources(snippets) };
