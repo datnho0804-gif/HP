@@ -358,6 +358,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - Kiểm thử (Playwright 390×844 trên static export): *Tra cứu web* hỏi Err04 MD290 ⇒ 5,6 s, 11 link nguồn web (inovance, click2electro, jinxinservice…), không còn đoạn "Nội bộ"; chưa có key ⇒ báo lỗi kèm gợi ý chọn *Nội bộ (offline)*; *Nội bộ (offline)* ⇒ 28 ms; micro (Web Speech giả lập) ⇒ chữ vào ô nhập; Chromium không có dịch vụ ⇒ tự dừng sau 10 s và báo lỗi; `?tab=deepseek` ⇒ mở Hỏi đáp.
 - Kiểm tra: tsc 0 lỗi · 37 file / 317 test đạt · `build` + `build:mobile` đạt.
 - **[A→B] Nhờ Antigravity** khi phát hành bản kế tiếp: (1) xác nhận log `npx cap sync android` có dòng `@capacitor-community/speech-recognition` và APK có quyền `RECORD_AUDIO` (`aapt dump permissions`); (2) trên điện thoại thật, tab *Hỏi đáp* bấm 🎤 ⇒ Đạt khi Android hỏi quyền Micro lần đầu, nói "máy LMS4 sót hạt sâu" ⇒ chữ hiện vào ô nhập; (3) có key, hỏi 1 câu ở *Tra cứu web* ⇒ Đạt khi có chip nguồn web (tên miền), không có chip "Nội bộ"; (4) tắt mạng hỏi lại ⇒ Đạt khi báo lỗi cần mạng, chọn *Nội bộ (offline)* thì trả lời được.
+- **Phát hành `v2.9.1` (`versionCode 25`, Antigravity — 05/12/2026):** đã kiểm duyệt đủ G1–G6 & A1–A4, Squash & Merge PR #48 (`f4afbfc`, giữ nguyên nhánh `track-a/backend`); đồng bộ 6 tệp phiên bản + `npx cap sync android` (`android/app/capacitor.build.gradle`, `android/capacitor.settings.gradle` — log xác nhận `@capacitor-community/speech-recognition@8.0.0` và manifest plugin khai báo `android.permission.RECORD_AUDIO`) không đổi code tính năng; 4 cổng CI (`tsc` 0 lỗi · **37/37 tệp · 317/317 test đạt** · `build:mobile` + `build` đạt); Playwright Firefox (`390×844` & `1280×800` trên gói tĩnh `out/`): xác nhận còn 4 tab + `?tab=deepseek` mở Hỏi đáp, micro `🎤` điền `"máy LMS4 sót hạt sâu"`, *Tra cứu web* mặc định không trộn RAG nội bộ & chỉ hiện chip tên miền web (`inovance.com`, 0 chip `"Nội bộ"`), mất mạng báo lỗi rõ không rơi về bộ nhớ, chuyển *Nội bộ (offline)* trả lời `Err04` tức thì, `0 px` tràn ngang, `0` lỗi JS; dọn dòng khoá PR #48 ở bảng 5.1 và xuất bản `Hopphat-TechOps-Pro-v2.9.1.apk` lên GitHub Release + Google Drive `HP/`. Chờ chủ dự án kiểm thử micro & *Tra cứu web* trên điện thoại Android thật.
 
 ### 5.1 Đang sửa (khoá file)
 
@@ -365,7 +366,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/app/(pages)/ai-copilot/page.tsx`, `src/components/chat/HopphatChat.tsx`, `src/lib/voice-input.ts`, `src/lib/copilot-api-client.ts`, `src/lib/ai/{deepseek-agent,deepseek-server,providers,prompts}.ts`, `package.json` | `track-a/backend` · PR #026 | 05/12/2026 |
+| — | (trống) | — | — |
 
 ---
 
