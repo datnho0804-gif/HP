@@ -1,9 +1,9 @@
 {
-  "version": "2.9.1",
-  "versionCode": 25,
-  "publishedAt": "2026-12-05T12:00:00Z",
-  "releaseNotes": "Bản phát hành v2.9.1: Làm gọn AI Kỹ sư còn 4 tab (Hỏi đáp · Hiệu chuẩn · Vision & API · Bộ nhớ AI, gộp DeepSeek vào Hỏi đáp); đặt chế độ mặc định 'Tra cứu web' cho Hỏi đáp (không trộn bộ nhớ app, bắt buộc tìm web & trích nguồn domain thực tế; chọn 'Nội bộ (offline)' khi cần bộ nhớ offline); tích hợp ghi âm nhận dạng giọng nói Android native (@capacitor-community/speech-recognition với quyền RECORD_AUDIO trên APK + Web Speech API trên trình duyệt, tự dừng sau 10 giây im lặng).",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.9.1.apk",
+  "version": "2.9.2",
+  "versionCode": 26,
+  "publishedAt": "2026-12-05T12:55:00Z",
+  "releaseNotes": "Bản phát hành v2.9.2 (sửa nhanh lỗi Hỏi đáp trên APK): Khi ô Địa chỉ máy chủ API có điền URL nhưng máy chủ không phản hồi / trả về lỗi (mất kết nối, trang HTML, 401/404/413, chưa cấu hình key máy chủ) và thiết bị đã gắn API Key, Hỏi đáp AI tự động chuyển gọi thẳng OpenRouter / DeepSeek (hoặc hãng BYOK khác) từ thiết bị kèm thông báo trạng thái rõ tên miền máy chủ; vẫn giữ nguyên thứ tự ưu tiên máy chủ và không gọi lặp khi gặp 429 hoặc lỗi upstream.",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.9.2.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false

@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 25),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-05T12:00:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 26),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-05T12:55:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Làm gọn AI Kỹ sư còn 4 tab; Hỏi đáp mặc định 'Tra cứu web' (không trộn bộ nhớ app, trích nguồn domain web; chọn 'Nội bộ (offline)' khi mất mạng); ghi âm giọng nói chạy trực tiếp trên APK Android (@capacitor-community/speech-recognition).",
+      "Sửa lỗi Hỏi đáp báo 'Không kết nối được máy chủ AI' khi có điền URL máy chủ API bị lỗi: tự động chuyển gọi thẳng OpenRouter/DeepSeek bằng API Key trên thiết bị kèm thông báo rõ tên miền máy chủ.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

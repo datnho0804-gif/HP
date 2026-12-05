@@ -368,6 +368,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - Kiểm tra: tsc 0 lỗi · 38 file / 324 test đạt · `build` + `build:mobile` đạt.
 - **[A→B] Nhờ Antigravity** khi phát hành bản kế tiếp, trên điện thoại thật: (1) giữ nguyên URL máy chủ đang điền, tab *Hỏi đáp* ở *Tra cứu web* hỏi "Err04 MD290" ⇒ Đạt khi có câu trả lời kèm chip nguồn web và dòng trạng thái "gọi thẳng OpenRouter từ thiết bị"; (2) xoá trống ô URL máy chủ, hỏi lại ⇒ Đạt khi trả lời bình thường; (3) tắt mạng ⇒ Đạt khi báo lỗi cần mạng.
 - **Chủ dự án:** nếu không chủ ý dùng máy chủ riêng, có thể xoá trống ô *Địa chỉ máy chủ API* ngay trên APK v2.9.1 để app gọi thẳng OpenRouter (không cần chờ bản mới).
+- **Phát hành `v2.9.2` (`versionCode 26`, Antigravity — 05/12/2026):** đã kiểm duyệt đủ G1–G6 & A1–A4 và đồng bộ PR #50 (`e0ceaff`, giữ nguyên nhánh `track-a/backend`); tăng đồng bộ 6 tệp phiên bản (`package.json`, `public/version.json`, `src/lib/db.ts`, `src/app/api/app-version/route.ts`, `src/lib/app-updater.ts`, `android/app/build.gradle`) lên **`2.9.2` (`versionCode 26`)** không đổi code tính năng; 4 cổng CI (`tsc` 0 lỗi · **38/38 tệp · 324/324 test đạt** · `build:mobile` + `build` đạt); Playwright Firefox (`390×844` & `1280×800` trên gói tĩnh `out/`): (1) điền URL máy chủ lỗi (`broken-api.invalid`, cả 2 ca `fetch` lỗi mạng lẫn trang HTML `404`) + key OpenRouter ⇒ ưu tiên gọi máy chủ trước rồi tự chuyển gọi thẳng OpenRouter, hiện trạng thái `"Máy chủ API không dùng được (broken-api.invalid: …) — gọi thẳng OpenRouter từ thiết bị…"` và trả lời `Err04 MD290` kèm chip nguồn `inovance.com` (0 chip `"Nội bộ"`), không lộ KB nội bộ trong payload `webOnly`; (2) xoá trống `api.baseUrl` ⇒ bỏ qua máy chủ và gọi thẳng OpenRouter bình thường; (3) tắt mạng ⇒ *Tra cứu web* báo lỗi ngoại tuyến rõ ràng (không rơi về bộ nhớ), chuyển *Nội bộ (offline)* trả lời `Err04` tức thì; `/version.json` & `/api/app-version` khớp `2.9.2` (`versionCode 26`), `0 px` tràn ngang, `0` lỗi JS; dọn dòng khoá PR #50 ở bảng 5.1 và xuất bản `Hopphat-TechOps-Pro-v2.9.2.apk` lên GitHub Release + Google Drive `HP/`. Chờ chủ dự án cài và kiểm thử trực tiếp trên điện thoại Android thật.
 
 ### 5.1 Đang sửa (khoá file)
 
@@ -375,7 +376,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/lib/copilot-api-client.ts`, `src/lib/__tests__/copilot-server-fallback.test.ts` | `track-a/backend` · #027 | 05/12/2026 |
+| — | (trống) | — | — |
 
 ---
 
