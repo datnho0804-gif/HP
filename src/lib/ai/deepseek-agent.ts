@@ -65,7 +65,24 @@ const OLDER_ATTACHMENT_TEXT_CHARS = 6000;
 
 const OMITTED_IMAGE_NOTE = "[Ảnh đính kèm ở lượt này đã được lược bớt khỏi lịch sử để giảm dung lượng]";
 
-export function buildDeepSeekSystemPrompt(localContext: string, modelCodeHint?: string): string {
+/** Chỉ dẫn chế độ "Tra cứu web": không dùng bộ nhớ / kho tri thức của app, bắt buộc tra web và trích nguồn. */
+export const WEB_ONLY_RULES = [
+  "CHẾ ĐỘ TRA CỨU WEB: trả lời dựa trên kết quả tra cứu web của lượt này (và nội dung tệp người dùng đính kèm, nếu có), KHÔNG dựa vào bộ nhớ hay kho tri thức nội bộ của ứng dụng.",
+  "Luôn tìm kiếm web trước khi trả lời, ưu tiên tài liệu hãng (manual, catalogue, trang hỗ trợ chính thức), tiêu chuẩn IEC/TCVN và diễn đàn kỹ thuật uy tín; đối chiếu ít nhất 2 nguồn khi nêu thông số.",
+  "Ghi nguồn (tên trang hoặc đường link) ngay sau ý lấy từ nguồn đó. Không tìm được nguồn xác thực thì nói rõ \"Chưa tìm thấy nguồn xác thực trên web\" và hướng dẫn bước đo kiểm an toàn, không tự đoán thông số.",
+].join("\n");
+
+export function buildDeepSeekSystemPrompt(localContext: string, modelCodeHint?: string, opts: { webOnly?: boolean } = {}): string {
+  if (opts.webOnly) {
+    return [
+      "Bạn là Kỹ sư Trưởng hỗ trợ kỹ thuật hiện trường (máy tách màu quang học, máy X-Ray, cân đóng gói, biến tần, PLC, khí nén, điện công nghiệp). Trả lời bằng tiếng Việt.",
+      modelCodeHint ? `Thiết bị người dùng đang xử lý: ${modelCodeHint}.` : "",
+      WEB_ONLY_RULES,
+      "Tên nút / menu HMI giữ nguyên văn như trên máy. Trả lời đi thẳng vào chẩn đoán từ kiểm tra nhanh đến đo sâu, kèm cảnh báo an toàn điện/khí nén (LOTO). Đơn vị theo SI (MPa, kW, V, A, s).",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
   return [
     "Bạn là Kỹ sư Trưởng hỗ trợ kỹ thuật hiện trường cho máy tách màu hạt điều AMD / Hợp Phát, máy X-Ray, cân đóng gói LZB và biến tần Inovance. Trả lời bằng tiếng Việt.",
     modelCodeHint ? `Thiết bị đang xử lý: ${modelCodeHint}.` : "",
@@ -141,30 +158,35 @@ export function buildDeepSeekChatBody(input: {
   modelCodeHint?: string;
   effort: ThinkingEffort;
   enableWebSearch: boolean;
+  /** Chỉ tra cứu web, không ghép bộ nhớ app (khung chat Hỏi đáp mặc định) */
+  webOnly?: boolean;
 }, gateway: DeepSeekGateway = DEEPSEEK_DIRECT_GATEWAY): Record<string, unknown> {
+  const systemPrompt = buildDeepSeekSystemPrompt(input.webOnly ? "" : input.localContext, input.modelCodeHint, { webOnly: input.webOnly });
   if (gateway.kind === "openrouter") {
     const orBody: Record<string, unknown> = {
       model: gateway.model,
       reasoning: { effort: input.effort === "max" ? "xhigh" : "high" },
       messages: [
-        { role: "system", content: buildDeepSeekSystemPrompt(input.localContext, input.modelCodeHint) },
+        { role: "system", content: systemPrompt },
         // OpenRouter không nhận reasoning_content / server_tool_calls của DeepSeek gốc ⇒ chỉ gửi nội dung.
         ...mapMessagesForDeepSeek(input.messages).map((m) => (m.role === "assistant" ? { role: "assistant", content: m.content } : m)),
       ],
       stream: true,
     };
-    if (input.enableWebSearch) orBody.tools = [{ type: "openrouter:web_search", parameters: { max_results: 5 } }];
+    // Chế độ Tra cứu web: plugin `web` của OpenRouter BẮT BUỘC tìm web mỗi lượt; còn lại để model tự quyết.
+    if (input.webOnly) orBody.plugins = [{ id: "web", max_results: 5 }];
+    else if (input.enableWebSearch) orBody.tools = [{ type: "openrouter:web_search", parameters: { max_results: 5 } }];
     return orBody;
   }
   const body: Record<string, unknown> = {
     model: DEEPSEEK_MODEL,
     thinking: { type: "enabled" },
     reasoning_effort: input.effort === "max" ? "max" : "high",
-    messages: [{ role: "system", content: buildDeepSeekSystemPrompt(input.localContext, input.modelCodeHint) }, ...mapMessagesForDeepSeek(input.messages)],
+    messages: [{ role: "system", content: systemPrompt }, ...mapMessagesForDeepSeek(input.messages)],
     stream: true,
   };
   // Không trộn custom function tool khác khi bật Web Tools (DeepSeek trả 400).
-  if (input.enableWebSearch) body.tools = DEEPSEEK_WEB_TOOLS.map((t) => ({ ...t }));
+  if (input.enableWebSearch || input.webOnly) body.tools = DEEPSEEK_WEB_TOOLS.map((t) => ({ ...t }));
   return body;
 }
 

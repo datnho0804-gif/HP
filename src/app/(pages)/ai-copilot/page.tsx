@@ -6,10 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { MACHINES, inferHmiSystem } from "@/data";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
-import { useContinuousAi } from "@/components/providers/ContinuousAiProvider";
-import { hasActiveUserAiConfig, loadUserAiConfig, subscribeUserAiConfig } from "@/lib/ai/user-config";
 import { purgePoisonedLearnedCases } from "@/lib/learned-cases-db";
-import { discoverMachineDocs, type AutoDiscoverResult } from "@/lib/knowledge/auto-discover-client";
 
 const LazyPanelFallback = () => (
   <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">Đang tải mô-đun kỹ thuật…</div>
@@ -30,11 +27,6 @@ const VisionDiagnosisPanel = dynamic(
   { ssr: false, loading: LazyPanelFallback },
 );
 
-const DeepSeekCopilotWithLocalKb = dynamic(
-  () => import("@/components/copilot/DeepSeekCopilotPanel").then((m) => m.DeepSeekCopilotWithLocalKb),
-  { ssr: false, loading: LazyPanelFallback },
-);
-
 const IterativeCalibrationWorkbench = dynamic(
   () => import("@/components/ai/IterativeCalibrationWorkbench").then((m) => m.IterativeCalibrationWorkbench),
   { ssr: false, loading: LazyPanelFallback },
@@ -45,7 +37,7 @@ const ContinuousResearchPanel = dynamic(
   { ssr: false, loading: LazyPanelFallback },
 );
 
-type AgentViewTab = "agent" | "research" | "deepseek" | "calibration" | "vision";
+type AgentViewTab = "agent" | "research" | "calibration" | "vision";
 
 function speakVietnamese(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -63,16 +55,30 @@ function AiAgentHub() {
   const initialTabParam = searchParams.get("tab")?.trim();
 
   const [activeTab, setActiveTab] = useState<AgentViewTab>(() => {
-    if (initialTabParam === "deepseek") return "deepseek";
     if (initialTabParam === "research") return "research";
     if (initialTabParam === "vision") return "vision";
     if (initialTabParam === "calibration" || searchParams.get("model")) return "calibration";
     return "agent";
   });
   const [modelCode, setModelCode] = useState(initialModel);
-  const [hasByokKey, setHasByokKey] = useState(false);
 
-  const { runningNow: researchRunning, config: researchConfig } = useContinuousAi();
+  // Đồng bộ tab / máy theo URL (?tab=…, ?model=…). Tab DeepSeek cũ đã gộp vào khung chat Hỏi đáp.
+  useEffect(() => {
+    const paramModel = searchParams.get("model")?.trim();
+    const paramTab = searchParams.get("tab")?.trim();
+    if (paramModel) {
+      setModelCode(paramModel);
+      setActiveTab("calibration");
+    } else if (paramTab === "deepseek" || paramTab === "agent") {
+      setActiveTab("agent");
+    } else if (paramTab === "research" || paramTab === "vision" || paramTab === "calibration") {
+      setActiveTab(paramTab);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    void purgePoisonedLearnedCases();
+  }, []);
 
   const activeHmiSystem: "windows" | "linux" = inferHmiSystem(modelCode) === "linux" ? "linux" : "windows";
   const agentModelOptions = Array.from(
@@ -87,11 +93,6 @@ function AiAgentHub() {
     setExternalPrompt({ text: prompt, nonce: Date.now() });
   }
 
-  async function handleDiscoverDocs(): Promise<string> {
-    const res: AutoDiscoverResult = await discoverMachineDocs(modelCode);
-    return `Đã nạp tài liệu ${res.modelCode} (${res.mode === "live-web" ? "quét trực tuyến" : "bộ chuẩn nội bộ"}): ${res.totalChunks} đoạn tri thức (${res.inserted} mới, ${res.updated} cập nhật).`;
-  }
-
   return (
     <div className="space-y-5">
       {/* Compact Header — ẩn trên điện thoại ở tab Hỏi đáp để khung chat chiếm trọn màn hình */}
@@ -99,35 +100,11 @@ function AiAgentHub() {
         <div>
           <div className="hp-page-kicker">AI Kỹ sư</div>
           <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">
-            Hopphat AI Agent, Tự học &amp; AI Vision
+            Hỏi đáp, Hiệu chuẩn &amp; AI Vision
           </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            id="btn-header-research-status"
-            onClick={() => setActiveTab("research")}
-            className="hp-btn-ghost !min-h-[44px] gap-2 px-3.5 text-xs"
-          >
-            <span
-              aria-hidden="true"
-              className={`h-2 w-2 rounded-full ${
-                researchRunning
-                  ? "animate-pulse bg-[var(--hp-blue)]"
-                  : hasByokKey && researchConfig.enabled
-                    ? "bg-emerald-500"
-                    : "bg-amber-500"
-              }`}
-            />
-            <span>
-              {researchRunning
-                ? "AI đang nghiên cứu…"
-                : hasByokKey && researchConfig.enabled
-                  ? `Tự học nền (${researchConfig.intervalMinutes}p)`
-                  : "Tự học & Bộ nhớ AI"}
-            </span>
-          </button>
           <Link
             href="/field-lab"
             className="hp-btn-ghost !min-h-[44px] px-3.5 text-xs text-[var(--hp-blue)]"
@@ -137,15 +114,14 @@ function AiAgentHub() {
         </div>
       </div>
 
-      {/* 5-tab switcher */}
+      {/* 4 tab: DeepSeek cũ đã gộp vào Hỏi đáp */}
       <SegmentedNav
         ariaLabel="Chức năng AI Kỹ sư"
         items={[
-          { id: "agent", label: "Hỏi đáp & Tính toán AI", shortLabel: "Hỏi đáp" },
-          { id: "research", label: "Tự học & Bộ nhớ liên tục", shortLabel: "Tự học AI" },
-          { id: "deepseek", label: "DeepSeek suy luận sâu", shortLabel: "DeepSeek" },
+          { id: "agent", label: "Hỏi đáp AI", shortLabel: "Hỏi đáp" },
           { id: "calibration", label: "Hiệu chuẩn 30 máy", shortLabel: "Hiệu chuẩn" },
           { id: "vision", label: "AI Vision & Gắn API", shortLabel: "Vision & API" },
+          { id: "research", label: "Bộ nhớ & Tự học", shortLabel: "Bộ nhớ AI" },
         ] as const}
         activeId={activeTab}
         onSelect={setActiveTab}
@@ -160,15 +136,11 @@ function AiAgentHub() {
           modelOptions={agentModelOptions}
           externalPrompt={externalPrompt}
           onOpenApiSettings={() => setActiveTab("vision")}
-          onDiscoverDocs={handleDiscoverDocs}
         />
       ) : null}
 
       {/* TAB 2: CONTINUOUS AUTONOMOUS AI RESEARCH & MEMORY */}
       {activeTab === "research" ? <ContinuousResearchPanel /> : null}
-
-      {/* TAB 3: DEEPSEEK V4.1-FLASH AGENT (thinking + web tools + Sổ tay tự học) */}
-      {activeTab === "deepseek" ? <DeepSeekCopilotWithLocalKb modelCode={modelCode} onModelChange={setModelCode} /> : null}
 
       {/* TAB 4: FULL 30-MACHINE ITERATIVE CLOSED-LOOP CALIBRATION WORKBENCH */}
       {activeTab === "calibration" ? (

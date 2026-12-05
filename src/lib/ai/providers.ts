@@ -27,7 +27,7 @@ import type {
   VisionResponse,
 } from "@/types/contracts";
 import { buildHmiLabelHints, buildKnowledgeBase } from "./knowledge";
-import { COPILOT_INSTRUCTIONS, VISION_INSTRUCTIONS } from "./prompts";
+import { COPILOT_INSTRUCTIONS, VISION_INSTRUCTIONS, WEB_ONLY_COPILOT_INSTRUCTIONS } from "./prompts";
 import { appendSourcesSection, buildKnowledgeBlock, dedupeSources, liveWebSources, snippetSources } from "./rag";
 import { solveEngineeringCalculations } from "./reasoning-calc";
 import { checkServerProviderUrl } from "./url-guard";
@@ -312,6 +312,8 @@ function extractErrorDetail(status: number, bodyText: string): string {
 
 interface CompletionOptions {
   webSearch?: boolean;
+  /** Bắt buộc tìm web mỗi lượt (OpenRouter: plugin `web`) */
+  forceWebSearch?: boolean;
   mode?: "fast" | "deep";
   maxTokens?: number;
 }
@@ -607,7 +609,8 @@ async function runTextCompletion(
       // giới hạn mức suy luận và chừa thêm ngân sách để phần trả lời không bị rỗng (finish_reason=length).
       bodyPayload.reasoning = { effort: isDeep ? "medium" : "low" };
       if (answerTokens) bodyPayload.max_tokens = answerTokens + OPENROUTER_REASONING_HEADROOM_TOKENS;
-      if (wantWebSearch) bodyPayload.tools = [{ type: "openrouter:web_search", parameters: { max_results: 5 } }];
+      if (wantWebSearch && options.forceWebSearch) bodyPayload.plugins = [{ id: "web", max_results: 5 }];
+      else if (wantWebSearch) bodyPayload.tools = [{ type: "openrouter:web_search", parameters: { max_results: 5 } }];
     }
 
     const res = await fetch(url, {
@@ -688,9 +691,12 @@ export async function callUniversalCopilot(
   req: CopilotRequest,
   config: UserAiConfig,
   signal?: AbortSignal,
+  opts: { webOnly?: boolean } = {},
 ): Promise<ApiResult<CopilotResponse>> {
   const resolved = resolveEffectiveAiConfig(config);
-  const systemPrompt = `${COPILOT_INSTRUCTIONS}\n\n${buildKnowledgeBase()}`;
+  // Chế độ Tra cứu web: không nhúng cơ sở tri thức của app, bắt buộc tra web.
+  const systemPrompt = opts.webOnly ? WEB_ONLY_COPILOT_INSTRUCTIONS : `${COPILOT_INSTRUCTIONS}\n\n${buildKnowledgeBase()}`;
+  if (opts.webOnly) req = { ...req, knowledge: [], webSearch: true, context: { ...req.context, passportSummary: undefined } };
   const turns = (req.history ?? []).filter((t, i) => !(i === 0 && t.role === "assistant"));
 
   let userText = buildCopilotContextPrefix(req);
@@ -709,6 +715,7 @@ export async function callUniversalCopilot(
 
   const out = await runTextCompletion(resolved, systemPrompt, turns, userText, undefined, signal, {
     webSearch: req.webSearch === true,
+    forceWebSearch: opts.webOnly === true,
     mode: req.mode ?? "fast",
   });
   if (!out.ok) {
