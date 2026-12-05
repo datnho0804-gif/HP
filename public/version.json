@@ -1,9 +1,9 @@
 {
-  "version": "2.8.6",
-  "versionCode": 22,
-  "publishedAt": "2026-12-05T10:00:00Z",
-  "releaseNotes": "Bản phát hành v2.8.6: Khắc phục tab Nghiên cứu qua OpenRouter không còn trả về nội dung rỗng (giới hạn suy luận, chừa ngân sách token trả lời +4096, bật openrouter:web_search); lọc tài liệu nội bộ theo mã neo (Err04, W320, LMS4…) để câu hỏi mã lỗi trên tab Hỏi đáp & DeepSeek offline không còn ghép nhầm tài liệu máy/hồ sơ công ty; đồng bộ dòng giải thích bảng Hiệu chuẩn vòng 2 ('Vòng 2: chỉnh cũ → mới — lý do') khớp đúng giá trị mới.",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.8.6.apk",
+  "version": "2.8.7",
+  "versionCode": 23,
+  "publishedAt": "2026-12-05T10:30:00Z",
+  "releaseNotes": "Bản phát hành v2.8.7: Nâng cấp phân tích ảnh AI Vision & đính kèm ảnh DeepSeek hỗ trợ mọi định dạng ảnh (HEIC/HEIF từ iPhone/Samsung 'Ảnh hiệu suất cao' giải mã offline bằng WebAssembly libheif, TIFF từ máy scan/camera công nghiệp, AVIF, WebP, BMP, PNG, JPG, SVG), tự nhận diện theo chữ ký byte ngay cả khi Android trả MIME trống/octet-stream và giữ nguyên các sửa lỗi của v2.8.6 (Nghiên cứu OpenRouter, lọc mã neo Err04/W320/LMS4, giải thích Hiệu chuẩn vòng 2).",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.8.7.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false
