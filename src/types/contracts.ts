@@ -11,7 +11,7 @@
  *  - Thông số mâu thuẫn giữa các nguồn: status "discrepancy" + DataFlag kind "DISCREPANCY".
  */
 
-export const CONTRACTS_VERSION = "2.3.0" as const;
+export const CONTRACTS_VERSION = "2.4.0" as const;
 
 // ============================================================================
 // 1. Trạng thái dữ liệu
@@ -1347,6 +1347,25 @@ export interface CopilotCitation {
   snippet?: string;
 }
 
+export type ChatAttachmentKind = "image" | "video" | "document";
+
+/** Tệp đính kèm trong khung chat AI (đã xử lý trên máy, không cần mạng). */
+export interface ChatAttachment {
+  id: string;
+  kind: ChatAttachmentKind;
+  name: string;
+  mimeType: string;
+  sizeBytes: number;
+  /** Ảnh JPEG (data URL) gửi cho model: ảnh đã chuẩn hoá, khung hình trích từ video, hoặc trang PDF dạng ảnh */
+  images?: string[];
+  /** Văn bản trích từ tệp (PDF, Word, Excel, PowerPoint, CSV, TXT, JSON…) */
+  text?: string;
+  /** Mô tả ngắn: "Video 0:42 · 8 khung hình", "PDF 12 trang" */
+  summary?: string;
+  /** Văn bản đã bị cắt bớt vì quá dài */
+  truncated?: boolean;
+}
+
 export interface CopilotMessage {
   id: string;
   role: "user" | "assistant";
@@ -1358,6 +1377,8 @@ export interface CopilotMessage {
   citations?: CopilotCitation[];
   /** Ảnh dạng data URL (data:image/jpeg;base64,...) */
   imageBase64?: string;
+  /** Ảnh / video / tệp đính kèm (từ CONTRACTS 2.4.0) */
+  attachments?: ChatAttachment[];
   isOfflineFallback?: boolean;
   createdAt: string;
 }
