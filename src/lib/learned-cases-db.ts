@@ -14,6 +14,7 @@ import { makeChunks } from "@/lib/knowledge/chunk";
 import { replaceSourceChunks } from "@/lib/knowledge/store";
 import type { LearnedCase, LearnedCaseDraft, MachineSubsystem } from "@/types/contracts";
 import { MACHINE_SUBSYSTEMS } from "@/lib/ai/deepseek-agent";
+import { normalizeVi } from "@/lib/text";
 
 export const LEARNED_CASES_DB_NAME = "HopphatLearnedCasesDB";
 export const LEARNED_CASES_EXPORT_SCHEMA = "hopphat-learned-cases-v1";
@@ -85,11 +86,49 @@ async function mirrorToKnowledge(c: LearnedCase | null, id: string): Promise<voi
   }
 }
 
+const POISONED_OFFLINE_PATTERNS = [
+  "che do offline —",
+  "che do offline -",
+  "ban apk chua co may chu api",
+  "may chu chua dat deepseek_api_key",
+  "khong ket noi duoc may chu ai",
+  "khong ket noi duoc deepseek",
+  "thiet bi dang ngoai tuyen",
+  "gan api key deepseek o tab vision",
+] as const;
+
+/** Nhận diện văn bản lỗi/thông báo chế độ Offline bị lưu nhầm vào Sổ tay tự học. */
+export function isPoisonedLearnedCaseText(text: string | null | undefined): boolean {
+  if (!text) return false;
+  const norm = normalizeVi(text);
+  return POISONED_OFFLINE_PATTERNS.some((p) => norm.includes(p));
+}
+
+/** Tự động dọn các ca bị lưu nhầm thông báo Offline/lỗi API khỏi HopphatLearnedCasesDB & Kho tri thức. */
+export async function purgePoisonedLearnedCases(): Promise<number> {
+  try {
+    const db = getLearnedCasesDb();
+    const all = await db.learnedCases.toArray();
+    const poisoned = all.filter((c) => isPoisonedLearnedCaseText(c.verifiedFix));
+    for (const c of poisoned) {
+      await db.learnedCases.delete(c.id);
+      await mirrorToKnowledge(null, c.id);
+    }
+    return poisoned.length;
+  } catch {
+    return 0;
+  }
+}
+
 export async function listLearnedCases(): Promise<LearnedCase[]> {
   return getLearnedCasesDb().learnedCases.orderBy("updatedAt").reverse().toArray();
 }
 
 export async function addLearnedCase(draft: LearnedCaseDraft): Promise<LearnedCase> {
+  const cleanFix = draft.verifiedFix.trim();
+  if (isPoisonedLearnedCaseText(cleanFix)) {
+    throw new Error("Không lưu thông báo Chế độ Offline / lỗi kết nối vào Sổ tay tự học — hãy nhập cách xử lý kỹ thuật thực tế.");
+  }
   const now = new Date().toISOString();
   const record: LearnedCase = {
     id: generateId(),
@@ -97,7 +136,7 @@ export async function addLearnedCase(draft: LearnedCaseDraft): Promise<LearnedCa
     subsystem: cleanSubsystem(draft.subsystem),
     symptom: draft.symptom.trim(),
     rootCause: draft.rootCause.trim(),
-    verifiedFix: draft.verifiedFix.trim(),
+    verifiedFix: cleanFix,
     parameters: draft.parameters?.trim() || undefined,
     tags: cleanTags(draft.tags),
     verifiedByUser: true,
@@ -125,14 +164,18 @@ export async function exportLearnedCasesJson(): Promise<string> {
   return JSON.stringify({ schema: LEARNED_CASES_EXPORT_SCHEMA, exportedAt: new Date().toISOString(), count: all.length, cases: all }, null, 2);
 }
 
-/** Làm sạch danh sách ca từ tệp JSON (bỏ mục thiếu triệu chứng / cách xử lý). Hàm thuần — test được. */
+/** Làm sạch danh sách ca từ tệp JSON (bỏ mục thiếu triệu chứng / cách xử lý hoặc thông báo lỗi offline). Hàm thuần — test được. */
 export function sanitizeImportedCases(raw: unknown, now = new Date().toISOString()): LearnedCase[] {
   const parsed = raw as { cases?: unknown } | unknown[];
   const list = Array.isArray(parsed) ? parsed : (parsed as { cases?: unknown })?.cases;
   if (!Array.isArray(list)) throw new Error("Tệp JSON không đúng định dạng danh sách ca hiện trường.");
   return list
     .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
-    .filter((item) => String(item.symptom ?? "").trim() && String(item.verifiedFix ?? "").trim())
+    .filter((item) => {
+      const sym = String(item.symptom ?? "").trim();
+      const fix = String(item.verifiedFix ?? "").trim();
+      return Boolean(sym && fix && !isPoisonedLearnedCaseText(fix));
+    })
     .map((item) => ({
       id: typeof item.id === "string" && item.id.trim() ? item.id.trim() : generateId(),
       modelCode: String(item.modelCode ?? "").trim() || "Chung",

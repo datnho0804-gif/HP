@@ -203,21 +203,29 @@ export function clearAllKnowledge(): void {
   }
 }
 
+const PACK_STOPWORDS = new Set(
+  'la cua va cho khi co the nao gi bao nhieu duoc trong voi nhu mot cac nhung thi de tren duoi ra vao lai roi se da dang hay hoac neu ma vi bang tu den theo cung nen can phai lam sao bi khong ve toi giup xem huong dan cach xu ly may hat'.split(
+    ' '
+  )
+);
+
 /**
  * Gọi hàm này trước khi gửi request tới DeepSeek API để nhúng tri thức liên quan nhất vào systemPrompt.
- * Chuẩn hoá không dấu (normalizeVi) và loại dấu câu để câu hỏi tiếng Việt không dấu hoặc có dấu hỏi vẫn khớp chính xác.
+ * Chuẩn hoá không dấu (normalizeVi), lọc stop-word tiếng Việt và yêu cầu khớp thực sự (không kéo lạc đề nhờ priority).
  */
-export function buildDeepSeekContext(userQuery: string, topK = 6): string {
+export function buildDeepSeekContext(userQuery: string, topK = 6, modelCodeHint?: string): string {
   const entries = loadAllKnowledge();
   if (entries.length === 0) return '';
 
   const normalizedQuery = normalizeVi(userQuery).replace(/[^\p{L}\p{N}\-/.]+/gu, ' ');
-  const tokens = normalizedQuery.split(/\s+/).filter((t) => t.length >= 2);
+  const tokens = [...new Set(normalizedQuery.split(/\s+/).filter((t) => t.length >= 2 && !PACK_STOPWORDS.has(t)))];
   if (tokens.length === 0) return '';
+
+  const normHint = modelCodeHint && normalizeVi(modelCodeHint) !== 'chung' ? normalizeVi(modelCodeHint) : '';
 
   const scored = entries
     .map((entry) => {
-      let score = entry.priority === 'high' ? 2 : 0;
+      let matchScore = 0;
       const normModels = entry.models.map((m) => normalizeVi(m));
       const normKeywords = entry.keywords.map((k) => normalizeVi(k));
       const normTitle = normalizeVi(entry.title);
@@ -226,14 +234,25 @@ export function buildDeepSeekContext(userQuery: string, topK = 6): string {
       );
 
       for (const token of tokens) {
-        if (normModels.some((m) => m === token)) score += 6;
-        if (normKeywords.some((k) => k.includes(token))) score += 4;
-        if (normTitle.includes(token)) score += 3;
-        if (haystack.includes(token)) score += 1;
+        if (normModels.some((m) => m === token)) matchScore += 6;
+        if (normKeywords.some((k) => k.includes(token))) matchScore += 4;
+        if (normTitle.includes(token)) matchScore += 3;
+        if (haystack.includes(token)) matchScore += 1;
+      }
+
+      if (matchScore < 3) return { entry, score: 0 };
+
+      let score = matchScore + (entry.priority === 'high' ? 2 : 0);
+      if (normHint && normModels.length > 0 && !normModels.includes('all') && !normModels.includes('chung')) {
+        if (normModels.some((m) => m === normHint || normHint.startsWith(m))) {
+          score += 3;
+        } else {
+          score *= 0.3;
+        }
       }
       return { entry, score };
     })
-    .filter((item) => item.score > 2)
+    .filter((item) => item.score >= 3)
     .sort((a, b) => b.score - a.score)
     .slice(0, topK);
 

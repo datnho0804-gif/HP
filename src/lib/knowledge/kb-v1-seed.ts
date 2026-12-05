@@ -193,11 +193,13 @@ export async function ensureKbV1Seeded(db: TechOpsDB): Promise<UpsertResult> {
 /** Tra cứu đồng bộ siêu tốc (< 2 ms) trên gói KB v1 — dùng trực tiếp trong `runHopphatAgent` & Cloud grounding. */
 export function searchKbV1Sync(
   question: string,
-  opts: { machineCode?: string | null; k?: number } = {},
+  opts: { machineCode?: string | null; k?: number; minScore?: number } = {},
 ): KnowledgeChunk[] {
+  const minScore = opts.minScore ?? 1.5;
   const scored = searchChunks(buildKbV1Chunks(), question, {
     machineCode: opts.machineCode ?? null,
     k: opts.k ?? 3,
+    minScore,
   });
-  return scored.filter((s) => s.score >= 1.5).map((s) => s.chunk);
+  return scored.filter((s) => s.score >= minScore).map((s) => s.chunk);
 }

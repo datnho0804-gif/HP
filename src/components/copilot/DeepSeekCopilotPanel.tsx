@@ -1,11 +1,22 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import { MACHINES } from "@/data";
 import type { CopilotCitation, CopilotMessage, LearnedCase, LearnedCaseDraft, LocalKbDocument, MachineSubsystem, ThinkingEffort } from "@/types/contracts";
+import { resolveEffectiveAiConfig } from "@/lib/ai/providers";
+import { hasActiveUserAiConfig, loadUserAiConfig, subscribeUserAiConfig } from "@/lib/ai/user-config";
 import { extractLearnedCaseFromTurn, runCopilotTurn } from "@/lib/copilot-api-client";
-import { addLearnedCase, deleteLearnedCase, exportLearnedCasesJson, importLearnedCasesJson, listLearnedCases } from "@/lib/learned-cases-db";
+import {
+  addLearnedCase,
+  deleteLearnedCase,
+  exportLearnedCasesJson,
+  importLearnedCasesJson,
+  isPoisonedLearnedCaseText,
+  listLearnedCases,
+  purgePoisonedLearnedCases,
+} from "@/lib/learned-cases-db";
 import { prepareVisionImage } from "@/lib/image";
 import { saveTextFile } from "@/lib/save-text-file";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
@@ -27,8 +38,8 @@ const EXTRA_MODELS = ["Inovance VFD", "X-Ray FX/IX", "LZB-120-M3"];
 
 const SAMPLE_PROMPTS = [
   "Biến tần băng tải báo Err04 khi chạy ổn định, xử lý thế nào?",
+  "Hiệu chỉnh tách hạt dầu giữ hạt LP trên máy đang chọn",
   "Sóng nền camera số 3 chỉ còn 40, nên chỉnh gì?",
-  "Mất toàn bộ súng hơi sau khi thay cầu chì",
 ];
 
 const CITATION_STYLE: Record<CopilotCitation["type"], { label: string; cls: string }> = {
@@ -48,12 +59,13 @@ function newMsgId(prefix: string): string {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
-/** Hiển thị markdown tối giản an toàn (không innerHTML): **đậm**, `mã`, tiêu đề #, gạch đầu dòng, đánh số. */
+/** Hiển thị markdown tối giản an toàn (không innerHTML): **đậm**, *nghiêng*, `mã`, tiêu đề #, trích dẫn >, gạch đầu dòng, đánh số. */
 function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|_\([^)]*\)_)/g).map((part, i) => {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|_\([^)]*\)_|\*[^*\n]+\*)/g).map((part, i) => {
     if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={i}>{part.slice(2, -2)}</strong>;
     if (/^`[^`]+`$/.test(part)) return <code key={i} className="rounded bg-[var(--hp-blue-soft)] px-1 font-mono text-[0.92em]">{part.slice(1, -1)}</code>;
     if (/^_\(.*\)_$/.test(part)) return <em key={i} className="text-[var(--hp-muted)]">{part.slice(1, -1)}</em>;
+    if (/^\*[^*\n]+\*$/.test(part)) return <em key={i} className="text-[var(--hp-ink-secondary)]">{part.slice(1, -1)}</em>;
     return <Fragment key={i}>{part}</Fragment>;
   });
 }
@@ -67,6 +79,14 @@ function RichText({ text }: { text: string }) {
         if (!line.trim()) return <div key={i} className="h-1" aria-hidden />;
         const h = /^(#{1,4})\s+(.*)$/.exec(line);
         if (h) return <p key={i} className="pt-1 font-bold">{inline(h[2] ?? "")}</p>;
+        const quote = /^\s*>\s+(.*)$/.exec(line);
+        if (quote) {
+          return (
+            <p key={i} className="rounded-lg border-l-2 border-[var(--hp-blue)] bg-[var(--hp-subpanel)] px-2.5 py-1.5 text-sm">
+              {inline(quote[1] ?? "")}
+            </p>
+          );
+        }
         const bullet = /^\s*[-*•]\s+(.*)$/.exec(line);
         if (bullet) return <p key={i} className="flex gap-2 pl-1"><span aria-hidden>•</span><span>{inline(bullet[1] ?? "")}</span></p>;
         const num = /^\s*(\d+)[.)]\s+(.*)$/.exec(line);
@@ -96,7 +116,7 @@ function CitationChip({ cit }: { cit: CopilotCitation }) {
   );
 }
 
-/** AI Agent DeepSeek V4.1-Flash: suy luận sâu + tìm web có trích nguồn + RAG nội bộ + Sổ tay tự học. */
+/** AI Agent DeepSeek V4.1-Flash (hỗ trợ mọi hãng BYOK + Hopphat AI Agent offline): suy luận sâu + tìm web + Sổ tay tự học. */
 export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: Props) {
   const [tab, setTab] = useState<"chat" | "casebook">("chat");
   const [messages, setMessages] = useState<CopilotMessage[]>([]);
@@ -113,6 +133,7 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
   const [draft, setDraft] = useState<LearnedCaseDraft | null>(null);
   const [tagsText, setTagsText] = useState("");
   const [extractingId, setExtractingId] = useState<string | null>(null);
+  const [activeByokLabel, setActiveByokLabel] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const importRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -123,6 +144,26 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
   const modelHint = model === "Chung" ? undefined : model;
 
   const cases = useLiveQuery(() => listLearnedCases().catch(() => [] as LearnedCase[]), []) ?? [];
+
+  // Tự động dọn các ca lỗi/thông báo Chế độ Offline từng bị lưu nhầm vào Sổ tay tự học
+  useEffect(() => {
+    void purgePoisonedLearnedCases();
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncByok = () => {
+      const cfg = loadUserAiConfig();
+      if (hasActiveUserAiConfig(cfg)) {
+        const eff = resolveEffectiveAiConfig(cfg);
+        setActiveByokLabel(`${eff.preset.label} (${eff.model})`);
+      } else {
+        setActiveByokLabel(null);
+      }
+    };
+    syncByok();
+    return subscribeUserAiConfig(syncByok);
+  }, []);
 
   useEffect(() => () => abortRef.current?.abort(), []);
   useEffect(() => {
@@ -213,9 +254,17 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
 
   async function confirmSaveCase() {
     if (!draft || !draft.symptom.trim() || !draft.verifiedFix.trim()) return;
-    await addLearnedCase({ ...draft, tags: tagsText.split(",").map((t) => t.trim()).filter(Boolean) });
-    setDraft(null);
-    setToast("Đã lưu ca vào Sổ tay tự học — AI sẽ ưu tiên kinh nghiệm này lần sau.");
+    if (isPoisonedLearnedCaseText(draft.verifiedFix)) {
+      setErrorBanner("Không lưu thông báo Chế độ Offline / lỗi kết nối — hãy nhập cách xử lý kỹ thuật thực tế.");
+      return;
+    }
+    try {
+      await addLearnedCase({ ...draft, tags: tagsText.split(",").map((t) => t.trim()).filter(Boolean) });
+      setDraft(null);
+      setToast("Đã lưu ca vào Sổ tay tự học — AI sẽ ưu tiên kinh nghiệm này lần sau.");
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : "Không thể lưu ca vào Sổ tay tự học.");
+    }
   }
 
   async function exportCases() {
@@ -251,15 +300,31 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
   const modelOptions = ["Chung", ...MACHINES.map((m) => m.code), ...EXTRA_MODELS];
 
   return (
-    <section aria-labelledby="deepseek-title" className="hp-panel space-y-4 p-4 sm:p-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="hp-kicker">DeepSeek V4.1-Flash</div>
-          <h2 id="deepseek-title" className="mt-1 text-lg font-bold">
-            AI Agent suy luận sâu & tìm web
+    <section aria-labelledby="deepseek-title" className="hp-panel space-y-3 p-3.5 sm:space-y-4 sm:p-6">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="hp-kicker">DeepSeek &amp; Đa hãng AI</div>
+            {activeByokLabel ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                {activeByokLabel}
+              </span>
+            ) : (
+              <Link
+                href="/ai-copilot?tab=vision"
+                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-amber-400/60 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 underline-offset-2 hover:underline dark:text-amber-200"
+              >
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                Offline nội bộ · Gắn API Key →
+              </Link>
+            )}
+          </div>
+          <h2 id="deepseek-title" className="text-base font-bold sm:text-lg">
+            AI Agent suy luận sâu &amp; tìm web
           </h2>
-          <p className="mt-1 max-w-2xl text-sm text-[var(--hp-muted)]">
-            Ưu tiên ca đã xử lý trong Sổ tay tự học, rồi tài liệu nội bộ, cuối cùng mới tra web có trích nguồn. Mất mạng vẫn trả lời từ dữ liệu trên máy.
+          <p className="hidden max-w-2xl text-sm text-[var(--hp-muted)] sm:block">
+            Hỗ trợ DeepSeek V4.1-Flash hoặc bất kỳ API Key nào (Gemini, OpenAI, Claude, OpenRouter…) đã gắn ở tab Vision &amp; API; khi mất mạng tự trả lời chuẩn bằng Hopphat AI Agent &amp; Sổ tay tự học.
           </p>
         </div>
         <SegmentedNav
@@ -303,27 +368,30 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
                 </option>
               ))}
             </select>
-            <button type="button" aria-pressed={enableWebSearch} onClick={() => setEnableWebSearch((v) => !v)} className="hp-chip justify-center">
-              {enableWebSearch ? "🌐 Tìm web: Bật" : "Tìm web: Tắt (chỉ nội bộ)"}
-            </button>
-            <div className="hp-segment" role="radiogroup" aria-label="Mức suy luận">
-              {(
-                [
-                  { id: "high", label: "Suy luận cao" },
-                  { id: "max", label: "Tối đa" },
-                ] as const
-              ).map((o) => (
-                <button key={o.id} type="button" role="radio" aria-checked={effort === o.id} onClick={() => setEffort(o.id)} className="hp-segment-item">
-                  {o.label}
-                </button>
-              ))}
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2 sm:contents">
+              <button type="button" aria-pressed={enableWebSearch} onClick={() => setEnableWebSearch((v) => !v)} className="hp-chip justify-center px-3 text-xs sm:text-[13.5px]">
+                {enableWebSearch ? "🌐 Tìm web: Bật" : "Tìm web: Tắt"}
+              </button>
+              <div className="hp-segment" role="radiogroup" aria-label="Mức suy luận">
+                {(
+                  [
+                    { id: "high", label: "Suy luận cao", short: "Cao" },
+                    { id: "max", label: "Tối đa", short: "Tối đa" },
+                  ] as const
+                ).map((o) => (
+                  <button key={o.id} type="button" role="radio" aria-checked={effort === o.id} onClick={() => setEffort(o.id)} className="hp-segment-item">
+                    <span className="sm:hidden">{o.short}</span>
+                    <span className="hidden sm:inline">{o.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="max-h-[62vh] min-h-[220px] space-y-3 overflow-y-auto rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] p-3 sm:p-4" aria-live="polite">
+          <div className="max-h-[64vh] min-h-[240px] space-y-3 overflow-y-auto rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] p-3 sm:p-4" aria-live="polite">
             {messages.length === 0 ? (
-              <div className="space-y-3 py-6 text-center">
-                <p className="text-sm text-[var(--hp-muted)]">Nhập triệu chứng, mã lỗi biến tần hoặc đính kèm ảnh tủ điện / màn hình HMI.</p>
+              <div className="space-y-3 py-5 text-center">
+                <p className="text-sm text-[var(--hp-muted)]">Nhập triệu chứng, mã lỗi biến tần, loại hạt cần tách hoặc đính kèm ảnh HMI.</p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {SAMPLE_PROMPTS.map((p) => (
                     <button key={p} type="button" onClick={() => void send(p)} className="hp-chip text-left">
@@ -344,10 +412,15 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
                   </div>
                 );
               }
+              const canSaveCase =
+                Boolean(msg.content) &&
+                !(isStreaming && isLast) &&
+                !isPoisonedLearnedCaseText(msg.content) &&
+                !msg.content.includes("Chưa có mục khớp trực tiếp trong bộ quy tắc offline");
               return (
                 <article key={msg.id} className="mr-1 space-y-2.5 rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3.5 py-3 sm:mr-10">
                   {msg.isOfflineFallback ? (
-                    <span className="inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:text-amber-200">Trả lời từ dữ liệu trên máy</span>
+                    <span className="inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:text-amber-200">Hopphat AI Agent (Offline trên máy)</span>
                   ) : null}
                   {msg.reasoningContent ? (
                     <details className="rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3 py-2 text-sm">
@@ -365,7 +438,7 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
                       ))}
                     </div>
                   ) : null}
-                  {msg.content && !(isStreaming && isLast) ? (
+                  {canSaveCase ? (
                     <div className="flex justify-end">
                       <button
                         type="button"

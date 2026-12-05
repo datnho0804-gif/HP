@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 19),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-04T14:15:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 20),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-05T03:15:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Khắc phục triệt để tương phản Factory Dark Mode cho màu thương hiệu Bản 1 và nâng --hp-muted đạt chuẩn WCAG AA >= 4,5:1 trên 13/13 màn hình; gia cố DeepSeek Agent BYOK/Server thêm timeout chống treo 4G, hỗ trợ custom HTTPS proxy, dịch lỗi 401/402/429 tiếng Việt và tự hạ cánh RAG Offline khi 502–504 gián đoạn.",
+      "Khắc phục triệt để Hỏi đáp AI trả lời lạc đề: tự dọn ca lỗi Offline trong Sổ tay tự học, lọc stop-word & cách ly model trong RAG, nối Hopphat AI Agent + Kho lỗi hạt điều AFI vào offline, hỗ trợ mọi API Key BYOK (Gemini/OpenAI/Claude/OpenRouter...) trên APK và thu gọn đầu trang điện thoại.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

@@ -67,7 +67,10 @@ export function searchChunks(chunks: KnowledgeChunk[], query: string, opts: Sear
       score += idf * ((f * (k1 + 1)) / (f + k1 * (1 - b + (b * tokens.length) / avgLen)));
     }
     if (score <= 0) return;
-    if (code && chunk.machineCodes.includes(code)) score *= 1.5;
+    if (code && chunk.machineCodes.length > 0) {
+      if (chunk.machineCodes.includes(code)) score *= 1.5;
+      else score *= 0.35;
+    }
     score *= TRUST_WEIGHT[chunk.trust];
     scored.push({ chunk, score });
   });
