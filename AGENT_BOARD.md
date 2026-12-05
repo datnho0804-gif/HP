@@ -320,7 +320,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/lib/ai/providers.ts`, `src/lib/knowledge/retrieve.ts`, `src/lib/knowledge/store.ts`, `src/lib/copilot-api-client.ts`, `src/lib/calibration-advisor.ts`, `src/app/(pages)/ai-copilot/page.tsx`, `src/lib/__tests__/ai-field-qa-fixes.test.ts`, `AGENT_BOARD.md` | `track-a/backend` (#022) | 05/12/2026 |
+| — | (trống) | — | — |
 
 ---
 
