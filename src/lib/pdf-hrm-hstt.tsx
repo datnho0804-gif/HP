@@ -8,26 +8,38 @@ import {
 } from "@/lib/hpt-hrm-hstt";
 import type { HptHsttFormId, HptOfficialFormRecord } from "@/types/contracts";
 
-let hrmFontRegistered = false;
+let registeredHrmFontBase: string | null = null;
 
-function ensureVietnameseFont() {
-  if (hrmFontRegistered) return;
+export function ensureHptVietnameseFont(fontBaseDir?: string): void {
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  const resolvedBase = (fontBaseDir ?? `${origin}${basePath}/fonts`).replace(/\/+$/, "");
+  if (registeredHrmFontBase === resolvedBase) return;
   Font.register({
     family: "DejaVuVN",
     fonts: [
-      { src: `${origin}${basePath}/fonts/DejaVuSans.ttf`, fontWeight: "normal" },
-      { src: `${origin}${basePath}/fonts/DejaVuSans-Bold.ttf`, fontWeight: "bold" },
+      { src: `${resolvedBase}/DejaVuSans.ttf`, fontWeight: "normal" },
+      { src: `${resolvedBase}/DejaVuSans-Bold.ttf`, fontWeight: "bold" },
     ],
   });
-  hrmFontRegistered = true;
+  registeredHrmFontBase = resolvedBase;
 }
 
 function getLogoSrc(): string | null {
   if (typeof window === "undefined") return null;
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
   return `${window.location.origin}${basePath}/images/hopphat-logo.png`;
+}
+
+function isRenderableImageSrc(src: string | null | undefined): src is string {
+  if (!src) return false;
+  const trimmed = src.trim();
+  return (
+    trimmed.startsWith("data:image/") ||
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("/")
+  );
 }
 
 function splitVnDateParts(dateStr: string): { day: string; month: string; year: string } {
@@ -733,11 +745,11 @@ function HsttPaymentFormPage({ record, logoSrc }: { record: HptOfficialFormRecor
       </View>
 
       {/* 4-Column Corporate Approval Signatures */}
-      <View style={s.sigRow}>
+      <View style={s.sigRow} wrap={false}>
         <View style={s.sigCol4}>
           <Text style={s.sigRole}>Người đề nghị</Text>
           <Text style={s.sigHint}>(Ký/ghi rõ họ tên)</Text>
-          {record.requesterSignatureDataUrl ? (
+          {isRenderableImageSrc(record.requesterSignatureDataUrl) ? (
             <Image src={record.requesterSignatureDataUrl} style={s.sigImg} />
           ) : (
             <View style={s.sigBlank} />
@@ -763,34 +775,36 @@ function HsttPaymentFormPage({ record, logoSrc }: { record: HptOfficialFormRecor
       </View>
 
       {/* Official Bottom Cash Section ("Phần chi tiền mặt") */}
-      <Text style={s.cashHeader}>Phần chi tiền mặt</Text>
-      <View style={s.cashLine}>
-        <Text style={s.bold}>Người nhận tiền:</Text>
-        <Text style={s.dottedFill}>{isCash ? record.employeeName : " "}</Text>
-        <Text style={[s.bold, { marginLeft: 10 }]}>Số tiền:</Text>
-        <Text style={[s.dottedFill, { flex: 0.6 }]}>
-          {isCash && evalSummary.totalAmountVnd > 0 ? `${formatVnd(evalSummary.totalAmountVnd)} VNĐ` : " "}
-        </Text>
-      </View>
-      <View style={s.cashLine}>
-        <Text style={s.bold}>Đã nhận đủ số tiền (bằng chữ):</Text>
-        <Text style={s.dottedFill}>{isCash && evalSummary.totalAmountVnd > 0 ? evalSummary.amountInWords : " "}</Text>
-      </View>
-      <View style={s.cashLine}>
-        <Text style={s.bold}>Lý do chi:</Text>
-        <Text style={s.dottedFill}>
-          {isCash ? record.purposeOrContent || formMeta.officialTitle : isSettlement ? " " : " "}
-        </Text>
-      </View>
-      <View style={[s.sigRow, { marginTop: 6, marginBottom: 0 }]}>
-        <View style={s.sigCol3}>
-          <Text style={s.sigRole}>Kế toán thanh toán</Text>
+      <View wrap={false}>
+        <Text style={s.cashHeader}>Phần chi tiền mặt</Text>
+        <View style={s.cashLine}>
+          <Text style={s.bold}>Người nhận tiền:</Text>
+          <Text style={s.dottedFill}>{isCash ? record.employeeName : " "}</Text>
+          <Text style={[s.bold, { marginLeft: 10 }]}>Số tiền:</Text>
+          <Text style={[s.dottedFill, { flex: 0.6 }]}>
+            {isCash && evalSummary.totalAmountVnd > 0 ? `${formatVnd(evalSummary.totalAmountVnd)} VNĐ` : " "}
+          </Text>
         </View>
-        <View style={s.sigCol3}>
-          <Text style={s.sigRole}>Người nhận tiền</Text>
+        <View style={s.cashLine}>
+          <Text style={s.bold}>Đã nhận đủ số tiền (bằng chữ):</Text>
+          <Text style={s.dottedFill}>{isCash && evalSummary.totalAmountVnd > 0 ? evalSummary.amountInWords : " "}</Text>
         </View>
-        <View style={s.sigCol3}>
-          <Text style={s.sigRole}>Thủ quỹ</Text>
+        <View style={s.cashLine}>
+          <Text style={s.bold}>Lý do chi:</Text>
+          <Text style={s.dottedFill}>
+            {isCash ? record.purposeOrContent || formMeta.officialTitle : isSettlement ? " " : " "}
+          </Text>
+        </View>
+        <View style={[s.sigRow, { marginTop: 6, marginBottom: 0 }]}>
+          <View style={s.sigCol3}>
+            <Text style={s.sigRole}>Kế toán thanh toán</Text>
+          </View>
+          <View style={s.sigCol3}>
+            <Text style={s.sigRole}>Người nhận tiền</Text>
+          </View>
+          <View style={s.sigCol3}>
+            <Text style={s.sigRole}>Thủ quỹ</Text>
+          </View>
         </View>
       </View>
     </Page>
@@ -871,7 +885,7 @@ function DecisionBusinessTripPage({ record }: { record: HptOfficialFormRecord })
         Quyết định này có hiệu lực thi hành kể từ ngày ký. Các Ông/Bà có liên quan chịu trách nhiệm thi hành Quyết định này.
       </Text>
 
-      <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 28 }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 28 }} wrap={false}>
         <View style={{ width: "45%" }}>
           <Text style={[s.bold, { fontSize: 9, marginBottom: 3 }]}>Nơi nhận:</Text>
           <Text style={{ fontSize: 8.5 }}>- Như trên;</Text>
@@ -1004,29 +1018,31 @@ function TravelOrderPage({ record }: { record: HptOfficialFormRecord }) {
       </View>
 
       {/* PHẦN THANH TOÁN */}
-      <Text style={[s.docTitle, { fontSize: 10.5, marginTop: 14, marginBottom: 6 }]}>PHẦN THANH TOÁN</Text>
-      <View style={s.cashLine}>
-        <Text style={s.bold}>Duyệt số tiền được thanh toán:</Text>
-        <Text style={s.dottedFill}>{record.approvedAmountNote || " "}</Text>
-      </View>
+      <View wrap={false}>
+        <Text style={[s.docTitle, { fontSize: 10.5, marginTop: 14, marginBottom: 6 }]}>PHẦN THANH TOÁN</Text>
+        <View style={s.cashLine}>
+          <Text style={s.bold}>Duyệt số tiền được thanh toán:</Text>
+          <Text style={s.dottedFill}>{record.approvedAmountNote || " "}</Text>
+        </View>
 
-      <View style={[s.sigRow, { marginTop: 14 }]}>
-        <View style={s.sigCol3}>
-          <Text style={s.sigRole}>Người đi công tác</Text>
-          {record.requesterSignatureDataUrl ? (
-            <Image src={record.requesterSignatureDataUrl} style={s.sigImg} />
-          ) : (
+        <View style={[s.sigRow, { marginTop: 14 }]}>
+          <View style={s.sigCol3}>
+            <Text style={s.sigRole}>Người đi công tác</Text>
+            {isRenderableImageSrc(record.requesterSignatureDataUrl) ? (
+              <Image src={record.requesterSignatureDataUrl} style={s.sigImg} />
+            ) : (
+              <View style={s.sigBlank} />
+            )}
+            <Text style={s.sigName}>{record.employeeName || ""}</Text>
+          </View>
+          <View style={s.sigCol3}>
+            <Text style={s.sigRole}>Phụ trách kế toán</Text>
             <View style={s.sigBlank} />
-          )}
-          <Text style={s.sigName}>{record.employeeName || ""}</Text>
-        </View>
-        <View style={s.sigCol3}>
-          <Text style={s.sigRole}>Phụ trách kế toán</Text>
-          <View style={s.sigBlank} />
-        </View>
-        <View style={s.sigCol3}>
-          <Text style={s.sigRole}>Giám đốc</Text>
-          <View style={s.sigBlank} />
+          </View>
+          <View style={s.sigCol3}>
+            <Text style={s.sigRole}>Giám đốc</Text>
+            <View style={s.sigBlank} />
+          </View>
         </View>
       </View>
     </Page>
@@ -1051,7 +1067,7 @@ function BaseHrmRequestPage({ record, logoSrc }: { record: HptOfficialFormRecord
     <Page size="A4" style={[s.page, { paddingHorizontal: 32, paddingTop: 26, fontSize: 9 }]}>
       <View style={s.corpHeaderRow}>
         <View style={s.corpLeft}>
-          {logoSrc ? <Image src={logoSrc} style={s.logoImg} /> : null}
+          {isRenderableImageSrc(logoSrc) ? <Image src={logoSrc} style={s.logoImg} /> : null}
           <View style={s.corpInfo}>
             <Text style={s.corpName}>{officialForms.company.legalName}</Text>
             <Text style={s.corpMeta}>Địa chỉ: {officialForms.company.address}</Text>
@@ -1069,7 +1085,7 @@ function BaseHrmRequestPage({ record, logoSrc }: { record: HptOfficialFormRecord
 
       {/* Official Base HRM Title Box */}
       <View style={s.hrmTitleBanner}>
-        <Text style={[s.bold, { fontSize: 8, color: "#0b4ea2", marginBottom: 2 }]}>
+        <Text style={[s.bold, { fontSize: 8, color: "#0056b3", marginBottom: 2 }]}>
           TIÊU ĐỀ CHUẨN DÁN LÊN BASE HRM (Quy cách: {hrmMeta.titleSyntax}):
         </Text>
         <Text style={[s.bold, { fontSize: 10.5, color: "#0f172a" }]}>{record.documentCode}</Text>
@@ -1146,18 +1162,18 @@ function BaseHrmRequestPage({ record, logoSrc }: { record: HptOfficialFormRecord
       </View>
 
       {/* Policy Reminder Box */}
-      <View style={{ marginTop: 10, padding: 8, backgroundColor: "#f8fafc", borderWidth: 0.7, borderColor: "#cbd5e1" }}>
+      <View style={{ marginTop: 10, padding: 8, backgroundColor: "#f8fafc", borderWidth: 0.7, borderColor: "#cbd5e1" }} wrap={false}>
         <Text style={[s.bold, { fontSize: 8, marginBottom: 2 }]}>Ghi chú quy định Base HRM 2026:</Text>
         <Text style={{ fontSize: 7.8, color: "#334155" }}>• Thao tác trên Base: {hrmMeta.basePath}</Text>
         <Text style={{ fontSize: 7.8, color: "#334155" }}>• Quy định áp dụng: {hrmMeta.ruleSummary}</Text>
       </View>
 
       {/* 3-Column Signatures */}
-      <View style={[s.sigRow, { marginTop: 22 }]}>
+      <View style={[s.sigRow, { marginTop: 22 }]} wrap={false}>
         <View style={s.sigCol3}>
           <Text style={s.sigRole}>Người làm đơn</Text>
           <Text style={s.sigHint}>(Ký, ghi rõ họ tên)</Text>
-          {record.requesterSignatureDataUrl ? (
+          {isRenderableImageSrc(record.requesterSignatureDataUrl) ? (
             <Image src={record.requesterSignatureDataUrl} style={s.sigImg} />
           ) : (
             <View style={s.sigBlank} />
@@ -1180,10 +1196,20 @@ function BaseHrmRequestPage({ record, logoSrc }: { record: HptOfficialFormRecord
   );
 }
 
-/** Kết xuất PDF chuẩn Công ty Hợp Phát (HPT-TCKT-QTTT001 Phụ lục 01–07 & Base HRM 2026) hoạt động 100% offline. */
-export async function generateHptOfficialFormPdfBlob(record: HptOfficialFormRecord): Promise<Blob> {
-  ensureVietnameseFont();
-  const logoSrc = getLogoSrc();
+export interface HptOfficialFormPdfOptions {
+  /** Ghi đè thư mục font DejaVuSans (dùng cho test Node/SSR). */
+  fontBaseDir?: string;
+  /** Ghi đè đường dẫn logo (null = bỏ logo, undefined = tự lấy trên trình duyệt). */
+  logoSrc?: string | null;
+}
+
+export function buildHptOfficialFormPdfDocument(
+  record: HptOfficialFormRecord,
+  opts: HptOfficialFormPdfOptions = {},
+) {
+  ensureHptVietnameseFont(opts.fontBaseDir);
+  const resolvedLogo = opts.logoSrc === undefined ? getLogoSrc() : opts.logoSrc;
+  const logoSrc = isRenderableImageSrc(resolvedLogo) ? resolvedLogo : null;
 
   const pageNode =
     record.formId === "qd-cong-tac" ? (
@@ -1196,7 +1222,7 @@ export async function generateHptOfficialFormPdfBlob(record: HptOfficialFormReco
       <HsttPaymentFormPage record={record} logoSrc={logoSrc} />
     );
 
-  const doc = (
+  return (
     <Document
       title={`${record.officialTitle} - ${record.documentCode}`}
       author={officialForms.company.legalName}
@@ -1204,7 +1230,14 @@ export async function generateHptOfficialFormPdfBlob(record: HptOfficialFormReco
       {pageNode}
     </Document>
   );
+}
 
+/** Kết xuất PDF chuẩn Công ty Hợp Phát (HPT-TCKT-QTTT001 Phụ lục 01–07 & Base HRM 2026) hoạt động 100% offline. */
+export async function generateHptOfficialFormPdfBlob(
+  record: HptOfficialFormRecord,
+  opts: HptOfficialFormPdfOptions = {},
+): Promise<Blob> {
+  const doc = buildHptOfficialFormPdfDocument(record, opts);
   return pdf(doc).toBlob();
 }
 

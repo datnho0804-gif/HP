@@ -74,21 +74,32 @@ export default function ReportsAndPdfPage() {
   const { isCustomer } = useUiPreferences();
   const templates = baseWorkflows.fieldReportTemplates;
 
-  // 7 Offline E-Forms + PDF state
+  // 7 Offline E-Forms + PDF state (để trống mặc định, tránh xuất nhầm tên khách hàng mẫu lên biên bản pháp lý)
   const [selectedType, setSelectedType] = useState<HopphatReportType>("nghiem-thu");
-  const [projectCode, setProjectCode] = useState("HP26-BP01");
-  const [customerName, setCustomerName] = useState("Công ty TNHH Điều Xuất Khẩu Bình Phước");
-  const [customerAddress, setCustomerAddress] = useState("KCN Bắc Đồng Phú, Bình Phước");
-  const [modelCode, setModelCode] = useState("LQ4");
-  const [serial, setSerial] = useState("HP-LQ4-202608");
+  const [projectCode, setProjectCode] = useState("");
+  const [customerName, setCustomerName] = useState("");
+  const [customerAddress, setCustomerAddress] = useState("");
+  const [modelCode, setModelCode] = useState("");
+  const [serial, setSerial] = useState("");
   const [technicianName, setTechnicianName] = useState(DEFAULT_TECHNICIAN_NAME);
-  const [customerRepName, setCustomerRepName] = useState("Ông Nguyễn Hoàng Nam");
+  const [customerRepName, setCustomerRepName] = useState("");
   const [formValues, setFormValues] = useState<Record<string, string>>({});
   const [engSig, setEngSig] = useState<string | null>(null);
   const [custSig, setCustSig] = useState<string | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [reportNotice, setReportNotice] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [pdfToast, setPdfToast] = useState<PdfExportResult | null>(null);
+
+  function fillExampleCustomerMeta() {
+    setProjectCode("HP26-BP01");
+    setModelCode("LQ4");
+    setSerial("HP-LQ4-202608");
+    setCustomerName("Công ty TNHH Điều Xuất Khẩu Bình Phước");
+    setCustomerAddress("KCN Bắc Đồng Phú, Bình Phước");
+    setCustomerRepName("Ông Nguyễn Hoàng Nam");
+    setReportNotice("Đã điền thông tin ví dụ mẫu — nhớ cập nhật đúng thông tin thực tế trước khi ký xuất PDF.");
+  }
 
   useEffect(() => {
     (async () => {
@@ -148,17 +159,20 @@ export default function ReportsAndPdfPage() {
     try {
       const record = buildCurrentReportObject();
       await getDb().fieldReports.put(record);
+      const cleanProj = (projectCode.trim() || "HP26").replace(/[^A-Za-z0-9_-]/g, "");
+      const projectPhotos = (stored?.photos ?? []).filter((p) => p.projectCode === cleanProj);
       const { generateFieldReportPdfBlob } = await import("@/lib/pdf-report");
-      const blob = await generateFieldReportPdfBlob(record, activeTemplate.fields);
+      const blob = await generateFieldReportPdfBlob(record, activeTemplate.fields, { photos: projectPhotos });
 
+      const photoNote = projectPhotos.length > 0 ? ` · kèm ${projectPhotos.length} ảnh hiện trường` : "";
       const exported = await exportPdfFile(blob, {
         modelCode: record.modelCode || record.projectCode,
         title: record.title,
-        subtitle: `${record.customerName} · S/N ${record.serial}`,
+        subtitle: `${record.customerName || "Khách hàng"} · S/N ${record.serial || "—"}`,
         onSaved: (savedInfo) => {
           setPdfToast(savedInfo);
           setReportNotice(
-            `✓ Đã kết xuất PDF tiếng Việt có chữ ký tại: ${savedInfo.displayPath} (${savedInfo.sizeKb} KB).`,
+            `✓ Đã kết xuất PDF tiếng Việt có chữ ký${photoNote} tại: ${savedInfo.displayPath} (${savedInfo.sizeKb} KB).`,
           );
         },
       });
@@ -187,22 +201,29 @@ export default function ReportsAndPdfPage() {
 
   async function handleGuidedPhotoCapture(slotKey: string, slotLabel: string, file: File | null) {
     if (!file) return;
-    const compressed = await compressPhotoToJpeg(file);
-    const cleanProj = (projectCode.trim() || "HP26").replace(/[^A-Za-z0-9_-]/g, "");
-    const fileName = `${cleanProj}_${slotKey}_${todayCompact()}.jpg`;
-    const photo: GuidedPhotoRecord = {
-      id: newId(),
-      projectCode: cleanProj,
-      slotKey,
-      slotLabel,
-      fileName,
-      dataUrl: compressed.dataUrl,
-      width: compressed.width,
-      height: compressed.height,
-      sizeBytes: compressed.sizeBytes,
-      createdAt: nowIso(),
-    };
-    await getDb().guidedPhotos.put(photo);
+    setPhotoError(null);
+    try {
+      const compressed = await compressPhotoToJpeg(file);
+      const cleanProj = (projectCode.trim() || "HP26").replace(/[^A-Za-z0-9_-]/g, "");
+      const fileName = `${cleanProj}_${slotKey}_${todayCompact()}.jpg`;
+      const photo: GuidedPhotoRecord = {
+        id: newId(),
+        projectCode: cleanProj,
+        slotKey,
+        slotLabel,
+        fileName,
+        dataUrl: compressed.dataUrl,
+        width: compressed.width,
+        height: compressed.height,
+        sizeBytes: compressed.sizeBytes,
+        createdAt: nowIso(),
+      };
+      await getDb().guidedPhotos.put(photo);
+    } catch (err) {
+      setPhotoError(
+        `Không thể xử lý ảnh hạng mục "${slotLabel}": ${err instanceof Error ? err.message : "Định dạng ảnh không hỗ trợ (hãy chọn JPG/PNG/WebP)."}`,
+      );
+    }
   }
 
   return (
@@ -247,8 +268,22 @@ export default function ReportsAndPdfPage() {
       </section>
 
       <section aria-label="Thông tin biên bản" className="hp-panel p-4 sm:p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-[var(--hp-muted)]">
+            Nhập thông tin thực tế của dự án và khách hàng (để trống mặc định để tránh nhầm dữ liệu mẫu khi xuất PDF).
+          </p>
+          <button
+            type="button"
+            id="btn-fill-report-sample"
+            onClick={fillExampleCustomerMeta}
+            className="hp-btn-ghost min-h-[44px] px-3 py-2 text-xs font-semibold"
+          >
+            Điền ví dụ mẫu
+          </button>
+        </div>
+
         {/* Common Header Metadata */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 pt-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 pt-1">
           <div>
             <label htmlFor="rep-proj" className="mb-1 block text-xs font-bold">Mã dự án:</label>
             <input
@@ -256,6 +291,7 @@ export default function ReportsAndPdfPage() {
               type="text"
               value={projectCode}
               onChange={(e) => setProjectCode(e.target.value)}
+              placeholder="VD: HP26-BP01"
               className="hp-touch hp-mono w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm font-bold"
             />
           </div>
@@ -266,6 +302,7 @@ export default function ReportsAndPdfPage() {
               type="text"
               value={modelCode}
               onChange={(e) => setModelCode(e.target.value)}
+              placeholder="VD: P-LQL5 / LQ4"
               className="hp-touch hp-mono w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm font-bold"
             />
           </div>
@@ -276,6 +313,7 @@ export default function ReportsAndPdfPage() {
               type="text"
               value={serial}
               onChange={(e) => setSerial(e.target.value)}
+              placeholder="VD: HP-LQ4-202608"
               className="hp-touch hp-mono w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm font-bold"
             />
           </div>
@@ -286,6 +324,7 @@ export default function ReportsAndPdfPage() {
               type="text"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="Nhập tên công ty / nhà máy khách hàng..."
               className="hp-touch w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm"
             />
           </div>
@@ -296,6 +335,7 @@ export default function ReportsAndPdfPage() {
               type="text"
               value={customerAddress}
               onChange={(e) => setCustomerAddress(e.target.value)}
+              placeholder="VD: KCN Bắc Đồng Phú, Bình Phước"
               className="hp-touch w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm"
             />
           </div>
@@ -303,7 +343,7 @@ export default function ReportsAndPdfPage() {
 
         {/* Dynamic Template Fields */}
         <div className="border-t border-[var(--hp-border)] pt-4 space-y-3">
-          <h3 className="text-base font-bold text-[#0b4ea2] dark:text-[#60a5fa]">{activeTemplate.title}</h3>
+          <h3 className="text-base font-bold text-[#0056b3]">{activeTemplate.title}</h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {activeTemplate.fields.map((field) => (
               <div key={field.id} className={field.type === "textarea" ? "sm:col-span-2" : ""}>
@@ -361,6 +401,7 @@ export default function ReportsAndPdfPage() {
               type="text"
               value={customerRepName}
               onChange={(e) => setCustomerRepName(e.target.value)}
+              placeholder="Nhập họ tên người đại diện ký nhận..."
               className="hp-touch w-full rounded border border-[var(--hp-border-strong)] px-3 py-1.5 text-sm font-semibold"
             />
             <SignaturePadCanvas
@@ -426,6 +467,12 @@ export default function ReportsAndPdfPage() {
           </p>
         </div>
 
+        {photoError ? (
+          <div role="alert" className="rounded-md border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800">
+            {photoError}
+          </div>
+        ) : null}
+
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {baseWorkflows.guidedPhotoSlots.map((slot) => {
             const existing = (stored?.photos ?? []).find(
@@ -437,7 +484,7 @@ export default function ReportsAndPdfPage() {
                   <div className="flex items-center justify-between gap-2">
                     <strong className="text-sm font-bold">{slot.label}</strong>
                     {existing ? (
-                      <span className="rounded bg-[#10b981]/15 px-2 py-0.5 text-[11px] font-bold text-[#047857] dark:text-[#34d399]">
+                      <span className="rounded bg-[#10b981]/15 px-2 py-0.5 text-[11px] font-bold text-[#047857]">
                         ✓ Đã chụp
                       </span>
                     ) : null}
@@ -446,7 +493,7 @@ export default function ReportsAndPdfPage() {
                 </div>
 
                 {/* Visual Reticle Guide Frame */}
-                <div className="relative flex h-32 items-center justify-center overflow-hidden rounded border-2 border-dashed border-[#0b4ea2]/60 bg-[#0b1120]/90 text-xs text-slate-300">
+                <div className="relative flex h-32 items-center justify-center overflow-hidden rounded border-2 border-dashed border-[#0056b3]/60 bg-[#0b1120]/90 text-xs text-slate-300">
                   {existing ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={existing.dataUrl} alt={slot.label} className="h-full w-full object-cover" />
@@ -456,19 +503,23 @@ export default function ReportsAndPdfPage() {
                 </div>
 
                 {existing ? (
-                  <p className="hp-mono truncate text-[11px] font-semibold text-[#0b4ea2] dark:text-[#60a5fa]">
+                  <p className="hp-mono truncate text-[11px] font-semibold text-[#0056b3]">
                     {existing.fileName} ({Math.round(existing.sizeBytes / 1024)} KB)
                   </p>
                 ) : null}
 
-                <label className="hp-touch flex cursor-pointer items-center justify-center rounded-md bg-[#0b4ea2] px-3 py-2 text-xs font-bold text-white hover:bg-[#083a7a]">
+                <label className="hp-touch flex min-h-[44px] cursor-pointer items-center justify-center rounded-md bg-[#0056b3] px-3 py-2 text-xs font-bold text-white hover:bg-[#004494]">
                   <span>📷 Chụp / Chọn ảnh hạng mục</span>
                   <input
                     type="file"
                     accept="image/*"
                     capture="environment"
                     className="hidden"
-                    onChange={(e) => handleGuidedPhotoCapture(slot.slotKey, slot.label, e.target.files?.[0] ?? null)}
+                    onChange={(e) => {
+                      const picked = e.target.files?.[0] ?? null;
+                      e.target.value = "";
+                      void handleGuidedPhotoCapture(slot.slotKey, slot.label, picked);
+                    }}
                   />
                 </label>
               </div>
@@ -495,7 +546,7 @@ export default function ReportsAndPdfPage() {
           id="pdf-export-toast"
           role="status"
           aria-live="polite"
-          className="fixed right-3 bottom-20 left-3 z-50 mx-auto max-w-md rounded-lg border-2 border-[#10b981] bg-[#064e3b] p-4 text-white shadow-2xl lg:left-auto lg:right-6 lg:bottom-6"
+          className="fixed right-3 bottom-[calc(96px+env(safe-area-inset-bottom))] left-3 z-50 mx-auto max-w-md rounded-lg border-2 border-[#10b981] bg-[#064e3b] p-4 text-white shadow-2xl lg:left-auto lg:right-6 lg:bottom-6"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 space-y-1">

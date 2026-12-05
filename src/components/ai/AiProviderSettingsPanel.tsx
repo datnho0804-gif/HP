@@ -294,10 +294,10 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
                     key={m}
                     type="button"
                     onClick={() => setConfig((prev) => ({ ...prev, model: m }))}
-                    className={`rounded border px-2 py-1 hp-mono text-[11px] font-bold ${
+                    className={`min-h-[44px] rounded-lg border px-3 py-2 hp-mono text-xs font-bold transition-colors ${
                       (config.model || activePreset.defaultModel) === m
-                        ? "border-[#0b4ea2] bg-[#0b4ea2]/15 text-[#0b4ea2] dark:text-[#60a5fa]"
-                        : "border-[var(--hp-border)] bg-[var(--hp-subpanel)] text-[var(--hp-muted)]"
+                        ? "border-[#0056b3] bg-[#0056b3]/15 text-[#0056b3] dark:text-[#60a5fa]"
+                        : "border-[var(--hp-border)] bg-[var(--hp-subpanel)] text-[var(--hp-muted)] hover:border-[#0056b3]"
                     }`}
                   >
                     {m}

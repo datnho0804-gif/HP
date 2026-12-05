@@ -1112,7 +1112,7 @@ export function HptHrmHsttWorkbench({
                           <button
                             type="button"
                             onClick={() => addCtpSubLine(cat.key, cat.label)}
-                            className="rounded border border-[var(--hp-border-strong)] px-2 py-0.5 text-[11px] font-bold hover:border-[#0b4ea2]"
+                            className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border-strong)] px-3 py-2 text-xs font-bold hover:border-[#0056b3]"
                           >
                             + Dòng
                           </button>
@@ -1127,7 +1127,7 @@ export function HptHrmHsttWorkbench({
                             value={row.description}
                             onChange={(e) => updateExpenseLine(row.id, { description: e.target.value })}
                             placeholder="Diễn giải chi tiết (VD: KS Bình Phước 2 đêm, Xăng xe, Vé cầu đường...)"
-                            className="sm:col-span-4 rounded border border-[var(--hp-border-strong)] px-2.5 py-1.5 text-xs"
+                            className="sm:col-span-4 min-h-[44px] rounded border border-[var(--hp-border-strong)] px-2.5 py-2 text-xs"
                           />
                           <input
                             type="number"
@@ -1139,7 +1139,7 @@ export function HptHrmHsttWorkbench({
                               updateExpenseLine(row.id, { amountVnd: Number(e.target.value) || 0 })
                             }
                             placeholder="Số tiền VNĐ"
-                            className="sm:col-span-2 hp-mono rounded border border-[var(--hp-border-strong)] px-2.5 py-1.5 text-xs font-bold"
+                            className="sm:col-span-2 hp-mono min-h-[44px] rounded border border-[var(--hp-border-strong)] px-2.5 py-2 text-xs font-bold"
                           />
                           <input
                             type="text"
@@ -1147,7 +1147,7 @@ export function HptHrmHsttWorkbench({
                             value={row.expenseDate}
                             onChange={(e) => updateExpenseLine(row.id, { expenseDate: e.target.value })}
                             placeholder="dd/mm/yyyy"
-                            className="sm:col-span-2 hp-mono rounded border border-[var(--hp-border-strong)] px-2 py-1.5 text-xs"
+                            className="sm:col-span-2 hp-mono min-h-[44px] rounded border border-[var(--hp-border-strong)] px-2.5 py-2 text-xs"
                           />
                           <input
                             type="text"
@@ -1155,22 +1155,22 @@ export function HptHrmHsttWorkbench({
                             value={row.invoiceNo}
                             onChange={(e) => updateExpenseLine(row.id, { invoiceNo: e.target.value })}
                             placeholder="Số HĐGTGT"
-                            className="sm:col-span-2 hp-mono rounded border border-[var(--hp-border-strong)] px-2 py-1.5 text-xs"
+                            className="sm:col-span-2 hp-mono min-h-[44px] rounded border border-[var(--hp-border-strong)] px-2.5 py-2 text-xs"
                           />
-                          <div className="sm:col-span-2 flex items-center gap-1">
+                          <div className="sm:col-span-2 flex items-center gap-1.5">
                             <input
                               type="text"
                               aria-label="Công trình/Dự án"
                               value={row.projectOrNote}
                               onChange={(e) => updateExpenseLine(row.id, { projectOrNote: e.target.value })}
                               placeholder="Mã CT/DA"
-                              className="min-w-0 flex-1 rounded border border-[var(--hp-border-strong)] px-2 py-1.5 text-xs"
+                              className="min-w-0 flex-1 min-h-[44px] rounded border border-[var(--hp-border-strong)] px-2 py-2 text-xs"
                             />
                             <button
                               type="button"
                               onClick={() => removeExpenseLine(row.id)}
                               aria-label="Xoá dòng"
-                              className="shrink-0 rounded border border-red-400/50 px-2 py-1.5 text-xs font-bold text-red-600 dark:text-red-400"
+                              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-red-400/50 px-2.5 py-2 text-xs font-bold text-red-600 hover:bg-red-500/10 dark:text-red-400"
                             >
                               ✕
                             </button>
@@ -1192,7 +1192,7 @@ export function HptHrmHsttWorkbench({
                       value={row.description}
                       onChange={(e) => updateExpenseLine(row.id, { description: e.target.value })}
                       placeholder="Diễn giải khoản chi / vật tư / dịch vụ..."
-                      className="sm:col-span-4 rounded border border-[var(--hp-border-strong)] px-2.5 py-1.5 text-xs"
+                      className="sm:col-span-4 min-h-[44px] rounded border border-[var(--hp-border-strong)] px-2.5 py-2 text-xs"
                     />
                     <input
                       type="number"
@@ -1204,7 +1204,7 @@ export function HptHrmHsttWorkbench({
                         updateExpenseLine(row.id, { amountVnd: Number(e.target.value) || 0 })
                       }
                       placeholder="Số tiền VNĐ"
-                      className="sm:col-span-2 hp-mono rounded border border-[var(--hp-border-strong)] px-2.5 py-1.5 text-xs font-bold"
+                      className="sm:col-span-2 hp-mono min-h-[44px] rounded border border-[var(--hp-border-strong)] px-2.5 py-2 text-xs font-bold"
                     />
                     {selectedFormId !== "dntu-oh" ? (
                       <input
@@ -1213,10 +1213,10 @@ export function HptHrmHsttWorkbench({
                         value={row.invoiceNo}
                         onChange={(e) => updateExpenseLine(row.id, { invoiceNo: e.target.value })}
                         placeholder="Số HĐGTGT"
-                        className="sm:col-span-2 hp-mono rounded border border-[var(--hp-border-strong)] px-2 py-1.5 text-xs"
+                        className="sm:col-span-2 hp-mono min-h-[44px] rounded border border-[var(--hp-border-strong)] px-2.5 py-2 text-xs"
                       />
                     ) : null}
-                    <div className={`${selectedFormId === "dntu-oh" ? "sm:col-span-5" : "sm:col-span-3"} flex items-center gap-1`}>
+                    <div className={`${selectedFormId === "dntu-oh" ? "sm:col-span-5" : "sm:col-span-3"} flex items-center gap-1.5`}>
                       <input
                         type="text"
                         aria-label="Ghi chú / Nhóm CP"
@@ -1230,13 +1230,13 @@ export function HptHrmHsttWorkbench({
                           )
                         }
                         placeholder={selectedFormId === "dntttu-oh" ? "Nhóm CP" : "Ghi chú"}
-                        className="min-w-0 flex-1 rounded border border-[var(--hp-border-strong)] px-2 py-1.5 text-xs"
+                        className="min-w-0 flex-1 min-h-[44px] rounded border border-[var(--hp-border-strong)] px-2 py-2 text-xs"
                       />
                       <button
                         type="button"
                         onClick={() => removeExpenseLine(row.id)}
                         aria-label="Xoá dòng"
-                        className="shrink-0 rounded border border-red-400/50 px-2 py-1.5 text-xs font-bold text-red-600 dark:text-red-400"
+                        className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-red-400/50 px-2.5 py-2 text-xs font-bold text-red-600 hover:bg-red-500/10 dark:text-red-400"
                       >
                         ✕
                       </button>
@@ -1876,7 +1876,7 @@ export function HptHrmHsttWorkbench({
                   <button
                     type="button"
                     onClick={() => handleLoadRecord(rec)}
-                    className="rounded border border-[#0b4ea2] px-2 py-1 text-[11px] font-bold text-[#0b4ea2] dark:text-[#60a5fa]"
+                    className="inline-flex min-h-[44px] items-center rounded-lg border border-[#0056b3] px-3 py-2 text-xs font-bold text-[#0056b3] hover:bg-[#0056b3]/10 dark:text-[#60a5fa]"
                   >
                     Mở lại
                   </button>
@@ -1884,7 +1884,7 @@ export function HptHrmHsttWorkbench({
                     type="button"
                     onClick={() => handleDeleteRecord(rec.id)}
                     aria-label="Xoá hồ sơ"
-                    className="rounded border border-red-400/50 px-2 py-1 text-[11px] font-bold text-red-600 dark:text-red-400"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-red-400/50 px-2.5 py-2 text-xs font-bold text-red-600 hover:bg-red-500/10 dark:text-red-400"
                   >
                     ✕
                   </button>

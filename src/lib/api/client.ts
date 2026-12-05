@@ -30,6 +30,30 @@ export interface ApiClientOptions {
   signal?: AbortSignal;
 }
 
+/**
+ * Tự động đọc `api.baseUrl` và `api.token` từ IndexedDB nếu người gọi không truyền đè.
+ * Giúp cấu hình "URL máy chủ" trong Cài đặt thiết bị có hiệu lực trên APK cho mọi API client.
+ */
+export async function resolveRuntimeApiOptions(opts: ApiClientOptions = {}): Promise<ApiClientOptions> {
+  if (opts.baseUrl !== undefined && opts.token !== undefined) return opts;
+  if (typeof indexedDB === "undefined") return opts;
+  try {
+    const { SETTING_KEYS, getDb, getSetting } = await import("@/lib/db");
+    const db = getDb();
+    const [savedBaseUrl, savedToken] = await Promise.all([
+      opts.baseUrl === undefined ? getSetting<string>(db, SETTING_KEYS.apiBaseUrl, "") : Promise.resolve(opts.baseUrl),
+      opts.token === undefined ? getSetting<string>(db, SETTING_KEYS.apiToken, "") : Promise.resolve(opts.token),
+    ]);
+    return {
+      ...opts,
+      baseUrl: opts.baseUrl === undefined ? savedBaseUrl : opts.baseUrl,
+      token: opts.token === undefined ? savedToken : opts.token,
+    };
+  } catch {
+    return opts;
+  }
+}
+
 export function resolveApiBase(opts: ApiClientOptions = {}): string {
   const base = opts.baseUrl?.trim() || process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || "";
   return base.replace(/\/+$/, "");
@@ -47,11 +71,12 @@ export function isStaticBuildWithoutServer(opts: ApiClientOptions): boolean {
 
 async function request<T>(path: string, init: RequestInit, opts: ApiClientOptions): Promise<ApiResult<T>> {
   if (!isOnline()) return { ok: false, error: "UPSTREAM_ERROR", message: "Đang offline — tính năng này cần mạng." };
+  const resolvedOpts = await resolveRuntimeApiOptions(opts);
   const headers = new Headers(init.headers);
   if (init.body) headers.set("Content-Type", "application/json");
-  if (opts.token) headers.set("Authorization", `Bearer ${opts.token}`);
+  if (resolvedOpts.token) headers.set("Authorization", `Bearer ${resolvedOpts.token}`);
   try {
-    const res = await fetch(`${resolveApiBase(opts)}${path}`, { ...init, headers, signal: opts.signal });
+    const res = await fetch(`${resolveApiBase(resolvedOpts)}${path}`, { ...init, headers, signal: resolvedOpts.signal });
     const data = (await res.json().catch(() => null)) as T | ApiError | null;
     if (data && typeof data === "object" && "ok" in data) return data;
     return { ok: false, error: "UPSTREAM_ERROR", message: `Phản hồi không hợp lệ (HTTP ${res.status}).` };
@@ -72,6 +97,12 @@ function getEffectiveProviderConfig(explicit?: UserAiConfig): UserAiConfig | und
   if (typeof window === "undefined") return undefined;
   const saved = loadUserAiConfig();
   return hasActiveUserAiConfig(saved) ? saved : undefined;
+}
+
+/** Nhận diện model nội bộ chạy trên thiết bị (bao gồm hopphat-local-* và hopphat-ai-agent-v3-local). */
+export function isLocalAiModel(model: string): boolean {
+  const m = model.trim().toLowerCase();
+  return m.startsWith("hopphat-local") || m.endsWith("-local") || m.startsWith("hopphat-ai-agent");
 }
 
 /**
@@ -104,7 +135,7 @@ export async function askCopilot(body: CopilotRequest, opts: ApiClientOptions = 
   }
 
   let res = await askCopilotRaw(enriched, opts);
-  if (res.ok && res.model.startsWith("hopphat-local") && enriched.knowledge?.length && !res.sources?.length) {
+  if (res.ok && isLocalAiModel(res.model) && enriched.knowledge?.length && !res.sources?.length) {
     const { withLocalKnowledge } = await import("@/lib/ai/rag");
     res = withLocalKnowledge(res, enriched.knowledge);
   }
@@ -122,7 +153,7 @@ export async function askCopilot(body: CopilotRequest, opts: ApiClientOptions = 
       res = { ...res, interactionId: it.id };
 
       // Tự động chưng cất & ghi nhớ tri thức từ các lượt hỏi đáp Cloud AI có chiều sâu
-      if (!res.model.startsWith("hopphat-local")) {
+      if (!isLocalAiModel(res.model)) {
         const { SETTING_KEYS, getSetting } = await import("@/lib/db");
         const autoMem = await getSetting<boolean>(db, SETTING_KEYS.aiAutoMemorize, true);
         if (autoMem !== false) {
@@ -176,7 +207,7 @@ export async function runAiResearch(
     };
   }
 
-  const apiOpts = opts.api ?? {};
+  const apiOpts = await resolveRuntimeApiOptions(opts.api ?? {});
   const webSearch = opts.webSearch !== false;
   const deep = opts.deep !== false;
 
@@ -222,33 +253,34 @@ async function askCopilotRaw(body: CopilotRequest, opts: ApiClientOptions = {}):
     return runLocalCopilotFallback(body);
   }
 
+  const resolvedOpts = await resolveRuntimeApiOptions(opts);
   const providerConfig = getEffectiveProviderConfig(body.providerConfig);
 
   // Khi có gắn API AI riêng của người dùng:
   if (providerConfig) {
     // 1) Bản APK / Static Hosting không có server API → gọi trực tiếp tới hãng AI từ thiết bị
-    if (isStaticBuildWithoutServer(opts)) {
+    if (isStaticBuildWithoutServer(resolvedOpts)) {
       const { callUniversalCopilot } = await import("@/lib/ai/providers");
-      return callUniversalCopilot(body, providerConfig, opts.signal);
+      return callUniversalCopilot(body, providerConfig, resolvedOpts.signal);
     }
     // 2) Bản Web PWA có Next.js server → chuyển qua /api/ai/copilot để tránh lỗi CORS cho mọi hãng
     const payload: CopilotRequest = { ...body, providerConfig };
-    const relay = await request<CopilotResponse>("/api/ai/copilot", { method: "POST", body: JSON.stringify(payload) }, opts);
+    const relay = await request<CopilotResponse>("/api/ai/copilot", { method: "POST", body: JSON.stringify(payload) }, resolvedOpts);
     // Nếu không có server (vd. chạy file tĩnh), thử gọi trực tiếp từ trình duyệt
     if (!relay.ok && (relay.message.includes("HTTP 404") || relay.message.includes("HTTP 405") || relay.message.includes("HTTP 501"))) {
       const { callUniversalCopilot } = await import("@/lib/ai/providers");
-      return callUniversalCopilot(body, providerConfig, opts.signal);
+      return callUniversalCopilot(body, providerConfig, resolvedOpts.signal);
     }
     return relay;
   }
 
   // Không gắn key riêng → gọi server mặc định; nếu chưa cấu hình / lỗi mạng thì chuyển Local Rule-Engine
-  if (isStaticBuildWithoutServer(opts)) {
+  if (isStaticBuildWithoutServer(resolvedOpts)) {
     const { runLocalCopilotFallback } = await import("@/lib/ai/local-rule-engine");
     return runLocalCopilotFallback(body);
   }
 
-  const res = await request<CopilotResponse>("/api/ai/copilot", { method: "POST", body: JSON.stringify(body) }, opts);
+  const res = await request<CopilotResponse>("/api/ai/copilot", { method: "POST", body: JSON.stringify(body) }, resolvedOpts);
   if (!res.ok && (res.error === "AI_NOT_CONFIGURED" || res.error === "UPSTREAM_ERROR")) {
     const { runLocalCopilotFallback } = await import("@/lib/ai/local-rule-engine");
     return runLocalCopilotFallback(body);
@@ -262,28 +294,29 @@ export async function analyzeImage(body: VisionRequest, opts: ApiClientOptions =
     return runLocalVisionFallback(body);
   }
 
+  const resolvedOpts = await resolveRuntimeApiOptions(opts);
   const providerConfig = getEffectiveProviderConfig(body.providerConfig);
 
   if (providerConfig) {
-    if (isStaticBuildWithoutServer(opts)) {
+    if (isStaticBuildWithoutServer(resolvedOpts)) {
       const { callUniversalVision } = await import("@/lib/ai/providers");
-      return callUniversalVision(body, providerConfig, opts.signal);
+      return callUniversalVision(body, providerConfig, resolvedOpts.signal);
     }
     const payload: VisionRequest = { ...body, providerConfig };
-    const relay = await request<VisionResponse>("/api/ai/vision", { method: "POST", body: JSON.stringify(payload) }, opts);
+    const relay = await request<VisionResponse>("/api/ai/vision", { method: "POST", body: JSON.stringify(payload) }, resolvedOpts);
     if (!relay.ok && (relay.message.includes("HTTP 404") || relay.message.includes("HTTP 405") || relay.message.includes("HTTP 501"))) {
       const { callUniversalVision } = await import("@/lib/ai/providers");
-      return callUniversalVision(body, providerConfig, opts.signal);
+      return callUniversalVision(body, providerConfig, resolvedOpts.signal);
     }
     return relay;
   }
 
-  if (isStaticBuildWithoutServer(opts)) {
+  if (isStaticBuildWithoutServer(resolvedOpts)) {
     const { runLocalVisionFallback } = await import("@/lib/ai/local-rule-engine");
     return runLocalVisionFallback(body);
   }
 
-  const res = await request<VisionResponse>("/api/ai/vision", { method: "POST", body: JSON.stringify(body) }, opts);
+  const res = await request<VisionResponse>("/api/ai/vision", { method: "POST", body: JSON.stringify(body) }, resolvedOpts);
   if (!res.ok && (res.error === "AI_NOT_CONFIGURED" || res.error === "UPSTREAM_ERROR")) {
     const { runLocalVisionFallback } = await import("@/lib/ai/local-rule-engine");
     return runLocalVisionFallback(body);
@@ -308,19 +341,21 @@ export async function testAiProviderConnection(
     };
   }
 
-  if (isStaticBuildWithoutServer(opts)) {
+  const resolvedOpts = await resolveRuntimeApiOptions(opts);
+
+  if (isStaticBuildWithoutServer(resolvedOpts)) {
     const { testUniversalAiConnection } = await import("@/lib/ai/providers");
-    return testUniversalAiConnection(config, opts.signal);
+    return testUniversalAiConnection(config, resolvedOpts.signal);
   }
 
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
-    const res = await fetch(`${resolveApiBase(opts)}/api/ai/test`, {
+    if (resolvedOpts.token) headers.Authorization = `Bearer ${resolvedOpts.token}`;
+    const res = await fetch(`${resolveApiBase(resolvedOpts)}/api/ai/test`, {
       method: "POST",
       headers,
       body: JSON.stringify(config),
-      signal: opts.signal,
+      signal: resolvedOpts.signal,
     });
     if (res.ok) {
       const data = (await res.json().catch(() => null)) as AiConnectionTestResult | null;
@@ -331,7 +366,7 @@ export async function testAiProviderConnection(
   }
 
   const { testUniversalAiConnection } = await import("@/lib/ai/providers");
-  return testUniversalAiConnection(config, opts.signal);
+  return testUniversalAiConnection(config, resolvedOpts.signal);
 }
 
 export function pushBackup(bundle: BackupBundle, opts: ApiClientOptions = {}) {

@@ -47,7 +47,7 @@ export function WindowsSideTools({
               type="button"
               id="btn-pick-free-slot"
               onClick={() => dispatch({ type: "SET_VALUE", controlId: "cd-bo-nho", value: freeSlot })}
-              className="hp-touch rounded-md border border-[#0072ce] bg-[#eaf3fc] px-3 py-1.5 text-xs font-bold text-[#00559b] hover:bg-[#0072ce] hover:text-white"
+              className="hp-touch rounded-md border border-[#0056b3] bg-[#eaf3fc] px-3 py-1.5 text-xs font-bold text-[#004494] hover:bg-[#0056b3] hover:text-white"
             >
               Gán ô trống #{freeSlot}
             </button>
@@ -67,9 +67,9 @@ export function WindowsSideTools({
                 title={saved ? `Ô ${slotNo}: ${saved.name}` : `Ô ${slotNo}: Trống`}
                 className={`hp-touch hp-num flex flex-col items-center justify-center rounded border px-1 py-1.5 text-xs font-bold transition-colors ${
                   isSelected
-                    ? "border-2 border-[#0072ce] bg-[#0072ce] text-white"
+                    ? "border-2 border-[#0056b3] bg-[#0056b3] text-white"
                     : isOccupied
-                      ? "border-[#86efac] bg-[#f0fdf4] text-[#166534] hover:border-[#0072ce]"
+                      ? "border-[#86efac] bg-[#f0fdf4] text-[#166534] hover:border-[#0056b3]"
                       : "border-[#cbd5e1] bg-[#f8fafc] text-[#334155] hover:bg-[#eaf3fc]"
                 }`}
               >

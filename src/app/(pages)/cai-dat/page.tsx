@@ -189,7 +189,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               id="btn-save-settings"
-              className="hp-touch rounded-md bg-[#0072ce] px-5 py-2.5 text-base font-bold text-white hover:bg-[#00559b]"
+              className="hp-touch rounded-md bg-[#0056b3] px-5 py-2.5 text-base font-bold text-white hover:bg-[#004494]"
             >
               Lưu thay đổi
             </button>

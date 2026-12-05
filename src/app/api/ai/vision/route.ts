@@ -81,7 +81,8 @@ export async function POST(req: Request) {
   if (providerConfig?.enabled) {
     const { callUniversalVision } = await import("@/lib/ai/providers");
     const universalRes = await callUniversalVision({ imageBase64, mediaType, task, hint }, providerConfig);
-    return json(req, universalRes, universalRes.ok ? 200 : 502);
+    const status = universalRes.ok ? 200 : universalRes.error === "RATE_LIMITED" ? 429 : universalRes.error === "BAD_REQUEST" ? 400 : 502;
+    return json(req, universalRes, status);
   }
 
   if (!isAiConfigured()) {
@@ -90,7 +91,8 @@ export async function POST(req: Request) {
     if (serverFallback) {
       const { callUniversalVision } = await import("@/lib/ai/providers");
       const universalRes = await callUniversalVision({ imageBase64, mediaType, task, hint }, serverFallback);
-      return json(req, universalRes, universalRes.ok ? 200 : 502);
+      const status = universalRes.ok ? 200 : universalRes.error === "RATE_LIMITED" ? 429 : universalRes.error === "BAD_REQUEST" ? 400 : 502;
+      return json(req, universalRes, status);
     }
     const { runLocalVisionFallback } = await import("@/lib/ai/local-rule-engine");
     return json(req, runLocalVisionFallback({ imageBase64, mediaType, task, hint }));

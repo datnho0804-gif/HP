@@ -139,4 +139,4 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 ## 12. Giao diện Bản 1 — Tinh gọn Nguyên bản (29/11/2026)
 
 - `src/data/handbook-two-step.ts`: thêm chip lỗi **"Dầu"** (chủ dự án yêu cầu) và `HANDBOOK_DEFECT_ROWS` (bố cục 3 hàng chip). Chỉ là nhãn chọn nhanh — engine `handbook-calibration.ts` **không** có luật riêng cho "dầu" (không tự đặt chế độ bắn); kết quả theo luật chung. Cần Kỹ sư trưởng xác nhận chế độ bắn cho hạt dầu trước khi thêm luật.
-- Logo đầu trang: `public/hopphat-logo.png` (2048×1013, từ ảnh chủ dự án gửi, nền chuẩn hoá trắng).
+- Logo đầu trang: `public/hopphat-logo.png` (nén tối ưu `512×253` từ ảnh gốc `2048×1013` do chủ dự án gửi, nền trắng, giảm 88,7% dung lượng cho APK).

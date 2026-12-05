@@ -286,7 +286,7 @@ export function HandbookTwoStepWizard() {
           </div>
 
           <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3.5 py-2.5">
-            <input type="checkbox" checked={bypass} onChange={(e) => setBypass(e.target.checked)} className="h-5 w-5 accent-[#0072ce]" />
+            <input type="checkbox" checked={bypass} onChange={(e) => setBypass(e.target.checked)} className="h-5 w-5 accent-[#0056b3]" />
             <span className="text-sm">
               <strong>Xuất luôn</strong> — bỏ qua bước xác nhận khi cần thao tác gấp
             </span>

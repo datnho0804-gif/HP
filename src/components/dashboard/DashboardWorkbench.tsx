@@ -249,11 +249,11 @@ export function DashboardWorkbench() {
                     value={prefixDraft}
                     onChange={(e) => setPrefixDraft(e.target.value)}
                     placeholder="https://workflow.base.vn/..."
-                    className="hp-mono h-10 flex-1 rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
+                    className="hp-mono min-h-[44px] flex-1 rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
                   />
                   <button
                     type="submit"
-                    className="h-10 rounded-xl bg-[#0b4ea2] px-4 text-xs font-semibold text-white"
+                    className="min-h-[44px] rounded-xl bg-[#0056b3] px-4 text-xs font-semibold text-white hover:bg-[#004494]"
                   >
                     Lưu tiền tố
                   </button>

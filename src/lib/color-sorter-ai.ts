@@ -2,12 +2,14 @@ import type {
   ColorSorterRequest,
   ColorSorterTechResponse,
 } from "@/app/api/color-sorter-assistant/route";
+import { hasActiveUserAiConfig, loadUserAiConfig } from "@/lib/ai/user-config";
+import { resolveApiBase, resolveRuntimeApiOptions } from "@/lib/api/client";
 
 export type { ColorSorterRequest, ColorSorterTechResponse };
 
 const CLIENT_SYSTEM_PROMPT = `Bạn là Kỹ sư trưởng chuyên vận hành, chẩn đoán sửa chữa, bảo dưỡng và hiệu chỉnh máy tách màu (máy bắn màu) công nghiệp. Luôn trả lời ngắn gọn, thực chiến bằng tiếng Việt và CHỈ xuất ra một đối tượng JSON hợp lệ theo cấu trúc:
 {"task_category":"operation|troubleshooting|calibration|maintenance","safety_warnings":["string"],"diagnosis":{"fault_name":"string","probable_causes":["string"],"verification_checks":["string"]},"action_steps":[{"step_number":1,"title":"string","instruction":"string","target_parameter":"string"}],"calibration_tips":["string"],"clarifying_questions":["string"],"escalate_to_engineer":false}
-Quy chuẩn: Khởi động máy sấy khí -> máy nén khí (0.65-0.70 MPa) -> xả nước 3 lọc -> áp đầu vào 0.25-0.30 MPa -> ổn áp 220V -> bật máy -> bật phụ trợ. Tắt máy trên màn hình trước khi ngắt CB. Kính dơ: tăng tạm lau kính 240 -> lau khăn ướt + nước rửa kính bằng nút đỏ solenoid -> lau khăn khô 2-3 lần -> trả về 10 phút. Van điện từ: kiểm tra đèn coil, đúng AC/DC, kiểm tra ron cao su. Súng hơi: chạy Ejector Test, thay cụm 16 lỗ phải cắm ống đúng thứ tự 1->16 trái->phải, trên->dưới. Lỗi IP 0.0.0.0 Android: Settings -> WLAN -> Static IP. Không tự sửa Factory/Optical Setting.`;
+Quy chuẩn: Khởi động máy sấy khí -> máy nén khí (0.65-0.70 MPa) -> xả nước 3 lọc -> áp đầu vào 0.25-0.30 MPa -> ổn áp 220V -> bật máy -> bật phụ trợ. Tắt máy trên màn hình trước khi ngắt CB. Kính dơ: tăng tạm lau kính 240 -> lau khăn ướt + nước rửa kính bằng nút đỏ solenoid -> lau khăn khô 2-3 lần -> trả về 10 phút. Van điện từ: kiểm tra đèn coil, đúng AC/DC, kiểm tra ron cao su. Súng hơi: chạy Ejector Test, thay cụm 16 lỗ phải cắm ống đúng thứ tự 1->16 trái->phải, trên->dưới. Lỗi IP 0.0.0.0 Android: Settings -> WLAN -> Static IP (Subnet Mask 255.255.255.0). Không tự sửa Factory/Optical Setting.`;
 
 function parseJsonSafely(raw: string): ColorSorterTechResponse {
   const cleaned = raw
@@ -19,24 +21,45 @@ function parseJsonSafely(raw: string): ColorSorterTechResponse {
   return JSON.parse(cleaned) as ColorSorterTechResponse;
 }
 
-function getClientApiConfig(overrideKey?: string): {
+export function getClientApiConfig(overrideKey?: string): {
   provider: "deepseek" | "openrouter";
   apiKey: string;
   endpoint: string;
   model: string;
 } | null {
-  const lsDeepSeek =
-    typeof window !== "undefined"
-      ? window.localStorage.getItem("hp_deepseek_api_key")
-      : null;
-  const lsOpenRouter =
-    typeof window !== "undefined"
-      ? window.localStorage.getItem("hp_openrouter_api_key")
-      : null;
+  // Ưu tiên cấu hình API AI thống nhất toàn app (hp.userAiConfig.v1 — được DRIVE_PRIVATE_KEYS bảo vệ)
+  if (typeof window !== "undefined") {
+    const saved = loadUserAiConfig();
+    if (hasActiveUserAiConfig(saved) && saved.apiKey.trim()) {
+      if (saved.provider === "openrouter" || saved.apiKey.trim().startsWith("sk-or-")) {
+        return {
+          provider: "openrouter",
+          apiKey: saved.apiKey.trim(),
+          endpoint: "https://openrouter.ai/api/v1/chat/completions",
+          model: saved.model?.trim() || "deepseek/deepseek-v4.1-flash",
+        };
+      }
+      if (saved.provider === "deepseek") {
+        return {
+          provider: "deepseek",
+          apiKey: saved.apiKey.trim(),
+          endpoint: "https://api.deepseek.com/chat/completions",
+          model: saved.model?.trim() || "deepseek-flash",
+        };
+      }
+    }
+  }
 
-  const deepseekKey =
-    overrideKey || lsDeepSeek || process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY || "";
+  const deepseekKey = overrideKey?.trim() || process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY || "";
   if (deepseekKey) {
+    if (deepseekKey.startsWith("sk-or-")) {
+      return {
+        provider: "openrouter",
+        apiKey: deepseekKey,
+        endpoint: "https://openrouter.ai/api/v1/chat/completions",
+        model: "deepseek/deepseek-v4.1-flash",
+      };
+    }
     return {
       provider: "deepseek",
       apiKey: deepseekKey,
@@ -45,8 +68,7 @@ function getClientApiConfig(overrideKey?: string): {
     };
   }
 
-  const openrouterKey =
-    lsOpenRouter || process.env.NEXT_PUBLIC_OPENROUTER_API_KEY || "";
+  const openrouterKey = process.env.NEXT_PUBLIC_OPENROUTER_API_KEY || "";
   if (openrouterKey) {
     return {
       provider: "openrouter",
@@ -63,14 +85,18 @@ export async function askColorSorterAI(
   payload: ColorSorterRequest,
   options?: { apiBaseUrl?: string; clientApiKey?: string }
 ): Promise<ColorSorterTechResponse> {
-  const baseUrl = options?.apiBaseUrl?.replace(/\/$/, "") ?? "";
+  const runtimeOpts = await resolveRuntimeApiOptions({ baseUrl: options?.apiBaseUrl });
+  const baseUrl = resolveApiBase(runtimeOpts);
   const routeUrl = `${baseUrl}/api/color-sorter-assistant`;
 
   try {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (runtimeOpts.token) headers.Authorization = `Bearer ${runtimeOpts.token}`;
     const serverRes = await fetch(routeUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(30_000),
     });
 
     if (serverRes.ok) {
@@ -90,7 +116,7 @@ export async function askColorSorterAI(
   const cfg = getClientApiConfig(options?.clientApiKey);
   if (!cfg) {
     throw new Error(
-      "Chưa cấu hình API Key. Hãy thêm DEEPSEEK_API_KEY trên server hoặc lưu 'hp_deepseek_api_key' trong localStorage."
+      "Chưa cấu hình API Key DeepSeek/OpenRouter. Hãy mở Cài đặt → Gắn API AI trong ứng dụng (hoặc đặt DEEPSEEK_API_KEY trên máy chủ)."
     );
   }
 
@@ -118,6 +144,7 @@ export async function askColorSorterAI(
       Authorization: `Bearer ${cfg.apiKey}`,
       "Content-Type": "application/json",
     },
+    signal: AbortSignal.timeout(30_000),
     body: JSON.stringify({
       model: payload.model ?? cfg.model,
       temperature: 0.2,
@@ -131,7 +158,7 @@ export async function askColorSorterAI(
   });
 
   if (!directRes.ok) {
-    const errText = await directRes.text();
+    const errText = (await directRes.text()).slice(0, 400);
     throw new Error(`DeepSeek API error (${directRes.status}): ${errText}`);
   }
 

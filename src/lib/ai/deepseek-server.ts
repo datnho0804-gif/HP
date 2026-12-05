@@ -55,6 +55,21 @@ function issues(err: z.ZodError): string {
   return err.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
 }
 
+const DEEPSEEK_STREAM_TIMEOUT_MS = 120_000;
+const DEEPSEEK_EXTRACT_TIMEOUT_MS = 30_000;
+
+function withServerTimeout(reqSignal: AbortSignal | undefined, timeoutMs: number): AbortSignal | undefined {
+  if (typeof AbortSignal === "undefined" || typeof AbortSignal.timeout !== "function") return reqSignal;
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  if (!reqSignal) return timeoutSignal;
+  if (typeof AbortSignal.any === "function") return AbortSignal.any([reqSignal, timeoutSignal]);
+  return reqSignal;
+}
+
+function isTimeoutError(err: unknown): boolean {
+  return err instanceof DOMException && err.name === "TimeoutError";
+}
+
 async function upstreamError(req: Request, res: Response): Promise<Response> {
   const text = (await res.text().catch(() => "")).slice(0, 400);
   let message = text;
@@ -66,7 +81,14 @@ async function upstreamError(req: Request, res: Response): Promise<Response> {
   }
   const status = res.status === 401 || res.status === 403 ? 502 : res.status === 429 ? 429 : res.status >= 500 ? 502 : 400;
   const code = res.status === 429 ? "RATE_LIMITED" : res.status === 400 ? "BAD_REQUEST" : "UPSTREAM_ERROR";
-  const hint = res.status === 401 ? " (API key DeepSeek sai hoặc đã thu hồi)" : res.status === 402 ? " (tài khoản DeepSeek hết số dư)" : "";
+  const hint =
+    res.status === 401
+      ? " (API key DeepSeek sai hoặc đã thu hồi)"
+      : res.status === 402
+        ? " (tài khoản DeepSeek hết số dư)"
+        : res.status === 429
+          ? " (vượt hạn mức gọi DeepSeek — thử lại sau ít phút)"
+          : "";
   return apiError(req, status, code, `DeepSeek API lỗi ${res.status}${hint}: ${message || "không có nội dung"}`);
 }
 
@@ -85,27 +107,46 @@ export async function handleDeepSeekAgent(req: Request, data: unknown): Promise<
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify(buildDeepSeekChatBody(body)),
-      signal: req.signal,
+      signal: withServerTimeout(req.signal, DEEPSEEK_STREAM_TIMEOUT_MS),
     });
   } catch (err) {
+    if (isTimeoutError(err)) {
+      return apiError(req, 504, "UPSTREAM_ERROR", "DeepSeek phản hồi quá thời gian chờ — thử lại sau.");
+    }
     return apiError(req, 502, "UPSTREAM_ERROR", `Không kết nối được DeepSeek API: ${err instanceof Error ? err.message : String(err)}`);
   }
   if (!upstream.ok || !upstream.body) return upstreamError(req, upstream);
 
   const encoder = new TextEncoder();
   const upstreamBody = upstream.body;
+  let closed = false;
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (ev: CopilotStreamEvent) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(ev)}\n\n`));
+      const send = (ev: CopilotStreamEvent) => {
+        if (closed) return;
+        try {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(ev)}\n\n`));
+        } catch {
+          closed = true;
+        }
+      };
       try {
         await pumpDeepSeekStream(upstreamBody, send, body.localCitations);
       } catch {
         /* client huỷ — dừng im lặng */
       } finally {
-        controller.close();
+        if (!closed) {
+          closed = true;
+          try {
+            controller.close();
+          } catch {
+            /* stream đã đóng */
+          }
+        }
       }
     },
     cancel() {
+      closed = true;
       void upstreamBody.cancel().catch(() => undefined);
     },
   });
@@ -139,7 +180,7 @@ export async function handleExtractCase(req: Request, data: unknown): Promise<Re
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify(buildExtractCaseBody(input)),
-      signal: req.signal,
+      signal: withServerTimeout(req.signal, DEEPSEEK_EXTRACT_TIMEOUT_MS),
     });
     if (!res.ok) return upstreamError(req, res);
     const out = (await res.json()) as { choices?: Array<{ message?: { content?: string } }>; error?: { message?: string } };
@@ -147,6 +188,9 @@ export async function handleExtractCase(req: Request, data: unknown): Promise<Re
     const draft = parseCaseDraft(out.choices?.[0]?.message?.content ?? "{}", input);
     return json(req, { ok: true as const, draft });
   } catch (err) {
+    if (isTimeoutError(err)) {
+      return apiError(req, 504, "UPSTREAM_ERROR", "Trích xuất ca hiện trường quá thời gian chờ — thử lại sau.");
+    }
     return apiError(req, 502, "UPSTREAM_ERROR", err instanceof Error ? err.message : "Không trích xuất được ca hiện trường.");
   }
 }

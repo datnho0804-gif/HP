@@ -101,7 +101,7 @@ export function DynamicEFormEditor({
   }
 
   return (
-    <section aria-labelledby={`eform-editor-${record.id}`} className="hp-panel border-2 border-[#0072ce] p-4 sm:p-5 space-y-4">
+    <section aria-labelledby={`eform-editor-${record.id}`} className="hp-panel border-2 border-[#0056b3] p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#cbd5e1] pb-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -109,7 +109,7 @@ export function DynamicEFormEditor({
               {def.title}
             </h3>
             <StatusBadge status={def.status} />
-            <span className="rounded bg-[#eaf3fc] px-2.5 py-0.5 text-xs font-bold text-[#00559b]">
+            <span className="rounded bg-[#eaf3fc] px-2.5 py-0.5 text-xs font-bold text-[#004494]">
               {status === "hoan-tat" ? "Hoàn tất" : status === "da-gui-base" ? "Đã gửi Base" : "Bản nháp"}
             </span>
           </div>
@@ -163,7 +163,7 @@ export function DynamicEFormEditor({
                 </label>
                 <div className="flex items-center gap-1.5">
                   {isAutoCalc ? (
-                    <span className="rounded bg-[#eaf3fc] px-1.5 py-0.5 text-[11px] font-bold text-[#00559b]">
+                    <span className="rounded bg-[#eaf3fc] px-1.5 py-0.5 text-[11px] font-bold text-[#004494]">
                       Từ tính mẫu
                     </span>
                   ) : null}
@@ -202,7 +202,7 @@ export function DynamicEFormEditor({
                     type="checkbox"
                     checked={Boolean(val)}
                     onChange={(e) => updateField(field.id, e.target.checked)}
-                    className="h-5 w-5 accent-[#0072ce]"
+                    className="h-5 w-5 accent-[#0056b3]"
                   />
                   <span>{val ? "Đã thực hiện" : "Chưa đánh dấu"}</span>
                 </label>
@@ -256,7 +256,7 @@ export function DynamicEFormEditor({
             type="button"
             id="btn-eform-save-draft"
             onClick={() => persistStatus("nhap")}
-            className="hp-touch rounded-md border border-[#0072ce] bg-white px-4 py-2 text-sm font-bold text-[#0072ce] hover:bg-[#eaf3fc]"
+            className="hp-touch rounded-md border border-[#0056b3] bg-white px-4 py-2 text-sm font-bold text-[#0056b3] hover:bg-[#eaf3fc]"
           >
             Lưu nháp
           </button>
@@ -275,7 +275,7 @@ export function DynamicEFormEditor({
             type="button"
             id="btn-eform-copy-text"
             onClick={handleCopyText}
-            className="hp-touch rounded-md bg-[#0072ce] px-4 py-2 text-sm font-bold text-white hover:bg-[#00559b]"
+            className="hp-touch rounded-md bg-[#0056b3] px-4 py-2 text-sm font-bold text-white hover:bg-[#004494]"
           >
             {copied ? "✓ Đã sao chép văn bản" : "Sao chép nội dung phiếu"}
           </button>

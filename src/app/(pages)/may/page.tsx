@@ -132,7 +132,7 @@ export default function MachineCatalogPage() {
               onClick={() => setSelectedFamily("all")}
               className={`hp-touch rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${
                 selectedFamily === "all"
-                  ? "border-[#0072ce] bg-[#0072ce] text-white"
+                  ? "border-[#0056b3] bg-[#0056b3] text-white"
                   : "border-[#cbd5e1] bg-[#f8fafc] text-[#0f172a] hover:bg-[#eaf3fc]"
               }`}
             >
@@ -148,7 +148,7 @@ export default function MachineCatalogPage() {
                   onClick={() => setSelectedFamily(fam)}
                   className={`hp-touch rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${
                     active
-                      ? "border-[#0072ce] bg-[#0072ce] text-white"
+                      ? "border-[#0056b3] bg-[#0056b3] text-white"
                       : "border-[#cbd5e1] bg-[#f8fafc] text-[#0f172a] hover:bg-[#eaf3fc]"
                   }`}
                 >
@@ -215,7 +215,7 @@ export default function MachineCatalogPage() {
       {isCustomBsBfMatch ? (
         <section
           aria-label="Kết quả nhận diện dải mã BS/BF"
-          className="rounded-lg border-2 border-[#0072ce] bg-[#eaf3fc] p-4 space-y-2"
+          className="rounded-lg border-2 border-[#0056b3] bg-[#eaf3fc] p-4 space-y-2"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -229,7 +229,7 @@ export default function MachineCatalogPage() {
             </div>
             <Link
               href={`/hieu-chinh?model=${encodeURIComponent(normalizedQueryCode)}`}
-              className="hp-touch inline-flex items-center justify-center rounded-md bg-[#0072ce] px-4 py-2 text-sm font-bold text-white hover:bg-[#00559b]"
+              className="hp-touch inline-flex items-center justify-center rounded-md bg-[#0056b3] px-4 py-2 text-sm font-bold text-white hover:bg-[#004494]"
             >
               Hiệu chỉnh mã {normalizedQueryCode}
             </Link>
@@ -243,7 +243,7 @@ export default function MachineCatalogPage() {
       {/* HMI BS/BF Code Range Reference Card */}
       {(selectedFamily === "all" || selectedFamily === "mang-truot") &&
       (hmiFilter === "all" || hmiFilter === "windows") ? (
-        <section aria-labelledby="bs-bf-range-heading" className="hp-panel border-l-4 border-l-[#0072ce] p-4 space-y-3">
+        <section aria-labelledby="bs-bf-range-heading" className="hp-panel border-l-4 border-l-[#0056b3] p-4 space-y-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
               <h2 id="bs-bf-range-heading" className="text-lg font-bold text-[#0f172a]">
@@ -260,13 +260,13 @@ export default function MachineCatalogPage() {
             <div className="flex flex-wrap gap-2">
               <Link
                 href={`/hieu-chinh?model=${encodeURIComponent(HMI_CODE_RANGE.from)}`}
-                className="hp-touch inline-flex items-center justify-center rounded-md border border-[#0072ce] bg-white px-3 py-1.5 text-sm font-bold text-[#0072ce] hover:bg-[#eaf3fc]"
+                className="hp-touch inline-flex items-center justify-center rounded-md border border-[#0056b3] bg-white px-3 py-1.5 text-sm font-bold text-[#0056b3] hover:bg-[#eaf3fc]"
               >
                 Wizard {HMI_CODE_RANGE.from}
               </Link>
               <Link
                 href={`/hieu-chinh?model=${encodeURIComponent(HMI_CODE_RANGE.to)}`}
-                className="hp-touch inline-flex items-center justify-center rounded-md border border-[#0072ce] bg-white px-3 py-1.5 text-sm font-bold text-[#0072ce] hover:bg-[#eaf3fc]"
+                className="hp-touch inline-flex items-center justify-center rounded-md border border-[#0056b3] bg-white px-3 py-1.5 text-sm font-bold text-[#0056b3] hover:bg-[#eaf3fc]"
               >
                 Wizard {HMI_CODE_RANGE.to}
               </Link>
@@ -287,7 +287,7 @@ export default function MachineCatalogPage() {
             type="button"
             id="btn-reset-machine-filters"
             onClick={resetFilters}
-            className="hp-touch inline-flex items-center justify-center rounded-md bg-[#0072ce] px-4 py-2.5 text-base font-bold text-white hover:bg-[#00559b]"
+            className="hp-touch inline-flex items-center justify-center rounded-md bg-[#0056b3] px-4 py-2.5 text-base font-bold text-white hover:bg-[#004494]"
           >
             Đặt lại bộ lọc
           </button>
@@ -363,7 +363,7 @@ export default function MachineCatalogPage() {
                   </span>
                   <Link
                     href={`/hieu-chinh?model=${encodeURIComponent(machine.code)}`}
-                    className="hp-touch inline-flex shrink-0 items-center justify-center rounded-md bg-[#0072ce] px-3.5 py-2 text-sm font-bold text-white hover:bg-[#00559b]"
+                    className="hp-touch inline-flex shrink-0 items-center justify-center rounded-md bg-[#0056b3] px-3.5 py-2 text-sm font-bold text-white hover:bg-[#004494]"
                   >
                     Hiệu chỉnh máy này
                   </Link>

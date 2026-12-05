@@ -116,7 +116,7 @@ function ControlField({
                   onClick={() => {
                     if (typeof ref.value === "number") onChange(ref.value);
                   }}
-                  className="hp-chip hp-num !min-h-[36px] !px-3 text-xs border-[var(--hp-blue-border)] text-[var(--hp-blue)]"
+                  className="hp-chip hp-num !min-h-[44px] !px-3 text-xs border-[var(--hp-blue-border)] text-[var(--hp-blue)]"
                 >
                   {String(ref.value)} ({ref.label})
                 </button>
@@ -568,7 +568,7 @@ function CalibrationWorkbench() {
                     setWizardDirect(createWizard("windows", { modelCode: ambiguousModel }));
                     setAmbiguousModel(null);
                   }}
-                  className="hp-btn-primary !min-h-[42px] px-3.5 text-sm"
+                  className="hp-btn-primary !min-h-[44px] px-3.5 text-sm"
                 >
                   Dùng HMI Windows cho {ambiguousModel}
                 </button>
@@ -794,7 +794,7 @@ function CalibrationWorkbench() {
                   type="button"
                   id="btn-copy-calibration-summary"
                   onClick={handleCopySummary}
-                  className="hp-btn-ghost !min-h-[36px] px-3 text-xs"
+                  className="hp-btn-ghost !min-h-[44px] px-3 text-xs"
                 >
                   {copiedSummary ? "✓ Đã sao chép" : "Sao chép tóm tắt"}
                 </button>
