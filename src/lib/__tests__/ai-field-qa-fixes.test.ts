@@ -107,3 +107,59 @@ describe("DeepSeek V4.1-Flash qua OpenRouter", async () => {
     expect(done.citations[0].url).toBe("https://example.com/md");
   });
 });
+
+describe("Chạy thử v2.8.5 — 05/12", () => {
+  it("Tab Nghiên cứu qua OpenRouter: giới hạn suy luận, chừa token trả lời, bật openrouter:web_search", async () => {
+    const { callAiResearchCompletion, OPENROUTER_REASONING_HEADROOM_TOKENS } = await import("@/lib/ai/providers");
+    let sent: Record<string, unknown> = {};
+    const orig = globalThis.fetch;
+    globalThis.fetch = (async (_url: string, init: RequestInit) => {
+      sent = JSON.parse(String(init.body));
+      return new Response(JSON.stringify({ choices: [{ finish_reason: "length", message: { content: "" } }] }), { status: 200 });
+    }) as typeof fetch;
+    try {
+      const out = await callAiResearchCompletion("So sánh LQ4 và LMS4", {
+        enabled: true,
+        provider: "openrouter",
+        apiKey: "sk-or-test",
+        model: "deepseek/deepseek-v4.1-flash-1017",
+        baseUrl: "https://openrouter.ai/api/v1",
+      } as never);
+      expect(sent.reasoning).toEqual({ effort: "medium" });
+      expect(sent.max_tokens).toBe(2048 + OPENROUTER_REASONING_HEADROOM_TOKENS);
+      expect(sent.tools).toEqual([{ type: "openrouter:web_search", parameters: { max_results: 5 } }]);
+      expect(out.ok).toBe(false);
+      if (!out.ok) expect(out.message).toMatch(/hết giới hạn token cho phần suy luận/);
+    } finally {
+      globalThis.fetch = orig;
+    }
+  });
+
+  it("câu hỏi có mã neo (Err04) không ghép đoạn tài liệu chỉ trùng từ chung 'băng tải'", async () => {
+    const { anchorTokens, passesAnchorFilter, searchChunks } = await import("@/lib/knowledge/retrieve");
+    const q = "Biến tần băng tải báo Err04 xử lý thế nào?";
+    expect(anchorTokens(q)).toEqual(["err04"]);
+    expect(passesAnchorFilter(q, "LMS4 — Máy bắn màu băng tải chậm 4 m/s")).toBe(false);
+    expect(passesAnchorFilter(q, "Err04 quá dòng khi chạy ổn định")).toBe(true);
+    expect(passesAnchorFilter("Băng tải chạy giật", "LMS4 băng tải")).toBe(true);
+    const chunk = (id: string, content: string) =>
+      ({ id, title: id, content, machineCodes: [], trust: "reference", origin: "seed", sourceUrl: null }) as never;
+    const hits = searchChunks([chunk("lms4", "Máy bắn màu băng tải chậm LMS4 băng tải"), chunk("md", "Err04 biến tần quá dòng")], q, {
+      requireAnchor: true,
+      minScore: 0,
+    });
+    expect(hits.map((h) => h.chunk.id)).toEqual(["md"]);
+  });
+
+  it("Vòng 2: lời giải thích thông số khớp giá trị mới, không còn 'Khởi điểm mức 52' khi đã lên 56", () => {
+    const r1 = buildInitialCalibrationRound({ modelCode: "P-LQL5", material: "Nhân điều trắng W320", targetDefect: "Sâu chấm kim" });
+    const r2 = recalibrateFromFeedback(r1, { symptoms: [], defectEscapePct: 3, goodRejectPct: null, engineerNote: "" });
+    for (const c of r2.changes) {
+      const p = r2.params.find((x) => x.id === c.paramId)!;
+      expect(p.value).toBe(c.newValue);
+      expect(p.why).toMatch(/^Vòng 2: chỉnh/);
+      expect(p.why).toContain(String(c.newValue));
+    }
+    expect(r2.params.map((p) => p.why).join(" ")).not.toMatch(/Khởi điểm mức 52/);
+  });
+});

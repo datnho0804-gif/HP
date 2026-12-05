@@ -328,6 +328,8 @@ type CompletionResult =
   | { ok: false; status: number; message: string };
 
 const DEFAULT_PROVIDER_TIMEOUT_MS = 45_000;
+/** Ngân sách token cộng thêm cho phần suy luận của model qua OpenRouter (token suy luận tính vào max_tokens). */
+export const OPENROUTER_REASONING_HEADROOM_TOKENS = 4096;
 
 function mergeProviderSignal(callerSignal?: AbortSignal, timeoutMs = DEFAULT_PROVIDER_TIMEOUT_MS): AbortSignal {
   const timeoutSignal = AbortSignal.timeout(timeoutMs);
@@ -592,12 +594,21 @@ async function runTextCompletion(
     }
 
     const isReasoningModel = /(?:^|\/)(?:o1|o3|o4|deepseek-reasoner)/i.test(model);
+    const isOpenRouter = resolved.provider === "openrouter";
+    const answerTokens = options.maxTokens ?? (isDeep ? 4096 : undefined);
     const bodyPayload: Record<string, unknown> = {
       model,
       messages,
       ...(isReasoningModel ? {} : { temperature: isDeep ? 0.15 : 0.2 }),
-      ...(options.maxTokens ? { max_tokens: options.maxTokens } : isDeep ? { max_tokens: 4096 } : {}),
+      ...(answerTokens ? { max_tokens: answerTokens } : {}),
     };
+    if (isOpenRouter) {
+      // Model suy luận (vd. deepseek/deepseek-v4.1-flash-1017) tính token suy luận vào max_tokens:
+      // giới hạn mức suy luận và chừa thêm ngân sách để phần trả lời không bị rỗng (finish_reason=length).
+      bodyPayload.reasoning = { effort: isDeep ? "medium" : "low" };
+      if (answerTokens) bodyPayload.max_tokens = answerTokens + OPENROUTER_REASONING_HEADROOM_TOKENS;
+      if (wantWebSearch) bodyPayload.tools = [{ type: "openrouter:web_search", parameters: { max_results: 5 } }];
+    }
 
     const res = await fetch(url, {
       method: "POST",
@@ -612,6 +623,7 @@ async function runTextCompletion(
       model?: string;
       citations?: string[];
       choices?: Array<{
+        finish_reason?: string;
         message?: {
           content?: string | Array<{ text?: string }>;
           annotations?: Array<{ type?: string; url_citation?: { url?: string; title?: string } }>;
@@ -630,7 +642,16 @@ async function runTextCompletion(
           .trim()
       : (msgContent ?? "").trim();
 
-    if (!text) return { ok: false, status: 502, message: `${preset.label} trả về nội dung rỗng.` };
+    if (!text) {
+      const cutByLength = data.choices?.[0]?.finish_reason === "length";
+      return {
+        ok: false,
+        status: 502,
+        message: cutByLength
+          ? `${preset.label} dùng hết giới hạn token cho phần suy luận nên chưa kịp trả lời — thử lại hoặc chọn chế độ nhanh.`
+          : `${preset.label} trả về nội dung rỗng.`,
+      };
+    }
 
     const webSources = new Map<string, string>();
     for (const cUrl of data.citations ?? []) {

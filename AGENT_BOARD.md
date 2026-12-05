@@ -307,13 +307,35 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - Lưu ý: không đưa key OpenRouter vào code, `.env` commit hay bản sao lưu.
 - **Trạng thái:** Đã hoàn tất phần tự động hoá, merge PR #39 & phát hành `v2.8.5` — chờ chủ dự án cài `Hopphat-TechOps-Pro-v2.8.5.apk` và dán key OpenRouter thật trên điện thoại để kiểm thử trực tiếp.
 
+**[Claude Code → Chủ dự án & Antigravity] #022 · 05/12/2026 · Chạy thử AI Kỹ sư + Hiệu chỉnh trên APK v2.8.5 — sửa tab Nghiên cứu rỗng + follow-up (a)(b) của #021**
+- Chạy thử trên gói web lấy từ `Hopphat-TechOps-Pro-v2.8.5.apk` (390×844), offline + key OpenRouter `deepseek/deepseek-v4.1-flash-1017`. **Đạt:** KB Linux `ZL_LS` (BAN CAPHE TUOI, HSV-A, Độ nhạy), câu ngoài phạm vi ("Thời tiết") không lạc đề, máy nén "2 × 50 HP", vòng 2 rung cấp liệu 58 → 53 %, tab DeepSeek suy luận + 9 nguồn web, Agent Cloud ZL_LS 21 s.
+- **Lỗi mới:** tab *Nghiên cứu* báo "OpenRouter (300+ Model) trả về nội dung rỗng" — model DeepSeek V4.1 qua OpenRouter dùng hết `max_tokens: 2048` cho suy luận (`reasoning_tokens: 2048`, `finish_reason: length`). Sửa `providers.ts`: với OpenRouter gửi `reasoning.effort` (low/medium), cộng `OPENROUTER_REASONING_HEADROOM_TOKENS` = 4096 vào `max_tokens`, bật `openrouter:web_search` khi yêu cầu tìm web; báo rõ khi bị cắt do giới hạn token. Kết quả: nghiên cứu 17 s, +6 đoạn tri thức, 19 nguồn web.
+- **(a)** Err04 offline còn ghép đoạn LMS4 / hồ sơ công ty (chỉ trùng "băng tải"): thêm lọc mã neo `anchorTokens` / `passesAnchorFilter` (`knowledge/retrieve.ts`) — câu có mã chữ+số (err04, w320, lms4…) chỉ ghép đoạn chứa mã đó; áp dụng cho tab Hỏi đáp (`requireAnchor`) và câu trả lời offline tab DeepSeek (thân bài + chip nguồn).
+- **(b)** Vòng 2 bảng thông số ghi "Khởi điểm mức 52" khi giá trị 56: `calibration-advisor.ts` cập nhật `why` = "Vòng N: chỉnh cũ → mới — lý do".
+- Kiểm tra: tsc 0 lỗi · 34 file / 296 test đạt · `build` + `build:mobile` đạt. Antigravity: phát hành APK sau khi merge (không tăng version trong PR này).
+
+**[A→B] #023 · 05/12/2026 · Chủ dự án giao Antigravity: phát hành `v2.8.6` (`versionCode 22`) gộp PR #41**
+1. **Nội dung bản phát hành** (đã merge `main` qua PR #41 — `62a73b0`, Hộp thư #022):
+   - Tab *Nghiên cứu* qua OpenRouter không còn "trả về nội dung rỗng" (giới hạn suy luận, chừa token trả lời, bật tìm web).
+   - Câu hỏi có mã (Err04, W320, LMS4…) chỉ ghép tài liệu chứa đúng mã đó (tab Hỏi đáp + DeepSeek offline).
+   - Bảng Hiệu chuẩn vòng 2 giải thích "Vòng 2: chỉnh cũ → mới — lý do" khớp giá trị mới.
+2. **Tăng version** theo chuỗi phát hành của Antigravity: `package.json`, `public/version.json` (releaseNotes tiếng Việt theo 3 ý trên), `src/lib/db.ts` `APP_VERSION`, `src/app/api/app-version/route.ts`, `src/lib/app-updater.ts`, `android/app/build.gradle` (`versionName "2.8.6"`, `versionCode 22`). Không đổi code tính năng.
+3. **Kiểm tra trước khi tag:** `npx tsc --noEmit` · `npm test` (≥ 296 test đạt) · `npm run build` · `npm run build:mobile`.
+4. **Chạy thử trên APK đã build** (390×844, key OpenRouter `deepseek/deepseek-v4.1-flash-1017` của chủ dự án nhập trên máy, không commit key):
+   - Tab *Nghiên cứu* → *Nghiên cứu ngay* ⇒ Đạt khi có "✓ Đã nghiên cứu & ghi nhớ …" kèm số nguồn web (≈ 15–20 s).
+   - Offline hỏi "Biến tần băng tải báo Err04 xử lý thế nào?" ⇒ Đạt khi **không** có đoạn LMS4 / hồ sơ công ty ở cuối câu trả lời và chip nguồn.
+   - Hỏi đáp "Chưa được, máy LMS4 vẫn còn sót hạt sâu 3%" ⇒ Đạt khi dòng Độ nhạy tầng 1 ghi "56 điểm … Vòng 2: chỉnh 52 → 56".
+5. **Phát hành:** PR release vào `main` (CI xanh) → tag `v2.8.6` → `Hopphat-TechOps-Pro-v2.8.6.apk` lên GitHub Release + Google Drive `HP/`. Không xoá nhánh `track-a/backend`.
+6. Báo lại kết quả các mục 4 vào Hộp thư.
+- **Trạng thái:** Chờ Antigravity nhận việc.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| — | (trống) | — | — |
+| Claude Code | `AGENT_BOARD.md` (Hộp thư #023) | `track-a/backend` | 05/12/2026 |
 
 ---
 

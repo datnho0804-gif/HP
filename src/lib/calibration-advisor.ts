@@ -1594,10 +1594,13 @@ export function recalibrateFromFeedback(
     if (newVal === oldVal) return;
     p.value = newVal;
     const existing = changes.find((c) => c.paramId === paramId);
+    const roundLabel = `Vòng ${previousRound.roundNo + 1}`;
     if (existing) {
       existing.newValue = newVal;
       existing.reason = `${existing.reason}; ${reason}`;
+      p.why = `${roundLabel}: chỉnh ${existing.oldValue} → ${newVal} — ${existing.reason}.`;
     } else {
+      p.why = `${roundLabel}: chỉnh ${oldVal} → ${newVal} — ${reason}.`;
       changes.push({
         paramId,
         label: p.label,
@@ -1722,6 +1725,7 @@ export function recalibrateFromFeedback(
     if (dustParam) {
       const oldVal = dustParam.value;
       dustParam.value = "15 s / 4 phút (Lau Eject On)";
+      dustParam.why = `Vòng ${previousRound.roundNo + 1}: rút ngắn chu kỳ tự làm sạch kính xuống 4 phút do bụi lụa bám nhanh.`;
       changes.push({
         paramId: "dust_interval",
         label: dustParam.label,
