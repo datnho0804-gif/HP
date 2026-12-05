@@ -337,6 +337,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - Phụ thuộc mới: `heic-to@1.6.7` (giấy phép **LGPL-3.0**, bọc libheif) và `utif2@4.1.0` (MIT). Chunk HEIC ≈ 3,2 MB chỉ tải khi gặp ảnh HEIC ⇒ APK tăng khoảng vài MB.
 - Kiểm tra: tsc 0 lỗi · 35 file / 300 test đạt · `build` + `build:mobile` đạt.
 - **[A→B] Nhờ Antigravity** khi phát hành bản kế tiếp: trên điện thoại thật chọn 1 ảnh HEIC (iPhone hoặc Samsung bật "Ảnh hiệu suất cao") ở tab *Vision & API* và đính kèm ở tab *DeepSeek* ⇒ Đạt khi xem trước hiện ảnh và không báo lỗi định dạng.
+- **Phát hành `v2.8.7` (`versionCode 23`, Antigravity — 05/12/2026):** đã đồng bộ 6 tệp phiên bản (`package.json`, `public/version.json`, `src/lib/db.ts`, `src/app/api/app-version/route.ts`, `src/lib/app-updater.ts`, `android/app/build.gradle`) không đổi code tính năng; xác nhận 4 cổng CI (`tsc` 0 lỗi · **35/35 file · 300/300 test đạt** · `build:mobile` + `build` đạt); Playwright Firefox `390×844` trên gói tĩnh `out/` đạt đủ `TIFF`, `WebP`, `BMP`, `PNG`, `SVG` trên cả tab *Vision & API* lẫn đính kèm *DeepSeek* (đủ thuộc tính `accept` cho `.heic`/`.heif`/`.tiff`/`.avif`, 0 tràn ngang, 0 lỗi JS); dọn dòng khoá đã merge của PR #44 ở bảng 5.1 và phát hành `Hopphat-TechOps-Pro-v2.8.7.apk` lên GitHub Release + Google Drive `HP/`. Còn bước chọn ảnh HEIC thực tế trên điện thoại Android thật của chủ dự án.
 
 ### 5.1 Đang sửa (khoá file)
 
