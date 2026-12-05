@@ -1,6 +1,7 @@
 /** Thu nhỏ ảnh chụp trước khi gửi /api/ai/vision (giảm dung lượng 4G/3G ngoài hiện trường). Chỉ chạy phía trình duyệt. */
 import type { VisionMediaType } from "@/types/contracts";
 import { blobToBase64 } from "./api/client";
+import { decodeImageBlob } from "./image-decode";
 
 export const DEFAULT_MAX_SIDE = 1600;
 
@@ -13,15 +14,21 @@ export async function resizeImageForVision(
   file: Blob,
   opts: { maxSide?: number; quality?: number } = {},
 ): Promise<{ imageBase64: string; mediaType: VisionMediaType; width: number; height: number }> {
-  const bitmap = await createImageBitmap(file);
-  const { width, height } = fitWithin(bitmap.width, bitmap.height, opts.maxSide ?? DEFAULT_MAX_SIDE);
+  const decoded = await decodeImageBlob(file);
+  const { width, height } = fitWithin(decoded.width, decoded.height, opts.maxSide ?? DEFAULT_MAX_SIDE);
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Trình duyệt không hỗ trợ canvas 2D.");
-  ctx.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
+  if (!ctx) {
+    decoded.close();
+    throw new Error("Trình duyệt không hỗ trợ canvas 2D.");
+  }
+  // Nền trắng cho ảnh PNG/SVG/GIF trong suốt (JPEG không có kênh alpha).
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(decoded.source, 0, 0, width, height);
+  decoded.close();
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Không nén được ảnh."))), "image/jpeg", opts.quality ?? 0.85),
   );
@@ -55,17 +62,17 @@ export interface PreparedVisionImage {
 
 /**
  * Chuẩn bị ảnh cho AI Vision: thu nhỏ cạnh dài ≤ 1600 px, nén JPEG (ảnh điện thoại 4–12 MB → vài trăm KB,
- * gửi nhanh qua 4G và không vượt giới hạn 5 MB). Trình duyệt không giải mã được (vd. HEIC) ⇒ gửi ảnh gốc
- * nếu đúng định dạng và đủ nhỏ, ngược lại báo lỗi dễ hiểu.
+ * gửi nhanh qua 4G và không vượt giới hạn 5 MB). Mọi định dạng (HEIC/HEIF, AVIF, TIFF, BMP, SVG…) đều được
+ * giải mã trên máy (`decodeImageBlob`) rồi chuyển JPEG; chỉ khi không giải mã được mới gửi ảnh gốc JPG/PNG/WebP/GIF.
  */
 export async function prepareVisionImage(file: Blob, opts: { maxSide?: number; quality?: number } = {}): Promise<PreparedVisionImage> {
   const originalBytes = file.size;
   try {
     const r = await resizeImageForVision(file, opts);
     return { ...r, originalBytes, bytes: base64ByteLength(r.imageBase64), resized: true };
-  } catch {
+  } catch (err) {
     if (!VISION_RAW_TYPES.includes(file.type as VisionMediaType)) {
-      throw new Error("Không đọc được định dạng ảnh này (có thể là HEIC). Hãy chụp lại hoặc chọn ảnh JPG / PNG.");
+      throw err instanceof Error ? err : new Error("Không đọc được tệp ảnh này.");
     }
     if (originalBytes > VISION_MAX_IMAGE_BYTES) {
       throw new Error("Ảnh vượt 5 MB và không nén được trên thiết bị này — hãy chụp lại ở độ phân giải thấp hơn.");

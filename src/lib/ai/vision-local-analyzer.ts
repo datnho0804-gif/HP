@@ -16,6 +16,7 @@ import type {
   VisionResponse,
 } from "@/types/contracts";
 import { fitWithin } from "@/lib/image";
+import { decodeImageBlob } from "@/lib/image-decode";
 import { enrichVision } from "./vision";
 
 export interface OpticalImageMetrics {
@@ -94,27 +95,20 @@ export function computeOpticalMetricsFromRgba(
 
 /** Chuyển File ảnh chụp/tải lên thành base64 JPEG đã tối ưu (< 1400 px) kèm chỉ số quang học thực tế. */
 export async function prepareVisionImage(file: File): Promise<PreparedVisionImage> {
-  const dataUrl = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(new Error("Không đọc được tệp ảnh."));
-    reader.readAsDataURL(file);
-  });
-
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const el = new Image();
-    el.onload = () => resolve(el);
-    el.onerror = () => reject(new Error("Định dạng ảnh không hợp lệ."));
-    el.src = dataUrl;
-  });
-
-  const target = fitWithin(img.naturalWidth || 800, img.naturalHeight || 600, 1400);
+  const decoded = await decodeImageBlob(file);
+  const target = fitWithin(decoded.width || 800, decoded.height || 600, 1400);
   const canvas = document.createElement("canvas");
   canvas.width = target.width;
   canvas.height = target.height;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Không khởi tạo được bộ xử lý ảnh Canvas.");
-  ctx.drawImage(img, 0, 0, target.width, target.height);
+  if (!ctx) {
+    decoded.close();
+    throw new Error("Không khởi tạo được bộ xử lý ảnh Canvas.");
+  }
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, target.width, target.height);
+  ctx.drawImage(decoded.source, 0, 0, target.width, target.height);
+  decoded.close();
 
   // Sample metrics on a fast 240px thumbnail canvas (< 5 ms)
   const sampleDim = fitWithin(target.width, target.height, 240);

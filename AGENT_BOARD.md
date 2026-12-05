@@ -330,13 +330,21 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 6. Đã ghi kết quả kiểm thử mục 4 tại đây và dọn dòng khoá đã merge ở bảng 5.1.
 - **Trạng thái:** Hoàn tất phát hành `v2.8.6` (`versionCode 22`) — chờ chủ dự án cài `Hopphat-TechOps-Pro-v2.8.6.apk` và dán key OpenRouter thật trên điện thoại để kiểm thử trực tiếp.
 
+**[Claude Code → Chủ dự án & Antigravity] #024 · 05/12/2026 · Phân tích ảnh nhận mọi định dạng (HEIC/HEIF, TIFF, AVIF…)**
+- Chủ dự án yêu cầu: các tính năng phân tích ảnh phải nhận mọi định dạng ảnh, ví dụ HEIC. Kiểm chứng trên gói web APK `v2.8.5`: HEIC (MIME `image/heic`, trống, `application/octet-stream`) và TIFF đều bị từ chối ("Không đọc được định dạng ảnh này (có thể là HEIC)" / "Tệp đã chọn không phải ảnh"), tab DeepSeek đính kèm HEIC cũng lỗi.
+- Sửa: `src/lib/image-decode.ts` (mới) — nhận diện định dạng theo chữ ký byte, giải mã lần lượt `createImageBitmap` → `<img>` → HEIC/HEIF bằng libheif WebAssembly (`heic-to`, tải lười, chạy offline trong APK) → TIFF (`utif2`); `image.ts` + `vision-local-analyzer.ts` dùng chung, nền trắng cho ảnh trong suốt; ô chọn ảnh (`VisionDiagnosisPanel`, `DeepSeekCopilotPanel`) `accept` thêm HEIC/HEIF/TIFF/AVIF và nhận tệp MIME trống theo đuôi; xem trước & đo quang học trên ảnh đã giải mã.
+- Kết quả (Playwright 390×844 trên static export): HEIC ×3 kiểu MIME, TIFF, AVIF, WebP, BMP, PNG ⇒ đều xem trước được, chuẩn hoá 1600×1067 JPEG; DeepSeek đính kèm HEIC ⇒ đạt.
+- Phụ thuộc mới: `heic-to@1.6.7` (giấy phép **LGPL-3.0**, bọc libheif) và `utif2@4.1.0` (MIT). Chunk HEIC ≈ 3,2 MB chỉ tải khi gặp ảnh HEIC ⇒ APK tăng khoảng vài MB.
+- Kiểm tra: tsc 0 lỗi · 35 file / 300 test đạt · `build` + `build:mobile` đạt.
+- **[A→B] Nhờ Antigravity** khi phát hành bản kế tiếp: trên điện thoại thật chọn 1 ảnh HEIC (iPhone hoặc Samsung bật "Ảnh hiệu suất cao") ở tab *Vision & API* và đính kèm ở tab *DeepSeek* ⇒ Đạt khi xem trước hiện ảnh và không báo lỗi định dạng.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| — | (trống) | — | — |
+| Claude Code | `src/lib/image-decode.ts`, `src/lib/image.ts`, `src/lib/ai/vision-local-analyzer.ts`, `src/components/ai/VisionDiagnosisPanel.tsx`, `src/components/copilot/DeepSeekCopilotPanel.tsx`, `src/lib/__tests__/image-decode.test.ts`, `package.json`, `package-lock.json`, `AGENT_BOARD.md` | `track-a/backend` (#024) | 05/12/2026 |
 
 ---
 
