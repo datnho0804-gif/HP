@@ -5,7 +5,7 @@
  * suy luận hiển thị trực tiếp, tìm web có trích nguồn, dừng / tạo lại / sửa câu hỏi, đọc to, nhập giọng nói.
  * Không mạng hoặc chưa gắn API Key ⇒ Hopphat AI Agent nội bộ trả lời (offline-first).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import type { ChatAttachment, CopilotCitation, ThinkingEffort } from "@/types/contracts";
@@ -37,13 +37,14 @@ import {
   setConversationPinned,
 } from "@/lib/chat-history-db";
 import { DEFAULT_TECHNICIAN_NAME } from "@/lib/db";
+import { detectVoiceBackend, startVoiceInput, type VoiceBackend, type VoiceSession } from "@/lib/voice-input";
 
-type ChatMode = "fast" | "think" | "deep";
+type ChatMode = "web" | "deep" | "local";
 
 const MODE_META: Record<ChatMode, { label: string; desc: string }> = {
-  fast: { label: "Nhanh", desc: "Hopphat AI Agent nội bộ · offline · < 15 ms" },
-  think: { label: "Suy luận", desc: "AI Cloud suy luận + đối chiếu dữ liệu Hợp Phát" },
-  deep: { label: "Chuyên sâu", desc: "Suy luận dài cho sự cố khó, nhiều bước" },
+  web: { label: "Tra cứu web", desc: "AI tìm trên web & trích nguồn · không dùng bộ nhớ app" },
+  deep: { label: "Chuyên sâu", desc: "Tra cứu web + suy luận dài cho sự cố khó, nhiều bước" },
+  local: { label: "Nội bộ (offline)", desc: "Hopphat AI Agent trả lời từ bộ nhớ app · không cần mạng" },
 };
 
 const SUGGESTIONS: { title: string; prompt: string }[] = [
@@ -237,23 +238,6 @@ function IconButton({
   );
 }
 
-type SpeechRecognitionLike = {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onend: (() => void) | null;
-  onerror: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-};
-
-function getSpeechRecognition(): (new () => SpeechRecognitionLike) | null {
-  if (typeof window === "undefined") return null;
-  const w = window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-}
-
 function speak(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
@@ -269,8 +253,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
   const [messages, setMessages] = useState<ChatUiMessage[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState<PendingAttachment[]>([]);
-  const [mode, setMode] = useState<ChatMode>("think");
-  const [webSearch, setWebSearch] = useState(true);
+  const [mode, setMode] = useState<ChatMode>("web");
   const [hasKey, setHasKey] = useState(false);
   const [providerLabel, setProviderLabel] = useState<string | null>(null);
   const [streamingId, setStreamingId] = useState<string | null>(null);
@@ -291,13 +274,13 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
   const imageRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLInputElement>(null);
-  const recRef = useRef<SpeechRecognitionLike | null>(null);
+  const voiceRef = useRef<VoiceSession | null>(null);
   const stickToBottom = useRef(true);
   const lastExternalNonce = useRef<number | null>(null);
-  const userChoseMode = useRef(false);
 
   const conversations = useLiveQuery(() => listConversations().catch(() => [] as ChatConversation[]), []) ?? [];
-  const speechSupported = useMemo(() => getSpeechRecognition() !== null, []);
+  const [voiceBackend, setVoiceBackend] = useState<VoiceBackend>("none");
+  useEffect(() => setVoiceBackend(detectVoiceBackend()), []);
 
   useEffect(() => {
     const sync = () => {
@@ -308,7 +291,6 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
         const eff = resolveEffectiveAiConfig(cfg);
         setProviderLabel(`${eff.preset.label} · ${eff.model}`);
       } else setProviderLabel(null);
-      if (!userChoseMode.current) setMode(active ? "think" : "fast");
     };
     sync();
     return subscribeUserAiConfig(sync);
@@ -409,7 +391,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
         setMessages(current);
       };
 
-      const useLocal = mode === "fast" && !(hasAtts && hasKey);
+      const useLocal = mode === "local";
       const t0 = performance.now();
       try {
         if (useLocal) {
@@ -422,7 +404,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
           const r = await runLocalAgentTurn(q || "Phân tích tệp đính kèm", prevTurns, machine);
           if (r.detectedModel && r.detectedModel !== machine) onModelChange(r.detectedModel);
           const attNote = hasAtts
-            ? `\n\n> Chế độ **Nhanh · Nội bộ** chưa đọc được nội dung tệp đính kèm — chọn **Suy luận** (cần API Key AI Cloud) để AI phân tích ảnh / video / tệp.`
+            ? `\n\n> Chế độ **Nội bộ (offline)** chưa đọc được nội dung tệp đính kèm — chọn **Tra cứu web** (cần mạng & API Key AI Cloud) để AI phân tích ảnh / video / tệp.`
             : "";
           patch((m) => ({
             ...m,
@@ -436,21 +418,20 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
             isOfflineFallback: true,
           }));
         } else {
-          setToolStatus("Đang đối chiếu tài liệu nội bộ & suy luận…");
+          setToolStatus("Đang tra cứu web…");
           const ctrl = new AbortController();
           abortRef.current = ctrl;
           const { getDb } = await import("@/lib/db");
-          const { knowledgeChunksToKbDocs } = await import("@/lib/local-rag");
-          const extraKbDocs = knowledgeChunksToKbDocs(await getDb().knowledgeChunks.toArray().catch(() => []));
           const sendable = history.filter((m) => !(m.role === "assistant" && (m.error || !m.content.trim())));
           let errorMsg: string | null = null;
           await runCopilotTurn(
             {
               messages: sendable,
               effort: (mode === "deep" ? "max" : "high") as ThinkingEffort,
-              enableWebSearch: webSearch,
+              enableWebSearch: true,
+              // Hỏi đáp mặc định: chỉ tra cứu web, không trả lời từ bộ nhớ app.
+              webOnly: true,
               modelCodeHint: machine,
-              extraKbDocs,
               signal: ctrl.signal,
             },
             {
@@ -504,7 +485,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
         await persist(id, current, createdAt);
       }
     },
-    [hasKey, mode, modelCode, onModelChange, persist, providerLabel, webSearch],
+    [mode, modelCode, onModelChange, persist, providerLabel],
   );
 
   const send = useCallback(
@@ -611,28 +592,30 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
     if (t !== null) await renameConversation(c.id, t);
   }
 
-  function toggleMic() {
-    const SR = getSpeechRecognition();
-    if (!SR) return;
+  async function toggleMic() {
     if (listening) {
-      recRef.current?.stop();
+      voiceRef.current?.stop();
       return;
     }
-    const rec = new SR();
-    rec.lang = "vi-VN";
-    rec.interimResults = true;
-    rec.continuous = false;
+    if (voiceBackend === "none") {
+      setNotice("Trình duyệt này chưa hỗ trợ nhập giọng nói — dùng Chrome / Edge, hoặc bản APK.");
+      return;
+    }
     const before = input ? `${input.trimEnd()} ` : "";
-    rec.onresult = (ev) => {
-      let t = "";
-      for (let i = 0; i < ev.results.length; i += 1) t += ev.results[i]![0]!.transcript;
-      setInput(before + t);
-    };
-    rec.onend = () => setListening(false);
-    rec.onerror = () => setListening(false);
-    recRef.current = rec;
     setListening(true);
-    rec.start();
+    setNotice(null);
+    voiceRef.current = await startVoiceInput({
+      onPartial: (t) => setInput(before + t),
+      onFinal: (t) => {
+        setInput(before + t);
+        textareaRef.current?.focus();
+      },
+      onError: (msg) => setNotice(msg),
+      onEnd: () => {
+        setListening(false);
+        voiceRef.current = null;
+      },
+    });
   }
 
   async function discoverDocs() {
@@ -1068,21 +1051,6 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
                 ) : null}
               </div>
 
-              {/* Công cụ: tìm web */}
-              <button
-                type="button"
-                aria-pressed={webSearch}
-                onClick={() => setWebSearch((v) => !v)}
-                disabled={mode === "fast"}
-                title={mode === "fast" ? "Tìm web cần chế độ Suy luận" : webSearch ? "Đang bật tìm web" : "Đang tắt tìm web"}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition disabled:opacity-40 ${
-                  webSearch && mode !== "fast" ? "bg-[var(--hp-blue-soft)] text-[var(--hp-blue)]" : "text-[var(--hp-muted)] hover:bg-[var(--hp-panel)]"
-                }`}
-              >
-                <Icon d={I.globe} className="h-4 w-4" />
-                Tìm web
-              </button>
-
               <div className="flex-1" />
 
               {/* Chế độ */}
@@ -1101,7 +1069,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
                 {menuOpen === "mode" ? (
                   <div role="menu" className="absolute bottom-11 right-0 z-20 w-72 overflow-hidden rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-panel)] py-1.5 shadow-xl">
                     {(Object.keys(MODE_META) as ChatMode[]).map((k) => {
-                      const needsKey = k !== "fast" && !hasKey;
+                      const needsKey = k !== "local" && !hasKey;
                       return (
                         <button
                           key={k}
@@ -1109,10 +1077,9 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
                           role="menuitemradio"
                           aria-checked={mode === k}
                           onClick={() => {
-                            userChoseMode.current = true;
                             setMode(k);
                             setMenuOpen(null);
-                            if (needsKey) setNotice("Chưa gắn API Key AI Cloud — câu hỏi sẽ được Hopphat AI Agent trả lời offline. Gắn key ở tab Vision & API.");
+                            if (needsKey) setNotice("Chưa gắn API Key AI Cloud — chế độ này cần key để tra cứu web. Gắn key ở tab Vision & API.");
                           }}
                           className="flex min-h-[52px] w-full items-start gap-3 px-4 py-2 text-left hover:bg-[var(--hp-subpanel)]"
                         >
@@ -1143,7 +1110,19 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
                 ) : null}
               </div>
 
-              {speechSupported ? <IconButton label={listening ? "Dừng ghi âm" : "Nói câu hỏi"} d={I.mic} active={listening} onClick={toggleMic} /> : null}
+              <button
+                type="button"
+                id="btn-chat-mic"
+                aria-label={listening ? "Dừng ghi âm" : "Nói câu hỏi"}
+                title={listening ? "Đang nghe… bấm để dừng" : "Nói câu hỏi (tiếng Việt)"}
+                aria-pressed={listening}
+                onClick={() => void toggleMic()}
+                className={`grid h-9 w-9 place-items-center rounded-full transition ${
+                  listening ? "animate-pulse bg-red-500 text-white" : "text-[var(--hp-muted)] hover:bg-[var(--hp-subpanel)] hover:text-[var(--hp-ink)]"
+                }`}
+              >
+                <Icon d={I.mic} className="h-[18px] w-[18px]" />
+              </button>
 
               {isBusy ? (
                 <button
@@ -1175,7 +1154,11 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
             ) : null}
           </div>
           <p className="mx-auto mt-1.5 max-w-3xl text-center text-[11px] text-[var(--hp-muted)]">
-            {mode === "fast" || !hasKey ? "Đang trả lời bằng Hopphat AI Agent nội bộ (offline)." : `${MODE_META[mode].label} · ${providerLabel ?? "AI Cloud"}.`} AI có thể sai — đối chiếu thông số trước khi chỉnh máy.
+            {mode === "local"
+              ? "Nội bộ (offline): trả lời từ bộ nhớ app."
+              : hasKey
+                ? `${MODE_META[mode].label} · ${providerLabel ?? "AI Cloud"}.`
+                : "Tra cứu web cần API Key AI Cloud (tab Vision & API)."} AI có thể sai — đối chiếu thông số trước khi chỉnh máy.
           </p>
 
           <input ref={imageRef} type="file" multiple accept={IMAGE_INPUT_ACCEPT} className="sr-only" aria-label="Chọn ảnh" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />

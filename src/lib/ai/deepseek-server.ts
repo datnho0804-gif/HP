@@ -54,6 +54,7 @@ export const DeepSeekPayloadSchema = z.object({
   localCitations: z.array(CitationSchema).max(30).default([]),
   effort: z.enum(["high", "max"]).default("high"),
   enableWebSearch: z.boolean().default(true),
+  webOnly: z.boolean().optional(),
   modelCodeHint: z.string().max(80).optional(),
   byokApiKey: z.string().max(512).optional(),
 });
