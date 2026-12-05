@@ -276,6 +276,7 @@ async function runUniversalByokFallback(
     enableWebSearch: boolean;
     modelCodeHint?: string;
     signal?: AbortSignal;
+    webOnly?: boolean;
   },
   query: string,
   localContext: string,
@@ -283,7 +284,11 @@ async function runUniversalByokFallback(
   callbacks: StreamCopilotCallbacks,
 ): Promise<boolean> {
   if (!conn.userAiConfig) return false;
-  callbacks.onToolStatus?.(`Đang hỏi ${conn.effectiveProviderLabel ?? "AI Cloud"} theo dữ liệu chuẩn Hợp Phát…`);
+  callbacks.onToolStatus?.(
+    params.webOnly
+      ? `Đang tra cứu web qua ${conn.effectiveProviderLabel ?? "AI Cloud"}…`
+      : `Đang hỏi ${conn.effectiveProviderLabel ?? "AI Cloud"} theo dữ liệu chuẩn Hợp Phát…`,
+  );
   const history: ChatTurn[] = params.messages
     .slice(0, -1)
     .filter((m) => !(m.role === "assistant" && (m.isOfflineFallback || !m.content.trim())))
@@ -315,6 +320,7 @@ async function runUniversalByokFallback(
     },
     conn.userAiConfig,
     combineAbortSignal(params.signal, STREAM_TIMEOUT_MS),
+    { webOnly: params.webOnly },
   );
 
   if (!res.ok) {
@@ -338,19 +344,32 @@ export async function runCopilotTurn(
     modelCodeHint?: string;
     extraKbDocs?: LocalKbDocument[];
     signal?: AbortSignal;
+    /**
+     * Chế độ "Tra cứu web" (khung chat Hỏi đáp mặc định): bắt buộc tìm web, KHÔNG ghép bộ nhớ app
+     * (RAG nội bộ, gói tri thức, ca đã học) và KHÔNG thay câu trả lời bằng bộ não offline khi lỗi — báo lỗi rõ ràng.
+     */
+    webOnly?: boolean;
   },
   callbacks: StreamCopilotCallbacks,
 ): Promise<void> {
   const lastUser = [...params.messages].reverse().find((m) => m.role === "user");
   const query = lastUser?.content ?? "";
+  const webOnly = params.webOnly === true;
+  if (webOnly) params = { ...params, enableWebSearch: true };
 
-  // Bước 1: RAG nội bộ (100% offline, đã lọc stop-word, ca lỗi và lệch model)
-  const rag = await retrieveLocalContext(query, { modelCodeHint: params.modelCodeHint, extraKbDocs: params.extraKbDocs });
+  // Bước 1: RAG nội bộ (100% offline, đã lọc stop-word, ca lỗi và lệch model) — bỏ qua ở chế độ Tra cứu web.
+  const rag = webOnly
+    ? ({ localContext: "", localCitations: [], matchedCases: [], matchedDocs: [], groundTruth: "" } satisfies LocalRagResult)
+    : await retrieveLocalContext(query, { modelCodeHint: params.modelCodeHint, extraKbDocs: params.extraKbDocs });
 
   // Gói tri thức HopphatKnowledgePack đã nạp ở Sổ tay ⇒ ghép lên đầu ngữ cảnh cho Cloud AI.
-  const packContext = buildDeepSeekContext(query, 4, params.modelCodeHint);
+  const packContext = webOnly ? "" : buildDeepSeekContext(query, 4, params.modelCodeHint);
 
   const offline = (reason: string) => {
+    if (webOnly) {
+      callbacks.onError?.(`${reason}. Hỏi đáp đang ở chế độ Tra cứu web nên cần mạng và API Key AI Cloud — hoặc chọn chế độ "Nội bộ (offline)" để hỏi bộ nhớ của app.`);
+      return;
+    }
     const atts = lastUser?.attachments ?? [];
     const attNote = atts.length
       ? `\n\n> Tệp đính kèm (${atts.map((a) => a.name).join(", ")}) cần AI Cloud để phân tích nội dung — chế độ offline chỉ trả lời theo câu hỏi văn bản.`
@@ -370,7 +389,7 @@ export async function runCopilotTurn(
   }
 
   const conn = await resolveConnection();
-  const grounding = query ? buildAgentGroundingContext(query, params.modelCodeHint && params.modelCodeHint !== "Chung" ? params.modelCodeHint : undefined) : "";
+  const grounding = query && !webOnly ? buildAgentGroundingContext(query, params.modelCodeHint && params.modelCodeHint !== "Chung" ? params.modelCodeHint : undefined) : "";
   const combinedLocalContext = [grounding, packContext, rag.localContext].filter(Boolean).join("\n\n").slice(0, 16000);
   const chatInput = {
     messages: compactMessagesForTransport(params.messages),
@@ -378,6 +397,7 @@ export async function runCopilotTurn(
     modelCodeHint: params.modelCodeHint,
     effort: params.effort,
     enableWebSearch: params.enableWebSearch,
+    ...(webOnly ? { webOnly: true } : {}),
   };
 
   // APK không có máy chủ: ưu tiên DeepSeek BYOK streaming, sau đó mọi hãng AI BYOK khác (Gemini/OpenAI/Claude/OpenRouter...)
