@@ -3,6 +3,8 @@
  *  1. Luôn chạy RAG nội bộ trước (Sổ tay tự học + tri thức lõi + Kho tri thức + src/data) — không cần mạng.
  *  2. Mất mạng / không gọi được AI ⇒ trả lời "Chế độ Offline" từ RAG nội bộ, không báo lỗi trống.
  *  3. Có máy chủ (web hoặc APK đặt NEXT_PUBLIC_API_BASE_URL / api.baseUrl) ⇒ POST /api/ai/copilot (engine "deepseek").
+ *     Máy chủ không dùng được (URL sai, bị chặn, trang lỗi HTML, 401/404/413) mà thiết bị đã gắn API key
+ *     ⇒ gọi thẳng hãng AI từ thiết bị (như bước 4) thay vì báo lỗi.
  *  4. APK không có máy chủ nhưng đã gắn API key DeepSeek (BYOK) ⇒ gọi thẳng api.deepseek.com từ thiết bị.
  */
 import { inferHmiSystem } from "@/data";
@@ -267,6 +269,60 @@ function isAbort(err: unknown): boolean {
   return err instanceof DOMException && err.name === "AbortError";
 }
 
+/** Tên miền máy chủ API đang dùng, để thông báo lỗi chỉ rõ địa chỉ nào hỏng. */
+export function serverHostLabel(baseUrl: string): string {
+  if (!baseUrl) return "máy chủ cùng tên miền app";
+  try {
+    return new URL(baseUrl).host || baseUrl;
+  } catch {
+    return baseUrl;
+  }
+}
+
+/** Chi tiết lỗi fetch (TypeError "Failed to fetch", hết thời gian chờ…). */
+function fetchErrorDetail(err: unknown): string {
+  if (err instanceof DOMException && err.name === "TimeoutError") return `quá ${STREAM_TIMEOUT_MS / 1000} s không phản hồi`;
+  return err instanceof Error && err.message ? err.message : "không phản hồi";
+}
+
+function directGatewayLabel(conn: Connection): string {
+  return conn.gateway.kind === "openrouter" ? "OpenRouter" : "DeepSeek";
+}
+
+/** Gọi thẳng DeepSeek / OpenRouter (model deepseek/…) từ thiết bị bằng key người dùng đã gắn — stream SSE. */
+async function runDirectDeepSeekByok(
+  conn: Connection,
+  chatInput: Parameters<typeof buildDeepSeekChatBody>[0],
+  signal: AbortSignal | undefined,
+  localCitations: CopilotCitation[],
+  callbacks: StreamCopilotCallbacks,
+  offline: (reason: string) => void,
+): Promise<void> {
+  const label = directGatewayLabel(conn);
+  try {
+    const res = await fetch(conn.byokChatUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${conn.byokKey}` },
+      body: JSON.stringify(buildDeepSeekChatBody(chatInput, conn.gateway)),
+      signal: combineAbortSignal(signal, STREAM_TIMEOUT_MS),
+    });
+    if (!res.ok || !res.body) {
+      if (res.status >= 502 && res.status <= 504) {
+        offline(`Dịch vụ ${label} đang gián đoạn (HTTP ${res.status})`);
+        return;
+      }
+      const txt = await res.text().catch(() => "");
+      // Key sai / hết số dư / quá hạn mức: vẫn trả lời bằng tri thức trên máy, ghi rõ lý do ở đầu câu trả lời.
+      offline(formatDeepSeekHttpError(res.status, txt));
+      return;
+    }
+    await pumpDeepSeekStream(res.body, (ev) => dispatch(ev, callbacks), localCitations);
+  } catch (err) {
+    if (isAbort(err)) return;
+    offline(`Không kết nối được ${label} từ thiết bị (${fetchErrorDetail(err)})`);
+  }
+}
+
 /** Chuyển sang gọi trực tiếp hãng AI BYOK đa nhà cung cấp (Gemini, OpenAI, Claude, OpenRouter, Groq, xAI, Mistral, Ollama...) */
 async function runUniversalByokFallback(
   conn: Connection,
@@ -416,32 +472,39 @@ export async function runCopilotTurn(
       offline("Chưa gắn API Key AI Cloud — vào tab Vision & API để gắn DeepSeek / Gemini / OpenAI / Claude");
       return;
     }
-    try {
-      const res = await fetch(conn.byokChatUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${conn.byokKey}` },
-        body: JSON.stringify(buildDeepSeekChatBody(chatInput, conn.gateway)),
-        signal: combineAbortSignal(params.signal, STREAM_TIMEOUT_MS),
-      });
-      if (!res.ok || !res.body) {
-        if (res.status >= 502 && res.status <= 504) {
-          offline(`Dịch vụ DeepSeek đang gián đoạn (HTTP ${res.status})`);
-          return;
-        }
-        const txt = await res.text().catch(() => "");
-        // Key sai / hết số dư / quá hạn mức: vẫn trả lời bằng tri thức trên máy, ghi rõ lý do ở đầu câu trả lời.
-        offline(formatDeepSeekHttpError(res.status, txt));
-        return;
-      }
-      await pumpDeepSeekStream(res.body, (ev) => dispatch(ev, callbacks), rag.localCitations);
-    } catch (err) {
-      if (isAbort(err)) return;
-      offline("Không kết nối được DeepSeek từ thiết bị");
-    }
+    await runDirectDeepSeekByok(conn, chatInput, params.signal, rag.localCitations, callbacks, offline);
     return;
   }
 
-  // Web có máy chủ: nếu người dùng gắn BYOK hãng khác DeepSeek và chưa gửi key DeepSeek, vẫn ưu tiên gọi server trước, nếu server chưa đặt DEEPSEEK_API_KEY thì tự chạy BYOK hãng đó
+  const serverHost = serverHostLabel(conn.baseUrl);
+  // APK / bản tĩnh trỏ tới máy chủ do người dùng điền ⇒ gợi ý chỗ sửa khi máy chủ hỏng.
+  const serverSettingHint =
+    conn.baseUrl && process.env.NEXT_PUBLIC_BUILD_TARGET !== "web"
+      ? " — kiểm tra ô \"Địa chỉ máy chủ API\" trong Cài đặt (để trống thì app gọi thẳng hãng AI bằng key trên máy)"
+      : "";
+
+  /**
+   * Máy chủ API không dùng được (URL sai, bị chặn CORS, trang lỗi HTML, 401/404/413, chưa đặt key) mà thiết bị đã gắn
+   * API key ⇒ gọi thẳng hãng AI từ thiết bị. Trả `true` khi đã xử lý xong lượt hỏi (kể cả báo lỗi của hãng).
+   */
+  const answerFromDevice = async (why: string): Promise<boolean> => {
+    if (conn.byokKey) {
+      callbacks.onToolStatus?.(`Máy chủ API không dùng được (${why}) — gọi thẳng ${directGatewayLabel(conn)} từ thiết bị…`);
+      await runDirectDeepSeekByok(conn, chatInput, params.signal, rag.localCitations, callbacks, offline);
+      return true;
+    }
+    if (conn.userAiConfig) {
+      try {
+        await runUniversalByokFallback(conn, params, query, combinedLocalContext, rag.localCitations, callbacks);
+        return true;
+      } catch (err) {
+        if (isAbort(err)) return true;
+      }
+    }
+    return false;
+  };
+
+  // Có máy chủ: gọi server trước (có thể dùng key của máy chủ); server hỏng thì tự gọi thẳng hãng AI bằng key người dùng gắn trên máy.
   const payload: CopilotRequestPayload = {
     engine: "deepseek",
     ...chatInput,
@@ -459,30 +522,24 @@ export async function runCopilotTurn(
     });
   } catch (err) {
     if (isAbort(err)) return;
-    if (conn.userAiConfig && !conn.byokKey) {
-      try {
-        await runUniversalByokFallback(conn, params, query, combinedLocalContext, rag.localCitations, callbacks);
-        return;
-      } catch (e2) {
-        if (isAbort(e2)) return;
-      }
-    }
-    offline("Không kết nối được máy chủ AI");
+    const why = `${serverHost}: ${fetchErrorDetail(err)}`;
+    if (await answerFromDevice(why)) return;
+    offline(`Không kết nối được máy chủ AI (${why})${serverSettingHint}`);
     return;
   }
 
   const contentType = response.headers.get("content-type") ?? "";
   if (!response.ok || !response.body || !contentType.includes("text/event-stream")) {
     const data = (await response.json().catch(() => null)) as ApiError | null;
+    // Không phải API của app (trang lỗi HTML, 404/405) hoặc máy chủ chưa phục vụ được thiết bị này ⇒ thử gọi thẳng từ thiết bị.
+    const serverUnusable =
+      !data?.error ||
+      data.error === "AI_NOT_CONFIGURED" ||
+      data.error === "UNAUTHORIZED" ||
+      data.error === "NOT_FOUND" ||
+      data.error === "PAYLOAD_TOO_LARGE";
+    if (serverUnusable && (await answerFromDevice(`${serverHost}: HTTP ${response.status}`))) return;
     if (data?.error === "AI_NOT_CONFIGURED") {
-      if (conn.userAiConfig && !conn.byokKey) {
-        try {
-          await runUniversalByokFallback(conn, params, query, combinedLocalContext, rag.localCitations, callbacks);
-          return;
-        } catch (e2) {
-          if (isAbort(e2)) return;
-        }
-      }
       offline("Máy chủ chưa đặt DEEPSEEK_API_KEY — gắn API Key AI ở tab Vision & API để dùng AI Cloud");
       return;
     }
@@ -495,7 +552,7 @@ export async function runCopilotTurn(
       offline(data?.message ?? `Máy chủ AI lỗi (HTTP ${response.status})`);
       return;
     }
-    callbacks.onError?.(data?.message ?? `Lỗi máy chủ AI (HTTP ${response.status}).`);
+    callbacks.onError?.(data?.message ?? `Lỗi máy chủ AI (${serverHost}: HTTP ${response.status})${serverSettingHint}.`);
     return;
   }
 
