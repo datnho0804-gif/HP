@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 22),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-05T10:00:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 23),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-05T10:30:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Tab Nghiên cứu qua OpenRouter không còn trả về nội dung rỗng (chừa token suy luận, bật tìm web); lọc tài liệu theo mã neo (Err04, W320, LMS4…) trên tab Hỏi đáp & DeepSeek offline; đồng bộ giải thích bảng Hiệu chuẩn vòng 2 ('Vòng 2: chỉnh cũ → mới — lý do') khớp đúng giá trị mới.",
+      "Phân tích ảnh AI Vision & đính kèm ảnh DeepSeek hỗ trợ mọi định dạng (HEIC/HEIF giải mã offline bằng WebAssembly, TIFF, AVIF, WebP, BMP, SVG, JPG, PNG), nhận diện theo chữ ký byte ngay cả khi MIME trống.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

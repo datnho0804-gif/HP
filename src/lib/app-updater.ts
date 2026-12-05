@@ -2,7 +2,7 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor
 import { APP_VERSION, SETTING_KEYS, getDb, getSetting, setSetting } from "./db";
 import { assetPath } from "./asset-path";
 
-export const APP_VERSION_CODE = 22;
+export const APP_VERSION_CODE = 23;
 export const DEFAULT_GITHUB_RELEASE_API = "https://api.github.com/repos/datnho0804-gif/HP/releases/latest";
 export const DEFAULT_DRIVE_RELEASE_FOLDER =
   "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL";
