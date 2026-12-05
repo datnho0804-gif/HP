@@ -13,6 +13,7 @@ import { useContinuousAi } from "@/components/providers/ContinuousAiProvider";
 import { hasActiveUserAiConfig, loadUserAiConfig, subscribeUserAiConfig } from "@/lib/ai/user-config";
 import {
   buildAgentGroundingContext,
+  extractMentionedModels,
   runHopphatAgent,
   type AgentToolExecution,
 } from "@/lib/ai/hopphat-agent";
@@ -210,13 +211,17 @@ function AiAgentHub() {
     }
 
     // Cloud BYOK path grounded with exact verified Hopphat facts from Hopphat AI Agent!
-    const grounding = buildAgentGroundingContext(q, modelCode);
+    // Câu hỏi nêu đúng 1 mã máy khác ngữ cảnh đang mở ⇒ dùng mã đó (tránh gửi passport sai máy cho AI).
+    const asked = extractMentionedModels(q);
+    const cloudModel = asked.length === 1 ? asked[0]! : modelCode;
+    if (cloudModel !== modelCode) setModelCode(cloudModel);
+    const grounding = buildAgentGroundingContext(q, cloudModel);
     const res = await askCopilot({
       question: q,
       history: prevTurns,
       context: {
-        modelCode,
-        hmiSystem: activeHmiSystem,
+        modelCode: cloudModel,
+        hmiSystem: inferHmiSystem(cloudModel) === "linux" ? "linux" : "windows",
         passportSummary: grounding || undefined,
       },
     });

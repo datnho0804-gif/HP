@@ -7,7 +7,7 @@
  *     để AI đám mây suy luận chuyên sâu dựa trên con số đã tính chuẩn, tuyệt đối không cộng trừ nhầm.
  */
 import machinesSeed from "@/data/machines.json";
-import { calculateInfrastructure } from "@/lib/infrastructure-calc";
+import { calculateInfrastructure, compressorPlan } from "@/lib/infrastructure-calc";
 import { normalizeVi } from "@/lib/text";
 
 export interface EngineeringCalcItem {
@@ -378,10 +378,10 @@ export function solveEngineeringCalculations(question: string): EngineeringCalcB
         title: "Hạ tầng cụm máy Hợp Phát (máy nén & ổn áp)",
         formula: "Tổng tải danh mục + dự phòng ổn áp 30%",
         steps: [
-          `Máy nén khí tối thiểu: ${infra.minCompressorHp} HP → khuyến nghị bậc chuẩn ${infra.recommendedCompressorTierHp} HP (${infra.airPressureMpaRange})`,
+          `Máy nén khí tối thiểu: ${infra.minCompressorHp} HP → khuyến nghị ${compressorPlan(infra.minCompressorHp).label} (${infra.airPressureMpaRange})`,
           `Ổn áp 3 pha đề xuất: ≥ ${infra.stabilizerKva} kVA · Tiếp địa độc lập < 4 Ω`,
         ],
-        result: `Máy nén ${infra.recommendedCompressorTierHp} HP · Ổn áp ≥ ${infra.stabilizerKva} kVA`,
+        result: `Máy nén ${compressorPlan(infra.minCompressorHp).label} · Ổn áp ≥ ${infra.stabilizerKva} kVA`,
       });
     }
   }

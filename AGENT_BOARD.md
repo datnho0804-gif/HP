@@ -284,13 +284,20 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Đợt 9 (PR #38 → tag `v2.8.4`, `versionCode 20`):** khắc phục triệt để lỗi **Hỏi đáp AI trả lời lạc đề** (từ ảnh chụp máy Android thật của chủ dự án) — thêm `isPoisonedLearnedCaseText()` + tự động dọn `purgePoisonedLearnedCases()` các ca lỗi `[Chế độ Offline — ...]` bị lưu nhầm trong Sổ tay tự học và ẩn/chặn nút lưu trên phản hồi lỗi; nâng cấp `local-rag.ts`, `retrieve.ts` và `DeepSeekKnowledgeModule.tsx` lọc stop-word tiếng Việt + chặn khớp nhầm lệch model máy (hỏi `RC7` không kéo ca/tài liệu `P-LQL5`) + bỏ ưu tiên `priority='high'` khi chưa khớp nội dung; nối `runHopphatAgent()` + công cụ mới `cashew_defect_kb` (Kho lỗi & cỡ hạt điều AFI: hạt dầu, LP, SP, WS...) + `honest_guard` vào trả lời offline thay vì xả dữ liệu thô hoặc bảng Vòng 1 lạc đề; mở rộng `copilot-api-client.ts` nhận mọi hãng BYOK (`Gemini`, `OpenAI`, `Claude`, `OpenRouter`, `Groq`...) trên cả APK lẫn Web; thu gọn đầu trang `DeepSeekCopilotPanel.tsx` trên di động; bổ sung **+11 unit test** (**32/32 file · 278/278 test đạt**) và xuất bản `Hopphat-TechOps-Pro-v2.8.4.apk` lên GitHub Release + Google Drive `HP/`.
 - **Trạng thái:** Đang giám sát liên tục (chờ lệnh dừng từ chủ dự án)
 
+**[Claude Code → Chủ dự án & Antigravity] #020 · 05/12/2026 · Chạy thử AI Kỹ sư + Canh chỉnh trên v2.8.4, bật suy luận & tìm web qua OpenRouter**
+- Chạy thử thật trên gói web của APK v2.8.4 (390×844) với key OpenRouter `deepseek/deepseek-v4.1-flash-1017`. Phát hiện: tab DeepSeek gắn key OpenRouter **không suy luận, không tìm web** (đi `callUniversalCopilot` không bật `reasoning`/server tool) ⇒ hỏi giá W320 trả lời "không truy cập được web".
+- Sửa: `deepseek-agent.ts` thêm cổng OpenRouter (`resolveDeepSeekGateway`, key `sk-or-` ⇒ `reasoning.effort` high/xhigh + tool `openrouter:web_search`, đọc `delta.reasoning` & `url_citation`); `copilot-api-client.ts` dùng cổng này khi BYOK OpenRouter chọn model `deepseek/…` (model hãng khác vẫn đi đường đa hãng của #019 Đợt 9); máy chủ nhận thêm `OPENROUTER_API_KEY`. Lỗi key 401/402/429 ⇒ trả lời offline kèm lý do thay vì bỏ trống.
+- Sửa lỗi logic còn trong v2.8.4: (1) Hiệu chuẩn vòng 2 khớp từ khoá giữa chừng ("chấm" ⇒ "chậm", "thành" ⇒ "hàn", "vỏ" ⇒ "vỡ") gây rung cấp liệu vừa giảm vừa tăng — `calibration-advisor.ts` khớp nguyên từ (`noteHasTerm`); (2) tổng khí nén > 60 HP bị đề xuất "60 HP" — `compressorPlan()` tách N máy (vd. 100 HP ⇒ 2 × 50 HP); (3) phản hồi "Chưa được, …" bị chép nguyên câu vào nhãn tạp chất — dùng tạp chất mặc định, câu yêu cầu lấy cụm sau "tách/loại"; (4) tab Hỏi đáp AI Cloud gửi ngữ cảnh máy cũ khi câu hỏi nêu máy khác.
+- Giao diện: `src/components/ui/MarkdownText.tsx` (dùng chung) hiển thị bảng Markdown cuộn ngang, liên kết nguồn, trích dẫn, `<br>` trong ô.
+- Kiểm tra: tsc 0 lỗi · 33 file / 287 test đạt · `build` + `build:mobile` đạt. Antigravity: không cần tăng version trong PR này; phát hành APK sau khi merge.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| — | (trống) | — | — |
+| Claude Code | `src/lib/ai/deepseek-*.ts`, `src/lib/copilot-api-client.ts`, `src/lib/calibration-advisor.ts`, `src/lib/infrastructure-calc.ts`, `src/lib/ai/hopphat-agent.ts`, `src/lib/ai/reasoning-calc.ts`, `src/components/copilot/DeepSeekCopilotPanel.tsx`, `src/components/ui/MarkdownText.tsx`, `src/app/(pages)/ai-copilot/page.tsx`, `src/app/(pages)/calculators/page.tsx` | `track-a/backend` | 05/12/2026 |
 
 ---
 

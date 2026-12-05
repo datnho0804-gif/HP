@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { CashewProcessStage, InfrastructureMachineSelection, PlatformHeightMm } from "@/types/contracts";
-import { calculateInfrastructure } from "@/lib/infrastructure-calc";
+import { calculateInfrastructure, compressorPlan } from "@/lib/infrastructure-calc";
 import { Tab2SubNav } from "@/components/machines/Tab2SubNav";
 
 const MODEL_OPTIONS = [
@@ -216,7 +216,7 @@ export default function InfrastructureCalculatorsPage() {
                 Máy nén khí trục vít tối thiểu
               </span>
               <span id="out-compressor-hp" className="hp-num mt-1 block text-2xl font-bold">
-                {result.recommendedCompressorTierHp} HP{" "}
+                {compressorPlan(result.minCompressorHp).label}{" "}
                 <span className="text-sm font-normal text-[var(--hp-muted)]">(tổng ≥ {result.minCompressorHp} HP)</span>
               </span>
               <span className="mt-1 block text-xs text-[var(--hp-ink-secondary)]">
