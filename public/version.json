@@ -1,9 +1,9 @@
 {
-  "version": "2.9.0",
-  "versionCode": 24,
-  "publishedAt": "2026-12-05T11:00:00Z",
-  "releaseNotes": "Bản phát hành v2.9.0: Nâng cấp toàn diện tab Hỏi đáp thành khung chat AI hội thoại hiện đại (HopphatChat) — hỗ trợ đính kèm cùng lúc ảnh (mọi định dạng kể cả HEIC/TIFF/AVIF), video (tự trích tối đa 8 khung hình offline), PDF (đọc chữ bằng pdf.js & tự chụp trang với PDF scan), Word/Excel/PowerPoint/OpenDocument và CSV/TXT/JSON/PLC ngay trên máy không cần mạng; hiển thị trực tiếp 'Hiện quá trình suy nghĩ', chip nguồn web, đọc to/nhập giọng nói, sao chép/tạo lại/sửa câu hỏi/đánh giá Đúng-Sai, 3 chế độ (Nhanh·Nội bộ / Suy luận / Chuyên sâu) và lịch sử nhiều cuộc trò chuyện lưu riêng trong HopphatChatDB (ghim, đổi tên, xoá, tìm kiếm).",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.9.0.apk",
+  "version": "2.9.1",
+  "versionCode": 25,
+  "publishedAt": "2026-12-05T12:00:00Z",
+  "releaseNotes": "Bản phát hành v2.9.1: Làm gọn AI Kỹ sư còn 4 tab (Hỏi đáp · Hiệu chuẩn · Vision & API · Bộ nhớ AI, gộp DeepSeek vào Hỏi đáp); đặt chế độ mặc định 'Tra cứu web' cho Hỏi đáp (không trộn bộ nhớ app, bắt buộc tìm web & trích nguồn domain thực tế; chọn 'Nội bộ (offline)' khi cần bộ nhớ offline); tích hợp ghi âm nhận dạng giọng nói Android native (@capacitor-community/speech-recognition với quyền RECORD_AUDIO trên APK + Web Speech API trên trình duyệt, tự dừng sau 10 giây im lặng).",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.9.1.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false
