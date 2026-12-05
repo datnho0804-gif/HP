@@ -6,7 +6,16 @@
  *  4. APK không có máy chủ nhưng đã gắn API key DeepSeek (BYOK) ⇒ gọi thẳng api.deepseek.com từ thiết bị.
  */
 import { inferHmiSystem } from "@/data";
-import { DEEPSEEK_CHAT_URL, buildDeepSeekChatBody, buildExtractCaseBody, fallbackCaseDraft, parseCaseDraft, pumpDeepSeekStream } from "@/lib/ai/deepseek-agent";
+import {
+  DEEPSEEK_CHAT_URL,
+  buildDeepSeekChatBody,
+  buildExtractCaseBody,
+  fallbackCaseDraft,
+  parseCaseDraft,
+  pumpDeepSeekStream,
+  resolveDeepSeekGateway,
+  type DeepSeekGateway,
+} from "@/lib/ai/deepseek-agent";
 import { runHopphatAgent } from "@/lib/ai/hopphat-agent";
 import { callUniversalCopilot, resolveEffectiveAiConfig } from "@/lib/ai/providers";
 import { hasActiveUserAiConfig, loadUserAiConfig } from "@/lib/ai/user-config";
@@ -49,6 +58,8 @@ interface Connection {
   userAiConfig: UserAiConfig | null;
   effectiveProvider: Exclude<AiProviderId, "auto"> | null;
   effectiveProviderLabel: string | null;
+  /** Cổng gọi trực tiếp khi không có máy chủ: DeepSeek gốc hoặc OpenRouter (key sk-or-) */
+  gateway: DeepSeekGateway;
   /** Bản APK / Pages không có máy chủ API */
   serverless: boolean;
 }
@@ -116,15 +127,20 @@ async function resolveConnection(): Promise<Connection> {
   const cfg = loadUserAiConfig();
   const active = hasActiveUserAiConfig(cfg);
   const effective = active ? resolveEffectiveAiConfig(cfg) : null;
-  const isDeepSeekByok = effective?.provider === "deepseek" && Boolean(effective.apiKey);
+  // DeepSeek gốc, hoặc OpenRouter chạy model deepseek/… (suy luận + openrouter:web_search, stream)
+  const isOpenRouterDeepSeek =
+    effective?.provider === "openrouter" && Boolean(effective.apiKey) && (!effective.model || /^deepseek\//.test(effective.model));
+  const isDeepSeekByok = (effective?.provider === "deepseek" || isOpenRouterDeepSeek) && Boolean(effective?.apiKey);
   const byokKey = isDeepSeekByok ? effective!.apiKey : null;
-  const byokChatUrl = resolveDeepSeekChatUrl(isDeepSeekByok ? effective?.baseUrl : null);
+  const gateway = resolveDeepSeekGateway(byokKey, isOpenRouterDeepSeek ? effective?.model : null);
+  const byokChatUrl = gateway.kind === "openrouter" ? gateway.url : resolveDeepSeekChatUrl(isDeepSeekByok ? effective?.baseUrl : null);
   const opts = { baseUrl: baseSetting };
   return {
     baseUrl: resolveApiBase(opts),
     token: token?.trim() || null,
     byokKey,
     byokChatUrl,
+    gateway,
     userAiConfig: active ? cfg : null,
     effectiveProvider: effective?.provider ?? null,
     effectiveProviderLabel: effective?.preset.label ?? null,
@@ -363,7 +379,7 @@ export async function runCopilotTurn(
       const res = await fetch(conn.byokChatUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${conn.byokKey}` },
-        body: JSON.stringify(buildDeepSeekChatBody(chatInput)),
+        body: JSON.stringify(buildDeepSeekChatBody(chatInput, conn.gateway)),
         signal: combineAbortSignal(params.signal, STREAM_TIMEOUT_MS),
       });
       if (!res.ok || !res.body) {
@@ -372,7 +388,8 @@ export async function runCopilotTurn(
           return;
         }
         const txt = await res.text().catch(() => "");
-        callbacks.onError?.(formatDeepSeekHttpError(res.status, txt));
+        // Key sai / hết số dư / quá hạn mức: vẫn trả lời bằng tri thức trên máy, ghi rõ lý do ở đầu câu trả lời.
+        offline(formatDeepSeekHttpError(res.status, txt));
         return;
       }
       await pumpDeepSeekStream(res.body, (ev) => dispatch(ev, callbacks), rag.localCitations);
@@ -433,6 +450,10 @@ export async function runCopilotTurn(
       offline(`Máy chủ AI đang gián đoạn (HTTP ${response.status})`);
       return;
     }
+    if (response.status === 429 || (data?.error === "UPSTREAM_ERROR" && response.status !== 400)) {
+      offline(data?.message ?? `Máy chủ AI lỗi (HTTP ${response.status})`);
+      return;
+    }
     callbacks.onError?.(data?.message ?? `Lỗi máy chủ AI (HTTP ${response.status}).`);
     return;
   }
@@ -462,7 +483,7 @@ export async function extractLearnedCaseFromTurn(params: { question: string; ans
       const res = await fetch(conn.byokChatUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${conn.byokKey}` },
-        body: JSON.stringify(buildExtractCaseBody(cleanParams)),
+        body: JSON.stringify(buildExtractCaseBody(cleanParams, conn.gateway)),
         signal,
       });
       if (!res.ok) return fallback;

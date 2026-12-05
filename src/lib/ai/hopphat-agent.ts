@@ -34,7 +34,7 @@ import {
   type CalibrationSymptomId,
 } from "../calibration-advisor";
 import { computeVncAdvancedPassword } from "../calibration-engine";
-import { calculateInfrastructure } from "../infrastructure-calc";
+import { calculateInfrastructure, compressorPlan } from "../infrastructure-calc";
 import { normalizeVi } from "../text";
 import { getKbV1MachineCodes, searchKbV1Sync } from "../knowledge/kb-v1-seed";
 import { searchCashewKbSync } from "../knowledge/cashew-kb-seed";
@@ -236,6 +236,13 @@ export function buildAgentGroundingContext(question: string, fallbackModelCode?:
 /**
  * Thực thi Hopphat AI Agent (tốc độ nội bộ < 15 ms, không cần mạng, không bịa thông số).
  */
+/** Lấy cụm tạp chất cần loại từ câu hỏi ("… loại hạt sâu, lụa kim") — không dùng nguyên câu hỏi làm nhãn lỗi. */
+export function extractTargetDefect(qRaw: string): string | null {
+  const m = qRaw.match(/(?:cần loại|loại bỏ|loại|tách)\s+(?!màu\b)([^,.?!;\n]{3,80}(?:,\s*[^,.?!;\n]{2,40})*)/iu);
+  const t = m?.[1]?.trim();
+  return t && t.length >= 3 ? t : null;
+}
+
 export function runHopphatAgent(req: CopilotRequest): HopphatAgentResponse {
   const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
   const qRaw = req.question.trim();
@@ -449,7 +456,7 @@ export function runHopphatAgent(req: CopilotRequest): HopphatAgentResponse {
     sections.push(
       [
         `### Tính toán hạ tầng nhà xưởng cho **${targetCodes.join(" + ")}**`,
-        `- **Máy nén khí trục vít khuyến nghị:** **${calc.recommendedCompressorTierHp} HP** (tổng tối thiểu ${calc.minCompressorHp} HP · áp suất ${calc.airPressureMpaRange})`,
+        `- **Máy nén khí trục vít khuyến nghị:** **${compressorPlan(calc.minCompressorHp).label}** (tổng tối thiểu ${calc.minCompressorHp} HP · áp suất ${calc.airPressureMpaRange})`,
         `- **Ổn áp đề xuất (dự phòng 1,35):** **${calc.stabilizerKva} kVA** (tổng điện máy ${calc.totalMachinePowerKw} kW — *không đấu máy nén khí qua ổn áp máy bắn màu*)`,
         `- **Hệ cấp liệu:** ${calc.elevatorBeltWidthMm}`,
         `- **Hệ hút bụi:** ${calc.dustSystemRecommendation}`,
@@ -559,13 +566,8 @@ export function runHopphatAgent(req: CopilotRequest): HopphatAgentResponse {
       ? `${calModel.defaultMaterial} (giữ ${keepMatch[1].trim()})`
       : calModel.defaultMaterial;
     const withoutKeep = keepMatch ? qRaw.slice(0, keepMatch.index).trim() : qRaw;
-    const defectPart = withoutKeep
-      .replace(/^(hướng dẫn|cách|cho tôi|giúp|vui lòng)\s+/i, "")
-      .replace(/^(hiệu chỉnh|hiệu chuẩn|chỉnh|cài đặt|vận hành)\s+(máy\s+)?/i, "")
-      .replace(/^(?:[a-z]+-[a-z0-9-]+|[a-z]+\d[a-z0-9-]*)\s+/i, "")
-      .replace(/^(tách|bắn|loại bỏ|lọc)\s+/i, "")
-      .trim();
-    const cleanTargetDefect = defectPart.length >= 3 && defectPart.length <= 80 ? defectPart : calModel.defaultTarget;
+    // Phản hồi "chưa được / còn sót…" ⇒ giữ tạp chất mặc định của máy; câu yêu cầu ⇒ lấy cụm sau "tách / loại …".
+    const cleanTargetDefect = isFeedbackMessage ? calModel.defaultTarget : (extractTargetDefect(withoutKeep) ?? calModel.defaultTarget);
 
     const baseRound = buildInitialCalibrationRound({
       modelCode: calModel.code,

@@ -1515,6 +1515,16 @@ export function buildInitialCalibrationRound(input: CalibrationPlanInput): Calib
   };
 }
 
+const VI_MARK_RE = /[^\u0000-\u007f]/;
+
+/** true nếu ghi chú chứa `term` như một từ/cụm trọn vẹn (không khớp giữa chừng từ khác). */
+export function noteHasTerm(noteRaw: string, noteNorm: string, term: string): boolean {
+  const accented = VI_MARK_RE.test(term);
+  const hay = accented ? noteRaw : noteNorm;
+  const needle = (accented ? term.normalize("NFC").toLowerCase() : term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\p{L}\\p{N}])${needle}(?![\\p{L}\\p{N}])`, "u").test(hay);
+}
+
 /**
  * SUY LUẬN VÒNG LẶP ĐÓNG (Closed-Loop Iterative Recalibration):
  * Nhận trạng thái thông số hiện tại + kết quả chạy thử thực tế từ kỹ sư →
@@ -1525,40 +1535,45 @@ export function recalibrateFromFeedback(
   feedback: CalibrationFeedbackInput,
 ): CalibrationRound {
   const noteNorm = normalizeVi(feedback.engineerNote ?? "");
+  const noteRaw = (feedback.engineerNote ?? "").normalize("NFC").toLowerCase();
   const symptomSet = new Set<CalibrationSymptomId>(feedback.symptoms);
+  /** Khớp theo nguyên từ: từ có dấu so với ghi chú gốc (tránh "chấm" ≠ "chậm", "thành" ≠ "hàn"), cụm không dấu so với bản bỏ dấu. */
+  const has = (...terms: string[]) => terms.some((t) => noteHasTerm(noteRaw, noteNorm, t));
+  const airLow = feedback.measuredAirMpa !== null && feedback.measuredAirMpa !== undefined && feedback.measuredAirMpa < 0.6;
+  const weightOff = feedback.weightErrorG !== null && feedback.weightErrorG !== undefined && Math.abs(feedback.weightErrorG) > 15;
 
   // Tự động suy luận thêm triệu chứng từ lời mô tả tự do của kỹ sư
-  if (noteNorm.includes("sot") || noteNorm.includes("con lan") || noteNorm.includes("chua sach") || noteNorm.includes("lot phe")) {
+  if (has("sót", "lọt", "còn lẫn", "chưa sạch", "con sot", "van sot", "con lan", "chua sach", "lot phe", "van lot")) {
     symptomSet.add("defect_escape");
   }
-  if (noteNorm.includes("ban nham") || noteNorm.includes("hao") || noteNorm.includes("hat tot") || noteNorm.includes("keo theo")) {
+  if (has("bắn nhầm", "hao hụt", "hạt tốt", "nhân tốt", "kéo theo", "ban nham", "hao hut", "hat tot", "nhan tot", "keo theo")) {
     symptomSet.add("good_reject");
   }
-  if (noteNorm.includes("lech") || noteNorm.includes("hut") || noteNorm.includes("som") || noteNorm.includes("tre")) {
+  if (has("lệch nhịp", "lệch tâm", "bắn hụt", "thổi hụt", "sớm", "trễ", "lech nhip", "lech tam", "ban hut", "thoi hut", "ban som", "ban tre", "thoi som", "thoi tre")) {
     symptomSet.add("timing_miss");
   }
-  if (noteNorm.includes("vo") || noteNorm.includes("be manh") || noteNorm.includes("gay")) {
+  if (has("vỡ", "bể", "gãy", "nứt", "be manh", "vo manh", "hat vo", "vo hat")) {
     symptomSet.add("kernel_breakage");
   }
-  if (noteNorm.includes("cham") || noteNorm.includes("nang suat thap") || noteNorm.includes("nghet") || noteNorm.includes("tac")) {
+  if (has("chậm", "năng suất thấp", "nghẹt", "tắc", "kẹt liệu", "nang suat thap", "chay cham", "nghet lieu", "tac lieu")) {
     symptomSet.add("low_throughput");
   }
-  if (noteNorm.includes("song") || noteNorm.includes("pixel") || noteNorm.includes("bui kinh") || noteNorm.includes("mo")) {
+  if (has("sóng", "pixel", "bụi kính", "kính mờ", "mờ", "song nen", "bui kinh", "kinh mo")) {
     symptomSet.add("optical_wave_issue");
   }
-  if (noteNorm.includes("tut ap") || noteNorm.includes("ap yeu") || (feedback.measuredAirMpa !== null && feedback.measuredAirMpa !== undefined && feedback.measuredAirMpa < 0.6)) {
+  if (has("tụt áp", "áp yếu", "yếu hơi", "thiếu hơi", "tut ap", "ap yeu") || airLow) {
     symptomSet.add("air_pressure_drop");
   }
-  if (noteNorm.includes("bao gia") || noteNorm.includes("nhieu nen")) {
+  if (has("báo giả", "nhiễu nền", "bao gia", "nhieu nen")) {
     symptomSet.add("xray_false_alarm");
   }
-  if (noteNorm.includes("sai can") || noteNorm.includes("du can") || noteNorm.includes("thieu can") || (feedback.weightErrorG !== null && feedback.weightErrorG !== undefined && Math.abs(feedback.weightErrorG) > 15)) {
+  if (has("sai cân", "dư cân", "thiếu cân", "lệch cân", "sai can", "du can", "thieu can", "lech can") || weightOff) {
     symptomSet.add("weight_drift");
   }
-  if (noteNorm.includes("xi") || noteNorm.includes("ho tui") || noteNorm.includes("chay") || noteNorm.includes("han")) {
+  if (has("xì", "hở túi", "hở miệng", "cháy", "mối hàn", "đường hàn", "xi tui", "ho tui", "ho mieng", "moi han", "duong han")) {
     symptomSet.add("seal_leak");
   }
-  if (noteNorm.includes("nong") || noteNorm.includes("nhiet cao") || noteNorm.includes("nuoc")) {
+  if (has("nóng", "nhiệt cao", "đọng nước", "lẫn nước", "nhiet cao", "qua nong", "dong nuoc")) {
     symptomSet.add("high_oil_temp");
   }
 
@@ -1667,7 +1682,7 @@ export function recalibrateFromFeedback(
 
   // 3. Bắn hụt / lệch nhịp
   if (symptomSet.has("timing_miss")) {
-    const isEarly = noteNorm.includes("som") || noteNorm.includes("truoc");
+    const isEarly = has("sớm", "trước", "ban som", "thoi som", "truoc hat");
     const delayDelta = isEarly ? 0.5 : -0.5;
     reasoningSteps.push(
       `Triệu chứng bắn lệch nhịp (${isEarly ? "thổi sớm trước khi hạt tới" : "thổi trễ vào đuôi hạt / hụt tâm"}) ⇒ hiệu chỉnh Độ trễ van ${delayDelta > 0 ? "+0,5" : "-0,5"} ms và tăng nhẹ Mở van +0,2 ms để phủ trọn tâm hạt.`,
@@ -1753,7 +1768,7 @@ export function recalibrateFromFeedback(
 
   // 9. Sai số cân (LZB / CS-AP3/S)
   if (symptomSet.has("weight_drift")) {
-    const errG = feedback.weightErrorG ?? (noteNorm.includes("thieu") ? -30 : 30);
+    const errG = feedback.weightErrorG ?? (has("thiếu", "thieu can") ? -30 : 30);
     const dropDelta = Math.round(errG * 0.75);
     reasoningSteps.push(
       `Bao cân bị lệch ${errG > 0 ? `+${errG} g (dư cân)` : `${errG} g (thiếu cân)`} ⇒ bù trực tiếp ${dropDelta > 0 ? `+${dropDelta}` : `${dropDelta}`} g vào thông số Bù rơi tự do (Drop) và mở rộng nhẹ vùng Xả tinh (Fine Feed) để ổn định dòng hạt cuối chu kỳ.`,
@@ -1765,7 +1780,7 @@ export function recalibrateFromFeedback(
 
   // 10. Lỗi hút chân không / đường hàn túi
   if (symptomSet.has("seal_leak")) {
-    const isBurnt = noteNorm.includes("chay") || noteNorm.includes("nhau") || noteNorm.includes("nhan");
+    const isBurnt = has("cháy", "nhàu", "nhăn", "chay mi", "nhan mi");
     reasoningSteps.push(
       isBurnt
         ? "Đường hàn bị cháy/nhăn ⇒ nhiệt độ hoặc thời gian ép đang quá cao. Hạ Nhiệt độ hàn -10 °C và giảm thời gian ép -0,3 s."

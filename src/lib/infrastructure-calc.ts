@@ -79,6 +79,17 @@ function snapCompressorTier(minHp: number): 10 | 15 | 20 | 30 | 40 | 50 | 60 {
   return 60;
 }
 
+/**
+ * Phương án máy nén theo tổng nhu cầu: ≤ 60 HP ⇒ 1 máy bậc chuẩn; > 60 HP ⇒ tách N máy bằng nhau (mỗi máy ≤ 60 HP),
+ * thay vì trả 60 HP thấp hơn nhu cầu.
+ */
+export function compressorPlan(minCompressorHp: number): { units: number; tierHp: number; totalHp: number; label: string } {
+  const units = Math.max(1, Math.ceil(minCompressorHp / 60));
+  const tierHp = snapCompressorTier(Math.ceil(minCompressorHp / units));
+  const totalHp = units * tierHp;
+  return { units, tierHp, totalHp, label: units === 1 ? `${tierHp} HP` : `${units} × ${tierHp} HP` };
+}
+
 export function calculateInfrastructure(input: InfrastructureCalcInput): InfrastructureCalcResult {
   const validSelections = input.machines.filter((m) => m.qty > 0 && m.modelCode.trim() !== "");
   const warnings: string[] = [];
