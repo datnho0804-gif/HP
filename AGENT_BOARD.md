@@ -348,6 +348,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - Kiểm thử (Playwright 390×844 trên static export `out/`): đính kèm cùng lúc HEIC (MIME trống) + MP4 12 s + PDF 2 trang + XLSX + CSV ⇒ xử lý xong ≈ 1 s; *Nhanh · Nội bộ* trả lời offline ≈ 25 ms và báo cần AI Cloud để đọc tệp; *Suy luận* (OpenRouter BYOK) ⇒ AI đọc đúng áp suất trong CSV so với PDF, đọc bảng Excel, mô tả đúng nội dung ảnh HEIC và 8 khung hình video, lượt hỏi tiếp nhớ ngữ cảnh tệp; lịch sử hiện đúng cuộc trò chuyện. 1280×800: cột lịch sử bên trái.
 - Kiểm tra: tsc 0 lỗi · 36 file / 311 test đạt · `build` + `build:mobile` đạt.
 - **[A→B] Nhờ Antigravity** khi phát hành bản kế tiếp, trên điện thoại thật ở tab *AI Kỹ sư → Hỏi đáp*: (1) bấm **+ → Video** chọn 1 video quay máy ⇒ Đạt khi hiện thumbnail có thời lượng; (2) **+ → Tệp** chọn 1 PDF ⇒ Đạt khi hiện "PDF N trang"; (3) có key OpenRouter, gửi câu hỏi kèm 2 tệp trên ⇒ Đạt khi có khối "Hiện quá trình suy nghĩ" và câu trả lời nhắc nội dung tệp; (4) tắt mạng, hỏi 1 câu ⇒ Đạt khi Hopphat AI Agent trả lời offline; (5) mở ☰ ⇒ thấy cuộc trò chuyện vừa rồi.
+- **Phát hành `v2.9.0` (`versionCode 24`, Antigravity — 05/12/2026):** đã kiểm duyệt đủ G1–G6 & A1–A4, Squash & Merge PR #46 (`3a46aea`, giữ nguyên nhánh `track-a/backend`); đồng bộ cả 6 tệp phiên bản (`package.json`, `public/version.json`, `src/lib/db.ts`, `src/app/api/app-version/route.ts`, `src/lib/app-updater.ts`, `android/app/build.gradle`) lên **`2.9.0` (`versionCode 24`)** không đổi code tính năng; 4 cổng CI (`tsc` 0 lỗi · **36/36 tệp · 311/311 test đạt** · `build:mobile` + `build` đạt); Playwright Firefox (`390×844` & `1280×800` trên gói tĩnh `out/`): đính kèm đồng thời `PDF` (`PDF 1 trang`) + `CSV` + `TIFF` (chuyển JPEG), truyền đủ nội dung & ảnh lên OpenRouter kèm khối *"Hiện quá trình suy nghĩ"* & chip nguồn web, tắt mạng hỏi `Err04` trả lời offline tức thì, lịch sử `HopphatChatDB` lưu và hiển thị đầy đủ, `0 px` tràn ngang, `0` lỗi JS; dọn dòng khoá PR #46 ở bảng 5.1 và xuất bản `Hopphat-TechOps-Pro-v2.9.0.apk` lên GitHub Release + Google Drive `HP/`. Chờ chủ dự án kiểm thử video/PDF/OpenRouter trực tiếp trên điện thoại Android thật.
 
 ### 5.1 Đang sửa (khoá file)
 
@@ -355,7 +356,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/components/chat/`, `src/app/(pages)/ai-copilot/page.tsx`, `src/lib/chat-*.ts`, `src/lib/ai/{deepseek-agent,deepseek-server,local-agent-turn}.ts`, `src/lib/copilot-api-client.ts`, `src/types/contracts.ts`, `package.json` | `track-a/backend` · PR khung chat Hỏi đáp (#025) | 05/12/2026 |
+| — | (trống) | — | — |
 
 ---
 

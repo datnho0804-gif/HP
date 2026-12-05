@@ -1,9 +1,9 @@
 {
-  "version": "2.8.7",
-  "versionCode": 23,
-  "publishedAt": "2026-12-05T10:30:00Z",
-  "releaseNotes": "Bản phát hành v2.8.7: Nâng cấp phân tích ảnh AI Vision & đính kèm ảnh DeepSeek hỗ trợ mọi định dạng ảnh (HEIC/HEIF từ iPhone/Samsung 'Ảnh hiệu suất cao' giải mã offline bằng WebAssembly libheif, TIFF từ máy scan/camera công nghiệp, AVIF, WebP, BMP, PNG, JPG, SVG), tự nhận diện theo chữ ký byte ngay cả khi Android trả MIME trống/octet-stream và giữ nguyên các sửa lỗi của v2.8.6 (Nghiên cứu OpenRouter, lọc mã neo Err04/W320/LMS4, giải thích Hiệu chuẩn vòng 2).",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.8.7.apk",
+  "version": "2.9.0",
+  "versionCode": 24,
+  "publishedAt": "2026-12-05T11:00:00Z",
+  "releaseNotes": "Bản phát hành v2.9.0: Nâng cấp toàn diện tab Hỏi đáp thành khung chat AI hội thoại hiện đại (HopphatChat) — hỗ trợ đính kèm cùng lúc ảnh (mọi định dạng kể cả HEIC/TIFF/AVIF), video (tự trích tối đa 8 khung hình offline), PDF (đọc chữ bằng pdf.js & tự chụp trang với PDF scan), Word/Excel/PowerPoint/OpenDocument và CSV/TXT/JSON/PLC ngay trên máy không cần mạng; hiển thị trực tiếp 'Hiện quá trình suy nghĩ', chip nguồn web, đọc to/nhập giọng nói, sao chép/tạo lại/sửa câu hỏi/đánh giá Đúng-Sai, 3 chế độ (Nhanh·Nội bộ / Suy luận / Chuyên sâu) và lịch sử nhiều cuộc trò chuyện lưu riêng trong HopphatChatDB (ghim, đổi tên, xoá, tìm kiếm).",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.9.0.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false

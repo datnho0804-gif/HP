@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 23),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-05T10:30:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 24),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-05T11:00:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Phân tích ảnh AI Vision & đính kèm ảnh DeepSeek hỗ trợ mọi định dạng (HEIC/HEIF giải mã offline bằng WebAssembly, TIFF, AVIF, WebP, BMP, SVG, JPG, PNG), nhận diện theo chữ ký byte ngay cả khi MIME trống.",
+      "Khung chat AI hội thoại mới (HopphatChat): đính kèm ảnh (HEIC/TIFF/AVIF…), video (8 khung hình), PDF (pdf.js & scan), Word/Excel/PowerPoint/CSV xử lý offline trên máy; hiển thị quá trình suy nghĩ trực tiếp, tìm web, lịch sử nhiều cuộc trò chuyện HopphatChatDB.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:
