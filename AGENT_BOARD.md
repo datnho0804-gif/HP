@@ -335,7 +335,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `AGENT_BOARD.md` (Hộp thư #023) | `track-a/backend` | 05/12/2026 |
+| — | (trống) | — | — |
 
 ---
 
