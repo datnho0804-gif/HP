@@ -18,6 +18,7 @@ import {
   purgePoisonedLearnedCases,
 } from "@/lib/learned-cases-db";
 import { prepareVisionImage } from "@/lib/image";
+import { IMAGE_INPUT_ACCEPT } from "@/lib/image-decode";
 import { saveTextFile } from "@/lib/save-text-file";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
 import { MarkdownText } from "@/components/ui/MarkdownText";
@@ -440,7 +441,7 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
               <input
                 ref={fileRef}
                 type="file"
-                accept="image/*"
+                accept={IMAGE_INPUT_ACCEPT}
                 className="sr-only"
                 aria-label="Đính kèm ảnh hiện trường"
                 onChange={(e) => {
