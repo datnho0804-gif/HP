@@ -14,7 +14,7 @@ import { makeChunks } from "@/lib/knowledge/chunk";
 import { replaceSourceChunks } from "@/lib/knowledge/store";
 import type { LearnedCase, LearnedCaseDraft, MachineSubsystem } from "@/types/contracts";
 import { MACHINE_SUBSYSTEMS } from "@/lib/ai/deepseek-agent";
-import { normalizeVi } from "@/lib/text";
+import { isPoisonedOfflineText } from "@/lib/text";
 
 export const LEARNED_CASES_DB_NAME = "HopphatLearnedCasesDB";
 export const LEARNED_CASES_EXPORT_SCHEMA = "hopphat-learned-cases-v1";
@@ -86,26 +86,12 @@ async function mirrorToKnowledge(c: LearnedCase | null, id: string): Promise<voi
   }
 }
 
-const POISONED_OFFLINE_PATTERNS = [
-  "che do offline —",
-  "che do offline -",
-  "ban apk chua co may chu api",
-  "may chu chua dat deepseek_api_key",
-  "khong ket noi duoc may chu ai",
-  "khong ket noi duoc deepseek",
-  "thiet bi dang ngoai tuyen",
-  "gan api key deepseek o tab vision",
-] as const;
-
 /** Nhận diện văn bản lỗi/thông báo chế độ Offline bị lưu nhầm vào Sổ tay tự học. */
-export function isPoisonedLearnedCaseText(text: string | null | undefined): boolean {
-  if (!text) return false;
-  const norm = normalizeVi(text);
-  return POISONED_OFFLINE_PATTERNS.some((p) => norm.includes(p));
-}
+export const isPoisonedLearnedCaseText = isPoisonedOfflineText;
 
 /** Tự động dọn các ca bị lưu nhầm thông báo Offline/lỗi API khỏi HopphatLearnedCasesDB & Kho tri thức. */
 export async function purgePoisonedLearnedCases(): Promise<number> {
+  let removed = 0;
   try {
     const db = getLearnedCasesDb();
     const all = await db.learnedCases.toArray();
@@ -113,11 +99,23 @@ export async function purgePoisonedLearnedCases(): Promise<number> {
     for (const c of poisoned) {
       await db.learnedCases.delete(c.id);
       await mirrorToKnowledge(null, c.id);
+      removed += 1;
     }
-    return poisoned.length;
   } catch {
-    return 0;
+    /* noop */
   }
+  // Quét dọn thêm các bản nhân mồ côi trong bảng knowledgeChunks (nếu có)
+  try {
+    const mainDb = getDb();
+    const mirrored = await mainDb.knowledgeChunks.where("id").startsWith(LEARNED_CASE_CHUNK_PREFIX).toArray();
+    const poisonedIds = mirrored.filter((ch) => isPoisonedOfflineText(ch.content)).map((ch) => ch.id);
+    if (poisonedIds.length > 0) {
+      await mainDb.knowledgeChunks.bulkDelete(poisonedIds);
+    }
+  } catch {
+    /* noop */
+  }
+  return removed;
 }
 
 export async function listLearnedCases(): Promise<LearnedCase[]> {

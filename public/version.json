@@ -1,9 +1,9 @@
 {
-  "version": "2.8.4",
-  "versionCode": 20,
-  "publishedAt": "2026-12-05T03:15:00Z",
-  "releaseNotes": "Bản phát hành v2.8.4: Khắc phục triệt để tình trạng Hỏi đáp AI trả lời lạc đề — tự động dọn sạch các ca lỗi '[Chế độ Offline — ...]' từng bị lưu nhầm trong Sổ tay tự học và chặn lưu lại; nâng cấp RAG nội bộ lọc stop-word tiếng Việt + cách ly model máy (hỏi RC7 không kéo nhầm ca/tài liệu P-LQL5); nối bộ não Hopphat AI Agent & Kho lỗi hạt điều AFI (hạt dầu, LP, SP, WS...) vào trả lời offline kèm cơ chế phản hồi trung thực; mở rộng tab DeepSeek nhận mọi API Key BYOK (Gemini, OpenAI, Claude, OpenRouter, Groq...) ngay trên APK; thu gọn thanh điều khiển trên điện thoại tăng gấp đôi không gian đọc.",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.8.4.apk",
+  "version": "2.8.5",
+  "versionCode": 21,
+  "publishedAt": "2026-12-05T09:00:00Z",
+  "releaseNotes": "Bản phát hành v2.8.5: Bật suy luận sâu & tìm web OpenRouter cho DeepSeek (model deepseek/deepseek-v4.1-flash-1017, đọc reasoning & chip nguồn web, bảng Markdown cuộn ngang); sửa 4 lỗi logic Hiệu chuẩn/Hạ tầng (khớp nguyên từ không nhầm 'chấm'/'chậm', tách máy nén >60 HP thành 2×50 HP, làm sạch nhãn tạp chất, đồng bộ mã máy Cloud AI); nạp đầy đủ Knowledge Base máy tách màu Linux đời mới (ZL_LS / AMD RC7 Linux — 6 menu tiếng Việt, HSV-A, SVMB, TT máy ảnh, Chia pixel, Nguồn CCS & phương án BAN CAPHE TUOI); nâng cấp Tab Hỏi đáp AI mặc định với bộ chọn model máy trực tiếp, MarkdownText và lọc sạch đoạn Offline lỗi.",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.8.5.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false
