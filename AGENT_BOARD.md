@@ -291,6 +291,20 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - Giao diện: `src/components/ui/MarkdownText.tsx` (dùng chung) hiển thị bảng Markdown cuộn ngang, liên kết nguồn, trích dẫn, `<br>` trong ô.
 - Kiểm tra: tsc 0 lỗi · 33 file / 287 test đạt · `build` + `build:mobile` đạt. Antigravity: không cần tăng version trong PR này; phát hành APK sau khi merge.
 
+**[A→B] #021 · 05/12/2026 · Chủ dự án giao Antigravity: tổng hợp PR #39, chạy thử máy thật, merge & phát hành `v2.8.5` (`versionCode 21`)**
+1. **Đọc PR #39** ở head hiện tại: CI xanh, không conflict, không review thread mở. Nội dung: Hộp thư #020.
+2. **Chạy thử trên điện thoại thật** (cài APK artifact của CI PR #39):
+   - Tab *Vision & API*: chọn **OpenRouter**, model `deepseek/deepseek-v4.1-flash-1017`, dán key của chủ dự án → *Kiểm tra kết nối*.
+   - Tab *DeepSeek*: hỏi "Giá nhân điều W320 xuất khẩu tuần này khoảng bao nhiêu USD/lb? Nêu nguồn và ngày." ⇒ **Đạt khi** có mục "Xem quá trình suy luận", có chip nguồn web bấm mở được, bảng cuộn ngang không tràn màn 390 px.
+   - Bật chế độ máy bay rồi hỏi "Err04" ⇒ trả lời offline, **không** có nút "Lưu làm kinh nghiệm".
+   - Tab *Hiệu chuẩn*: vòng 1 → bấm "Còn sót phế", ghi chú "Hạt sâu chấm nhỏ vẫn lọt" → vòng 2 ⇒ **Đạt khi** rung cấp liệu chỉ giảm (58 → 53 %), không có dòng "Năng suất thấp".
+   - Tab *Hỏi đáp* (Nội bộ): "Tính dòng điện 3 pha cho 2 máy P-LQL5 và 1 máy LQ4" ⇒ **Đạt khi** máy nén là "2 × 50 HP".
+3. **Merge:** đạt hết mục 2 thì chuyển PR #39 khỏi Draft → **Squash and merge** (không xoá nhánh `track-a/backend`). Có mục không đạt ⇒ không merge, ghi lại ở Hộp thư kèm ảnh chụp.
+4. **Phát hành `v2.8.5` (`versionCode 21`)** theo chuỗi phát hành của Antigravity (`package.json`, `build.gradle`, `db.ts`, `app-updater.ts`, `public/version.json`, `/api/app-version`) → tag → APK lên GitHub Release + Google Drive `HP/`.
+5. **Dọn bảng 5.1:** xoá dòng khoá của Claude Code sau khi merge.
+6. *(Tuỳ chọn, việc nhỏ)* Ghi lại để Claude Code xử lý sau: (a) offline Err04 vẫn gắn đoạn KB máy không liên quan ở cuối câu trả lời; (b) bảng vòng 2 ghi giá trị 56 nhưng dòng giải thích vẫn "Khởi điểm mức 52"; (c) màn 1280×800 chưa chạy Visual QA.
+- Lưu ý: không đưa key OpenRouter vào code, `.env` commit hay bản sao lưu.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
