@@ -13,6 +13,7 @@
  *    (step_reasoning_done / call_started / call_completed); chunk cuối mang `delta.server_tool_calls`,
  *    `delta.annotations` (url_citation) và `finish_reason`. Lỗi giữa chừng: chunk cuối có `error`, không có [DONE].
  */
+import { attachmentImages, attachmentsToPromptText } from "../chat-attachment-prompt";
 import type {
   CopilotCitation,
   CopilotMessage,
@@ -56,6 +57,11 @@ export function resolveDeepSeekGateway(key?: string | null, openRouterModel?: st
 }
 
 export const MACHINE_SUBSYSTEMS: readonly MachineSubsystem[] = ["optical", "vfd", "pneumatic", "hmi", "electrical", "mechanical", "other"];
+
+/** Số ảnh tối đa gửi trong 1 lượt (ảnh + khung hình video + trang PDF scan). */
+export const MAX_IMAGES_PER_TURN = 16;
+/** Văn bản tệp đính kèm ở các lượt cũ được rút gọn để giữ body nhỏ. */
+const OLDER_ATTACHMENT_TEXT_CHARS = 6000;
 
 const OMITTED_IMAGE_NOTE = "[Ảnh đính kèm ở lượt này đã được lược bớt khỏi lịch sử để giảm dung lượng]";
 
@@ -103,15 +109,16 @@ export function mapMessagesForDeepSeek(messages: readonly CopilotMessage[]): Dee
       out.push(a);
       return;
     }
-    const text = msg.content.trim() || "Hãy phân tích hình ảnh hiện trường này.";
+    const isLast = idx === lastUserIdx;
+    const attText = attachmentsToPromptText(msg.attachments, isLast ? undefined : OLDER_ATTACHMENT_TEXT_CHARS);
+    const images = [...(msg.imageBase64 ? [msg.imageBase64] : []), ...attachmentImages(msg.attachments)];
+    const fallbackAsk = images.length ? "Hãy phân tích hình ảnh / video hiện trường đính kèm." : "Hãy phân tích tệp đính kèm.";
+    const text = [msg.content.trim() || (attText ? fallbackAsk : "Hãy phân tích hình ảnh hiện trường này."), attText].filter(Boolean).join("\n\n");
     let content: DeepSeekUserContent;
-    if (msg.imageBase64 && idx === lastUserIdx) {
-      content = [
-        { type: "text", text },
-        { type: "image_url", image_url: { url: msg.imageBase64 } },
-      ];
+    if (images.length > 0 && isLast) {
+      content = [{ type: "text", text }, ...images.slice(0, MAX_IMAGES_PER_TURN).map((url) => ({ type: "image_url" as const, image_url: { url } }))];
     } else {
-      content = msg.imageBase64 ? `${text}\n${OMITTED_IMAGE_NOTE}` : text;
+      content = images.length > 0 ? `${text}\n${OMITTED_IMAGE_NOTE}` : text;
     }
     const prev = out[out.length - 1];
     if (prev && prev.role === "user") {

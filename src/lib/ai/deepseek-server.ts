@@ -15,6 +15,21 @@ const CitationSchema = z.object({
   snippet: z.string().max(1000).optional(),
 });
 
+const AttachmentSchema = z.object({
+  id: z.string().max(100),
+  kind: z.enum(["image", "video", "document"]),
+  name: z.string().max(300),
+  mimeType: z.string().max(200),
+  sizeBytes: z.number().nonnegative(),
+  images: z
+    .array(z.string().max(MAX_IMAGE_DATA_URL).regex(/^data:image\/(jpeg|png|webp|gif);base64,/, "ảnh đính kèm phải là data URL ảnh"))
+    .max(16)
+    .optional(),
+  text: z.string().max(70000).optional(),
+  summary: z.string().max(300).optional(),
+  truncated: z.boolean().optional(),
+});
+
 const MessageSchema = z.object({
   id: z.string().max(100),
   role: z.enum(["user", "assistant"]),
@@ -27,6 +42,7 @@ const MessageSchema = z.object({
     .max(MAX_IMAGE_DATA_URL)
     .regex(/^data:image\/(jpeg|png|webp|gif);base64,/, "imageBase64 phải là data URL ảnh")
     .optional(),
+  attachments: z.array(AttachmentSchema).max(10).optional(),
   isOfflineFallback: z.boolean().optional(),
   createdAt: z.string().max(40),
 });

@@ -16,7 +16,7 @@ import {
   resolveDeepSeekGateway,
   type DeepSeekGateway,
 } from "@/lib/ai/deepseek-agent";
-import { runHopphatAgent } from "@/lib/ai/hopphat-agent";
+import { buildAgentGroundingContext, runHopphatAgent } from "@/lib/ai/hopphat-agent";
 import { callUniversalCopilot, resolveEffectiveAiConfig } from "@/lib/ai/providers";
 import { hasActiveUserAiConfig, loadUserAiConfig } from "@/lib/ai/user-config";
 import { isStaticBuildWithoutServer, resolveApiBase } from "@/lib/api/client";
@@ -24,6 +24,7 @@ import { SETTING_KEYS, getDb, getSetting } from "@/lib/db";
 import { isPoisonedLearnedCaseText } from "@/lib/learned-cases-db";
 import { retrieveLocalContext, type LocalRagResult } from "@/lib/local-rag";
 import { passesAnchorFilter } from "@/lib/knowledge/retrieve";
+import { attachmentsToPromptText, compactMessagesForTransport } from "@/lib/chat-attachment-prompt";
 import { buildDeepSeekContext } from "@/components/ai/DeepSeekKnowledgeModule";
 import type {
   AiProviderId,
@@ -291,9 +292,18 @@ async function runUniversalByokFallback(
   const modelCode = params.modelCodeHint && params.modelCodeHint !== "Chung" ? params.modelCodeHint : undefined;
   const hmiSystem = modelCode ? (inferHmiSystem(modelCode) === "linux" ? "linux" : "windows") : undefined;
 
+  const lastUserMsg = [...params.messages].reverse().find((m) => m.role === "user");
+  const attText = attachmentsToPromptText(lastUserMsg?.attachments);
+  const hasMedia = Boolean(lastUserMsg?.imageBase64) || (lastUserMsg?.attachments ?? []).some((a) => (a.images?.length ?? 0) > 0);
   const res = await callUniversalCopilot(
     {
-      question: query,
+      question: [
+        query || (attText ? "Hãy phân tích tệp đính kèm." : ""),
+        attText,
+        hasMedia ? "(Ghi chú: ảnh / khung hình video đính kèm chỉ gửi được qua DeepSeek V4.1-Flash hoặc tab AI Vision — trả lời dựa trên phần văn bản.)" : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
       history,
       mode: params.effort === "max" ? "deep" : "fast",
       webSearch: params.enableWebSearch,
@@ -341,7 +351,11 @@ export async function runCopilotTurn(
   const packContext = buildDeepSeekContext(query, 4, params.modelCodeHint);
 
   const offline = (reason: string) => {
-    const answer = buildOfflineAnswer(rag, reason, { query, modelCodeHint: params.modelCodeHint });
+    const atts = lastUser?.attachments ?? [];
+    const attNote = atts.length
+      ? `\n\n> Tệp đính kèm (${atts.map((a) => a.name).join(", ")}) cần AI Cloud để phân tích nội dung — chế độ offline chỉ trả lời theo câu hỏi văn bản.`
+      : "";
+    const answer = buildOfflineAnswer(rag, reason, { query: query || "Phân tích tệp đính kèm", modelCodeHint: params.modelCodeHint }) + attNote;
     callbacks.onText?.(answer);
     const droppedDocIds = new Set(
       rag.matchedDocs.filter((d) => !passesAnchorFilter(query, `${d.title} ${d.content}`)).map((d) => d.id),
@@ -356,9 +370,10 @@ export async function runCopilotTurn(
   }
 
   const conn = await resolveConnection();
-  const combinedLocalContext = [packContext, rag.localContext].filter(Boolean).join("\n\n").slice(0, 16000);
+  const grounding = query ? buildAgentGroundingContext(query, params.modelCodeHint && params.modelCodeHint !== "Chung" ? params.modelCodeHint : undefined) : "";
+  const combinedLocalContext = [grounding, packContext, rag.localContext].filter(Boolean).join("\n\n").slice(0, 16000);
   const chatInput = {
-    messages: params.messages,
+    messages: compactMessagesForTransport(params.messages),
     localContext: combinedLocalContext,
     modelCodeHint: params.modelCodeHint,
     effort: params.effort,

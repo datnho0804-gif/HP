@@ -339,13 +339,23 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **[A→B] Nhờ Antigravity** khi phát hành bản kế tiếp: trên điện thoại thật chọn 1 ảnh HEIC (iPhone hoặc Samsung bật "Ảnh hiệu suất cao") ở tab *Vision & API* và đính kèm ở tab *DeepSeek* ⇒ Đạt khi xem trước hiện ảnh và không báo lỗi định dạng.
 - **Phát hành `v2.8.7` (`versionCode 23`, Antigravity — 05/12/2026):** đã đồng bộ 6 tệp phiên bản (`package.json`, `public/version.json`, `src/lib/db.ts`, `src/app/api/app-version/route.ts`, `src/lib/app-updater.ts`, `android/app/build.gradle`) không đổi code tính năng; xác nhận 4 cổng CI (`tsc` 0 lỗi · **35/35 file · 300/300 test đạt** · `build:mobile` + `build` đạt); Playwright Firefox `390×844` trên gói tĩnh `out/` đạt đủ `TIFF`, `WebP`, `BMP`, `PNG`, `SVG` trên cả tab *Vision & API* lẫn đính kèm *DeepSeek* (đủ thuộc tính `accept` cho `.heic`/`.heif`/`.tiff`/`.avif`, 0 tràn ngang, 0 lỗi JS); dọn dòng khoá đã merge của PR #44 ở bảng 5.1 và phát hành `Hopphat-TechOps-Pro-v2.8.7.apk` lên GitHub Release + Google Drive `HP/`. Còn bước chọn ảnh HEIC thực tế trên điện thoại Android thật của chủ dự án.
 
+**[Claude Code → Chủ dự án & Antigravity] #025 · 05/12/2026 · Tab Hỏi đáp thành khung chat hội thoại: đính kèm ảnh / video / tệp, suy luận, lịch sử**
+- Chủ dự án yêu cầu: mục *Hỏi đáp* có giao diện & tính năng như một chatbot hội thoại hiện đại; AI nhận video, tệp, ảnh; trả lời và suy luận như chatbot thực thụ.
+- Làm: `src/components/chat/HopphatChat.tsx` thay toàn bộ tab *Hỏi đáp* — lời chào + 4 thẻ gợi ý, bong bóng hội thoại, khối "Hiện quá trình suy nghĩ" chạy trực tiếp, chip nguồn, câu hỏi gợi ý tiếp, nút Sao chép / Đọc to / Tạo lại / Sửa câu hỏi / Dừng, đánh giá Đúng–Sai; ô soạn tin bo tròn có nút **+** (Ảnh, Chụp ảnh, Video, Tệp, Tự tìm tài liệu máy), kéo-thả & dán tệp, nhập giọng nói, chip *Tìm web*, chọn chế độ *Nhanh · Nội bộ* (offline) / *Suy luận* / *Chuyên sâu*; lịch sử nhiều cuộc trò chuyện (ghim, đổi tên, xoá, tìm) lưu IndexedDB riêng `HopphatChatDB` (không đổi version DB chính, không vào bản sao lưu). Trên điện thoại ẩn tiêu đề trang ở tab này để khung chat chiếm trọn màn hình.
+- Tệp đính kèm xử lý **trên máy, không cần mạng** (`src/lib/chat-attachments.ts`): ảnh mọi định dạng (dùng lại bộ giải mã HEIC/TIFF #024) ⇒ JPEG ≤ 1280 px; video ⇒ tối đa 8 khung hình đều theo thời lượng (model đọc qua đường ảnh); PDF ⇒ văn bản (pdf.js), PDF scan ⇒ ảnh 4 trang đầu; Word / Excel / PowerPoint / OpenDocument ⇒ văn bản; CSV / TXT / JSON / mã PLC ⇒ văn bản. Tối đa 10 tệp / tin, 16 ảnh / lượt; lượt cũ tự lược ảnh khỏi lịch sử để body nhỏ.
+- Hợp đồng: `CONTRACTS_VERSION` **2.4.0** — thêm `ChatAttachment` / `ChatAttachmentKind` và trường tuỳ chọn `CopilotMessage.attachments` (**bổ sung, không breaking**). `/api/ai/deepseek` nhận `attachments` (zod giới hạn ảnh data URL ≤ 16, văn bản ≤ 70 000 ký tự).
+- Phụ thuộc mới: `pdfjs-dist@6.5.438` (Apache-2.0; worker tải lười, chạy offline trong APK).
+- Kiểm thử (Playwright 390×844 trên static export `out/`): đính kèm cùng lúc HEIC (MIME trống) + MP4 12 s + PDF 2 trang + XLSX + CSV ⇒ xử lý xong ≈ 1 s; *Nhanh · Nội bộ* trả lời offline ≈ 25 ms và báo cần AI Cloud để đọc tệp; *Suy luận* (OpenRouter BYOK) ⇒ AI đọc đúng áp suất trong CSV so với PDF, đọc bảng Excel, mô tả đúng nội dung ảnh HEIC và 8 khung hình video, lượt hỏi tiếp nhớ ngữ cảnh tệp; lịch sử hiện đúng cuộc trò chuyện. 1280×800: cột lịch sử bên trái.
+- Kiểm tra: tsc 0 lỗi · 36 file / 311 test đạt · `build` + `build:mobile` đạt.
+- **[A→B] Nhờ Antigravity** khi phát hành bản kế tiếp, trên điện thoại thật ở tab *AI Kỹ sư → Hỏi đáp*: (1) bấm **+ → Video** chọn 1 video quay máy ⇒ Đạt khi hiện thumbnail có thời lượng; (2) **+ → Tệp** chọn 1 PDF ⇒ Đạt khi hiện "PDF N trang"; (3) có key OpenRouter, gửi câu hỏi kèm 2 tệp trên ⇒ Đạt khi có khối "Hiện quá trình suy nghĩ" và câu trả lời nhắc nội dung tệp; (4) tắt mạng, hỏi 1 câu ⇒ Đạt khi Hopphat AI Agent trả lời offline; (5) mở ☰ ⇒ thấy cuộc trò chuyện vừa rồi.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| — | (trống) | — | — |
+| Claude Code | `src/components/chat/`, `src/app/(pages)/ai-copilot/page.tsx`, `src/lib/chat-*.ts`, `src/lib/ai/{deepseek-agent,deepseek-server,local-agent-turn}.ts`, `src/lib/copilot-api-client.ts`, `src/types/contracts.ts`, `package.json` | `track-a/backend` · PR khung chat Hỏi đáp (#025) | 05/12/2026 |
 
 ---
 
