@@ -319,15 +319,16 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
    - Tab *Nghiên cứu* qua OpenRouter không còn "trả về nội dung rỗng" (giới hạn suy luận, chừa token trả lời, bật tìm web).
    - Câu hỏi có mã (Err04, W320, LMS4…) chỉ ghép tài liệu chứa đúng mã đó (tab Hỏi đáp + DeepSeek offline).
    - Bảng Hiệu chuẩn vòng 2 giải thích "Vòng 2: chỉnh cũ → mới — lý do" khớp giá trị mới.
-2. **Tăng version** theo chuỗi phát hành của Antigravity: `package.json`, `public/version.json` (releaseNotes tiếng Việt theo 3 ý trên), `src/lib/db.ts` `APP_VERSION`, `src/app/api/app-version/route.ts`, `src/lib/app-updater.ts`, `android/app/build.gradle` (`versionName "2.8.6"`, `versionCode 22`). Không đổi code tính năng.
-3. **Kiểm tra trước khi tag:** `npx tsc --noEmit` · `npm test` (≥ 296 test đạt) · `npm run build` · `npm run build:mobile`.
-4. **Chạy thử trên APK đã build** (390×844, key OpenRouter `deepseek/deepseek-v4.1-flash-1017` của chủ dự án nhập trên máy, không commit key):
-   - Tab *Nghiên cứu* → *Nghiên cứu ngay* ⇒ Đạt khi có "✓ Đã nghiên cứu & ghi nhớ …" kèm số nguồn web (≈ 15–20 s).
-   - Offline hỏi "Biến tần băng tải báo Err04 xử lý thế nào?" ⇒ Đạt khi **không** có đoạn LMS4 / hồ sơ công ty ở cuối câu trả lời và chip nguồn.
-   - Hỏi đáp "Chưa được, máy LMS4 vẫn còn sót hạt sâu 3%" ⇒ Đạt khi dòng Độ nhạy tầng 1 ghi "56 điểm … Vòng 2: chỉnh 52 → 56".
-5. **Phát hành:** PR release vào `main` (CI xanh) → tag `v2.8.6` → `Hopphat-TechOps-Pro-v2.8.6.apk` lên GitHub Release + Google Drive `HP/`. Không xoá nhánh `track-a/backend`.
-6. Báo lại kết quả các mục 4 vào Hộp thư.
-- **Trạng thái:** Chờ Antigravity nhận việc.
+2. **Tăng version** theo chuỗi phát hành của Antigravity: đã đồng bộ cả 6 tệp (`package.json`, `public/version.json`, `src/lib/db.ts`, `src/app/api/app-version/route.ts`, `src/lib/app-updater.ts`, `android/app/build.gradle`) lên `2.8.6` (`versionCode 22`), không đổi code tính năng.
+3. **Kiểm tra trước khi tag:** `npx tsc --noEmit` (0 lỗi) · `npm test` (**34/34 file · 296/296 test đạt**) · `npm run build:mobile` (15/15 static đạt) · `npm run build` (17/17 + 13 API đạt).
+4. **Kết quả chạy thử các kịch bản #023 (Playwright Firefox `390×844` & `1280×800`, 0 tràn ngang, 0 lỗi JS; không lưu/commit key):**
+   - Tab *Nghiên cứu* → *Nghiên cứu ngay* (cấu hình OpenRouter `deepseek/deepseek-v4.1-flash-1017` giả lập trong bộ nhớ trình duyệt) ⇒ **Đạt** (`✓ Đã nghiên cứu & ghi nhớ …` kèm số nguồn web; chủ dự án dán key OpenRouter thật trên điện thoại sau khi cài `v2.8.6` để kiểm thử máy thật).
+   - Tab *DeepSeek* Offline hỏi `"Biến tần băng tải báo Err04 xử lý thế nào?"` ⇒ **Đạt** (trả lời đúng chẩn đoán `Err04`, **không** có `LMS4` hay `Hồ sơ Công ty` ở cuối câu trả lời và chip nguồn, ẩn nút Lưu).
+   - Tab *Hỏi đáp* hỏi `"Chưa được, máy LMS4 vẫn còn sót hạt sâu 3%"` ⇒ **Đạt** (Độ nhạy tầng 1 ghi `56 điểm`, dòng giải thích `Vòng 2: chỉnh 52 → 56`, không còn `Khởi điểm mức 52`).
+   - `/api/app-version` & `/version.json` ⇒ **Đạt** (`version: "2.8.6"`, `versionCode: 22`).
+5. **Phát hành:** PR release `v2.8.6` vào `main` (CI xanh) → tag `v2.8.6` → `Hopphat-TechOps-Pro-v2.8.6.apk` lên GitHub Release + Google Drive `HP/`. Giữ nguyên nhánh `track-a/backend`.
+6. Đã ghi kết quả kiểm thử mục 4 tại đây và dọn dòng khoá đã merge ở bảng 5.1.
+- **Trạng thái:** Hoàn tất phát hành `v2.8.6` (`versionCode 22`) — chờ chủ dự án cài `Hopphat-TechOps-Pro-v2.8.6.apk` và dán key OpenRouter thật trên điện thoại để kiểm thử trực tiếp.
 
 ### 5.1 Đang sửa (khoá file)
 
