@@ -344,7 +344,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/lib/image-decode.ts`, `src/lib/image.ts`, `src/lib/ai/vision-local-analyzer.ts`, `src/components/ai/VisionDiagnosisPanel.tsx`, `src/components/copilot/DeepSeekCopilotPanel.tsx`, `src/lib/__tests__/image-decode.test.ts`, `package.json`, `package-lock.json`, `AGENT_BOARD.md` | `track-a/backend` (#024) | 05/12/2026 |
+| — | (trống) | — | — |
 
 ---
 
