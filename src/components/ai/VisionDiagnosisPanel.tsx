@@ -10,6 +10,7 @@ import { runLocalVisionFallback } from "@/lib/ai/local-rule-engine";
 import { hasActiveUserAiConfig, loadUserAiConfig, subscribeUserAiConfig } from "@/lib/ai/user-config";
 import { getDb } from "@/lib/db";
 import { prepareVisionImage, type PreparedVisionImage } from "@/lib/image";
+import { IMAGE_INPUT_ACCEPT, isLikelyImageFile } from "@/lib/image-decode";
 import {
   buildLocalOpticalVisionResponse,
   formatOpticalTelemetryHint,
@@ -199,7 +200,7 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
   const handleFile = useCallback(
     async (file: File | null | undefined) => {
       if (!file) return;
-      if (!file.type.startsWith("image/") && file.type !== "") {
+      if (!isLikelyImageFile(file)) {
         setError("Tệp đã chọn không phải ảnh.");
         return;
       }
@@ -213,10 +214,13 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
       let prepared: PreparedVisionImage;
       let metrics: OpticalImageMetrics | null = null;
       try {
-        [prepared, metrics] = await Promise.all([
-          prepareVisionImage(file),
-          measureOpticalMetricsFromImageUrl(previewUrl),
-        ]);
+        prepared = await prepareVisionImage(file);
+        // Xem trước & đo quang học trên ảnh JPEG đã giải mã ⇒ HEIC/TIFF cũng hiển thị và đo được trên Android.
+        const decodedPreview = prepared.resized ? `data:${prepared.mediaType};base64,${prepared.imageBase64}` : previewUrl;
+        metrics = await measureOpticalMetricsFromImageUrl(decodedPreview);
+        if (decodedPreview !== previewUrl && pickSeqRef.current === seq) {
+          setPicked((p) => (p && p.file === file ? { ...p, previewUrl: decodedPreview } : p));
+        }
       } catch (err) {
         if (pickSeqRef.current !== seq) return;
         setPhase("idle");
@@ -235,7 +239,7 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
     function onPaste(ev: ClipboardEvent) {
       const target = ev.target as HTMLElement | null;
       if (target && (target.tagName === "TEXTAREA" || target.tagName === "INPUT")) return;
-      const item = [...(ev.clipboardData?.items ?? [])].find((i) => i.type.startsWith("image/"));
+      const item = [...(ev.clipboardData?.items ?? [])].find((i) => i.kind === "file" && i.type.startsWith("image/"));
       const file = item?.getAsFile();
       if (file) {
         ev.preventDefault();
@@ -385,7 +389,7 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
         <input
           ref={cameraRef}
           type="file"
-          accept="image/*"
+          accept={IMAGE_INPUT_ACCEPT}
           capture="environment"
           className="sr-only"
           aria-label="Chụp ảnh bằng camera"
@@ -397,7 +401,7 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
         <input
           ref={galleryRef}
           type="file"
-          accept="image/*"
+          accept={IMAGE_INPUT_ACCEPT}
           className="sr-only"
           aria-label="Chọn ảnh có sẵn"
           onChange={(e) => {
