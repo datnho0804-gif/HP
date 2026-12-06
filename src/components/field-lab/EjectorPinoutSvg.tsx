@@ -129,7 +129,7 @@ export function EjectorPinoutSvg() {
           Đang kích thử <strong>Chân P{activePin}</strong> → Nổ tại{" "}
           <strong className="text-[#10b981]">Béc #{mappedNozzle}</strong> ({mode === "direct" ? "Đấu thẳng 1:1" : "Vòng chữ U ống 4 mm"}).
         </span>
-        <div className="flex gap-1">
+        <div className="flex flex-wrap gap-1.5">
           {Array.from({ length: 8 }, (_, i) => i + 1).map((n) => (
             <button
               key={n}

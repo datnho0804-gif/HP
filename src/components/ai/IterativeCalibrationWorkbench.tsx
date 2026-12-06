@@ -244,7 +244,7 @@ export function IterativeCalibrationWorkbench({
               id="cal-model-select"
               value={selectedModel.code}
               onChange={(e) => onModelChange(e.target.value)}
-              className="hp-mono h-11 w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 text-sm font-bold"
+              className="hp-mono min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 text-sm font-bold"
             >
               {groupedModels.map(([groupName, items]) => (
                 <optgroup key={groupName} label={groupName}>
@@ -267,7 +267,7 @@ export function IterativeCalibrationWorkbench({
               type="text"
               value={material}
               onChange={(e) => setMaterial(e.target.value)}
-              className="h-11 w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 text-sm"
             />
           </div>
 
@@ -280,7 +280,7 @@ export function IterativeCalibrationWorkbench({
               type="text"
               value={targetDefect}
               onChange={(e) => setTargetDefect(e.target.value)}
-              className="h-11 w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 text-sm"
             />
           </div>
         </div>
@@ -289,33 +289,33 @@ export function IterativeCalibrationWorkbench({
         <div className="flex flex-wrap items-center gap-3 text-xs">
           {!isPacker && !isCompressor ? (
             <>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3 py-2 font-semibold">
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3 py-2 font-semibold">
                 <input
                   id="cal-sort-size"
                   type="checkbox"
                   checked={sortBySize}
                   onChange={(e) => setSortBySize(e.target.checked)}
-                  className="h-4 w-4 accent-[#0b4ea2]"
+                  className="h-[22px] w-[22px] shrink-0 accent-[#0b4ea2]"
                 />
                 <span>Tách kích cỡ / bể mảnh (Kênh Xanh lam)</span>
               </label>
 
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3 py-2 font-semibold">
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3 py-2 font-semibold">
                 <input
                   type="checkbox"
                   checked={dusty}
                   onChange={(e) => setDusty(e.target.checked)}
-                  className="h-4 w-4 accent-[#0b4ea2]"
+                  className="h-[22px] w-[22px] shrink-0 accent-[#0b4ea2]"
                 />
                 <span>Nhiều bụi lụa</span>
               </label>
 
-              <label className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3 py-1.5 font-semibold">
+              <label className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3 py-1 font-semibold">
                 <span>Phế đầu vào:</span>
                 <select
                   value={defectRatioBand}
                   onChange={(e) => setDefectRatioBand(e.target.value as "low" | "medium" | "high")}
-                  className="rounded border-none bg-transparent font-bold text-[var(--hp-blue)]"
+                  className="hp-touch min-h-[44px] rounded border-none bg-transparent px-1 font-bold text-[var(--hp-blue)]"
                 >
                   <option value="low">&lt; 8% (Chuẩn)</option>
                   <option value="medium">8% – 20%</option>
@@ -326,7 +326,7 @@ export function IterativeCalibrationWorkbench({
           ) : null}
 
           {isPacker ? (
-            <label className="inline-flex items-center gap-2 rounded-lg border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3 py-1.5 font-semibold">
+            <label className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3 py-1 font-semibold">
               <span>Khối lượng bao đích (kg):</span>
               <input
                 type="number"
@@ -335,12 +335,12 @@ export function IterativeCalibrationWorkbench({
                 max="25"
                 value={bagTargetKg}
                 onChange={(e) => setBagTargetKg(Number(e.target.value) || 22.68)}
-                className="hp-mono w-20 rounded border border-[var(--hp-border-strong)] px-2 py-0.5 text-xs font-bold"
+                className="hp-touch hp-mono min-h-[44px] w-20 rounded border border-[var(--hp-border-strong)] px-2 text-xs font-bold"
               />
             </label>
           ) : null}
 
-          <label className="inline-flex items-center gap-2 rounded-lg border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3 py-1.5 font-semibold">
+          <label className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3 py-1 font-semibold">
             <span>Áp khí hiện có (MPa):</span>
             <input
               type="number"
@@ -349,7 +349,7 @@ export function IterativeCalibrationWorkbench({
               max="1.0"
               value={airPressureMpa}
               onChange={(e) => setAirPressureMpa(Number(e.target.value) || 0.7)}
-              className="hp-mono w-18 rounded border border-[var(--hp-border-strong)] px-2 py-0.5 text-xs font-bold"
+              className="hp-touch hp-mono min-h-[44px] w-20 rounded border border-[var(--hp-border-strong)] px-2 text-xs font-bold"
             />
           </label>
 
@@ -607,7 +607,7 @@ export function IterativeCalibrationWorkbench({
                   value={defectEscapePct}
                   onChange={(e) => setDefectEscapePct(e.target.value)}
                   placeholder="VD: 3.5"
-                  className="hp-mono h-11 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
+                  className="hp-mono min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
                 />
               </div>
               <div>
@@ -623,7 +623,7 @@ export function IterativeCalibrationWorkbench({
                   value={goodRejectPct}
                   onChange={(e) => setGoodRejectPct(e.target.value)}
                   placeholder="VD: 5.0"
-                  className="hp-mono h-11 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
+                  className="hp-mono min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
                 />
               </div>
             </>
@@ -641,7 +641,7 @@ export function IterativeCalibrationWorkbench({
                 value={weightErrorG}
                 onChange={(e) => setWeightErrorG(e.target.value)}
                 placeholder="VD: +35 hoặc -25"
-                className="hp-mono h-11 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
+                className="hp-mono min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
               />
             </div>
           ) : null}
@@ -659,7 +659,7 @@ export function IterativeCalibrationWorkbench({
               value={measuredAirMpa}
               onChange={(e) => setMeasuredAirMpa(e.target.value)}
               placeholder="VD: 0.68"
-              className="hp-mono h-11 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
+              className="hp-mono min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
             />
           </div>
         </div>
@@ -674,7 +674,7 @@ export function IterativeCalibrationWorkbench({
             value={engineerNote}
             onChange={(e) => setEngineerNote(e.target.value)}
             placeholder="VD: Hạt sâu chấm nhỏ vẫn lọt 3%, van bắn hơi trễ vào đuôi hạt..."
-            className="h-11 w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
+            className="min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
           />
         </div>
 
@@ -705,7 +705,7 @@ export function IterativeCalibrationWorkbench({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--hp-muted)]">
+            <label className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[var(--hp-muted)]">
               <span>Ô nhớ:</span>
               <input
                 type="number"
@@ -713,7 +713,7 @@ export function IterativeCalibrationWorkbench({
                 max={40}
                 value={recipeSlot}
                 onChange={(e) => setRecipeSlot(Math.min(40, Math.max(1, Number(e.target.value) || 1)))}
-                className="hp-mono h-11 w-16 rounded-lg border border-[var(--hp-border-strong)] px-2 text-center text-xs font-bold"
+                className="hp-touch hp-mono min-h-[44px] w-16 rounded-lg border border-[var(--hp-border-strong)] px-2 text-center text-xs font-bold"
               />
             </label>
             <button

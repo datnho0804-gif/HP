@@ -181,7 +181,7 @@ export default function KnowledgeSyncPage() {
               id="discover-model-select"
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}
-              className="hp-mono h-11 w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 text-sm font-bold"
+              className="hp-mono min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 text-sm font-bold"
             >
               {machinesSeed.cashewCatalog.map((m) => (
                 <option key={m.code} value={m.code}>
@@ -268,9 +268,9 @@ export default function KnowledgeSyncPage() {
                       href={c.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hp-mono block truncate text-[11px] text-[var(--hp-blue)] hover:underline"
+                      className="hp-mono inline-flex min-h-[44px] max-w-full items-center text-[11px] text-[var(--hp-blue)] hover:underline"
                     >
-                      {c.sourceUrl}
+                      <span className="truncate">{c.sourceUrl}</span>
                     </a>
                   ) : null}
                 </article>
@@ -367,7 +367,7 @@ export default function KnowledgeSyncPage() {
                   href={src.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-2.5 py-1 font-semibold hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
+                  className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-1 font-semibold hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
                 >
                   Mở nguồn ↗
                 </a>

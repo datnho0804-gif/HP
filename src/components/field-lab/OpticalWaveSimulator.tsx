@@ -230,7 +230,7 @@ export function OpticalWaveSimulator() {
             max={255}
             value={redWave}
             onChange={(e) => setRedWave(Number(e.target.value))}
-            className="mt-2 w-full accent-[#ef4444]"
+            className="mt-1 min-h-[44px] w-full cursor-pointer accent-[#ef4444]"
           />
         </label>
 
@@ -246,7 +246,7 @@ export function OpticalWaveSimulator() {
             max={255}
             value={greenWave}
             onChange={(e) => setGreenWave(Number(e.target.value))}
-            className="mt-2 w-full accent-[#10b981]"
+            className="mt-1 min-h-[44px] w-full cursor-pointer accent-[#10b981]"
           />
         </label>
 
@@ -262,7 +262,7 @@ export function OpticalWaveSimulator() {
             max={255}
             value={blueWave}
             onChange={(e) => setBlueWave(Number(e.target.value))}
-            className="mt-2 w-full accent-[#3b82f6]"
+            className="mt-1 min-h-[44px] w-full cursor-pointer accent-[#3b82f6]"
           />
         </label>
 
@@ -278,7 +278,7 @@ export function OpticalWaveSimulator() {
             max={520}
             value={pixelLeft}
             onChange={(e) => setPixelLeft(Number(e.target.value))}
-            className="mt-2 w-full accent-[#f59e0b]"
+            className="mt-1 min-h-[44px] w-full cursor-pointer accent-[#f59e0b]"
           />
         </label>
 
@@ -294,7 +294,7 @@ export function OpticalWaveSimulator() {
             max={1024}
             value={pixelRight}
             onChange={(e) => setPixelRight(Number(e.target.value))}
-            className="mt-2 w-full accent-[#f59e0b]"
+            className="mt-1 min-h-[44px] w-full cursor-pointer accent-[#f59e0b]"
           />
         </label>
       </div>

@@ -322,7 +322,7 @@ export function DashboardWorkbench() {
           </h2>
           <p className="mt-0.5">
             {baseWorkflows.company.address} · MST <span className="hp-mono font-semibold">{COMPANY.taxCode}</span> ·{" "}
-            <a href={`mailto:${baseWorkflows.company.email}`} className="underline hover:text-[var(--hp-ink)]">
+            <a href={`mailto:${baseWorkflows.company.email}`} className="inline-flex min-h-[28px] items-center underline hover:text-[var(--hp-ink)]">
               {baseWorkflows.company.email}
             </a>
           </p>
@@ -331,7 +331,7 @@ export function DashboardWorkbench() {
           href={COMPANY.websiteUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 font-semibold text-[var(--hp-blue)] hover:underline"
+          className="inline-flex min-h-[44px] shrink-0 items-center font-semibold text-[var(--hp-blue)] hover:underline"
         >
           {COMPANY.website} ↗
         </a>
