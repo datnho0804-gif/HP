@@ -2,18 +2,35 @@ import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it } from "vitest";
 import { TechOpsDB, SETTING_KEYS, getDeviceId, setSetting } from "@/lib/db";
 import {
+  ALL_COLLECTIONS,
+  FIELD_SHARE_COLLECTIONS,
   QrFrameAssembler,
+  SYNC_PHOTOS_OMITTED_NOTICE,
   canonicalJson,
+  computeChecksum,
   createBackupBundle,
   encodeBundleToQrFrames,
   exportBackup,
   importBackup,
   parseBackupJson,
   parseQrFrame,
+  prepareBundleForCloudSync,
   renderQrDataUrls,
   serializeBundle,
+  validateBackupBundle,
 } from "@/lib/offline-backup";
-import type { EFormRecord, MachinePassport, Recipe } from "@/types/contracts";
+import {
+  BACKUP_FORMAT,
+  BACKUP_SCHEMA_VERSION,
+  type AiInteraction,
+  type EFormRecord,
+  type FieldReport,
+  type GuidedPhotoRecord,
+  type HandbookBookmark,
+  type HptOfficialFormRecord,
+  type MachinePassport,
+  type Recipe,
+} from "@/types/contracts";
 
 const dbs: TechOpsDB[] = [];
 function freshDb(): TechOpsDB {
@@ -186,5 +203,227 @@ describe("QR ngoại tuyến", () => {
     const bundle = await createBackupBundle({ passports: [passport("p1")] }, { deviceId: "d" });
     const urls = await renderQrDataUrls(encodeBundleToQrFrames(bundle));
     expect(urls[0]).toMatch(/^data:image\/png;base64,/);
+  });
+});
+
+describe("T1 — Backup schemaVersion 2 (5 bảng Dexie v2–v5, tương thích v1 & Supabase > 4 MB)", () => {
+  const sampleReport: FieldReport = {
+    id: "fr-1",
+    reportType: "tiep-dia",
+    title: "Biên bản Kiểm tra An toàn Tiếp địa (< 4 Ω)",
+    projectCode: "HP26-BP01",
+    passportId: "p1",
+    customerName: "Nhà máy Điều Bình Phước",
+    customerAddress: "KCN Bắc Đồng Phú",
+    modelCode: "LQ4",
+    serial: "HP-LQ4-001",
+    technicianName: "Ks. Nguyễn Thành Đạt",
+    customerRepName: "Ông Nam",
+    date: "06/12/2026",
+    values: { dienTroDoDuoc: "2.4 Ω" },
+    engineerSignatureDataUrl: "data:image/png;base64,iVBORw0KGgo=",
+    customerSignatureDataUrl: "data:image/png;base64,iVBORw0KGgo=",
+    status: "hoan-tat",
+    createdAt: T1,
+    updatedAt: T1,
+  };
+
+  const samplePhoto: GuidedPhotoRecord = {
+    id: "gp-1",
+    projectCode: "HP26-BP01",
+    slotKey: "CocTiepDia",
+    slotLabel: "3. Cọc tiếp địa riêng & Đồng hồ đo Ω",
+    fileName: "HP26-BP01_CocTiepDia_20261206.jpg",
+    dataUrl: "data:image/jpeg;base64,/9j/4AAQSkZJRg==",
+    width: 800,
+    height: 600,
+    sizeBytes: 1234,
+    createdAt: T1,
+  };
+
+  const sampleHrm: HptOfficialFormRecord = {
+    id: "hrm-1",
+    formId: "dntu-ctp",
+    category: "hstt",
+    appendixCode: "Phụ lục 04",
+    officialTitle: "Giấy đề nghị tạm ứng công tác phí",
+    documentCode: "ĐNTU-CTP/HPT/260116/261206",
+    createdDate: "06/12/2026",
+    employeeName: "Nguyễn Thành Đạt",
+    employeeCode: "260116",
+    department: "Kỹ thuật",
+    positionTitle: "Kỹ sư dịch vụ",
+    jobLevelId: "nhan-vien",
+    projectName: "Lắp máy LQ4",
+    projectCode: "HP26-BP01",
+    deptCostCenter: "KT-01",
+    budgetCode: "BG-26",
+    paymentDueDate: "10/12/2026",
+    advanceVoucherNo: "",
+    advanceAmountVnd: 2000000,
+    paymentMethod: "chuyen-khoan",
+    bankAccountName: "NGUYỄN THÀNH ĐẠT",
+    bankAccountNumber: "",
+    bankName: "",
+    fromDate: "06/12/2026",
+    toDate: "08/12/2026",
+    businessDaysCount: 3,
+    destinationOrg: "Nhà máy Điều Bình Phước",
+    destinationAddress: "Bình Phước",
+    vehicleType: "Xe công ty",
+    purposeOrContent: "Lắp đặt và nghiệm thu LQ4",
+    decisionNumber: "",
+    decisionDate: "",
+    approvedAmountNote: "",
+    expenseLines: [],
+    travelLegs: [],
+    attachments: [],
+    otherAttachmentNote: "",
+    hrmSubType: "",
+    hrmScheduleName: "",
+    hrmShiftMode: "ca-ngay",
+    hrmStartTime: "08:00",
+    hrmEndTime: "17:00",
+    hrmOvernight: false,
+    hrmLateEarlyMinutes: 0,
+    hrmDirectManager: "",
+    hrmHrFollower: "",
+    requesterSignatureDataUrl: null,
+    createdAt: T1,
+    updatedAt: T1,
+  };
+
+  const sampleBookmark: HandbookBookmark = {
+    id: "hb-1",
+    modelCode: "LQ4",
+    title: "Tách sâu hạt điều W320",
+    goodProduct: "W320",
+    defectToReject: "Sâu, chấm kim",
+    guide: {
+      title: "Hướng dẫn 2 bước LQ4",
+      bypassedConfirmation: false,
+      sections: [{ id: "pre-checks", title: "Kiểm tra đầu vào", steps: ["Áp suất khí 0,6–0,8 MPa"] }],
+      disclaimer: "Đối chiếu thực tế máy.",
+    },
+    notes: "Chạy tốt ở 55%",
+    createdAt: T1,
+    updatedAt: T1,
+  };
+
+  const sampleInteraction: AiInteraction = {
+    id: "ai-1",
+    at: T1,
+    kind: "copilot",
+    question: "Err04 MD290 là lỗi gì?",
+    answer: "Quá dòng khi tăng tốc",
+    machineCode: "MD290",
+    sources: [],
+    model: "deepseek/deepseek-v4.1-flash-1017",
+    rating: "up",
+    correction: null,
+    updatedAt: T1,
+  };
+
+  it("xuất & khôi phục đủ cả 5 bảng mới (fieldReports, guidedPhotos, hrmHsttRecords, handbookBookmarks, aiInteractions)", async () => {
+    expect(ALL_COLLECTIONS).toContain("fieldReports");
+    expect(ALL_COLLECTIONS).toContain("guidedPhotos");
+    expect(ALL_COLLECTIONS).toContain("hrmHsttRecords");
+    expect(ALL_COLLECTIONS).toContain("handbookBookmarks");
+    expect(ALL_COLLECTIONS).toContain("aiInteractions");
+    expect(FIELD_SHARE_COLLECTIONS).toEqual(["passports", "recipes", "eforms"]);
+
+    const src = freshDb();
+    await src.fieldReports.put(sampleReport);
+    await src.guidedPhotos.put(samplePhoto);
+    await src.hrmHsttRecords.put(sampleHrm);
+    await src.handbookBookmarks.put(sampleBookmark);
+    await src.aiInteractions.put(sampleInteraction);
+
+    const bundle = await exportBackup(src);
+    expect(bundle.schemaVersion).toBe(BACKUP_SCHEMA_VERSION);
+    expect(bundle.schemaVersion).toBe(2);
+    expect(bundle.counts).toMatchObject({
+      fieldReports: 1,
+      guidedPhotos: 1,
+      hrmHsttRecords: 1,
+      handbookBookmarks: 1,
+      aiInteractions: 1,
+    });
+
+    const parsed = await parseBackupJson(serializeBundle(bundle));
+    expect(parsed.ok).toBe(true);
+
+    const dst = freshDb();
+    const rep = await importBackup(dst, bundle, "merge");
+    expect(rep.inserted).toMatchObject({
+      fieldReports: 1,
+      guidedPhotos: 1,
+      hrmHsttRecords: 1,
+      handbookBookmarks: 1,
+      aiInteractions: 1,
+    });
+    expect((await dst.fieldReports.get("fr-1"))?.values.dienTroDoDuoc).toBe("2.4 Ω");
+    expect((await dst.guidedPhotos.get("gp-1"))?.dataUrl).toBe(samplePhoto.dataUrl);
+    expect((await dst.hrmHsttRecords.get("hrm-1"))?.documentCode).toBe(sampleHrm.documentCode);
+    expect((await dst.handbookBookmarks.get("hb-1"))?.title).toBe(sampleBookmark.title);
+    expect((await dst.aiInteractions.get("ai-1"))?.rating).toBe("up");
+  });
+
+  it("chấp nhận và khôi phục tệp sao lưu schemaVersion: 1 cũ, từ chối schemaVersion không hợp lệ", async () => {
+    const v1Data = { passports: [passport("p-v1")] };
+    const v1Bundle = {
+      format: BACKUP_FORMAT,
+      schemaVersion: 1,
+      appVersion: "2.9.2",
+      exportedAt: T1,
+      deviceId: "legacy-device",
+      collections: ["passports"],
+      counts: { passports: 1 },
+      data: v1Data,
+      checksum: await computeChecksum(v1Data),
+    };
+    const parsed = await parseBackupJson(JSON.stringify(v1Bundle));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    const dst = freshDb();
+    const rep = await importBackup(dst, parsed.bundle, "merge");
+    expect(rep.inserted.passports).toBe(1);
+    expect((await dst.passports.get("p-v1"))?.serial).toBe("SN-p-v1");
+
+    const v99 = { ...v1Bundle, schemaVersion: 99 };
+    const bad = await validateBackupBundle(v99);
+    expect(bad.ok).toBe(false);
+    expect(!bad.ok && bad.errors.some((e) => e.includes("schemaVersion"))).toBe(true);
+  });
+
+  it("prepareBundleForCloudSync lược guidedPhotos khi vượt ngưỡng 4 MB, tính lại checksum hợp lệ và báo đúng thông điệp", async () => {
+    const heavyPhoto: GuidedPhotoRecord = {
+      ...samplePhoto,
+      dataUrl: `data:image/jpeg;base64,${"A".repeat(4_300_000)}`,
+    };
+    const bundle = await createBackupBundle(
+      { fieldReports: [sampleReport], guidedPhotos: [heavyPhoto] },
+      { deviceId: "dev-heavy" },
+    );
+
+    const prepared = await prepareBundleForCloudSync(bundle);
+    expect(prepared.omittedPhotos).toBe(true);
+    expect(prepared.notice).toBe(SYNC_PHOTOS_OMITTED_NOTICE);
+    expect(prepared.notice).toBe("Ảnh chỉ có trong tệp JSON");
+    expect(prepared.bundle.data.guidedPhotos).toBeUndefined();
+    expect(prepared.bundle.collections).not.toContain("guidedPhotos");
+    expect(prepared.bundle.data.fieldReports).toHaveLength(1);
+    const check = await validateBackupBundle(prepared.bundle);
+    expect(check.ok).toBe(true);
+
+    // Gói nhỏ hơn 4 MB giữ nguyên guidedPhotos
+    const smallBundle = await createBackupBundle(
+      { fieldReports: [sampleReport], guidedPhotos: [samplePhoto] },
+      { deviceId: "dev-small" },
+    );
+    const smallPrepared = await prepareBundleForCloudSync(smallBundle);
+    expect(smallPrepared.omittedPhotos).toBe(false);
+    expect(smallPrepared.bundle.data.guidedPhotos).toHaveLength(1);
   });
 });

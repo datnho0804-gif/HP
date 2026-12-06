@@ -31,7 +31,36 @@ export const ALL_COLLECTIONS: readonly BackupCollection[] = [
   "sparePartMovements",
   "calibrationSessions",
   "settings",
+  "fieldReports",
+  "guidedPhotos",
+  "hrmHsttRecords",
+  "handbookBookmarks",
+  "aiInteractions",
 ] as const;
+
+export const SUPPORTED_BACKUP_SCHEMA_VERSIONS: readonly (1 | typeof BACKUP_SCHEMA_VERSION)[] = [
+  1,
+  BACKUP_SCHEMA_VERSION,
+] as const;
+
+export const BACKUP_COLLECTION_LABELS: Record<BackupCollection, string> = {
+  fieldReports: "Biên bản hiện trường",
+  guidedPhotos: "Ảnh hiện trường",
+  hrmHsttRecords: "Biểu mẫu HRM/HSTT",
+  handbookBookmarks: "Đánh dấu Cẩm nang",
+  aiInteractions: "Phản hồi AI",
+  passports: "Hồ sơ máy",
+  recipes: "Công thức",
+  eforms: "Biểu mẫu E-Form",
+  sparePartItems: "Vật tư",
+  sparePartMovements: "Xuất/nhập vật tư",
+  calibrationSessions: "Phiên hiệu chỉnh",
+  settings: "Cài đặt",
+};
+
+/** Ngưỡng kích thước đẩy lên Supabase (/api/sync-backup); vượt ngưỡng này sẽ lược guidedPhotos để tránh 413. */
+export const SUPABASE_SYNC_MAX_BYTES = 4 * 1024 * 1024;
+export const SYNC_PHOTOS_OMITTED_NOTICE = "Ảnh chỉ có trong tệp JSON";
 
 /**
  * Cài đặt riêng tư của người dùng trên máy này: KHÔNG bao giờ rời máy qua bản sao lưu
@@ -111,6 +140,50 @@ export function serializeBundle(bundle: BackupBundle, pretty = true): string {
   return JSON.stringify(bundle, null, pretty ? 2 : undefined);
 }
 
+/**
+ * Chuẩn bị gói sao lưu trước khi đồng bộ lên Supabase (/api/sync-backup).
+ * Nếu dung lượng JSON lớn hơn `maxBytes` (mặc định 4 MB) và có `guidedPhotos`,
+ * lược `guidedPhotos`, tính lại `collections` / `counts` / `checksum` và trả thông báo
+ * "Ảnh chỉ có trong tệp JSON".
+ */
+export async function prepareBundleForCloudSync(
+  bundle: BackupBundle,
+  maxBytes: number = SUPABASE_SYNC_MAX_BYTES,
+): Promise<{
+  bundle: BackupBundle;
+  omittedPhotos: boolean;
+  notice?: string;
+  sizeBytes: number;
+}> {
+  const raw = serializeBundle(bundle, false);
+  const rawBytes = strToU8(raw).byteLength;
+  const hasPhotos = Array.isArray(bundle.data?.guidedPhotos) && bundle.data.guidedPhotos.length > 0;
+  if (rawBytes <= maxBytes || !hasPhotos) {
+    return { bundle, omittedPhotos: false, sizeBytes: rawBytes };
+  }
+
+  const nextData: BackupData = { ...bundle.data };
+  delete nextData.guidedPhotos;
+  const nextCollections = ALL_COLLECTIONS.filter((c) => nextData[c] !== undefined);
+  const nextCounts: BackupBundle["counts"] = {};
+  for (const c of nextCollections) nextCounts[c] = nextData[c]?.length ?? 0;
+
+  const slim: BackupBundle = {
+    ...bundle,
+    collections: nextCollections,
+    counts: nextCounts,
+    data: nextData,
+    checksum: await computeChecksum(nextData),
+  };
+  const slimBytes = strToU8(serializeBundle(slim, false)).byteLength;
+  return {
+    bundle: slim,
+    omittedPhotos: true,
+    notice: SYNC_PHOTOS_OMITTED_NOTICE,
+    sizeBytes: slimBytes,
+  };
+}
+
 /** Tên file gợi ý: hopphat-techops-backup-20261128-1030.json */
 export function backupFileName(bundle: Pick<BackupBundle, "exportedAt">): string {
   const d = new Date(bundle.exportedAt);
@@ -123,14 +196,21 @@ export function backupFileName(bundle: Pick<BackupBundle, "exportedAt">): string
 
 export type BundleValidation = { ok: true; bundle: BackupBundle } | { ok: false; errors: string[] };
 
-/** Kiểm cấu trúc + checksum. Dùng chung cho client (nhập file/QR) và server (/api/sync-backup). */
+/** Kiểm cấu trúc + checksum. Dùng chung cho client (nhập file/QR) và server (/api/sync-backup). Chấp nhận schemaVersion 1 & 2. */
 export async function validateBackupBundle(input: unknown): Promise<BundleValidation> {
   const errors: string[] = [];
   if (!input || typeof input !== "object") return { ok: false, errors: ["Dữ liệu sao lưu không phải object JSON."] };
   const b = input as Partial<BackupBundle>;
 
   if (b.format !== BACKUP_FORMAT) errors.push(`format phải là "${BACKUP_FORMAT}".`);
-  if (b.schemaVersion !== BACKUP_SCHEMA_VERSION) errors.push(`schemaVersion ${String(b.schemaVersion)} không được hỗ trợ (cần ${BACKUP_SCHEMA_VERSION}).`);
+  if (
+    typeof b.schemaVersion !== "number" ||
+    !(SUPPORTED_BACKUP_SCHEMA_VERSIONS as readonly number[]).includes(b.schemaVersion)
+  ) {
+    errors.push(
+      `schemaVersion ${String(b.schemaVersion)} không được hỗ trợ (cần ${SUPPORTED_BACKUP_SCHEMA_VERSIONS.join(" hoặc ")}).`,
+    );
+  }
   if (typeof b.deviceId !== "string" || !b.deviceId) errors.push("Thiếu deviceId.");
   if (typeof b.exportedAt !== "string" || Number.isNaN(Date.parse(b.exportedAt))) errors.push("exportedAt không hợp lệ.");
   if (typeof b.checksum !== "string" || !/^[0-9a-f]{64}$/.test(b.checksum)) errors.push("checksum không hợp lệ.");
@@ -188,6 +268,11 @@ export async function readCollections(db: TechOpsDB, collections: readonly Backu
       case "sparePartMovements": data.sparePartMovements = await db.sparePartMovements.toArray(); break;
       case "calibrationSessions": data.calibrationSessions = await db.calibrationSessions.toArray(); break;
       case "settings": data.settings = await db.settings.toArray(); break;
+      case "fieldReports": data.fieldReports = await db.fieldReports.toArray(); break;
+      case "guidedPhotos": data.guidedPhotos = await db.guidedPhotos.toArray(); break;
+      case "hrmHsttRecords": data.hrmHsttRecords = await db.hrmHsttRecords.toArray(); break;
+      case "handbookBookmarks": data.handbookBookmarks = await db.handbookBookmarks.toArray(); break;
+      case "aiInteractions": data.aiInteractions = await db.aiInteractions.toArray(); break;
     }
   }
   return data;
@@ -195,7 +280,7 @@ export async function readCollections(db: TechOpsDB, collections: readonly Backu
 
 export interface ExportOptions {
   collections?: readonly BackupCollection[];
-  /** Chỉ xuất dữ liệu của các passport này (passports, recipes, eforms, movements, sessions lọc theo passportId) */
+  /** Chỉ xuất dữ liệu của các passport này (passports, recipes, eforms, movements, sessions, fieldReports lọc theo passportId) */
   passportIds?: string[];
 }
 
@@ -210,18 +295,23 @@ export async function exportBackup(db: TechOpsDB, opts: ExportOptions = {}): Pro
     if (data.eforms) data.eforms = data.eforms.filter((e) => keep(e.passportId));
     if (data.sparePartMovements) data.sparePartMovements = data.sparePartMovements.filter((m) => keep(m.passportId));
     if (data.calibrationSessions) data.calibrationSessions = data.calibrationSessions.filter((s) => keep(s.passportId));
+    if (data.fieldReports) data.fieldReports = data.fieldReports.filter((r) => keep(r.passportId));
   }
   // Không bao giờ xuất token API và thông tin tài khoản ngân hàng trong backup.
   if (data.settings) data.settings = data.settings.filter((s) => !PRIVATE_SETTING_KEYS.has(s.key));
   return createBackupBundle(data, { deviceId: await getDeviceId(db) });
 }
 
-type Row = { updatedAt?: string };
+type Row = { updatedAt?: string; createdAt?: string };
 
-/** last-write-wins theo updatedAt (bản ghi không có updatedAt coi như cũ nhất). */
+function rowTimestamp(row: Row): string {
+  return row.updatedAt ?? row.createdAt ?? "";
+}
+
+/** last-write-wins theo updatedAt (hoặc createdAt với bảng như guidedPhotos). */
 function isNewer(incoming: Row, existing: Row | undefined): boolean {
   if (!existing) return true;
-  return (incoming.updatedAt ?? "") > (existing.updatedAt ?? "");
+  return rowTimestamp(incoming) > rowTimestamp(existing);
 }
 
 /**

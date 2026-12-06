@@ -456,7 +456,10 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
   - Thấy chunk lớn tải sớm ⇒ báo Claude Code, không tự tách code.
   - **Đạt khi:** có bảng số liệu trong Hộp thư.
 - **Chờ chủ dự án duyệt** (chưa giao): nhắc sao lưu sau 7 ngày kèm nút Chia sẻ tệp · tuỳ chọn đưa lịch sử Hỏi đáp vào bản sao lưu · chế độ tối hiện trường · cập nhật danh sách model gợi ý OpenAI (`providers.ts:73-74`) theo trang Models chính thức của hãng.
-- **Trạng thái:** Mở.
+- **Tiến độ Antigravity (#028):**
+  - **PR-1 (`T1`, `T2`, `T3`):** Đã hoàn tất **T1** (`CONTRACTS_VERSION 2.5.0`, `BACKUP_SCHEMA_VERSION 2`, đủ 12 bảng Dexie gồm `fieldReports`, `guidedPhotos`, `hrmHsttRecords`, `handbookBookmarks`, `aiInteractions`, tương thích ngược tệp `schemaVersion: 1`, `FIELD_SHARE_COLLECTIONS` giữ nguyên, thống kê tiếng Việt từng nhóm trong `BackupRestorePanel.tsx`, lược `guidedPhotos` khi đẩy Supabase `/api/sync-backup` > 4 MB kèm thông báo `"Ảnh chỉ có trong tệp JSON"`, +3 test mới = **38/38 tệp · 327/327 test đạt**; Playwright trên `out/` 390×844 & 1280×800 đạt đủ vòng tạo biên bản + ảnh ⇒ sao lưu JSON ⇒ phiên trống ⇒ khôi phục ⇒ biên bản & ảnh hiện lại ở `/reports`) và **T2** (`calculators/page.tsx` chặn `qty` trong `[1, 20]`, kiểm thử Playwright `999 → 20`, `0 / -5 → 1`).
+  - **`[B→A]` về T3:** Đã kiểm tra `src/data/base-workflows.json` (`fieldReportTemplates`) — cả 7 mẫu biên bản hiện trường (gồm `tiep-dia`) hiện **chưa có cờ `required: true`** trên bất kỳ ô nào (khác với `src/data/eforms.ts`). Theo đúng chỉ dẫn #028 ("không tự chọn ô"), Antigravity đã gắn sẵn logic kiểm tra `field.required` trong `src/app/(pages)/reports/page.tsx` (chỉ đặt `hoan-tat` khi đủ 2 chữ ký và không thiếu ô `required`, thiếu thì lưu `nhap` và báo `"Bản nháp — còn thiếu: …"`), và chuyển `[B→A]` nhờ Claude Code bổ sung cờ `required: true` cho các ô bắt buộc trong `src/data/base-workflows.json`.
+- **Trạng thái:** Đang triển khai (xong PR-1; tiếp tục PR-2 T8–T10 và PR-3 T4–T7).
 
 ### 5.1 Đang sửa (khoá file)
 
@@ -464,7 +467,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `docs/QA_AUDIT_v2.9.2.md`, `AGENT_BOARD.md` (mục #028) | `track-a/backend` · #028 | 06/12/2026 |
+| — | (trống) | — | — |
 
 ---
 

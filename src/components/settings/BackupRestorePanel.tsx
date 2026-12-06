@@ -1,13 +1,48 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
 import { getDb } from "@/lib/db";
-import { backupFileName, exportBackup, importBackup, parseBackupJson, serializeBundle } from "@/lib/offline-backup";
+import {
+  ALL_COLLECTIONS,
+  BACKUP_COLLECTION_LABELS,
+  PRIVATE_SETTING_KEYS,
+  backupFileName,
+  exportBackup,
+  importBackup,
+  parseBackupJson,
+  serializeBundle,
+} from "@/lib/offline-backup";
 import { exportLearnedCasesJson, importLearnedCasesJson } from "@/lib/learned-cases-db";
 import { saveTextFile } from "@/lib/save-text-file";
+import type { BackupCollection } from "@/types/contracts";
+
+const DISPLAY_ORDER: readonly BackupCollection[] = [
+  "fieldReports",
+  "guidedPhotos",
+  "hrmHsttRecords",
+  "handbookBookmarks",
+  "aiInteractions",
+  "passports",
+  "recipes",
+  "eforms",
+  "sparePartItems",
+  "sparePartMovements",
+  "calibrationSessions",
+  "settings",
+];
 
 function sum(rec: Partial<Record<string, number>>): number {
   return Object.values(rec).reduce<number>((a, b) => a + (b ?? 0), 0);
+}
+
+function formatGroupBreakdown(counts: Partial<Record<BackupCollection, number>>): string {
+  const parts: string[] = [];
+  for (const key of DISPLAY_ORDER) {
+    const n = counts[key] ?? 0;
+    if (n > 0) parts.push(`${BACKUP_COLLECTION_LABELS[key]}: ${n}`);
+  }
+  return parts.join(" · ");
 }
 
 /**
@@ -19,6 +54,53 @@ export function BackupRestorePanel() {
   const [msg, setMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
   const backupRef = useRef<HTMLInputElement>(null);
   const casesRef = useRef<HTMLInputElement>(null);
+
+  const liveCounts = useLiveQuery(async () => {
+    const db = getDb();
+    const [
+      passports,
+      recipes,
+      eforms,
+      sparePartItems,
+      sparePartMovements,
+      calibrationSessions,
+      allSettings,
+      fieldReports,
+      guidedPhotos,
+      hrmHsttRecords,
+      handbookBookmarks,
+      aiInteractions,
+    ] = await Promise.all([
+      db.passports.count(),
+      db.recipes.count(),
+      db.eforms.count(),
+      db.sparePartItems.count(),
+      db.sparePartMovements.count(),
+      db.calibrationSessions.count(),
+      db.settings.toArray(),
+      db.fieldReports.count(),
+      db.guidedPhotos.count(),
+      db.hrmHsttRecords.count(),
+      db.handbookBookmarks.count(),
+      db.aiInteractions.count(),
+    ]);
+    const settings = allSettings.filter((s) => !PRIVATE_SETTING_KEYS.has(s.key)).length;
+    const counts: Record<BackupCollection, number> = {
+      passports,
+      recipes,
+      eforms,
+      sparePartItems,
+      sparePartMovements,
+      calibrationSessions,
+      settings,
+      fieldReports,
+      guidedPhotos,
+      hrmHsttRecords,
+      handbookBookmarks,
+      aiInteractions,
+    };
+    return counts;
+  }, []);
 
   async function run(key: string, fn: () => Promise<void>) {
     setBusy(key);
@@ -36,9 +118,10 @@ export function BackupRestorePanel() {
     run("export", async () => {
       const bundle = await exportBackup(getDb());
       const saved = await saveTextFile(backupFileName(bundle), serializeBundle(bundle));
+      const detail = formatGroupBreakdown(bundle.counts);
       setMsg({
         tone: "ok",
-        text: `Đã lưu tệp sao lưu (${sum(bundle.counts)} bản ghi) vào ${saved.displayPath}. Nên gửi thêm một bản sang Zalo / Google Drive phòng khi mất máy.`,
+        text: `Đã lưu tệp sao lưu (${sum(bundle.counts)} bản ghi${detail ? ` — ${detail}` : ""}) vào ${saved.displayPath}. Nên gửi thêm một bản sang Zalo / Google Drive phòng khi mất máy.`,
       });
     });
 
@@ -51,9 +134,15 @@ export function BackupRestorePanel() {
         return;
       }
       const rep = await importBackup(getDb(), parsed.bundle, "merge");
+      const mergedCounts: Partial<Record<BackupCollection, number>> = {};
+      for (const key of ALL_COLLECTIONS) {
+        const changed = (rep.inserted[key] ?? 0) + (rep.updated[key] ?? 0);
+        if (changed > 0) mergedCounts[key] = changed;
+      }
+      const detail = formatGroupBreakdown(mergedCounts);
       setMsg({
         tone: rep.errors.length ? "warn" : "ok",
-        text: `Đã khôi phục (gộp): ${sum(rep.inserted)} bản ghi mới, ${sum(rep.updated)} cập nhật, ${sum(rep.skipped)} giữ nguyên.${rep.errors.length ? ` Lỗi: ${rep.errors.slice(0, 2).join("; ")}` : ""}`,
+        text: `Đã khôi phục (gộp): ${sum(rep.inserted)} bản ghi mới, ${sum(rep.updated)} cập nhật, ${sum(rep.skipped)} giữ nguyên${detail ? ` (${detail})` : ""}.${rep.errors.length ? ` Lỗi: ${rep.errors.slice(0, 2).join("; ")}` : ""}`,
       });
     });
 
@@ -70,6 +159,8 @@ export function BackupRestorePanel() {
       setMsg({ tone: "ok", text: `Đã nhập ${n} ca vào Sổ tay tự học.` });
     });
 
+  const totalLive = liveCounts ? sum(liveCounts) : null;
+
   return (
     <section id="sao-luu" aria-labelledby="backup-heading" className="hp-panel scroll-mt-24 space-y-4 p-4 sm:p-6">
       <div>
@@ -78,9 +169,26 @@ export function BackupRestorePanel() {
           Sao lưu &amp; khôi phục
         </h2>
         <p className="mt-1 max-w-2xl text-sm text-[var(--hp-muted)]">
-          Toàn bộ biên bản, công thức, hồ sơ máy, vật tư, cài đặt lưu trong máy này. <strong>Trước khi gỡ hoặc cài lại app, hãy tải tệp sao lưu</strong> rồi nhập lại sau khi cài. Chạy không cần mạng. Trên APK, tệp lưu ở <strong>Documents/HopPhatTechOps</strong>; trên trình duyệt, ở thư mục Tải xuống.
+          Toàn bộ biên bản, ảnh hiện trường, biểu mẫu HRM/HSTT, đánh dấu cẩm nang, phản hồi AI, công thức, hồ sơ máy, vật tư và cài đặt lưu trong máy này. <strong>Trước khi gỡ hoặc cài lại app, hãy tải tệp sao lưu</strong> rồi nhập lại sau khi cài. Chạy không cần mạng. Trên APK, tệp lưu ở <strong>Documents/HopPhatTechOps</strong>; trên trình duyệt, ở thư mục Tải xuống.
         </p>
       </div>
+
+      {liveCounts ? (
+        <div className="rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] p-3" aria-label="Thống kê dữ liệu sẽ sao lưu">
+          <div className="mb-2 flex items-center justify-between text-xs font-bold text-[var(--hp-ink-secondary)]">
+            <span>Dữ liệu hiện có trong gói sao lưu</span>
+            <span className="hp-num text-[var(--hp-accent)]">{totalLive} bản ghi</span>
+          </div>
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs sm:grid-cols-3">
+            {DISPLAY_ORDER.map((key) => (
+              <div key={key} className="flex items-center justify-between gap-2 rounded-lg bg-[var(--hp-panel)] px-2.5 py-1.5">
+                <dt className="truncate text-[var(--hp-muted)]">{BACKUP_COLLECTION_LABELS[key]}</dt>
+                <dd className="hp-num font-bold text-[var(--hp-ink)]">{liveCounts[key]}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ) : null}
 
       <div className="grid gap-2 sm:grid-cols-2">
         <button type="button" onClick={exportAll} disabled={busy !== null} className="hp-btn-primary">
