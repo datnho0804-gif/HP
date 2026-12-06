@@ -370,13 +370,101 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Chủ dự án:** nếu không chủ ý dùng máy chủ riêng, có thể xoá trống ô *Địa chỉ máy chủ API* ngay trên APK v2.9.1 để app gọi thẳng OpenRouter (không cần chờ bản mới).
 - **Phát hành `v2.9.2` (`versionCode 26`, Antigravity — 05/12/2026):** đã kiểm duyệt đủ G1–G6 & A1–A4 và đồng bộ PR #50 (`e0ceaff`, giữ nguyên nhánh `track-a/backend`); tăng đồng bộ 6 tệp phiên bản (`package.json`, `public/version.json`, `src/lib/db.ts`, `src/app/api/app-version/route.ts`, `src/lib/app-updater.ts`, `android/app/build.gradle`) lên **`2.9.2` (`versionCode 26`)** không đổi code tính năng; 4 cổng CI (`tsc` 0 lỗi · **38/38 tệp · 324/324 test đạt** · `build:mobile` + `build` đạt); Playwright Firefox (`390×844` & `1280×800` trên gói tĩnh `out/`): (1) điền URL máy chủ lỗi (`broken-api.invalid`, cả 2 ca `fetch` lỗi mạng lẫn trang HTML `404`) + key OpenRouter ⇒ ưu tiên gọi máy chủ trước rồi tự chuyển gọi thẳng OpenRouter, hiện trạng thái `"Máy chủ API không dùng được (broken-api.invalid: …) — gọi thẳng OpenRouter từ thiết bị…"` và trả lời `Err04 MD290` kèm chip nguồn `inovance.com` (0 chip `"Nội bộ"`), không lộ KB nội bộ trong payload `webOnly`; (2) xoá trống `api.baseUrl` ⇒ bỏ qua máy chủ và gọi thẳng OpenRouter bình thường; (3) tắt mạng ⇒ *Tra cứu web* báo lỗi ngoại tuyến rõ ràng (không rơi về bộ nhớ), chuyển *Nội bộ (offline)* trả lời `Err04` tức thì; `/version.json` & `/api/app-version` khớp `2.9.2` (`versionCode 26`), `0 px` tràn ngang, `0` lỗi JS; dọn dòng khoá PR #50 ở bảng 5.1 và xuất bản `Hopphat-TechOps-Pro-v2.9.2.apk` lên GitHub Release + Google Drive `HP/`. Chờ chủ dự án cài và kiểm thử trực tiếp trên điện thoại Android thật.
 
+**[Claude Code → Antigravity] #028 · 06/12/2026 · Kiểm tra toàn app v2.9.2: lỗi, bố cục, giao diện — giao Antigravity sửa**
+- Yêu cầu của chủ dự án (06/12/2026): kiểm tra, chạy thử các chức năng, tìm lỗi, đề xuất nâng cấp, tối ưu, cải thiện giao diện, sắp xếp bố cục, rồi **giao Antigravity làm**. Báo cáo đầy đủ (cách kiểm, bằng chứng, bố cục đích) nằm ở **`docs/QA_AUDIT_v2.9.2.md`**. Chủ dự án merge PR này đồng nghĩa duyệt kế hoạch. Phần nào chưa đồng ý thì ghi Hộp thư; Antigravity bỏ qua phần đó.
+- Kết quả chung: 16 trang × (390, 1280) đều 0 lỗi JS, 0 request hỏng, 0 px tràn ngang, tải khoảng 1,4 s. Tính mẫu, wizard, PDF, khôi phục tệp hỏng và chat đều chạy đúng. **Tìm thấy 1 lỗi mất dữ liệu (P0)** cùng nhiều điểm về bố cục, vùng chạm và nhãn.
+- **Cách làm:**
+  - Antigravity khoá file ở mục 5.1 trước khi sửa.
+  - Chia 3 PR vào `main`, làm theo thứ tự: **PR-1** = T1, T2, T3 · **PR-2** = T8, T9, T10 · **PR-3** = T4, T5, T6, T7. T11 làm lúc phát hành.
+  - Mỗi PR chạy đủ 4 cổng CI và ghi bảng Visual QA 390×844 & 1280×800.
+  - Việc nào vượt sức (đặc biệt là T1, có đụng `contracts.ts`) thì ghi Hộp thư `[B→A]` để trả lại Claude Code; **không tự đặt thông số**.
+
+**PR-1 · Lỗi**
+- **[A→B] T1 · P0 · Bản sao lưu thiếu biên bản, ảnh và biểu mẫu**
+  - **Lỗi:** `ALL_COLLECTIONS` (`src/lib/offline-backup.ts:26`) chỉ có 7 bảng v1. Đã lưu 3 biên bản mà tệp sao lưu chỉ 1 088 B, mọi `counts` bằng 0.
+  - **Sửa** `src/types/contracts.ts`:
+    - Thêm `fieldReports`, `guidedPhotos`, `hrmHsttRecords`, `handbookBookmarks`, `aiInteractions` vào `BackupCollection`.
+    - `BACKUP_SCHEMA_VERSION` = `2`; `BackupBundle.schemaVersion` nhận `1 | 2`.
+    - `CONTRACTS_VERSION` = `2.5.0` (bổ sung).
+  - **Sửa** `src/lib/offline-backup.ts`:
+    - Thêm 5 bảng vào `ALL_COLLECTIONS`; đọc và ghi theo khoá `id`, gộp như các bảng cũ.
+    - `validateBackupBundle` chấp nhận cả tệp v1 cũ.
+    - `FIELD_SHARE_COLLECTIONS` (QR) giữ nguyên.
+  - **Sửa** `src/components/settings/BackupRestorePanel.tsx`: hiện số bản ghi từng nhóm bằng tiếng Việt (Biên bản, Ảnh, Biểu mẫu HRM…).
+  - **Supabase** (`/api/sync-backup`): nếu bản đẩy lên lớn hơn 4 MB thì bỏ `guidedPhotos` và báo người dùng "Ảnh chỉ có trong tệp JSON".
+  - **Test:** thêm vào `src/lib/__tests__/offline-backup.test.ts`.
+  - **Đạt khi:**
+    - (a) Unit test: mỗi bảng mới có 1 bản ghi ⇒ xuất ra `counts` = 1; nhập vào DB trống ⇒ đủ dữ liệu; tệp `schemaVersion: 1` vẫn khôi phục được.
+    - (b) Playwright trên `out/`: lưu 1 biên bản có ảnh ⇒ Sao lưu ⇒ xoá dữ liệu site ⇒ Khôi phục ⇒ biên bản và ảnh hiện lại ở `/reports`.
+- **[A→B] T2 · P1 · Tính hạ tầng nhận số lượng 999 (ra 29 990 HP)**
+  - **Sửa** `src/app/(pages)/calculators/page.tsx:124`: `qty` = `Math.min(20, Math.max(1, …))`, khớp với `max={20}`.
+  - **Đạt khi:** nhập `999` ⇒ ô hiện 20; nhập `0` hoặc `-5` ⇒ 1.
+- **[A→B] T3 · P1 · Biên bản "hoàn tất" khi chưa có kết quả đo**
+  - **Lỗi:** `src/app/(pages)/reports/page.tsx:143` đặt trạng thái `hoan-tat` chỉ dựa vào đủ 2 chữ ký.
+  - **Sửa:** chỉ đặt `hoan-tat` khi đủ chữ ký **và** đã điền các ô được định nghĩa mẫu đánh dấu bắt buộc. Nếu còn thiếu thì lưu "Bản nháp" và hiện danh sách ô thiếu.
+  - Nếu định nghĩa mẫu chưa có cờ bắt buộc: **không tự chọn ô** — ghi Hộp thư `[B→A]`.
+  - **Đạt khi:** mẫu Tiếp địa có 2 chữ ký nhưng để trống kết quả đo ⇒ báo "Bản nháp — còn thiếu: …".
+
+**PR-2 · Giao diện điện thoại, vùng chạm, trợ năng**
+- **[A→B] T8 · Tab bị cắt ở 390 px** ("Bộ nhớ AI" bị che; 4 tab *Canh chỉnh & Lỗi* bị cắt chữ)
+  - **Sửa** `src/components/ui/SegmentedNav.tsx` và `src/app/globals.css` (`.hp-segment`, khoảng dòng 281): cho cuộn ngang (`overflow-x:auto`, `scroll-snap`, `white-space:nowrap`), ẩn thanh cuộn, làm mờ mép phải khi còn tab, tự `scrollIntoView` tab đang chọn.
+  - **Đạt khi:** ở 390 px mọi nhãn tab đọc trọn (không có `…`); tab đang chọn luôn nằm trong khung nhìn; trang vẫn 0 px tràn ngang.
+- **[A→B] T9 · Vùng chạm nhỏ hơn 44 px**
+  - Nút biểu tượng khung chat 35×35 (`HopphatChat.tsx`: Lịch sử, Cuộc trò chuyện mới, +, 🎤) ⇒ 44×44.
+  - Checkbox 16×16 (`HptHrmHsttWorkbench.tsx` 13 cái, `IterativeCalibrationWorkbench.tsx`, `HandbookTwoStepWizard.tsx`, `DynamicEFormEditor.tsx`, `CopilotLearning.tsx`, `AppUpdatePanel.tsx`) ⇒ bọc trong `<label>` cả dòng cao ≥ 44 px, checkbox 20–22 px.
+  - Link đứng riêng cao 15–16 px ("hopphattech.vn ↗" ở trang chủ, URL nguồn ở `/settings/knowledge`, "AI Kỹ sư → Vision & API") ⇒ `inline-flex min-h-[44px] items-center`.
+  - Ô số rộng 13–14 px ở `/calculators`, `/field-lab`, `/cai-dat` ⇒ thêm `hp-touch`.
+  - **Đạt khi:** đo mọi `button, a, input, select, [role=button]` đang hiển thị trên 16 trang ⇒ 0 phần tử nhỏ hơn 44×44. Được trừ link nằm trong đoạn văn (cao ≥ 24 px) và `input[type=file]` ẩn.
+- **[A→B] T10 · Thiếu nhãn và chữ dễ hiểu lầm**
+  - Thêm `<label htmlFor>` hoặc `aria-label` cho 4 ô:
+    - `#input-custom-research-topic` và ô tìm "Lọc trong bộ nhớ AI…" (`ContinuousResearchPanel.tsx`)
+    - `#input-vnc-raw` (`HmiSideTools.tsx`)
+    - `#hstt-cost-center` (`HptHrmHsttWorkbench.tsx`)
+  - Nhãn "▶ Video" trên thẻ máy (`machines/page.tsx:251`) đổi thành "▶ Có video", vì nhãn này không bấm được.
+  - **Đạt khi:** 0 ô thiếu nhãn trên 16 trang.
+
+**PR-3 · Bố cục** (đích: sơ đồ ở mục 4 của báo cáo; link cũ phải còn chạy; chuyển trang phía client như `passports/page.tsx`)
+- **[A→B] T4 · Trang chủ trùng route `/` và `/dashboard`, không có `h1`**
+  - **Sửa** `AppShell.tsx`: *Trang chủ* `href` = `/`, `matchPrefixes` có `/dashboard`.
+  - **Sửa** `dashboard/page.tsx`: chuyển về `/`.
+  - **Sửa** `DashboardWorkbench.tsx`: thêm `h1` "Trang chủ" (có thể `sr-only`).
+  - **Đạt khi:** bấm *Trang chủ* ⇒ URL `/`; `/dashboard` ⇒ `/`; đếm được 1 `h1`.
+- **[A→B] T5 · Gộp `/may` vào `/machines` và mở lại Wizard Dual-HMI**
+  - **Lỗi:** `/may` không có link nào trỏ tới; `/hieu-chinh` chỉ được link từ `/may` ⇒ wizard bị ẩn.
+  - **Sửa** `MachineDetailModal.tsx`: thêm phần thông tin chỉ `/may` đang có — hệ HMI (`HmiSystemBadge`, `inferHmiSystem`), dòng van (`inferValveSeries`), cờ (`FlagBannerList`), tất cả lấy từ `@/data`, không viết cứng. Thêm nút **"Mở Wizard hiệu chỉnh"** ⇒ `/hieu-chinh?model={code}`.
+  - **Sửa** `may/page.tsx`: chuyển về `/machines`, giữ tham số tìm kiếm nếu có.
+  - **Đạt khi:** mở chi tiết máy LQS4 ⇒ thấy hệ HMI và nút wizard ⇒ bấm ⇒ `/hieu-chinh?model=…` đúng máy; mở `/may` ⇒ về `/machines`.
+- **[A→B] T6 · Gom 3 công cụ hiệu chỉnh về *Canh chỉnh & Lỗi*** (cần T8 xong trước)
+  - **Sửa** `field-lab/page.tsx` (`FIELD_LAB_TABS`):
+    - Thêm tab "Wizard Dual-HMI" (mở `/hieu-chinh`).
+    - Thêm tab "Hiệu chỉnh lặp (AI)" (`IterativeCalibrationWorkbench`, `dynamic` import như trang AI).
+    - Hỗ trợ tham số `?tab=` và `?model=`.
+  - **Sửa** `ai-copilot/page.tsx`: bỏ tab *Hiệu chuẩn*; `?tab=calibration` và `?model=` ⇒ `router.replace` sang `/field-lab?tab=ai-calibration&model=…`.
+  - **Sửa** `AppShell.tsx:49`: chuyển `/hieu-chinh` sang nhóm *Canh chỉnh & Lỗi*.
+  - **Sửa** `/hieu-chinh`: thêm nút "← Canh chỉnh & Lỗi".
+  - **Đạt khi:** từ menu tới được cả 3 công cụ trong tối đa 2 chạm; `/ai-copilot?tab=calibration&model=LQ4` ⇒ mở tab mới, đúng model LQ4; mở `/hieu-chinh` thì menu sáng *Canh chỉnh & Lỗi*.
+- **[A→B] T7 · Bỏ trùng lặp ở trang AI**
+  - **Tab *Vision & API*:** thay `AiProviderSettingsPanel` bằng thẻ tóm tắt gồm hãng, model và key "Đã gắn / Chưa gắn" (**không hiện key**), kèm nút "Đổi trong Cài đặt" ⇒ `/cai-dat#ai` (thêm `id="ai"` cho mục AI ở `/cai-dat`). Đổi tên tab thành "Vision".
+  - **`/settings/knowledge`:** bỏ `ContinuousResearchPanel` (đã có ở *AI Kỹ sư → Bộ nhớ AI*), thay bằng thẻ link `/ai-copilot?tab=research`.
+  - **`h1`** trang AI ⇒ "AI Kỹ sư".
+  - **Đạt khi:** chỉ còn 1 form cấu hình AI (ở `/cai-dat`); đổi model ở đó ⇒ thẻ tóm tắt Vision cập nhật và chẩn đoán ảnh dùng đúng cấu hình đó; *AI Kỹ sư* còn 3 tab, vừa 390 px.
+
+**Khi phát hành**
+- **[A→B] T11 · Đo kích thước**
+  - Ghi bảng first-load JS theo route và kích thước APK.
+  - Playwright mở lần lượt 16 trang, ghi lại tên chunk tải về ⇒ **không** được thấy `libheif` (khoảng 3,2 MB), `@react-pdf` (khoảng 2 MB) hay `pdfjs` (khoảng 0,5 MB) khi chưa dùng HEIC / PDF.
+  - Thấy chunk lớn tải sớm ⇒ báo Claude Code, không tự tách code.
+  - **Đạt khi:** có bảng số liệu trong Hộp thư.
+- **Chờ chủ dự án duyệt** (chưa giao): nhắc sao lưu sau 7 ngày kèm nút Chia sẻ tệp · tuỳ chọn đưa lịch sử Hỏi đáp vào bản sao lưu · chế độ tối hiện trường · cập nhật danh sách model gợi ý OpenAI (`providers.ts:73-74`) theo trang Models chính thức của hãng.
+- **Trạng thái:** Mở.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| — | (trống) | — | — |
+| Claude Code | `docs/QA_AUDIT_v2.9.2.md`, `AGENT_BOARD.md` (mục #028) | `track-a/backend` · #028 | 06/12/2026 |
 
 ---
 
