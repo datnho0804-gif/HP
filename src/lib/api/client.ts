@@ -369,8 +369,22 @@ export async function testAiProviderConnection(
   return testUniversalAiConnection(config, resolvedOpts.signal);
 }
 
-export function pushBackup(bundle: BackupBundle, opts: ApiClientOptions = {}) {
-  return request<SyncBackupPostResponse>("/api/sync-backup", { method: "POST", body: JSON.stringify(bundle) }, opts);
+export async function pushBackup(bundle: BackupBundle, opts: ApiClientOptions = {}) {
+  const { prepareBundleForCloudSync } = await import("@/lib/offline-backup");
+  const prepared = await prepareBundleForCloudSync(bundle);
+  const res = await request<SyncBackupPostResponse>(
+    "/api/sync-backup",
+    { method: "POST", body: JSON.stringify(prepared.bundle) },
+    opts,
+  );
+  if (res.ok && prepared.omittedPhotos) {
+    return {
+      ...res,
+      warning: res.warning ?? prepared.notice,
+      omittedCollections: res.omittedCollections ?? ["guidedPhotos" as const],
+    };
+  }
+  return res;
 }
 
 export function listBackups(query: { deviceId?: string; limit?: number } = {}, opts: ApiClientOptions = {}) {
