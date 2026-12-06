@@ -286,7 +286,7 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
     : byok
       ? "AI Cloud · API AI riêng đã gắn"
       : staticNoServer
-        ? "Chưa gắn API AI — phân tích quang học nội bộ (gắn key bên dưới)"
+        ? "Chưa gắn API AI — phân tích quang học nội bộ (cài ở Cài đặt → API AI)"
         : "AI Cloud · máy chủ Hợp Phát";
   const currentTask = visionTaskOption(task);
 

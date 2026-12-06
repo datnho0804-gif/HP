@@ -49,6 +49,7 @@ export function DashboardWorkbench() {
 
   return (
     <div className="space-y-5">
+      <h1 className="sr-only">Trang chủ</h1>
       {/* 4 Core Field Modules — Clean Minimal Grid */}
       <section aria-labelledby="modules-grid-heading" className="space-y-2.5">
         <h2 id="modules-grid-heading" className="text-sm font-bold text-[var(--hp-muted)]">

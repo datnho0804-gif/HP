@@ -1079,7 +1079,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
                           onClick={() => {
                             setMode(k);
                             setMenuOpen(null);
-                            if (needsKey) setNotice("Chưa gắn API Key AI Cloud — chế độ này cần key để tra cứu web. Gắn key ở tab Vision & API.");
+                            if (needsKey) setNotice("Chưa gắn API Key AI Cloud — chế độ này cần key để tra cứu web. Gắn key ở Cài đặt → API AI.");
                           }}
                           className="flex min-h-[52px] w-full items-start gap-3 px-4 py-2 text-left hover:bg-[var(--hp-subpanel)]"
                         >
@@ -1101,7 +1101,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
                           Gắn API Key AI Cloud →
                         </button>
                       ) : (
-                        <Link href="/ai-copilot?tab=vision" className="inline-flex min-h-[44px] items-center font-semibold text-[var(--hp-blue)]">
+                        <Link href="/cai-dat#ai" className="inline-flex min-h-[44px] items-center font-semibold text-[var(--hp-blue)]">
                           Gắn API Key AI Cloud →
                         </Link>
                       )}
@@ -1158,7 +1158,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
               ? "Nội bộ (offline): trả lời từ bộ nhớ app."
               : hasKey
                 ? `${MODE_META[mode].label} · ${providerLabel ?? "AI Cloud"}.`
-                : "Tra cứu web cần API Key AI Cloud (tab Vision & API)."} AI có thể sai — đối chiếu thông số trước khi chỉnh máy.
+                : "Tra cứu web cần API Key AI Cloud (Cài đặt → API AI)."} AI có thể sai — đối chiếu thông số trước khi chỉnh máy.
           </p>
 
           <input ref={imageRef} type="file" multiple accept={IMAGE_INPUT_ACCEPT} className="sr-only" aria-label="Chọn ảnh" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />

@@ -20,8 +20,8 @@ interface PrimaryTab {
 
 const PRIMARY_TABS: readonly PrimaryTab[] = [
   {
-    href: "/dashboard",
-    matchPrefixes: ["/dashboard", "/settings"],
+    href: "/",
+    matchPrefixes: ["/", "/dashboard", "/settings"],
     label: "Trang chủ",
     shortLabel: "Trang chủ",
     icon: () => (
@@ -46,7 +46,7 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
   },
   {
     href: "/ai-copilot",
-    matchPrefixes: ["/ai-copilot", "/hieu-chinh"],
+    matchPrefixes: ["/ai-copilot"],
     label: "AI Kỹ sư",
     shortLabel: "AI Kỹ sư",
     icon: () => (
@@ -58,7 +58,7 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
   },
   {
     href: "/field-lab",
-    matchPrefixes: ["/field-lab"],
+    matchPrefixes: ["/field-lab", "/hieu-chinh"],
     label: "Canh chỉnh & Lỗi",
     shortLabel: "Canh chỉnh",
     icon: () => (
@@ -82,8 +82,10 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
 ];
 
 function isTabActive(pathname: string, tab: PrimaryTab): boolean {
-  if (tab.href === "/dashboard" && pathname === "/") return true;
-  return tab.matchPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return tab.matchPrefixes.some((prefix) => {
+    if (prefix === "/") return pathname === "/";
+    return pathname === prefix || pathname.startsWith(`${prefix}/`);
+  });
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -144,7 +146,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="hp-kicker px-3 pb-1.5">Phân hệ</div>
             {PRIMARY_TABS.map((tab) => {
               // Sidebar có mục riêng cho "Hệ thống nội bộ" ⇒ không sáng "Trang chủ" khi đang ở /settings
-              const active = isTabActive(pathname, tab) && !(tab.href === "/dashboard" && pathname.startsWith("/settings"));
+              const active = isTabActive(pathname, tab) && !(tab.href === "/" && pathname.startsWith("/settings"));
               return (
                 <Link
                   key={tab.href}

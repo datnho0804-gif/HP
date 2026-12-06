@@ -27,15 +27,23 @@ function MachinesCatalogContent() {
   const { isCustomer } = useUiPreferences();
   const [industryTab, setIndustryTab] = useState<string>("hat-dieu");
   const [groupFilter, setGroupFilter] = useState<string>("all");
-  const [search, setSearch] = useState<string>("");
+  const initialSearchQuery = searchParams.get("q") ?? searchParams.get("search") ?? "";
+  const [search, setSearch] = useState<string>(initialSearchQuery);
   const [selectedMachine, setSelectedMachine] = useState<CatalogMachineItem | null>(null);
   const [showHmiTable, setShowHmiTable] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (initialSearchQuery) setSearch(initialSearchQuery);
+  }, [initialSearchQuery]);
 
   const deepLinkModel = searchParams.get("model");
   useEffect(() => {
     if (!deepLinkModel) return;
+    const needle = deepLinkModel.trim().toLowerCase();
     const found = CATALOG_ITEMS.find(
-      (item) => item.code.toLowerCase() === deepLinkModel.trim().toLowerCase(),
+      (item) =>
+        item.code.toLowerCase() === needle ||
+        (item.aliases ?? []).some((alias) => alias.toLowerCase() === needle),
     );
     if (found) {
       setIndustryTab("hat-dieu");
@@ -57,7 +65,7 @@ function MachinesCatalogContent() {
       if (groupFilter !== "all" && item.group !== groupFilter) return false;
       if (q) {
         const hay = normalizeVi(
-          `${item.code} ${item.displayName} ${item.groupLabel} ${item.highlights} ${item.dimensionsMm ?? ""} ${item.capacity} ${item.discrepancy ?? ""}`,
+          `${item.code} ${(item.aliases ?? []).join(" ")} ${item.displayName} ${item.groupLabel} ${item.highlights} ${item.dimensionsMm ?? ""} ${item.capacity} ${item.discrepancy ?? ""}`,
         );
         if (!hay.includes(q)) return false;
       }

@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { findMachine, inferHmiSystem, inferValveSeries } from "@/data";
 import { assetPath } from "@/lib/asset-path";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
+import { FlagBannerList, HmiSystemBadge, StatusBadge } from "@/components/ui/DataStatusPrimitives";
 
 export interface CatalogMachineItem {
   code: string;
@@ -62,10 +64,27 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
 
   if (!machine || typeof document === "undefined") return null;
 
+  const officialModel =
+    findMachine(machine.code) ??
+    machine.aliases?.map((alias) => findMachine(alias)).find((m): m is NonNullable<typeof m> => Boolean(m)) ??
+    null;
+  const hmiSystem =
+    officialModel?.hmiSystem ??
+    inferHmiSystem(machine.code) ??
+    machine.aliases?.map((alias) => inferHmiSystem(alias)).find(Boolean) ??
+    null;
+  const valveSeries =
+    officialModel?.valveSeries ??
+    inferValveSeries(machine.code) ??
+    machine.aliases?.map((alias) => inferValveSeries(alias)).find(Boolean) ??
+    null;
+  const officialFlags = officialModel?.flags ?? [];
+
   const specRows: Array<{ label: string; value: string | null }> = [
     { label: "Năng suất", value: machine.capacity },
     { label: "Cấu hình / Máng", value: machine.chutesOrDecks },
     { label: "Số súng hơi / Van", value: machine.valves },
+    { label: "Dòng van (phụ tùng)", value: valveSeries ? `Van dòng ${valveSeries}` : null },
     { label: "Độ chính xác / Chất lượng", value: machine.accuracy },
     { label: "Kích thước (D × R × C)", value: machine.dimensionsMm },
     { label: "Trọng lượng", value: machine.weight },
@@ -94,14 +113,16 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
               <span className="rounded-md bg-[var(--hp-blue-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--hp-blue)]">
                 {machine.groupLabel}
               </span>
+              <HmiSystemBadge system={hmiSystem} />
+              {valveSeries ? (
+                <span className="rounded-md border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-2 py-0.5 text-[11px] font-semibold text-[var(--hp-ink)]">
+                  Van dòng {valveSeries}
+                </span>
+              ) : null}
+              {officialModel ? <StatusBadge status={officialModel.status} /> : null}
               {machine.compressorHp ? (
                 <span className="hp-num rounded-md bg-[var(--hp-subpanel)] px-2 py-0.5 text-[11px] font-semibold text-[var(--hp-ink-secondary)]">
                   Nén khí ≥ {machine.compressorHp} HP
-                </span>
-              ) : null}
-              {machine.discrepancy ? (
-                <span className="rounded-md bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
-                  Cần đối chiếu
                 </span>
               ) : null}
             </div>
@@ -119,7 +140,7 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
             id="btn-close-machine-modal"
             onClick={onClose}
             aria-label="Đóng cửa sổ thông số"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
+            className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" />
@@ -169,7 +190,9 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
                 ) : null}
               </div>
 
-              {machine.discrepancy ? (
+              {officialFlags.length > 0 ? <FlagBannerList flags={officialFlags} /> : null}
+
+              {machine.discrepancy && !officialFlags.some((f) => f.kind === "DISCREPANCY") ? (
                 <div className="rounded-xl border border-amber-400/60 bg-amber-500/10 px-3.5 py-2.5 text-xs font-medium text-amber-900 dark:text-amber-200">
                   {machine.discrepancy}
                 </div>
@@ -198,7 +221,7 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
                 <button
                   type="button"
                   onClick={() => setShowVideo((v) => !v)}
-                  className="rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
+                  className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
                 >
                   {showVideo ? "Thu gọn video" : "Phát video demo"}
                 </button>
@@ -231,7 +254,7 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
                   href={machine.productUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-[var(--hp-blue)] hover:underline"
+                  className="inline-flex min-h-[44px] items-center font-semibold text-[var(--hp-blue)] hover:underline"
                 >
                   Xem trang sản phẩm gốc ↗
                 </a>
@@ -245,16 +268,24 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
           <Link
             href="/calculators"
             onClick={onClose}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-4 py-2 text-xs font-semibold text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)] sm:text-sm"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3.5 py-2 text-xs font-semibold text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)] sm:text-sm"
           >
             Tính hạ tầng xưởng
           </Link>
           <Link
-            href={`/ai-copilot?model=${encodeURIComponent(machine.code)}`}
+            href={`/field-lab?tab=ai-calibration&model=${encodeURIComponent(machine.code)}`}
+            onClick={onClose}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--hp-blue)] transition-colors hover:brightness-95 sm:text-sm"
+          >
+            Hiệu chỉnh lặp (AI)
+          </Link>
+          <Link
+            id="btn-open-wizard-modal"
+            href={`/hieu-chinh?model=${encodeURIComponent(machine.code)}`}
             onClick={onClose}
             className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#0056b3] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#004494] sm:text-sm"
           >
-            <span>Hiệu chỉnh {machine.code}</span>
+            <span>Mở Wizard hiệu chỉnh</span>
             <span aria-hidden="true">→</span>
           </Link>
         </div>

@@ -276,8 +276,8 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
               </span>
             ) : (
               <Link
-                href="/ai-copilot?tab=vision"
-                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-amber-400/60 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 underline-offset-2 hover:underline dark:text-amber-200"
+                href="/cai-dat#ai"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-amber-400/60 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 underline-offset-2 hover:underline dark:text-amber-200"
               >
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                 Offline nội bộ · Gắn API Key →
@@ -288,7 +288,7 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
             AI Agent suy luận sâu &amp; tìm web
           </h2>
           <p className="hidden max-w-2xl text-sm text-[var(--hp-muted)] sm:block">
-            Hỗ trợ DeepSeek V4.1-Flash hoặc bất kỳ API Key nào (Gemini, OpenAI, Claude, OpenRouter…) đã gắn ở tab Vision &amp; API; khi mất mạng tự trả lời chuẩn bằng Hopphat AI Agent &amp; Sổ tay tự học.
+            Hỗ trợ DeepSeek V4.1-Flash hoặc bất kỳ API Key nào (Gemini, OpenAI, Claude, OpenRouter…) đã gắn ở Cài đặt thiết bị; khi mất mạng tự trả lời chuẩn bằng Hopphat AI Agent &amp; Sổ tay tự học.
           </p>
         </div>
         <SegmentedNav
