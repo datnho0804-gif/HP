@@ -2,10 +2,11 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { MACHINES, inferHmiSystem } from "@/data";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
+import { AiProviderStatusSummary } from "@/components/ai/AiProviderStatusSummary";
 import { purgePoisonedLearnedCases } from "@/lib/learned-cases-db";
 
 const LazyPanelFallback = () => (
@@ -17,18 +18,8 @@ const HopphatChat = dynamic(() => import("@/components/chat/HopphatChat").then((
   loading: LazyPanelFallback,
 });
 
-const AiProviderSettingsPanel = dynamic(
-  () => import("@/components/ai/AiProviderSettingsPanel").then((m) => m.AiProviderSettingsPanel),
-  { ssr: false, loading: LazyPanelFallback },
-);
-
 const VisionDiagnosisPanel = dynamic(
   () => import("@/components/ai/VisionDiagnosisPanel").then((m) => m.VisionDiagnosisPanel),
-  { ssr: false, loading: LazyPanelFallback },
-);
-
-const IterativeCalibrationWorkbench = dynamic(
-  () => import("@/components/ai/IterativeCalibrationWorkbench").then((m) => m.IterativeCalibrationWorkbench),
   { ssr: false, loading: LazyPanelFallback },
 );
 
@@ -37,56 +28,67 @@ const ContinuousResearchPanel = dynamic(
   { ssr: false, loading: LazyPanelFallback },
 );
 
-type AgentViewTab = "agent" | "research" | "calibration" | "vision";
-
-function speakVietnamese(text: string) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const clean = text.replace(/[#*`>|_]/g, " ").replace(/\s+/g, " ");
-  const utter = new SpeechSynthesisUtterance(clean);
-  utter.lang = "vi-VN";
-  utter.rate = 1.02;
-  window.speechSynthesis.speak(utter);
-}
+type AgentViewTab = "agent" | "vision" | "research";
 
 function AiAgentHub() {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const initialModel = searchParams.get("model")?.trim() || "P-LQL5";
-  const initialTabParam = searchParams.get("tab")?.trim();
+  const paramModel = searchParams.get("model")?.trim() || "";
+  const paramTab = searchParams.get("tab")?.trim() || "";
+  const paramPrompt = searchParams.get("prompt")?.trim() || "";
+
+  const shouldRedirectToCalibration =
+    paramTab === "calibration" ||
+    (Boolean(paramModel) && paramTab !== "agent" && paramTab !== "vision" && paramTab !== "research");
 
   const [activeTab, setActiveTab] = useState<AgentViewTab>(() => {
-    if (initialTabParam === "research") return "research";
-    if (initialTabParam === "vision") return "vision";
-    if (initialTabParam === "calibration" || searchParams.get("model")) return "calibration";
+    if (paramTab === "research") return "research";
+    if (paramTab === "vision") return "vision";
     return "agent";
   });
-  const [modelCode, setModelCode] = useState(initialModel);
+  const [modelCode, setModelCode] = useState(paramModel || "P-LQL5");
+  const [externalPrompt, setExternalPrompt] = useState<{ text: string; nonce: number } | null>(() =>
+    paramPrompt ? { text: paramPrompt, nonce: Date.now() } : null,
+  );
 
-  // Đồng bộ tab / máy theo URL (?tab=…, ?model=…). Tab DeepSeek cũ đã gộp vào khung chat Hỏi đáp.
+  // Chuyển hướng link cũ (?tab=calibration hoặc ?model=…) sang Canh chỉnh & Lỗi (#028 T6)
   useEffect(() => {
-    const paramModel = searchParams.get("model")?.trim();
-    const paramTab = searchParams.get("tab")?.trim();
-    if (paramModel) {
-      setModelCode(paramModel);
-      setActiveTab("calibration");
-    } else if (paramTab === "deepseek" || paramTab === "agent") {
+    if (shouldRedirectToCalibration) {
+      const qs = paramModel ? `?tab=ai-calibration&model=${encodeURIComponent(paramModel)}` : "?tab=ai-calibration";
+      router.replace(`/field-lab${qs}`);
+      return;
+    }
+    if (paramModel) setModelCode(paramModel);
+    if (paramTab === "deepseek" || paramTab === "agent") {
       setActiveTab("agent");
-    } else if (paramTab === "research" || paramTab === "vision" || paramTab === "calibration") {
+    } else if (paramTab === "research" || paramTab === "vision") {
       setActiveTab(paramTab);
     }
-  }, [searchParams]);
+  }, [shouldRedirectToCalibration, paramModel, paramTab, router]);
+
+  useEffect(() => {
+    if (paramPrompt) {
+      setActiveTab("agent");
+      setExternalPrompt({ text: paramPrompt, nonce: Date.now() });
+    }
+  }, [paramPrompt]);
 
   useEffect(() => {
     void purgePoisonedLearnedCases();
   }, []);
 
+  if (shouldRedirectToCalibration) {
+    return (
+      <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">
+        Đang chuyển sang Canh chỉnh &amp; Lỗi · Hiệu chỉnh lặp (AI)…
+      </div>
+    );
+  }
+
   const activeHmiSystem: "windows" | "linux" = inferHmiSystem(modelCode) === "linux" ? "linux" : "windows";
   const agentModelOptions = Array.from(
     new Set([...MACHINES.map((m) => m.code), "ZL_LS", "PA10-GV", "GI4 Pro", "KD4", "X4808-BS", "KIX640 Pro"]),
   );
-
-  // Câu hỏi chuyển từ tab Hiệu chuẩn / Vision sang khung chat Hỏi đáp
-  const [externalPrompt, setExternalPrompt] = useState<{ text: string; nonce: number } | null>(null);
 
   function askInChat(prompt: string) {
     setActiveTab("agent");
@@ -98,10 +100,8 @@ function AiAgentHub() {
       {/* Compact Header — ẩn trên điện thoại ở tab Hỏi đáp để khung chat chiếm trọn màn hình */}
       <div className={`flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between ${activeTab === "agent" ? "max-lg:hidden" : ""}`}>
         <div>
-          <div className="hp-page-kicker">AI Kỹ sư</div>
-          <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">
-            Hỏi đáp, Hiệu chuẩn &amp; AI Vision
-          </h1>
+          <div className="hp-page-kicker">Trợ lý kỹ thuật</div>
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">AI Kỹ sư</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -109,18 +109,17 @@ function AiAgentHub() {
             href="/field-lab"
             className="hp-btn-ghost !min-h-[44px] px-3.5 text-xs text-[var(--hp-blue)]"
           >
-            Cẩm nang Canh chỉnh →
+            Canh chỉnh &amp; Lỗi →
           </Link>
         </div>
       </div>
 
-      {/* 4 tab: DeepSeek cũ đã gộp vào Hỏi đáp */}
+      {/* 3 tab gọn trên 390 px (#028 T6, T7) */}
       <SegmentedNav
         ariaLabel="Chức năng AI Kỹ sư"
         items={[
           { id: "agent", label: "Hỏi đáp AI", shortLabel: "Hỏi đáp" },
-          { id: "calibration", label: "Hiệu chuẩn 30 máy", shortLabel: "Hiệu chuẩn" },
-          { id: "vision", label: "AI Vision & Gắn API", shortLabel: "Vision & API" },
+          { id: "vision", label: "AI Vision", shortLabel: "Vision" },
           { id: "research", label: "Bộ nhớ & Tự học", shortLabel: "Bộ nhớ AI" },
         ] as const}
         activeId={activeTab}
@@ -135,24 +134,11 @@ function AiAgentHub() {
           onModelChange={setModelCode}
           modelOptions={agentModelOptions}
           externalPrompt={externalPrompt}
-          onOpenApiSettings={() => setActiveTab("vision")}
+          onOpenApiSettings={() => router.push("/cai-dat#ai")}
         />
       ) : null}
 
-      {/* TAB 2: CONTINUOUS AUTONOMOUS AI RESEARCH & MEMORY */}
-      {activeTab === "research" ? <ContinuousResearchPanel /> : null}
-
-      {/* TAB 4: FULL 30-MACHINE ITERATIVE CLOSED-LOOP CALIBRATION WORKBENCH */}
-      {activeTab === "calibration" ? (
-        <IterativeCalibrationWorkbench
-          modelCode={modelCode}
-          onModelChange={setModelCode}
-          onSpeak={speakVietnamese}
-          onAskCloudAboutRound={askInChat}
-        />
-      ) : null}
-
-      {/* TAB 5: AI VISION + UNIVERSAL BYOK API CONNECTOR */}
+      {/* TAB 2: AI VISION + THẺ TÓM TẮT CẤU HÌNH AI (Đổi trong /cai-dat#ai) */}
       {activeTab === "vision" ? (
         <div className="space-y-5">
           <VisionDiagnosisPanel
@@ -161,9 +147,12 @@ function AiAgentHub() {
             onModelChange={setModelCode}
             onAskAgent={askInChat}
           />
-          <AiProviderSettingsPanel defaultExpanded />
+          <AiProviderStatusSummary />
         </div>
       ) : null}
+
+      {/* TAB 3: CONTINUOUS AUTONOMOUS AI RESEARCH & MEMORY */}
+      {activeTab === "research" ? <ContinuousResearchPanel /> : null}
     </div>
   );
 }
