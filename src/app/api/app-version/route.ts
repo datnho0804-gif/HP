@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 24),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-05T11:00:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 26),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-05T12:55:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Khung chat AI hội thoại mới (HopphatChat): đính kèm ảnh (HEIC/TIFF/AVIF…), video (8 khung hình), PDF (pdf.js & scan), Word/Excel/PowerPoint/CSV xử lý offline trên máy; hiển thị quá trình suy nghĩ trực tiếp, tìm web, lịch sử nhiều cuộc trò chuyện HopphatChatDB.",
+      "Sửa lỗi Hỏi đáp báo 'Không kết nối được máy chủ AI' khi có điền URL máy chủ API bị lỗi: tự động chuyển gọi thẳng OpenRouter/DeepSeek bằng API Key trên thiết bị kèm thông báo rõ tên miền máy chủ.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

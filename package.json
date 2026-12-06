@@ -1,6 +1,6 @@
 {
   "name": "hopphat-techops-pro",
-  "version": "2.9.0",
+  "version": "2.9.2",
   "private": true,
   "description": "Hopphat TechOps Pro v2 — PWA cá nhân (Single-User, Offline-First) hỗ trợ kỹ sư dịch vụ Công ty TNHH Thiết bị Công nghệ Hợp Phát",
   "engines": {
