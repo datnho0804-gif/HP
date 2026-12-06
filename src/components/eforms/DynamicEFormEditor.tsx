@@ -196,13 +196,13 @@ export function DynamicEFormEditor({
                   ))}
                 </select>
               ) : field.type === "checkbox" ? (
-                <label className="hp-touch flex items-center gap-2.5 rounded border border-[#cbd5e1] bg-white px-3 py-2 text-base font-medium text-[#0f172a]">
+                <label className="hp-touch flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded border border-[#cbd5e1] bg-white px-3 py-2 text-base font-medium text-[#0f172a]">
                   <input
                     id={inputId}
                     type="checkbox"
                     checked={Boolean(val)}
                     onChange={(e) => updateField(field.id, e.target.checked)}
-                    className="h-5 w-5 accent-[#0056b3]"
+                    className="h-[22px] w-[22px] shrink-0 accent-[#0056b3]"
                   />
                   <span>{val ? "Đã thực hiện" : "Chưa đánh dấu"}</span>
                 </label>

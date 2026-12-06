@@ -202,7 +202,7 @@ export default function InfrastructureCalculatorsPage() {
               type="checkbox"
               checked={includeDustSuction}
               onChange={(e) => setIncludeDustSuction(e.target.checked)}
-              className="h-5 w-5 accent-[#0b4ea2]"
+              className="h-[22px] w-[22px] shrink-0 accent-[#0b4ea2]"
             />
             <span>Trang bị hệ thống Quạt hút bụi túi vải trung tâm (khuyến nghị)</span>
           </label>

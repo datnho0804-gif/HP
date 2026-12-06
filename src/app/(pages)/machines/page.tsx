@@ -147,7 +147,7 @@ function MachinesCatalogContent() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm mã máy: P-LQL5, LQ4, NY3, X-Ray..."
-                className="h-11 w-full rounded-xl border border-[var(--hp-border-strong)] bg-white pl-9 pr-3 text-sm text-[var(--hp-ink)] placeholder:text-[var(--hp-muted)]"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] bg-white pl-9 pr-3 text-sm text-[var(--hp-ink)] placeholder:text-[var(--hp-muted)]"
               />
             </div>
           </div>
@@ -248,7 +248,7 @@ function MachinesCatalogContent() {
                     ) : null}
                     {m.youtubeEmbedUrl ? (
                       <span className="rounded-md bg-[#0b4ea2]/90 px-2 py-0.5 text-[11px] font-semibold text-white">
-                        ▶ Video
+                        ▶ Có video
                       </span>
                     ) : null}
                   </div>

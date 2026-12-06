@@ -227,7 +227,7 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
                     href={activePreset.docsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-[#0b4ea2] underline dark:text-[#60a5fa]"
+                    className="inline-flex min-h-[44px] items-center font-bold text-[#0b4ea2] underline dark:text-[#60a5fa]"
                   >
                     Lấy API Key ↗
                   </a>

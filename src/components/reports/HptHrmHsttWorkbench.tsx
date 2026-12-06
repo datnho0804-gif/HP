@@ -1012,6 +1012,7 @@ export function HptHrmHsttWorkbench({
                 <input
                   id="hstt-cost-center"
                   type="text"
+                  aria-label="Chi phí phòng ban"
                   value={deptCostCenter}
                   onChange={(e) => setDeptCostCenter(e.target.value)}
                   placeholder="Phòng Kỹ thuật"
@@ -1296,7 +1297,7 @@ export function HptHrmHsttWorkbench({
                     type="checkbox"
                     checked={attachments.includes(att)}
                     onChange={() => toggleAttachment(att)}
-                    className="h-4 w-4 accent-[#0b4ea2]"
+                    className="h-[22px] w-[22px] shrink-0 accent-[#0b4ea2]"
                   />
                   <span>{att}</span>
                 </label>
@@ -1730,7 +1731,7 @@ export function HptHrmHsttWorkbench({
                   type="checkbox"
                   checked={hrmOvernight}
                   onChange={(e) => setHrmOvernight(e.target.checked)}
-                  className="h-4 w-4 accent-[#0b4ea2]"
+                  className="h-[22px] w-[22px] shrink-0 accent-[#0b4ea2]"
                 />
                 <span>Ca qua đêm (22:00 – 07:00)</span>
               </label>
@@ -1914,7 +1915,7 @@ export function HptHrmHsttWorkbench({
               type="checkbox"
               checked={Boolean(checkedChecklist[idx])}
               onChange={(e) => setCheckedChecklist((p) => ({ ...p, [idx]: e.target.checked }))}
-              className="h-5 w-5 shrink-0 accent-[#10b981]"
+              className="h-[22px] w-[22px] shrink-0 accent-[#10b981]"
             />
             <span>{item}</span>
           </label>
