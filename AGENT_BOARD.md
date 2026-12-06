@@ -3,10 +3,10 @@
 | Document Control | |
 |---|---|
 | Mã tài liệu | HP-TOP2-BOARD |
-| Phiên bản | 1.6 |
-| Ngày cập nhật | 04/12/2026 |
+| Phiên bản | 1.7 |
+| Ngày cập nhật | 06/12/2026 |
 | Người cập nhật | Antigravity |
-| Trạng thái | Giai đoạn 2 — Đã hoàn tất 3 đợt kiểm toán, vá lỗi APK/bảo mật/biên bản, nâng cấp AI Vision quang học offline, tối ưu APK & CI, phát hành `v2.8.0` (`versionCode 16`); bật chế độ giám sát repo liên tục theo yêu cầu chủ dự án |
+| Trạng thái | Giai đoạn 2 — Đã hoàn tất toàn bộ kiểm toán `#028` (PR-1 T1–T3, PR-2 T8–T10, PR-3 T4–T7, đo T11) và phát hành `v2.10.0` (`versionCode 27`); chờ Claude Code bổ sung `required: true` cho T3 (`[B→A]`) và chủ dự án duyệt các đề xuất P5 |
 
 | Vai trò | Agent | Nhánh | Luật | Trách nhiệm chính |
 |---|---|---|---|---|
@@ -460,8 +460,34 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
   - **PR-1 (`T1`, `T2`, `T3`):** Đã hoàn tất **T1** (`CONTRACTS_VERSION 2.5.0`, `BACKUP_SCHEMA_VERSION 2`, đủ 12 bảng Dexie gồm `fieldReports`, `guidedPhotos`, `hrmHsttRecords`, `handbookBookmarks`, `aiInteractions`, tương thích ngược tệp `schemaVersion: 1`, `FIELD_SHARE_COLLECTIONS` giữ nguyên, thống kê tiếng Việt từng nhóm trong `BackupRestorePanel.tsx`, lược `guidedPhotos` khi đẩy Supabase `/api/sync-backup` > 4 MB kèm thông báo `"Ảnh chỉ có trong tệp JSON"`, +3 test mới = **38/38 tệp · 327/327 test đạt**; Playwright trên `out/` 390×844 & 1280×800 đạt đủ vòng tạo biên bản + ảnh ⇒ sao lưu JSON ⇒ phiên trống ⇒ khôi phục ⇒ biên bản & ảnh hiện lại ở `/reports`) và **T2** (`calculators/page.tsx` chặn `qty` trong `[1, 20]`, kiểm thử Playwright `999 → 20`, `0 / -5 → 1`).
   - **`[B→A]` về T3:** Đã kiểm tra `src/data/base-workflows.json` (`fieldReportTemplates`) — cả 7 mẫu biên bản hiện trường (gồm `tiep-dia`) hiện **chưa có cờ `required: true`** trên bất kỳ ô nào (khác với `src/data/eforms.ts`). Theo đúng chỉ dẫn #028 ("không tự chọn ô"), Antigravity đã gắn sẵn logic kiểm tra `field.required` trong `src/app/(pages)/reports/page.tsx` (chỉ đặt `hoan-tat` khi đủ 2 chữ ký và không thiếu ô `required`, thiếu thì lưu `nhap` và báo `"Bản nháp — còn thiếu: …"`), và chuyển `[B→A]` nhờ Claude Code bổ sung cờ `required: true` cho các ô bắt buộc trong `src/data/base-workflows.json`.
   - **PR-2 (`T8`, `T9`, `T10`):** Đã hoàn tất **T8** (`SegmentedNav.tsx` + `globals.css`: cuộn ngang chạm mượt trên 390 px, tự cuộn tab đang chọn vào khung nhìn, làm mờ mép khi còn tab ẩn, `ResizeObserver`), **T9** (nâng toàn bộ nút/ô/link độc lập đạt `≥ 44×44 px` trên mobile có `font-size: 15.5px`, nâng checkbox lên `22×22 px` bọc trong `<label>` `≥ 44 px`, vá tràn ngang 36 px tại `EjectorPinoutSvg.tsx`), và **T10** (gắn `aria-label` / `<label htmlFor>` cho `#input-custom-research-topic`, ô lọc bộ nhớ AI, `#input-vnc-raw`, `#hstt-cost-center` và 3 thanh trượt C.kim; đổi nhãn `"▶ Video"` → `"▶ Có video"` ở `machines/page.tsx`). Playwright Firefox kiểm đủ 16 route + 4 tab `/field-lab` ở `390×844` & `1280×800`: **0 tràn ngang, 0 tab cắt chữ, 0 vùng chạm < 44 px, 0 ô thiếu nhãn, 0 lỗi JS** (PR #54, đã merge).
-  - **PR-3 (`T4`, `T5`, `T6`, `T7`):** Đã hoàn tất **T4** (`AppShell.tsx` trỏ *Trang chủ* về `/` và khớp chính xác `/` không dính route khác, `/dashboard` chuyển phía client về `/`, `DashboardWorkbench.tsx` thêm `<h1 className="sr-only">Trang chủ</h1>`), **T5** (`MachineDetailModal.tsx` bổ sung `HmiSystemBadge`, `inferValveSeries`, `StatusBadge`, `FlagBannerList` từ `@/data` và nút **"Mở Wizard hiệu chỉnh"** → `/hieu-chinh?model=…`; `machines/page.tsx` nhận `?q=` & khớp `aliases`; `/may` chuyển phía client về `/machines` giữ nguyên query), **T6** (`field-lab/page.tsx` gom đủ 3 công cụ hiệu chỉnh: *Hiệu chỉnh 2 bước*, *Wizard Dual-HMI* `/hieu-chinh`, *Hiệu chỉnh lặp (AI)* động + hỗ trợ `?tab=` & `?model=`; `/ai-copilot?tab=calibration&model=…` `router.replace` sang `/field-lab?tab=ai-calibration&model=…`; `AppShell.tsx` chuyển `/hieu-chinh` sang *Canh chỉnh & Lỗi*; `/hieu-chinh` thêm nút `"← Canh chỉnh & Lỗi"`), và **T7** (`ai-copilot/page.tsx` đặt `h1` `"AI Kỹ sư"`, còn 3 tab vừa khít 390 px *Hỏi đáp · Vision · Bộ nhớ AI*, thay form AI trùng ở Vision bằng thẻ tóm tắt `AiProviderStatusSummary.tsx` **không bao giờ lộ key** + nút `"Đổi trong Cài đặt"` → `/cai-dat#ai`; `/cai-dat` thêm neo `#ai`; `/settings/knowledge` thay `ContinuousResearchPanel` trùng bằng thẻ link `/ai-copilot?tab=research`). Playwright Firefox kiểm đủ toàn bộ tiêu chí T4–T7 + 13 route chính + 5 tab `/field-lab` + modal chi tiết máy ở `390×844` & `1280×800`: **0 vi phạm, 0 lỗi JS**.
-- **Trạng thái:** Đang triển khai (xong PR-1, PR-2 & PR-3; chuyển sang đo `T11` và phát hành `v2.10.0`).
+  - **PR-3 (`T4`, `T5`, `T6`, `T7`):** Đã hoàn tất **T4** (`AppShell.tsx` trỏ *Trang chủ* về `/` và khớp chính xác `/` không dính route khác, `/dashboard` chuyển phía client về `/`, `DashboardWorkbench.tsx` thêm `<h1 className="sr-only">Trang chủ</h1>`), **T5** (`MachineDetailModal.tsx` bổ sung `HmiSystemBadge`, `inferValveSeries`, `StatusBadge`, `FlagBannerList` từ `@/data` và nút **"Mở Wizard hiệu chỉnh"** → `/hieu-chinh?model=…`; `machines/page.tsx` nhận `?q=` & khớp `aliases`; `/may` chuyển phía client về `/machines` giữ nguyên query), **T6** (`field-lab/page.tsx` gom đủ 3 công cụ hiệu chỉnh: *Hiệu chỉnh 2 bước*, *Wizard Dual-HMI* `/hieu-chinh`, *Hiệu chỉnh lặp (AI)* động + hỗ trợ `?tab=` & `?model=`; `/ai-copilot?tab=calibration&model=…` `router.replace` sang `/field-lab?tab=ai-calibration&model=…`; `AppShell.tsx` chuyển `/hieu-chinh` sang *Canh chỉnh & Lỗi*; `/hieu-chinh` thêm nút `"← Canh chỉnh & Lỗi"`), và **T7** (`ai-copilot/page.tsx` đặt `h1` `"AI Kỹ sư"`, còn 3 tab vừa khít 390 px *Hỏi đáp · Vision · Bộ nhớ AI*, thay form AI trùng ở Vision bằng thẻ tóm tắt `AiProviderStatusSummary.tsx` **không bao giờ lộ key** + nút `"Đổi trong Cài đặt"` → `/cai-dat#ai`; `/cai-dat` thêm neo `#ai`; `/settings/knowledge` thay `ContinuousResearchPanel` trùng bằng thẻ link `/ai-copilot?tab=research`). Playwright Firefox kiểm đủ toàn bộ tiêu chí T4–T7 + 13 route chính + 5 tab `/field-lab` + modal chi tiết máy ở `390×844` & `1280×800`: **0 vi phạm, 0 lỗi JS** (PR #55, đã merge).
+  - **T11 · Đo kích thước (`v2.10.0`, static export `out/`):**
+    - Tổng `out/`: **10,52 MB** (giảm từ 12 MB ở `v2.9.2`); `_next/static/chunks`: **8,28 MB** (76 tệp JS).
+    - 4 chunk thư viện nặng trên đĩa đều **tải lười hoàn toàn (0/16 route tải sớm khi chưa dùng HEIC / PDF)**:
+      - `libheif` (`82a481f2…js`): `3 149,9 KB` raw (`774,7 KB` gzip) — **0/16 route**
+      - `@react-pdf/renderer` + `pdfjs-dist` (`46d45e22…js` `1 209,5 KB`, `3294…js` `742,5 KB`, `51fb665c…js` `491,3 KB`) — **0/16 route**
+    - Bảng **First-load JS theo 16 route** (đo bằng Playwright phiên sạch trên từng route của `out/`):
+
+| Route | Đích cuối | Số chunk JS | First-load JS (raw) | First-load JS (gzip) | Chunk nặng tải sớm |
+|---|---|---:|---:|---:|---|
+| `/` | `/` | 26 | 1 251,6 KB | 397,6 KB | Không (0) |
+| `/dashboard` | `/` | 27 | 1 252,3 KB | 398,0 KB | Không (0) |
+| `/machines` | `/machines/` | 28 | 1 313,2 KB | 415,6 KB | Không (0) |
+| `/may` | `/machines/` | 29 | 1 314,0 KB | 416,1 KB | Không (0) |
+| `/calculators` | `/calculators/` | 28 | 1 313,2 KB | 415,6 KB | Không (0) |
+| `/tinh-mau` | `/tinh-mau/` | 28 | 1 313,2 KB | 415,6 KB | Không (0) |
+| `/ai-copilot` | `/ai-copilot/` | 28 | 1 336,6 KB | 427,2 KB | Không (0) |
+| `/ai-copilot?tab=vision` | `/ai-copilot/` | 29 | 1 355,6 KB | 431,2 KB | Không (0) |
+| `/ai-copilot?tab=research` | `/ai-copilot/` | 28 | 1 320,6 KB | 418,7 KB | Không (0) |
+| `/field-lab` | `/field-lab/` | 27 | 1 291,2 KB | 408,3 KB | Không (0) |
+| `/field-lab?tab=ai-calibration` | `/field-lab/` | 28 | 1 313,8 KB | 414,4 KB | Không (0) |
+| `/hieu-chinh` | `/hieu-chinh/` | 27 | 1 291,2 KB | 408,3 KB | Không (0) |
+| `/reports` | `/reports/` | 27 | 1 316,5 KB | 413,3 KB | Không (0) |
+| `/passports` | `/reports/` | 28 | 1 317,2 KB | 413,7 KB | Không (0) |
+| `/settings/knowledge` | `/settings/knowledge/` | 27 | 1 285,2 KB | 408,3 KB | Không (0) |
+| `/cai-dat` | `/cai-dat/` | 27 | 1 303,7 KB | 413,6 KB | Không (0) |
+
+- **Trạng thái:** Đã hoàn tất PR-1 (PR #53), PR-2 (PR #54), PR-3 (PR #55) & T11; đang phát hành `v2.10.0` (`versionCode 27`) lên GitHub Release + Google Drive `HP/`. Còn chờ `[B→A]` T3 (`required: true` trong `src/data/base-workflows.json`) từ Claude Code và phê duyệt P5 từ chủ dự án.
 
 ### 5.1 Đang sửa (khoá file)
 

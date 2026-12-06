@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 26),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-05T12:55:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 27),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-06T09:05:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Sửa lỗi Hỏi đáp báo 'Không kết nối được máy chủ AI' khi có điền URL máy chủ API bị lỗi: tự động chuyển gọi thẳng OpenRouter/DeepSeek bằng API Key trên thiết bị kèm thông báo rõ tên miền máy chủ.",
+      "Toàn bộ cải tiến kiểm toán #028: Sao lưu JSON v2 đủ 12 bảng Dexie (kèm biên bản & ảnh dẫn hướng), chuẩn hoá điều hướng (Trang chủ '/', Thiết bị + Wizard Dual-HMI, gom 3 công cụ Canh chỉnh, tinh gọn AI Kỹ sư 3 tab và cấu hình AI duy nhất ở Cài đặt), tab cuộn ngang 390px và vùng chạm ≥44px toàn app.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:
