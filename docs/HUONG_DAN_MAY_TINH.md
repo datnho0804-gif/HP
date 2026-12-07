@@ -8,12 +8,13 @@
 | Chạy khi mất mạng | Có: sau lần mở đầu tiên khi có mạng |
 | Cập nhật | Tự động: mở app khi có mạng là tải bản mới |
 
-## 1. Bật trang web (chủ dự án làm 1 lần)
+## 1. Trang web (đã bật, tự phát hành)
 
-1. GitHub → repo `datnho0804-gif/HP` → **Settings → Pages**.
-2. Mục *Build and deployment* → *Source*: chọn **GitHub Actions**.
-3. Tab **Actions** → chọn quy trình **Deploy Web Online (GitHub Pages)** → **Run workflow** (nhánh `main`).
-4. Chờ khoảng 3–5 phút đến khi bước chạy báo xanh, rồi mở địa chỉ ở bảng trên.
+- Trang chạy từ 07/12/2026.
+- Mỗi khi nhánh `main` có commit mới, quy trình **Deploy Web Online (GitHub Pages)** tự build và phát hành lại, mất khoảng 3–5 phút. Không cần bấm tay.
+- Trang không mở được:
+  1. Tab **Actions** → xem lần chạy mới nhất của quy trình trên.
+  2. Báo đỏ: ghi Hộp thư cho Antigravity, hoặc bấm **Run workflow** (nhánh `main`) để chạy lại.
 
 > Repo đang ở chế độ công khai, nên ai có link cũng mở được trang. Dữ liệu (biên bản, ảnh, cài đặt, API key) **chỉ lưu trong trình duyệt của từng máy**, không đưa lên trang web.
 
