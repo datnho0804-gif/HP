@@ -4,6 +4,7 @@ import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
 import { ContinuousAiProvider } from "@/components/providers/ContinuousAiProvider";
 import { UiPreferencesProvider } from "@/components/providers/UiPreferencesContext";
+import { assetPath } from "@/lib/asset-path";
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
@@ -26,7 +27,8 @@ export const metadata: Metadata = {
   },
   description:
     "Ứng dụng PWA Offline-First & Android APK cho kỹ sư dịch vụ Công ty TNHH Thiết bị Công nghệ Hợp Phát — danh mục thiết bị kèm thông số kỹ thuật, hiệu chỉnh máy bắn màu, sơ đồ điện & sóng quang học và biên bản PDF ký tay.",
-  manifest: "/manifest.json",
+  // Metadata của Next không tự thêm basePath ⇒ ghép tay để bản GitHub Pages (/HP) cài được như ứng dụng.
+  manifest: assetPath("/manifest.json"),
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -34,11 +36,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: assetPath("/icons/icon-192.png"), sizes: "192x192", type: "image/png" },
+      { url: assetPath("/icons/icon-512.png"), sizes: "512x512", type: "image/png" },
+      { url: assetPath("/icon.svg"), type: "image/svg+xml" },
     ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: assetPath("/apple-touch-icon.png"), sizes: "180x180", type: "image/png" }],
   },
 };
 

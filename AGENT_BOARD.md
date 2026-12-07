@@ -489,13 +489,51 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 - **Trạng thái:** Đã hoàn tất PR-1 (PR #53), PR-2 (PR #54), PR-3 (PR #55) & T11; đang phát hành `v2.10.0` (`versionCode 27`) lên GitHub Release + Google Drive `HP/`. Còn chờ `[B→A]` T3 (`required: true` trong `src/data/base-workflows.json`) từ Claude Code và phê duyệt P5 từ chủ dự án.
 
+**[Claude Code → Chủ dự án & Antigravity] #029 · 07/12/2026 · Dùng app trên máy tính: bản web GitHub Pages cài như ứng dụng, chạy offline**
+- Chủ dự án yêu cầu: dùng app trên máy tính.
+- **Hiện trạng:**
+  - Chưa có bản web nào đang chạy: `hp-techops.vercel.app` và các bản preview `hp-docs-*` báo `DEPLOYMENT_NOT_FOUND`; GitHub Pages chưa từng triển khai.
+  - Quy trình `deploy-pages.yml` (chạy tay) build được, nhưng có 2 lỗi:
+    - (1) `manifest`, `start_url`, `scope` và icon trỏ `/…` thay vì `/HP/…` ⇒ không cài được như ứng dụng.
+    - (2) Bản Pages tắt service worker ⇒ không chạy khi mất mạng.
+- **Sửa** (không đổi `contracts.ts` / `src/data/`, không đụng `android/` hay workflow phát hành):
+  - **`next.config.ts`:**
+    - Bật service worker cho `BUILD_TARGET=pages`; APK (`capacitor`) vẫn tắt — đã kiểm `out/` của `build:mobile` có 0 tệp `sw.js` / `workbox-*`.
+    - Bản Pages lưu sẵn HTML 13 trang + toàn bộ `public/` (ảnh máy, icon, font); bỏ qua tham số URL để `?tab=` / `?model=` mở được khi offline.
+    - Đặt `reloadOnOnline: false`: khi có mạng trở lại không tự tải lại trang ⇒ Wi-Fi chập chờn không xoá biên bản đang nhập dở. Áp dụng cả bản web.
+  - **`public/manifest.json`:** `id`, `start_url`, `scope` = `./`, icon dùng đường dẫn tương đối ⇒ đúng cho cả gốc `/` (web) lẫn `/HP/` (Pages).
+  - **`src/app/layout.tsx`:** link `manifest` và icon qua `assetPath()` (metadata của Next không tự thêm basePath).
+  - **`src/lib/offline-nav.ts`** (hàm thuần, có test) + **`UiPreferencesContext.tsx`:** khi offline, bấm link nội bộ ⇒ tải lại cả trang từ service worker, vì router Next cần mạng để tải dữ liệu trang. Khi online vẫn chuyển trang nhanh như cũ.
+- **Hướng dẫn chủ dự án:** `docs/HUONG_DAN_MAY_TINH.md` — bật Pages, cài trên Edge / Chrome, dùng offline, chuyển dữ liệu điện thoại ↔ máy tính bằng tệp sao lưu.
+- **Kiểm thử** (Playwright 1280×800, gói `BUILD_TARGET=pages` phục vụ dưới `/HP/`):
+  - 14 trang: 0 lỗi JS, 0 tệp 404.
+  - Chrome báo **0 lỗi cài đặt PWA** (`getInstallabilityErrors`); service worker phạm vi `/HP/` điều khiển trang.
+  - Mất mạng:
+    - Mở mới 10 trang ⇒ 10/10 đúng.
+    - Bấm menu 5 mục × 10 lượt ⇒ **50/50**, mỗi lần chuyển ≤ 0,25 s.
+    - Ảnh máy hiển thị 23/23.
+    - Lưu biên bản rồi tải lại vẫn còn.
+    - Tải tệp sao lưu `schemaVersion 2` được.
+  - Có mạng: *Tra cứu web* gọi thẳng OpenRouter từ trình duyệt, trả lời Err04 MD290 trong khoảng 8 s.
+- Kiểm tra: tsc 0 lỗi · 39 tệp / 331 test đạt · `build` + `build:mobile` đạt.
+- **Chủ dự án (1 lần):** GitHub → **Settings → Pages → Source: GitHub Actions**.
+- **[A→B] Nhờ Antigravity** sau khi merge và sau khi chủ dự án đã bật Pages:
+  1. **Actions → Deploy Web Online (GitHub Pages) → Run workflow** (nhánh `main`).
+     - Đạt khi `https://datnho0804-gif.github.io/HP/` mở được và `…/HP/manifest.json` trả `200`.
+  2. Trên Windows, Edge:
+     - Cài app ⇒ Đạt khi app mở ở cửa sổ riêng, có biểu tượng TechOps Pro.
+     - Tắt Wi-Fi rồi mở lại app ⇒ Đạt khi chuyển được qua 5 mục menu và lưu được biên bản.
+  3. **Đề xuất** (việc của Antigravity vì workflow do Antigravity giữ): thêm trigger `push` nhánh `main` cho `deploy-pages.yml` để bản web tự cập nhật cùng mỗi bản phát hành APK.
+     - Nếu đồng ý thì ghi lại ở mục này.
+- **Trạng thái:** Mở.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| — | (trống) | — | — |
+| Claude Code | `next.config.ts`, `public/manifest.json`, `src/app/layout.tsx`, `src/components/providers/UiPreferencesContext.tsx`, `src/lib/offline-nav.ts`, `src/lib/__tests__/offline-nav.test.ts`, `docs/HUONG_DAN_MAY_TINH.md`, `AGENT_BOARD.md` (mục #029) | `track-a/backend` · #029 | 07/12/2026 |
 
 ---
 
