@@ -525,7 +525,15 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
      - Tắt Wi-Fi rồi mở lại app ⇒ Đạt khi chuyển được qua 5 mục menu và lưu được biên bản.
   3. **Đề xuất** (việc của Antigravity vì workflow do Antigravity giữ): thêm trigger `push` nhánh `main` cho `deploy-pages.yml` để bản web tự cập nhật cùng mỗi bản phát hành APK.
      - Nếu đồng ý thì ghi lại ở mục này.
-- **Trạng thái:** Mở.
+- **Cập nhật 07/12/2026 (Claude Code):**
+  - PR #57 đã merge. PR #58 của Antigravity bật trigger `push` nhánh `main` cho `deploy-pages.yml` và bỏ 2 workflow mẫu Jekyll / static ⇒ Pages tự phát hành.
+  - Lần chạy cho `eb21ef3` báo xanh. Kiểm tra trên địa chỉ thật `https://datnho0804-gif.github.io/HP/` (Playwright 1280×800):
+    - `/HP/`, `manifest.json`, `sw.js`: `200`. `sw.js` đúng commit `eb21ef3`, lưu sẵn 144 mục.
+    - Service worker phạm vi `/HP/` điều khiển trang. **0 lỗi cài đặt PWA**, 0 lỗi JS.
+    - Mất mạng: mở mới 7 trang (kể cả `?tab=handbook`) ⇒ 7/7. Bấm link Danh mục máy → Hồ sơ ⇒ đạt.
+  - `docs/HUONG_DAN_MAY_TINH.md` mục 1 đổi thành "đã bật, tự phát hành".
+  - Bước [A→B] 1 và 3: **xong**. Còn bước 2: thử cài trên Edge ở máy Windows thật.
+- **Trạng thái:** Gần xong — chờ bước 2 (máy Windows thật).
 
 ### 5.1 Đang sửa (khoá file)
 
@@ -533,7 +541,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `next.config.ts`, `public/manifest.json`, `src/app/layout.tsx`, `src/components/providers/UiPreferencesContext.tsx`, `src/lib/offline-nav.ts`, `src/lib/__tests__/offline-nav.test.ts`, `docs/HUONG_DAN_MAY_TINH.md`, `AGENT_BOARD.md` (mục #029) | `track-a/backend` · #029 | 07/12/2026 |
+| Claude Code | `docs/HUONG_DAN_MAY_TINH.md`, `AGENT_BOARD.md` (mục #029 + dòng này) | `track-a/backend` · #029 dọn sau merge | 07/12/2026 |
 
 ---
 
