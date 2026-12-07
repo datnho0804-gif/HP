@@ -162,7 +162,7 @@ export function AppUpdatePanel() {
             type="checkbox"
             checked={autoCheck}
             onChange={(e) => toggleAutoCheck(e.target.checked)}
-            className="h-4 w-4 rounded accent-[#0056b3]"
+            className="h-[22px] w-[22px] shrink-0 rounded accent-[#0056b3]"
           />
           <span>Tự động kiểm tra bản mới mỗi khi mở ứng dụng (chu kỳ 6 giờ)</span>
         </label>

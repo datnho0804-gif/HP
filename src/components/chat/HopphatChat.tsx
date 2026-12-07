@@ -231,7 +231,7 @@ function IconButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className={`grid h-9 w-9 place-items-center rounded-full text-[var(--hp-muted)] transition hover:bg-[var(--hp-subpanel)] hover:text-[var(--hp-ink)] disabled:opacity-40 ${active ? "text-[var(--hp-blue)]" : ""}`}
+      className={`grid h-[44px] w-[44px] shrink-0 place-items-center rounded-full text-[var(--hp-muted)] transition hover:bg-[var(--hp-subpanel)] hover:text-[var(--hp-ink)] disabled:opacity-40 ${active ? "text-[var(--hp-blue)]" : ""}`}
     >
       <Icon d={d} className="h-[18px] w-[18px]" />
     </button>
@@ -656,7 +656,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
           value={historyQuery}
           onChange={(e) => setHistoryQuery(e.target.value)}
           placeholder="Tìm cuộc trò chuyện"
-          className="hp-input !min-h-[40px] w-full !rounded-full !pl-9 text-sm"
+          className="hp-input !min-h-[44px] w-full !rounded-full !pl-9 text-sm"
         />
       </label>
       <div className="px-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--hp-muted)]">Gần đây</div>
@@ -669,7 +669,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
               <button
                 type="button"
                 onClick={() => openConversation(c)}
-                className={`flex min-h-[40px] w-full items-center gap-2 rounded-full px-3 pr-16 text-left text-[13px] ${
+                className={`flex min-h-[44px] w-full items-center gap-2 rounded-full px-3 pr-16 text-left text-[13px] ${
                   c.id === convId ? "bg-[var(--hp-blue-soft)] font-semibold text-[var(--hp-blue)]" : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)]"
                 }`}
               >
@@ -770,7 +770,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
             id="chat-model-select"
             value={modelCode}
             onChange={(e) => onModelChange(e.target.value)}
-            className="hp-mono min-h-[36px] max-w-[132px] rounded-full border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3 text-xs font-semibold text-[var(--hp-ink)]"
+            className="hp-mono min-h-[44px] max-w-[132px] rounded-full border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3 text-xs font-semibold text-[var(--hp-ink)]"
           >
             {!modelOptions.includes(modelCode) ? <option value={modelCode}>{modelCode}</option> : null}
             {modelOptions.map((c) => (
@@ -1061,7 +1061,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
                   aria-haspopup="menu"
                   aria-expanded={menuOpen === "mode"}
                   onClick={() => setMenuOpen((v) => (v === "mode" ? null : "mode"))}
-                  className="inline-flex min-h-[36px] items-center gap-1 rounded-full px-3 text-xs font-semibold text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-panel)]"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 text-xs font-semibold text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-panel)]"
                 >
                   {MODE_META[mode].label}
                   <Icon d={I.chevron} className="h-3.5 w-3.5" />
@@ -1079,7 +1079,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
                           onClick={() => {
                             setMode(k);
                             setMenuOpen(null);
-                            if (needsKey) setNotice("Chưa gắn API Key AI Cloud — chế độ này cần key để tra cứu web. Gắn key ở tab Vision & API.");
+                            if (needsKey) setNotice("Chưa gắn API Key AI Cloud — chế độ này cần key để tra cứu web. Gắn key ở Cài đặt → API AI.");
                           }}
                           className="flex min-h-[52px] w-full items-start gap-3 px-4 py-2 text-left hover:bg-[var(--hp-subpanel)]"
                         >
@@ -1097,11 +1097,11 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
                       {providerLabel ? (
                         <>AI Cloud: {providerLabel}</>
                       ) : onOpenApiSettings ? (
-                        <button type="button" onClick={onOpenApiSettings} className="font-semibold text-[var(--hp-blue)] underline-offset-2 hover:underline">
+                        <button type="button" onClick={onOpenApiSettings} className="inline-flex min-h-[44px] items-center font-semibold text-[var(--hp-blue)] underline-offset-2 hover:underline">
                           Gắn API Key AI Cloud →
                         </button>
                       ) : (
-                        <Link href="/ai-copilot?tab=vision" className="font-semibold text-[var(--hp-blue)]">
+                        <Link href="/cai-dat#ai" className="inline-flex min-h-[44px] items-center font-semibold text-[var(--hp-blue)]">
                           Gắn API Key AI Cloud →
                         </Link>
                       )}
@@ -1117,7 +1117,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
                 title={listening ? "Đang nghe… bấm để dừng" : "Nói câu hỏi (tiếng Việt)"}
                 aria-pressed={listening}
                 onClick={() => void toggleMic()}
-                className={`grid h-9 w-9 place-items-center rounded-full transition ${
+                className={`grid h-[44px] w-[44px] shrink-0 place-items-center rounded-full transition ${
                   listening ? "animate-pulse bg-red-500 text-white" : "text-[var(--hp-muted)] hover:bg-[var(--hp-subpanel)] hover:text-[var(--hp-ink)]"
                 }`}
               >
@@ -1130,7 +1130,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
                   id="btn-chat-stop"
                   aria-label="Dừng trả lời"
                   onClick={stop}
-                  className="grid h-10 w-10 place-items-center rounded-full bg-[var(--hp-ink)] text-white"
+                  className="grid h-[44px] w-[44px] shrink-0 place-items-center rounded-full bg-[var(--hp-ink)] text-white"
                 >
                   <Icon d={I.stop} className="h-4 w-4" />
                 </button>
@@ -1141,7 +1141,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
                   aria-label="Gửi"
                   disabled={!canSend}
                   onClick={() => void send()}
-                  className="grid h-10 w-10 place-items-center rounded-full bg-[var(--hp-blue)] text-white transition disabled:bg-[var(--hp-border-strong)] disabled:text-[var(--hp-muted)]"
+                  className="grid h-[44px] w-[44px] shrink-0 place-items-center rounded-full bg-[var(--hp-blue)] text-white transition disabled:bg-[var(--hp-border-strong)] disabled:text-[var(--hp-muted)]"
                 >
                   <Icon d={I.send} className="h-[18px] w-[18px]" />
                 </button>
@@ -1158,7 +1158,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
               ? "Nội bộ (offline): trả lời từ bộ nhớ app."
               : hasKey
                 ? `${MODE_META[mode].label} · ${providerLabel ?? "AI Cloud"}.`
-                : "Tra cứu web cần API Key AI Cloud (tab Vision & API)."} AI có thể sai — đối chiếu thông số trước khi chỉnh máy.
+                : "Tra cứu web cần API Key AI Cloud (Cài đặt → API AI)."} AI có thể sai — đối chiếu thông số trước khi chỉnh máy.
           </p>
 
           <input ref={imageRef} type="file" multiple accept={IMAGE_INPUT_ACCEPT} className="sr-only" aria-label="Chọn ảnh" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />

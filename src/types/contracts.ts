@@ -11,7 +11,7 @@
  *  - Thông số mâu thuẫn giữa các nguồn: status "discrepancy" + DataFlag kind "DISCREPANCY".
  */
 
-export const CONTRACTS_VERSION = "2.4.0" as const;
+export const CONTRACTS_VERSION = "2.5.0" as const;
 
 // ============================================================================
 // 1. Trạng thái dữ liệu
@@ -527,7 +527,7 @@ export interface ValvePartRule {
 // ============================================================================
 
 export const BACKUP_FORMAT = "hopphat-techops-backup" as const;
-export const BACKUP_SCHEMA_VERSION = 1 as const;
+export const BACKUP_SCHEMA_VERSION = 2 as const;
 
 export type BackupCollection =
   | "passports"
@@ -536,7 +536,12 @@ export type BackupCollection =
   | "sparePartItems"
   | "sparePartMovements"
   | "calibrationSessions"
-  | "settings";
+  | "settings"
+  | "fieldReports"
+  | "guidedPhotos"
+  | "hrmHsttRecords"
+  | "handbookBookmarks"
+  | "aiInteractions";
 
 export interface SettingEntry {
   key: string;
@@ -553,11 +558,16 @@ export interface BackupData {
   sparePartMovements?: SparePartMovement[];
   calibrationSessions?: CalibrationSession[];
   settings?: SettingEntry[];
+  fieldReports?: FieldReport[];
+  guidedPhotos?: GuidedPhotoRecord[];
+  hrmHsttRecords?: HptOfficialFormRecord[];
+  handbookBookmarks?: HandbookBookmark[];
+  aiInteractions?: AiInteraction[];
 }
 
 export interface BackupBundle {
   format: typeof BACKUP_FORMAT;
-  schemaVersion: typeof BACKUP_SCHEMA_VERSION;
+  schemaVersion: 1 | typeof BACKUP_SCHEMA_VERSION;
   appVersion: string;
   exportedAt: string;
   deviceId: string;
@@ -773,6 +783,8 @@ export interface SyncBackupPostResponse {
   checksum: string;
   storedAt: string;
   deduplicated: boolean;
+  warning?: string;
+  omittedCollections?: BackupCollection[];
 }
 
 export interface SyncBackupListItem {

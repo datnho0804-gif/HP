@@ -1,6 +1,6 @@
 import { apiError, checkOptionalToken, json, preflight, readJsonBody } from "@/lib/api/http";
 import { BACKUP_TABLE, getSupabaseAdmin, type BackupSnapshotRow } from "@/lib/api/supabase-server";
-import { validateBackupBundle } from "@/lib/offline-backup";
+import { prepareBundleForCloudSync, validateBackupBundle } from "@/lib/offline-backup";
 import type {
   BackupBundle,
   SyncBackupGetResponse,
@@ -11,7 +11,7 @@ import type {
 
 /**
  * /api/sync-backup — sao lưu TÙY CHỌN lên Supabase (app vẫn chạy 100% offline khi chưa cấu hình).
- *   POST  body = BackupBundle        → lưu snapshot (trùng checksum + deviceId ⇒ không ghi lại)
+ *   POST  body = BackupBundle        → lưu snapshot (trùng checksum + deviceId ⇒ không ghi lại; > 4 MB lược guidedPhotos)
  *   GET   ?deviceId=&limit=          → danh sách snapshot (metadata)
  *   GET   ?id=<uuid>                 → bundle đầy đủ để khôi phục
  */
@@ -55,7 +55,12 @@ export async function POST(req: Request) {
     const mismatch = check.errors.some((e) => e.startsWith("Checksum"));
     return apiError(req, mismatch ? 422 : 400, mismatch ? "CHECKSUM_MISMATCH" : "BAD_REQUEST", check.errors.join(" "));
   }
-  const bundle = check.bundle;
+  const prepared = await prepareBundleForCloudSync(check.bundle);
+  const bundle = prepared.bundle;
+  const storedBytes = prepared.omittedPhotos ? prepared.sizeBytes : body.bytes;
+  const warningFields = prepared.omittedPhotos
+    ? { warning: prepared.notice, omittedCollections: ["guidedPhotos" as const] }
+    : {};
 
   const existing = await supabase
     .from(BACKUP_TABLE)
@@ -71,6 +76,7 @@ export async function POST(req: Request) {
       checksum: bundle.checksum,
       storedAt: existing.data.stored_at as string,
       deduplicated: true,
+      ...warningFields,
     };
     return json(req, result);
   }
@@ -84,7 +90,7 @@ export async function POST(req: Request) {
       app_version: bundle.appVersion,
       checksum: bundle.checksum,
       exported_at: bundle.exportedAt,
-      size_bytes: body.bytes,
+      size_bytes: storedBytes,
       counts: bundle.counts,
       payload: bundle,
     })
@@ -98,6 +104,7 @@ export async function POST(req: Request) {
     checksum: bundle.checksum,
     storedAt: inserted.data.stored_at as string,
     deduplicated: false,
+    ...warningFields,
   };
   return json(req, result, 201);
 }

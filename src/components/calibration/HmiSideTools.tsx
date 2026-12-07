@@ -107,9 +107,9 @@ export function WindowsSideTools({
         <h3 id="win-vnc-heading" className="text-base font-bold text-[#0f172a]">
           Trợ giúp nút &ldquo;Htrợ từ xa&rdquo; (VNC)
         </h3>
-        <p className="text-sm text-[#475569]">
+        <label htmlFor="input-vnc-raw" className="block text-sm text-[#475569]">
           Nhập dãy mã VNC hiển thị trên màn hình HMI Windows để tách đúng 4 số cuối đọc cho kỹ sư hỗ trợ:
-        </p>
+        </label>
         <input
           id="input-vnc-raw"
           type="text"

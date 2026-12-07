@@ -122,7 +122,11 @@ export default function InfrastructureCalculatorsPage() {
                   min={1}
                   max={20}
                   value={row.qty}
-                  onChange={(e) => updateRow(idx, { qty: Math.max(1, Number(e.target.value) || 1) })}
+                  onChange={(e) => {
+                    const parsed = Math.trunc(Number(e.target.value));
+                    const clamped = Number.isFinite(parsed) ? Math.min(20, Math.max(1, parsed)) : 1;
+                    updateRow(idx, { qty: clamped });
+                  }}
                   className="hp-touch hp-mono w-20 rounded-md border border-[var(--hp-border-strong)] px-2 py-2 text-center text-base font-bold"
                 />
 
@@ -198,7 +202,7 @@ export default function InfrastructureCalculatorsPage() {
               type="checkbox"
               checked={includeDustSuction}
               onChange={(e) => setIncludeDustSuction(e.target.checked)}
-              className="h-5 w-5 accent-[#0b4ea2]"
+              className="h-[22px] w-[22px] shrink-0 accent-[#0b4ea2]"
             />
             <span>Trang bị hệ thống Quạt hút bụi túi vải trung tâm (khuyến nghị)</span>
           </label>

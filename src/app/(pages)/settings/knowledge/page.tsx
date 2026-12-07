@@ -1,6 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import machinesSeed from "@/data/machines.json";
@@ -20,16 +20,6 @@ import { knowledgeStats } from "@/lib/knowledge/store";
 import { KnowledgeLearningPanel } from "@/components/ai/KnowledgeLearningPanel";
 import { formatDateVi } from "@/lib/text";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
-
-const ContinuousResearchPanel = dynamic(
-  () => import("@/components/ai/ContinuousResearchPanel").then((m) => m.ContinuousResearchPanel),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="hp-panel p-5 text-sm text-[var(--hp-muted)]">Đang tải Trung tâm Nghiên cứu AI liên tục…</div>
-    ),
-  },
-);
 
 export default function KnowledgeSyncPage() {
   const { role, isCustomer } = useUiPreferences();
@@ -145,7 +135,30 @@ export default function KnowledgeSyncPage() {
       </div>
 
       {!isCustomer ? <KnowledgeLearningPanel /> : null}
-      {!isCustomer ? <ContinuousResearchPanel /> : null}
+      {!isCustomer ? (
+        <section
+          id="link-ai-research-card"
+          aria-labelledby="link-ai-research-heading"
+          className="hp-panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+        >
+          <div className="space-y-1">
+            <div className="hp-kicker">Nghiên cứu AI tự động &amp; Bộ nhớ</div>
+            <h2 id="link-ai-research-heading" className="text-base font-bold text-[var(--hp-ink)]">
+              Trung tâm Nghiên cứu AI liên tục đã gom về AI Kỹ sư
+            </h2>
+            <p className="text-xs leading-relaxed text-[var(--hp-muted)]">
+              Quản lý lịch chạy nền, thêm chủ đề nghiên cứu và lọc các đoạn bộ nhớ AI trực tiếp tại mục <strong>AI Kỹ sư → Bộ nhớ AI</strong>.
+            </p>
+          </div>
+          <Link
+            id="btn-open-ai-research"
+            href="/ai-copilot?tab=research"
+            className="hp-btn-primary inline-flex min-h-[44px] shrink-0 items-center justify-center px-4 text-xs font-semibold sm:text-sm"
+          >
+            Mở Bộ nhớ AI →
+          </Link>
+        </section>
+      ) : null}
 
       {/* AUTO-DISCOVER MACHINE DOCUMENTATION ENGINE (Available for all roles on public product pages!) */}
       <section
@@ -181,7 +194,7 @@ export default function KnowledgeSyncPage() {
               id="discover-model-select"
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}
-              className="hp-mono h-11 w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 text-sm font-bold"
+              className="hp-mono min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 text-sm font-bold"
             >
               {machinesSeed.cashewCatalog.map((m) => (
                 <option key={m.code} value={m.code}>
@@ -268,9 +281,9 @@ export default function KnowledgeSyncPage() {
                       href={c.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hp-mono block truncate text-[11px] text-[var(--hp-blue)] hover:underline"
+                      className="hp-mono inline-flex min-h-[44px] max-w-full items-center text-[11px] text-[var(--hp-blue)] hover:underline"
                     >
-                      {c.sourceUrl}
+                      <span className="truncate">{c.sourceUrl}</span>
                     </a>
                   ) : null}
                 </article>
@@ -367,7 +380,7 @@ export default function KnowledgeSyncPage() {
                   href={src.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-2.5 py-1 font-semibold hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
+                  className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-1 font-semibold hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
                 >
                   Mở nguồn ↗
                 </a>

@@ -123,7 +123,7 @@ export function CalibrationHandbookPanel() {
                   setCkimVal(40);
                   setDustVal(15);
                 }}
-                className="rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
               >
                 Đặt chuẩn hạt điều
               </button>
@@ -133,7 +133,7 @@ export function CalibrationHandbookPanel() {
               <div className="lg:col-span-5 space-y-3.5">
                 <div>
                   <div className="mb-1 flex justify-between text-xs font-bold">
-                    <span>Kích cỡ (Hạt điều chuẩn = 16 · Tiêu = 4)</span>
+                    <label htmlFor="handbook-slider-size">Kích cỡ (Hạt điều chuẩn = 16 · Tiêu = 4)</label>
                     <span className="hp-mono text-[var(--hp-blue)]">{sizeVal}</span>
                   </div>
                   <input
@@ -143,13 +143,13 @@ export function CalibrationHandbookPanel() {
                     max={32}
                     value={sizeVal}
                     onChange={(e) => setSizeVal(Number(e.target.value))}
-                    className="w-full accent-[#0b4ea2] cursor-pointer"
+                    className="min-h-[44px] w-full accent-[#0b4ea2] cursor-pointer"
                   />
                 </div>
 
                 <div>
                   <div className="mb-1 flex justify-between text-xs font-bold">
-                    <span>C.kim (Nhỏ → bắt lỗi nhỏ · Lớn → chỉ bắt lỗi lớn)</span>
+                    <label htmlFor="handbook-slider-ckim">C.kim (Nhỏ → bắt lỗi nhỏ · Lớn → chỉ bắt lỗi lớn)</label>
                     <span id="handbook-val-ckim" className="hp-mono text-[var(--hp-blue)]">
                       {ckimVal}
                     </span>
@@ -161,13 +161,13 @@ export function CalibrationHandbookPanel() {
                     max={120}
                     value={ckimVal}
                     onChange={(e) => setCkimVal(Number(e.target.value))}
-                    className="w-full accent-[#0b4ea2] cursor-pointer"
+                    className="min-h-[44px] w-full accent-[#0b4ea2] cursor-pointer"
                   />
                 </div>
 
                 <div>
                   <div className="mb-1 flex justify-between text-xs font-bold">
-                    <span>Giới hạn độ sáng dưới (Bỏ qua bụi: chuẩn 10–20)</span>
+                    <label htmlFor="handbook-slider-dust">Giới hạn độ sáng dưới (Bỏ qua bụi: chuẩn 10–20)</label>
                     <span className="hp-mono text-[var(--hp-blue)]">{dustVal}</span>
                   </div>
                   <input
@@ -177,7 +177,7 @@ export function CalibrationHandbookPanel() {
                     max={40}
                     value={dustVal}
                     onChange={(e) => setDustVal(Number(e.target.value))}
-                    className="w-full accent-[#0b4ea2] cursor-pointer"
+                    className="min-h-[44px] w-full accent-[#0b4ea2] cursor-pointer"
                   />
                 </div>
 

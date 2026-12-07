@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useEffect, useReducer, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -439,9 +440,19 @@ function CalibrationWorkbench() {
     <div className="space-y-6">
       {/* Page Header & Active System Identity Banner */}
       <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Link
+            id="btn-back-field-lab"
+            href="/field-lab"
+            className="hp-btn-ghost inline-flex !min-h-[44px] items-center gap-1.5 px-3 text-xs font-semibold text-[var(--hp-blue)]"
+          >
+            ← Canh chỉnh &amp; Lỗi
+          </Link>
+        </div>
+
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="hp-page-kicker">AI Kỹ sư · Hiệu chỉnh</div>
+            <div className="hp-page-kicker">Canh chỉnh &amp; Lỗi · Wizard Dual-HMI</div>
             <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">Wizard hiệu chỉnh Dual-HMI</h1>
             <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
               Tên nút và menu hiển thị đúng nguyên văn trên màn hình máy thực tế.

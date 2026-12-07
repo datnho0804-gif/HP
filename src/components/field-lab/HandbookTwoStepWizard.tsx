@@ -286,7 +286,7 @@ export function HandbookTwoStepWizard() {
           </div>
 
           <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3.5 py-2.5">
-            <input type="checkbox" checked={bypass} onChange={(e) => setBypass(e.target.checked)} className="h-5 w-5 accent-[#0056b3]" />
+            <input type="checkbox" checked={bypass} onChange={(e) => setBypass(e.target.checked)} className="h-[22px] w-[22px] shrink-0 accent-[#0056b3]" />
             <span className="text-sm">
               <strong>Xuất luôn</strong> — bỏ qua bước xác nhận khi cần thao tác gấp
             </span>
@@ -515,7 +515,7 @@ export function HandbookTwoStepWizard() {
                             type="checkbox"
                             checked={Boolean(checked[key])}
                             onChange={(e) => setChecked((c) => ({ ...c, [key]: e.target.checked }))}
-                            className="mt-0.5 h-5 w-5 shrink-0 accent-[#059669]"
+                            className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-[#059669]"
                           />
                           <span className={`text-[14.5px] leading-relaxed ${checked[key] ? "text-[var(--hp-muted)] line-through" : ""}`}>{step}</span>
                         </label>

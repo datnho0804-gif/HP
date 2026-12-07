@@ -192,8 +192,8 @@ export function ContinuousResearchPanel() {
       {!hasCloudKey ? (
         <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200">
           <strong>Chưa gắn API Key AI Cloud:</strong> Bạn vẫn bấm &ldquo;Nghiên cứu ngay&rdquo; để lập chỉ mục dữ liệu xưởng nội bộ, hoặc mở{" "}
-          <Link href="/ai-copilot?tab=vision" className="font-bold text-[#0056b3] underline underline-offset-2">
-            AI Kỹ sư → Vision &amp; API
+          <Link href="/cai-dat#ai" className="inline-flex min-h-[44px] items-center font-bold text-[#0056b3] underline underline-offset-2">
+            Cài đặt thiết bị → API AI
           </Link>{" "}
           để gắn khóa Gemini / Vertex AI / OpenAI / Claude / DeepSeek / Ollama cho AI tự tra cứu web, đọc học thuật và suy luận liên tục.
         </div>
@@ -323,6 +323,7 @@ export function ContinuousResearchPanel() {
           <input
             id="input-custom-research-topic"
             type="text"
+            aria-label="Chủ đề nghiên cứu mới cho AI"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             placeholder="VD: Phổ NIR phân biệt nhân điều dính vỏ lụa độ ẩm cao, hoặc thông số van Matrix…"
@@ -443,6 +444,7 @@ export function ContinuousResearchPanel() {
             </h3>
             <input
               type="search"
+              aria-label="Lọc trong bộ nhớ AI"
               value={memorySearch}
               onChange={(e) => setMemorySearch(e.target.value)}
               placeholder="Lọc trong bộ nhớ AI…"

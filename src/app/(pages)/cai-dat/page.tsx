@@ -104,7 +104,9 @@ export default function SettingsPage() {
       <AppWatchdogPanel />
 
       {/* Gắn API AI mọi hãng (Gemini, OpenAI, Claude, OpenRouter, DeepSeek, Groq, xAI, Mistral, Ollama...) */}
-      <AiProviderSettingsPanel defaultExpanded />
+      <div id="ai" className="scroll-mt-24">
+        <AiProviderSettingsPanel defaultExpanded />
+      </div>
 
       {!loaded ? (
         <div className="hp-panel p-5 text-base font-medium text-[#475569]">Đang đọc cấu hình thiết bị…</div>

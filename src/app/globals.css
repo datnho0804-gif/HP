@@ -267,6 +267,8 @@ h1 {
   gap: 4px;
   padding: 4px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
   scroll-snap-type: x proximity;
   border: 1px solid var(--hp-border);
   border-radius: var(--hp-radius);
@@ -276,6 +278,26 @@ h1 {
 
 .hp-segment::-webkit-scrollbar {
   display: none;
+}
+
+.hp-segment-fade-left,
+.hp-segment-fade-right {
+  pointer-events: none;
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 28px;
+  z-index: 2;
+}
+
+.hp-segment-fade-left {
+  left: 1px;
+  background: linear-gradient(to right, var(--hp-panel) 15%, transparent);
+}
+
+.hp-segment-fade-right {
+  right: 1px;
+  background: linear-gradient(to left, var(--hp-panel) 15%, transparent);
 }
 
 .hp-segment-item {

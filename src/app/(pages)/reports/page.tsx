@@ -120,11 +120,19 @@ export default function ReportsAndPdfPage() {
 
   const activeTemplate = templates.find((t) => t.reportType === selectedType) ?? templates[0]!;
 
-  function buildCurrentReportObject(): FieldReport {
+  function getMissingRequiredFields(): string[] {
+    return activeTemplate.fields
+      .filter((f) => Boolean((f as { required?: boolean }).required) && !(formValues[f.id] ?? "").trim())
+      .map((f) => f.label);
+  }
+
+  function buildCurrentReportObject(): { record: FieldReport; missingRequired: string[] } {
     const now = nowIso();
     const d = new Date();
     const ddMmYyyy = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-    return {
+    const missingRequired = getMissingRequiredFields();
+    const isComplete = Boolean(engSig && custSig) && missingRequired.length === 0;
+    const record: FieldReport = {
       id: newId(),
       reportType: selectedType,
       title: activeTemplate.title,
@@ -140,16 +148,21 @@ export default function ReportsAndPdfPage() {
       values: { ...formValues },
       engineerSignatureDataUrl: engSig,
       customerSignatureDataUrl: custSig,
-      status: engSig && custSig ? "hoan-tat" : "nhap",
+      status: isComplete ? "hoan-tat" : "nhap",
       createdAt: now,
       updatedAt: now,
     };
+    return { record, missingRequired };
   }
 
   async function handleSaveReportOffline() {
-    const record = buildCurrentReportObject();
+    const { record, missingRequired } = buildCurrentReportObject();
     await getDb().fieldReports.put(record);
-    setReportNotice(`✓ Đã lưu ngoại tuyến "${record.title}" (${record.status === "hoan-tat" ? "Đủ 2 chữ ký" : "Bản nháp"}).`);
+    if (missingRequired.length > 0) {
+      setReportNotice(`✓ Đã lưu ngoại tuyến "${record.title}" (Bản nháp — còn thiếu: ${missingRequired.join(", ")}).`);
+      return;
+    }
+    setReportNotice(`✓ Đã lưu ngoại tuyến "${record.title}" (${record.status === "hoan-tat" ? "Hoàn tất · Đủ 2 chữ ký" : "Bản nháp"}).`);
   }
 
   async function handleExportPdf() {
@@ -157,7 +170,7 @@ export default function ReportsAndPdfPage() {
     setReportNotice(null);
     setPdfToast(null);
     try {
-      const record = buildCurrentReportObject();
+      const { record, missingRequired } = buildCurrentReportObject();
       await getDb().fieldReports.put(record);
       const cleanProj = (projectCode.trim() || "HP26").replace(/[^A-Za-z0-9_-]/g, "");
       const projectPhotos = (stored?.photos ?? []).filter((p) => p.projectCode === cleanProj);
@@ -165,6 +178,7 @@ export default function ReportsAndPdfPage() {
       const blob = await generateFieldReportPdfBlob(record, activeTemplate.fields, { photos: projectPhotos });
 
       const photoNote = projectPhotos.length > 0 ? ` · kèm ${projectPhotos.length} ảnh hiện trường` : "";
+      const draftNote = missingRequired.length > 0 ? ` · Bản nháp — còn thiếu: ${missingRequired.join(", ")}` : "";
       const exported = await exportPdfFile(blob, {
         modelCode: record.modelCode || record.projectCode,
         title: record.title,
@@ -172,7 +186,7 @@ export default function ReportsAndPdfPage() {
         onSaved: (savedInfo) => {
           setPdfToast(savedInfo);
           setReportNotice(
-            `✓ Đã kết xuất PDF tiếng Việt có chữ ký${photoNote} tại: ${savedInfo.displayPath} (${savedInfo.sizeKb} KB).`,
+            `✓ Đã kết xuất PDF tiếng Việt có chữ ký${photoNote}${draftNote} tại: ${savedInfo.displayPath} (${savedInfo.sizeKb} KB).`,
           );
         },
       });
