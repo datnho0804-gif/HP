@@ -585,7 +585,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
   - **V12:** đi cùng chuyên gia 150.000 VNĐ/ngày, ăn uống tối đa 450.000 VNĐ/ngày gồm VAT (Điều 9 mục 2). Gỡ `[CẦN XÁC NHẬN]`.
   - **V11:** giữ cơ chế tiền tố ở *Cài đặt thiết bị*.
   - Không đụng `n8n/`, `public/n8n/` (phần của Antigravity).
-- **Trạng thái:** ✅ **Sẵn sàng để Antigravity merge PR #031** (PR #64, nhánh `track-a/backend`; gồm cả #032 thông báo — an toàn khi APK chưa có plugin: tự tắt). `tsc` 0 lỗi · `npm test` 359/359. `[A→B]` n8n vẫn chờ Antigravity nhận.
+- **Trạng thái:** ✅ **PR #64 đã merge 08/12/2026** — đã xoá dòng khoá. (Trước đó: sẵn sàng để Antigravity merge PR #031 — PR #64, nhánh `track-a/backend`; gồm cả #032 thông báo — an toàn khi APK chưa có plugin: tự tắt). `tsc` 0 lỗi · `npm test` 359/359. `[A→B]` n8n vẫn chờ Antigravity nhận.
 
 **[Claude Code → Antigravity] [A→B] #032 · 08/12/2026 · Thông báo nhắc việc trên điện thoại (APK) — cần `cap sync` plugin + phát hành APK**
 - **Chủ dự án yêu cầu:** app có thông báo cho 4 việc — hạn hoàn ứng 30 ngày, chốt HSTT 12h00 Thứ 5, check-in/check-out Base HRM, bảo dưỡng máy theo lịch. Chỉ cần trên điện thoại (APK).
@@ -610,8 +610,6 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/types/contracts.ts`, `src/lib/db.ts`, `src/lib/offline-backup.ts`, `src/lib/__tests__/offline-backup.test.ts`, `src/data/base-policies.ts`, `src/lib/base-integration.ts`, `src/lib/__tests__/base-integration.test.ts`, `src/components/base/BaseDocsPage.tsx`, `src/components/base/BaseHubSheet.tsx`, `src/app/(pages)/reports/page.tsx`, `src/app/(pages)/field-lab/page.tsx`, `src/app/(pages)/cai-dat/page.tsx`, `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` (#031) | `track-a/backend` · #031 | 08/12/2026 |
-| Claude Code | `src/lib/reminders.ts`, `src/lib/__tests__/reminders.test.ts`, `src/lib/native-notifications.ts`, `src/components/notifications/`, `src/components/settings/ReminderSettingsPanel.tsx`, `src/components/settings/BackupRestorePanel.tsx`, `src/components/layout/AppShell.tsx`, `package.json`, `package-lock.json`, `AGENT_BOARD.md` (#032) | `track-a/backend` · #032 | 08/12/2026 |
 
 ---
 
