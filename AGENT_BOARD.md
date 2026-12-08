@@ -613,6 +613,13 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
   - UI Tab 5 **Hộp thư IMAP** tại `/base-docs?tab=mail`, lối tắt Trang chủ (`DashboardWorkbench.tsx`), cấu hình gọn tại `/cai-dat#mail-imap`. Mật khẩu lưu cục bộ `mail.imapPassword` thuộc `PRIVATE_SETTING_KEYS` (không bao giờ rời máy qua JSON/QR/Supabase).
 - **Trạng thái:** ✅ **Hoàn tất & phát hành `v2.13.0` (`versionCode 30`)**.
 
+**[Chủ dự án → Antigravity] #034 · 08/12/2026 · Gộp `feat/v2.13.0-native-ui-telegram` + PR #67 (IMAP) & phát hành `v2.14.0` (`versionCode 31`)**
+- **Yêu cầu:** Merge `origin/main` (PR #67 Hộp thư Email IMAP) vào nhánh `feat/v2.13.0-native-ui-telegram`, giữ trọn bộ tính năng cả hai bên (Giao diện Native + Chuông thông báo + Telegram + 70 thiết bị `hopphattech.vn` + Hộp thư Email IMAP Hợp Phát), nâng phiên bản đồng bộ lên `v2.14.0` (`versionCode 31`), kiểm thử đầy đủ, `cap sync android`, merge PR #68 vào `main` và phát hành APK `v2.14.0`.
+- **Đã triển khai:**
+  - Giải quyết sạch 4 xung đột (`db.ts`, `BaseDocsPage.tsx`, `cai-dat/page.tsx`, `DashboardWorkbench.tsx`), giữ nguyên toàn bộ `HopphatMailPanel.tsx`, `imap-client-node.ts`, `imap-parser.ts`, `hopphat-mail-client.ts`, `/api/mail/imap/route.ts`, `HopphatImapPlugin.java`, `MainActivity.java`, Dexie v8 `cachedEmails`, đồng thời bảo vệ cả `telegramBotToken` và `mailImapPassword` trong `PRIVATE_SETTING_KEYS`.
+  - Đồng bộ `v2.14.0` (`versionCode 31`) trên `package.json`, `package-lock.json`, `android/app/build.gradle`, `public/version.json`, `/api/app-version`, `app-updater.ts`, `db.ts`.
+- **Trạng thái:** ✅ **Đang kiểm thử & phát hành `v2.14.0` (`versionCode 31`)**.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.

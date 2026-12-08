@@ -10,7 +10,20 @@ import { Tab2SubNav } from "@/components/machines/Tab2SubNav";
 import { MachineDetailModal, type CatalogMachineItem } from "@/components/machines/MachineDetailModal";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 
-const GROUPS = [
+const INDUSTRY_TABS = [
+  { id: "all", label: "Tất cả" },
+  { id: "hat-dieu", label: "Ngành Điều" },
+  { id: "ca-phe", label: "Cà phê" },
+  { id: "lua-gao", label: "Lúa gạo" },
+  { id: "nhua", label: "Nhựa tái sinh" },
+  { id: "khoang-san", label: "Khoáng sản" },
+  { id: "cac-loai-hat", label: "Các loại hạt" },
+  { id: "x-ray", label: "Máy X-Ray" },
+  { id: "can-dong-goi", label: "Cân đóng gói" },
+  { id: "khi-nen", label: "Khí nén ACOMP" },
+] as const;
+
+const CASHEW_GROUPS = [
   { id: "all", label: "Tất cả" },
   { id: "bang-tai-nhan-trang", label: "Nhân trắng" },
   { id: "nhan-song", label: "Nhân sống / lụa" },
@@ -22,10 +35,18 @@ const GROUPS = [
 
 const CATALOG_ITEMS = machinesSeed.cashewCatalog as CatalogMachineItem[];
 
+function matchesIndustry(item: CatalogMachineItem, industryId: string): boolean {
+  if (industryId === "all") return true;
+  if (Array.isArray(item.industries) && item.industries.length > 0) {
+    return item.industries.includes(industryId);
+  }
+  return industryId === "hat-dieu";
+}
+
 function MachinesCatalogContent() {
   const searchParams = useSearchParams();
   const { isCustomer } = useUiPreferences();
-  const [industryTab, setIndustryTab] = useState<string>("hat-dieu");
+  const [industryTab, setIndustryTab] = useState<string>("all");
   const [groupFilter, setGroupFilter] = useState<string>("all");
   const initialSearchQuery = searchParams.get("q") ?? searchParams.get("search") ?? "";
   const [search, setSearch] = useState<string>(initialSearchQuery);
@@ -46,23 +67,35 @@ function MachinesCatalogContent() {
         (item.aliases ?? []).some((alias) => alias.toLowerCase() === needle),
     );
     if (found) {
-      setIndustryTab("hat-dieu");
+      setIndustryTab("all");
       setSelectedMachine(found);
     }
   }, [deepLinkModel]);
 
-  const groupCounts = useMemo(() => {
+  const industryCounts = useMemo(() => {
     const counts: Record<string, number> = { all: CATALOG_ITEMS.length };
-    for (const m of CATALOG_ITEMS) {
-      counts[m.group] = (counts[m.group] ?? 0) + 1;
+    for (const tab of INDUSTRY_TABS) {
+      if (tab.id === "all") continue;
+      counts[tab.id] = CATALOG_ITEMS.filter((m) => matchesIndustry(m, tab.id)).length;
     }
     return counts;
   }, []);
 
-  const filteredCashew = useMemo(() => {
+  const cashewItems = useMemo(() => CATALOG_ITEMS.filter((m) => matchesIndustry(m, "hat-dieu")), []);
+
+  const groupCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: cashewItems.length };
+    for (const m of cashewItems) {
+      counts[m.group] = (counts[m.group] ?? 0) + 1;
+    }
+    return counts;
+  }, [cashewItems]);
+
+  const filteredItems = useMemo(() => {
     const q = normalizeVi(search);
     return CATALOG_ITEMS.filter((item) => {
-      if (groupFilter !== "all" && item.group !== groupFilter) return false;
+      if (!matchesIndustry(item, industryTab)) return false;
+      if (industryTab === "hat-dieu" && groupFilter !== "all" && item.group !== groupFilter) return false;
       if (q) {
         const hay = normalizeVi(
           `${item.code} ${(item.aliases ?? []).join(" ")} ${item.displayName} ${item.groupLabel} ${item.highlights} ${item.dimensionsMm ?? ""} ${item.capacity} ${item.discrepancy ?? ""}`,
@@ -71,9 +104,7 @@ function MachinesCatalogContent() {
       }
       return true;
     });
-  }, [groupFilter, search]);
-
-  const activeIndustry = machinesSeed.expandableIndustries.find((ind) => ind.id === industryTab);
+  }, [industryTab, groupFilter, search]);
 
   return (
     <div className="space-y-4">
@@ -85,43 +116,41 @@ function MachinesCatalogContent() {
       <section aria-label="Bộ lọc thiết bị" className="hp-panel p-3.5 space-y-3">
         {/* Industry Pills Rail */}
         <div className="hp-no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          <button
-            type="button"
-            onClick={() => setIndustryTab("hat-dieu")}
-            className={`min-h-[44px] shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
-              industryTab === "hat-dieu"
-                ? "bg-[#0b4ea2] text-white shadow-xs"
-                : "bg-[var(--hp-subpanel)] text-[var(--hp-ink-secondary)] hover:text-[var(--hp-ink)]"
-            }`}
-          >
-            Hạt điều ({CATALOG_ITEMS.length})
-          </button>
-          {machinesSeed.expandableIndustries.map((ind) => (
-            <button
-              key={ind.id}
-              type="button"
-              onClick={() => setIndustryTab(ind.id)}
-              className={`min-h-[44px] shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
-                industryTab === ind.id
-                  ? "bg-[#0b4ea2] text-white shadow-xs"
-                  : "bg-[var(--hp-subpanel)] text-[var(--hp-ink-secondary)] hover:text-[var(--hp-ink)]"
-              }`}
-            >
-              {ind.label}
-            </button>
-          ))}
+          {INDUSTRY_TABS.map((ind) => {
+            const active = industryTab === ind.id;
+            return (
+              <button
+                key={ind.id}
+                type="button"
+                id={`btn-industry-${ind.id}`}
+                onClick={() => {
+                  setIndustryTab(ind.id);
+                  setGroupFilter("all");
+                }}
+                className={`min-h-[42px] shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition-transform active:scale-[0.98] sm:text-[13px] ${
+                  active
+                    ? "bg-[#0056b3] text-white"
+                    : "bg-[var(--hp-subpanel)] text-[var(--hp-ink-secondary)] hover:text-[var(--hp-ink)]"
+                }`}
+              >
+                <span>{ind.label}</span>
+                <span className={`hp-num ml-1.5 ${active ? "text-blue-100" : "opacity-65"}`}>
+                  {industryCounts[ind.id] ?? 0}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {industryTab === "hat-dieu" ? (
-          <div className="flex flex-col gap-2.5 border-t border-[var(--hp-border)] pt-3 md:flex-row md:items-center md:justify-between">
-            {/* Sub-group Chips */}
+        <div className="flex flex-col gap-2.5 border-t border-[var(--hp-border)] pt-3 md:flex-row md:items-center md:justify-between">
+          {industryTab === "hat-dieu" ? (
             <div className="hp-no-scrollbar flex items-center gap-1.5 overflow-x-auto">
-              {GROUPS.map((g) => (
+              {CASHEW_GROUPS.map((g) => (
                 <button
                   key={g.id}
                   type="button"
                   onClick={() => setGroupFilter(g.id)}
-                  className={`min-h-[44px] shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`min-h-[40px] shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                     groupFilter === g.id
                       ? "border-[var(--hp-blue)] bg-[var(--hp-blue-soft)] text-[var(--hp-blue)]"
                       : "border-[var(--hp-border)] bg-[var(--hp-panel)] text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
@@ -132,103 +161,48 @@ function MachinesCatalogContent() {
                 </button>
               ))}
             </div>
-
-            {/* Compact Search */}
-            <div className="relative w-full md:w-72 shrink-0">
-              <label htmlFor="catalog-search" className="sr-only">
-                Tìm kiếm mã máy
-              </label>
-              <svg
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--hp-muted)]"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
-              </svg>
-              <input
-                id="catalog-search"
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Tìm mã máy: P-LQL5, LQ4, NY3, X-Ray..."
-                className="min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] bg-white pl-9 pr-3 text-sm text-[var(--hp-ink)] placeholder:text-[var(--hp-muted)]"
-              />
+          ) : (
+            <div className="text-xs font-semibold text-[var(--hp-muted)]">
+              Đang hiển thị <span className="hp-num font-bold text-[var(--hp-ink)]">{filteredItems.length}</span> thiết bị chính hãng Hợp Phát
             </div>
+          )}
+
+          {/* Compact Search */}
+          <div className="relative w-full md:w-72 shrink-0">
+            <label htmlFor="catalog-search" className="sr-only">
+              Tìm kiếm mã máy
+            </label>
+            <svg
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--hp-muted)]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <input
+              id="catalog-search"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm mã máy: P-LQL5, 12 hộc, GI4, KD4..."
+              className="min-h-[44px] w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] pl-9 pr-3 text-sm text-[var(--hp-ink)] placeholder:text-[var(--hp-muted)]"
+            />
           </div>
-        ) : activeIndustry ? (
-          <div className="border-t border-[var(--hp-border)] pt-3">
-            {activeIndustry.featuredModel ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-12 items-center">
-                <div className="md:col-span-4">
-                  <div className="hp-photo-stage flex aspect-[4/3] items-center justify-center rounded-xl border border-[var(--hp-border)] p-3">
-                    <img
-                      src={assetPath(activeIndustry.featuredModel.image)}
-                      alt={activeIndustry.featuredModel.displayName}
-                      className="max-h-full max-w-full object-contain"
-                    />
-                  </div>
-                </div>
-                <div className="md:col-span-8 space-y-3">
-                  <div>
-                    <span className="rounded-md bg-[var(--hp-blue-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--hp-blue)]">
-                      Ngành {activeIndustry.label}
-                    </span>
-                    <h2 className="mt-1 hp-mono text-xl font-bold">{activeIndustry.featuredModel.code}</h2>
-                    <p className="text-sm text-[var(--hp-muted)]">{activeIndustry.featuredModel.displayName}</p>
-                  </div>
-                  <p className="text-sm text-[var(--hp-ink-secondary)]">{activeIndustry.note}</p>
-                  <dl className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-                    <div className="hp-subpanel p-2.5">
-                      <dt className="text-[var(--hp-muted)]">Năng suất</dt>
-                      <dd className="hp-num mt-0.5 font-semibold">{activeIndustry.featuredModel.capacity}</dd>
-                    </div>
-                    <div className="hp-subpanel p-2.5">
-                      <dt className="text-[var(--hp-muted)]">Độ chính xác</dt>
-                      <dd className="hp-num mt-0.5 font-semibold">{activeIndustry.featuredModel.accuracy}</dd>
-                    </div>
-                    <div className="hp-subpanel p-2.5">
-                      <dt className="text-[var(--hp-muted)]">Công suất / Điện áp</dt>
-                      <dd className="hp-num mt-0.5 font-semibold">
-                        {activeIndustry.featuredModel.power} · {activeIndustry.featuredModel.voltage}
-                      </dd>
-                    </div>
-                    <div className="hp-subpanel p-2.5">
-                      <dt className="text-[var(--hp-muted)]">Kích thước</dt>
-                      <dd className="hp-num mt-0.5 font-semibold">{activeIndustry.featuredModel.dimensionsMm}</dd>
-                    </div>
-                    <div className="hp-subpanel p-2.5">
-                      <dt className="text-[var(--hp-muted)]">Trọng lượng</dt>
-                      <dd className="hp-num mt-0.5 font-semibold">{activeIndustry.featuredModel.weight}</dd>
-                    </div>
-                    <div className="hp-subpanel p-2.5">
-                      <dt className="text-[var(--hp-muted)]">Áp suất khí</dt>
-                      <dd className="hp-num mt-0.5 font-semibold">{activeIndustry.featuredModel.airSpec}</dd>
-                    </div>
-                  </dl>
-                </div>
-              </div>
-            ) : (
-              <div className="hp-subpanel p-4 space-y-1.5">
-                <h2 className="text-base font-bold">Ngành {activeIndustry.label}</h2>
-                <p className="text-sm text-[var(--hp-ink-secondary)]">
-                  Model tiêu biểu: <strong className="hp-mono">{activeIndustry.models.join(", ")}</strong>
-                </p>
-                <p className="text-sm text-[var(--hp-muted)]">{activeIndustry.note}</p>
-              </div>
-            )}
-          </div>
-        ) : null}
+        </div>
       </section>
 
-      {/* Product Showcase Grid with Real Studio Photos */}
-      {industryTab === "hat-dieu" ? (
-        filteredCashew.length > 0 ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {filteredCashew.map((m) => (
+      {/* Product Showcase Grid with Real High-Res Studio Photos */}
+      {filteredItems.length > 0 ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {filteredItems.map((m) => {
+            const videoCount = m.videoEmbedUrls?.length ?? (m.youtubeEmbedUrl ? 1 : 0);
+            return (
               <article
                 key={m.code}
                 className="group hp-panel hp-panel-interactive flex flex-col overflow-hidden"
@@ -247,16 +221,16 @@ function MachinesCatalogContent() {
                     className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
                   />
 
-                  {/* Subtle Overlay Pills (Max 2, Restrained) */}
+                  {/* Subtle Overlay Pills */}
                   <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
                     {m.compressorHp ? (
                       <span className="hp-num rounded-md bg-slate-900/80 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs">
                         ≥ {m.compressorHp} HP
                       </span>
                     ) : null}
-                    {m.youtubeEmbedUrl ? (
-                      <span className="rounded-md bg-[#0b4ea2]/90 px-2 py-0.5 text-[11px] font-semibold text-white">
-                        ▶ Có video
+                    {videoCount > 0 ? (
+                      <span className="rounded-md bg-[#0056b3]/90 px-2 py-0.5 text-[11px] font-semibold text-white">
+                        Video ({videoCount})
                       </span>
                     ) : null}
                   </div>
@@ -301,56 +275,57 @@ function MachinesCatalogContent() {
                       type="button"
                       onClick={() => setSelectedMachine(m)}
                       data-open-spec={m.code}
-                      className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)]"
+                      className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 py-1.5 text-xs font-bold text-[var(--hp-ink)] transition-transform hover:border-[var(--hp-blue)] active:scale-[0.98]"
                     >
-                      Thông số chi tiết
+                      Thông số &amp; Video
                     </button>
                     <Link
                       href={`/ai-copilot?model=${encodeURIComponent(m.code)}`}
-                      className="flex min-h-[44px] items-center justify-center rounded-xl bg-[#0b4ea2] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#083b7c]"
+                      className="flex min-h-[44px] items-center justify-center rounded-xl bg-[#0056b3] px-3.5 py-1.5 text-xs font-bold text-white transition-transform hover:bg-[#004494] active:scale-[0.98]"
                     >
                       Hiệu chỉnh
                     </Link>
                   </div>
                 </div>
               </article>
-            ))}
-          </div>
-        ) : (
-          <div className="hp-panel p-8 text-center space-y-2">
-            <p className="text-sm font-semibold text-[var(--hp-ink)]">
-              Không tìm thấy model phù hợp với &ldquo;{search}&rdquo;.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSearch("");
-                setGroupFilter("all");
-              }}
-              className="rounded-lg bg-[var(--hp-blue-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--hp-blue)]"
-            >
-              Hiển thị tất cả {CATALOG_ITEMS.length} model
-            </button>
-          </div>
-        )
-      ) : null}
+            );
+          })}
+        </div>
+      ) : (
+        <div className="hp-panel p-8 text-center space-y-2">
+          <p className="text-sm font-semibold text-[var(--hp-ink)]">
+            Không tìm thấy model phù hợp với &ldquo;{search}&rdquo;.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearch("");
+              setIndustryTab("all");
+              setGroupFilter("all");
+            }}
+            className="rounded-xl bg-[var(--hp-blue-soft)] px-4 py-2 text-xs font-bold text-[var(--hp-blue)]"
+          >
+            Hiển thị tất cả {CATALOG_ITEMS.length} model
+          </button>
+        </div>
+      )}
 
       {/* Internal HMI Channel Mapping Table (Strictly Hidden for Customer Role!) */}
       {!isCustomer ? (
         <section aria-labelledby="hmi-channel-table-heading" className="hp-panel overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 sm:px-5">
             <div>
-              <h2 id="hmi-channel-table-heading" className="text-base font-bold">
+              <h2 id="hmi-channel-table-heading" className="text-base font-bold text-[var(--hp-ink)]">
                 Bảng đối chiếu Mã HMI nội bộ (BS / BF / RC*64X)
               </h2>
               <p className="text-xs text-[var(--hp-muted)]">
-                Tra cứu nhanh cấu hình camera, tổng kênh van điện từ và máy nén tối thiểu.
+                Tra cứu cấu hình camera, tổng kênh van điện từ và máy nén tối thiểu.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowHmiTable((v) => !v)}
-              className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3.5 py-2 text-xs font-semibold text-[var(--hp-ink-secondary)] hover:text-[var(--hp-ink)]"
+              className="inline-flex min-h-[42px] items-center rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3.5 text-xs font-bold text-[var(--hp-ink)] transition-transform active:scale-[0.98]"
             >
               {showHmiTable ? "Thu gọn" : "Mở bảng"}
             </button>

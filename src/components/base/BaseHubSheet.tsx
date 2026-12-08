@@ -9,7 +9,9 @@ import {
   openBaseWorkflowWithPrefill,
   type BasePrefillReportData,
 } from "@/lib/base-integration";
+import { sendQuickTelegramOrShare } from "@/lib/telegram-client";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
+import { IconCheck, IconExternalLink, IconSend, IconX } from "@/components/ui/NativeIcons";
 
 const CONTEXT_TARGET_KEYS: readonly BaseWorkflowKey[] = [
   "khac_phuc_su_co",
@@ -38,8 +40,9 @@ export function BaseHubSheet({
 }: BaseHubSheetProps) {
   const [workflowKey, setWorkflowKey] = useState<BaseWorkflowKey>(defaultWorkflow);
   const [draftText, setDraftText] = useState("");
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [sendingTg, setSendingTg] = useState(false);
 
   // So theo nội dung, không theo tham chiếu: trang cha render lại (live query…) không được xoá bản nháp đang sửa
   const prefillKey = JSON.stringify(prefill ?? {});
@@ -93,13 +96,26 @@ export function BaseHubSheet({
         {
           contextSource,
           onToast: (msg) => {
-            setToast(msg);
+            setToast({ kind: "ok", text: msg });
             onSuccessToast?.(msg);
           },
         },
       );
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleSendTelegram() {
+    if (!draftText.trim()) return;
+    setSendingTg(true);
+    try {
+      const portalLabel = BASE_WORKFLOW_PORTALS.find((p) => p.key === workflowKey)?.shortLabel ?? "Báo cáo Base.vn";
+      const res = await sendQuickTelegramOrShare(draftText, portalLabel);
+      setToast({ kind: res.ok ? "ok" : "error", text: res.message });
+      if (res.ok) onSuccessToast?.(res.message);
+    } finally {
+      setSendingTg(false);
     }
   }
 
@@ -114,34 +130,39 @@ export function BaseHubSheet({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-[#d8dfe9] bg-[#f4f6f9] shadow-2xl sm:rounded-2xl"
+        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[24px] border border-[var(--hp-border)] bg-[var(--hp-canvas)] shadow-2xl sm:rounded-[24px]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-[#d8dfe9] bg-white px-4 py-3.5 sm:px-5">
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold uppercase tracking-wide text-[#0056b3]">Base.vn · Gửi báo cáo nhanh</div>
-            <h2 id="base-hub-sheet-title" className="text-base font-bold text-[#0f172a] sm:text-lg">
-              Chọn luồng Base.vn &amp; Copy nội dung
-            </h2>
+        {/* Drag handle + Header */}
+        <div className="border-b border-[var(--hp-border)] bg-[var(--hp-panel)] px-4 pb-3 pt-2.5 sm:px-5">
+          <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-[var(--hp-border-strong)]" aria-hidden="true" />
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--hp-blue)]">
+                Base.vn · Gửi báo cáo nhanh
+              </div>
+              <h2 id="base-hub-sheet-title" className="text-[16px] font-bold text-[var(--hp-ink)]">
+                Chọn luồng &amp; gửi nội dung
+              </h2>
+            </div>
+            <button
+              type="button"
+              id="btn-close-base-hub-sheet"
+              onClick={onClose}
+              aria-label="Đóng bảng gửi báo cáo Base.vn"
+              className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-[var(--hp-subpanel)] text-[var(--hp-ink)] transition-transform hover:border-[var(--hp-blue)] active:scale-[0.98]"
+            >
+              <IconX size={18} />
+            </button>
           </div>
-          <button
-            type="button"
-            id="btn-close-base-hub-sheet"
-            onClick={onClose}
-            aria-label="Đóng bảng gửi báo cáo Base.vn"
-            className="inline-flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-xl border border-[#d8dfe9] bg-[#f4f6f9] text-[#0f172a] hover:border-[#0056b3] hover:text-[#0056b3]"
-          >
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" />
-            </svg>
-          </button>
         </div>
 
         {/* Body */}
         <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
           <div>
-            <div className="mb-2 text-xs font-bold uppercase tracking-wide text-[#475569]">1. Chọn cổng Base Workflow đích</div>
+            <div className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--hp-muted)]">
+              1. Chọn cổng Base Workflow đích
+            </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {targetPortals.map((portal) => {
                 const active = portal.key === workflowKey;
@@ -151,14 +172,14 @@ export function BaseHubSheet({
                     type="button"
                     id={`btn-sheet-wf-${portal.key}`}
                     onClick={() => handleSelectWorkflow(portal.key)}
-                    className={`flex min-h-[48px] flex-col items-start justify-center rounded-xl border px-3.5 py-2 text-left transition-colors ${
+                    className={`flex min-h-[48px] flex-col items-start justify-center rounded-xl border px-3.5 py-2 text-left transition-transform active:scale-[0.98] ${
                       active
                         ? "border-[#0056b3] bg-[#0056b3] text-white"
-                        : "border-[#d8dfe9] bg-white text-[#0f172a] hover:border-[#0056b3]"
+                        : "border-[var(--hp-border)] bg-[var(--hp-panel)] text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
                     }`}
                   >
                     <span className="text-sm font-bold">{portal.shortLabel}</span>
-                    <span className={`hp-mono text-[11px] ${active ? "text-blue-100" : "text-[#64748b]"}`}>
+                    <span className={`hp-mono text-[11px] ${active ? "text-blue-100" : "text-[var(--hp-muted)]"}`}>
                       {portal.slug}
                     </span>
                   </button>
@@ -170,16 +191,16 @@ export function BaseHubSheet({
           <div>
             <label
               htmlFor="textarea-base-sheet-report"
-              className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#475569]"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--hp-muted)]"
             >
-              2. Nội dung tự điền (chỉnh sửa nếu cần trước khi Copy &amp; Mở Base)
+              2. Nội dung báo cáo (chỉnh sửa nếu cần)
             </label>
             <textarea
               id="textarea-base-sheet-report"
               rows={7}
               value={draftText}
               onChange={(e) => setDraftText(e.target.value)}
-              className="w-full rounded-xl border border-[#cbd5e1] bg-white p-3 text-sm leading-relaxed text-[#0f172a] focus:border-[#0056b3] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] p-3 text-sm leading-relaxed text-[var(--hp-ink)] focus:border-[var(--hp-blue)] focus:outline-none"
             />
           </div>
 
@@ -187,30 +208,39 @@ export function BaseHubSheet({
             <div
               id="base-sheet-toast"
               role="status"
-              className="rounded-xl border border-emerald-500/40 bg-emerald-50 px-3.5 py-2.5 text-sm font-semibold text-emerald-900"
+              className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${
+                toast.kind === "ok"
+                  ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+                  : "border-red-500/35 bg-red-500/10 text-red-800 dark:text-red-200"
+              }`}
             >
-              ✓ {toast}
+              {toast.kind === "ok" ? <IconCheck size={15} /> : null}
+              <span>{toast.text}</span>
             </div>
           ) : null}
         </div>
 
         {/* Sticky Footer */}
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#d8dfe9] bg-white px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--hp-border)] bg-[var(--hp-panel)] px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:px-5 sm:pb-3.5">
           <button
             type="button"
-            onClick={onClose}
-            className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[#cbd5e1] bg-white px-4 text-sm font-semibold text-[#334155] hover:border-[#0056b3]"
+            id="btn-sheet-send-telegram"
+            disabled={sendingTg || !draftText.trim()}
+            onClick={() => void handleSendTelegram()}
+            className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-4 text-sm font-bold text-[var(--hp-ink)] transition-transform hover:border-[var(--hp-blue)] active:scale-[0.98] disabled:opacity-60"
           >
-            Đóng
+            <IconSend size={16} />
+            <span>{sendingTg ? "Đang gửi…" : "Gửi Telegram"}</span>
           </button>
           <button
             type="button"
             id="btn-sheet-copy-open-base"
             disabled={submitting || !draftText.trim()}
             onClick={() => void handleCopyAndOpen()}
-            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#0056b3] px-5 text-sm font-bold text-white hover:bg-[#004494] disabled:opacity-60 sm:flex-none"
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0056b3] px-5 text-sm font-bold text-white transition-transform hover:bg-[#004494] active:scale-[0.98] disabled:opacity-60 sm:flex-none"
           >
-            <span>{submitting ? "Đang copy & mở Base…" : "Copy & Mở Base.vn ↗"}</span>
+            <span>{submitting ? "Đang copy & mở Base…" : "Copy & Mở Base.vn"}</span>
+            <IconExternalLink size={15} />
           </button>
         </div>
       </div>
@@ -253,16 +283,13 @@ export function BaseReportActionButton({
         type="button"
         id={id}
         onClick={() => setOpen(true)}
-        className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-colors ${
+        className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-transform active:scale-[0.98] ${
           variant === "primary"
             ? "bg-[#0056b3] text-white hover:bg-[#004494]"
-            : "border border-[#0056b3]/40 bg-white text-[#0056b3] hover:bg-[#eaf3fc]"
+            : "border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
         } ${className}`}
       >
-        <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
-          <path d="M22 2L11 13" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M22 2l-7 20-4-9-9-4 20-7z" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <IconSend size={16} />
         <span>{label}</span>
       </button>
 

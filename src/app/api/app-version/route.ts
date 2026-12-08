@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 30),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-08T10:35:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 31),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-08T14:55:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Phát hành v2.13.0: Tích hợp trực tiếp Hộp thư Email Hợp Phát (dat.nguyen@hopphattech.com.vn · IMAP pro207.emailserver.vn:993 SSL/TLS, hỗ trợ Username & IMAP path prefix, chế độ chỉ đọc EXAMINE + BODY.PEEK): Plugin Android native HopphatImapPlugin kết nối thẳng TLS 993 trên APK + API /api/mail/imap cho Web/Vercel, tự phân loại @base.vn vs email công việc, lưu cache offline Dexie v8, tạo Bản tin sáng 07:00 ngay trong app, mật khẩu chỉ lưu cục bộ (PRIVATE_SETTING_KEYS).",
+      "Phát hành v2.14.0: Giao diện Native cao cấp, Chuông Nhắc việc trên Header, Gửi nhanh Telegram, Đồng bộ 70 thiết bị hopphattech.vn & giữ trọn vẹn Hộp thư Email IMAP Hợp Phát (dat.nguyen@hopphattech.com.vn · SSL/TLS 993, plugin Android native HopphatImapPlugin, Dexie v8 cachedEmails, mật khẩu & token lưu cục bộ PRIVATE_SETTING_KEYS).",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

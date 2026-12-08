@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import baseWorkflows from "@/data/base-workflows.json";
@@ -20,18 +19,16 @@ import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
 import { BaseReportActionButton } from "@/components/base/BaseHubSheet";
 import { describeFieldReportWork } from "@/lib/base-integration";
-
-const HptHrmHsttWorkbench = dynamic(
-  () => import("@/components/reports/HptHrmHsttWorkbench").then((m) => m.HptHrmHsttWorkbench),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">
-        Đang tải bộ biểu mẫu chuẩn HRM &amp; HSTT Hợp Phát…
-      </div>
-    ),
-  },
-);
+import {
+  IconCamera,
+  IconCheck,
+  IconChevronRight,
+  IconFileText,
+  IconFolder,
+  IconSave,
+  IconShare,
+  IconX,
+} from "@/components/ui/NativeIcons";
 
 function todayCompact(): string {
   const d = new Date();
@@ -243,60 +240,75 @@ export default function ReportsAndPdfPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <h1 className="sr-only">Hồ sơ — 7 Biên bản ký tay xuất PDF</h1>
-
-      {!isCustomer ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#bfdbfe] bg-white px-4 py-3">
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold uppercase tracking-wide text-[#0056b3]">Base.vn · Đồng bộ biên bản</div>
-            <p className="text-xs text-[#475569]">
-              Copy nhanh thông tin biên bản hiện tại để dán lên Base Workflow hoặc mở phân hệ Hồ sơ Base.vn.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <BaseReportActionButton
-              id="btn-reports-send-base"
-              contextSource="reports"
-              defaultWorkflow={
-                selectedType === "kiem-tra-truoc-vh"
-                  ? "mo_may"
-                  : selectedType === "giao-may" || selectedType === "chay-thu" || selectedType === "nghiem-thu"
-                    ? "giao_may"
-                    : "kiem_tra"
-              }
-              prefill={{
-                customerName,
-                modelCode,
-                serial,
-                technicianName,
-                airPressureMpa: formValues.apSuatKhiMpa || "",
-                voltage: formValues.dienNguon || "",
-                workDone: describeFieldReportWork({
-                  title: activeTemplate.title,
-                  projectCode,
-                  fields: activeTemplate.fields,
-                  values: formValues,
-                  excludeIds: ["apSuatKhiMpa", "dienNguon"],
-                }),
-              }}
-            />
-            <Link
-              href="/base-docs"
-              className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#0056b3] px-4 text-xs font-bold text-white hover:bg-[#004494]"
-            >
-              Hồ sơ Base.vn →
-            </Link>
-          </div>
+    <div className="space-y-5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-[20px] font-bold tracking-tight text-[var(--hp-ink)]">Biên bản kỹ thuật PDF</h1>
+          <p className="mt-0.5 truncate text-xs text-[var(--hp-muted)]">
+            7 biên bản ký tay ngoại tuyến kèm 6 ảnh nghiệm thu chuẩn dự án.
+          </p>
         </div>
+        {!isCustomer ? (
+          <BaseReportActionButton
+            id="btn-reports-send-base"
+            label="Gửi Base / TG"
+            contextSource="reports"
+            className="!min-h-[42px] !px-3 !text-xs"
+            defaultWorkflow={
+              selectedType === "kiem-tra-truoc-vh"
+                ? "mo_may"
+                : selectedType === "giao-may" || selectedType === "chay-thu" || selectedType === "nghiem-thu"
+                  ? "giao_may"
+                  : "kiem_tra"
+            }
+            prefill={{
+              customerName,
+              modelCode,
+              serial,
+              technicianName,
+              airPressureMpa: formValues.apSuatKhiMpa || "",
+              voltage: formValues.dienNguon || "",
+              workDone: describeFieldReportWork({
+                title: activeTemplate.title,
+                projectCode,
+                fields: activeTemplate.fields,
+                values: formValues,
+                excludeIds: ["apSuatKhiMpa", "dienNguon"],
+              }),
+            }}
+          />
+        ) : null}
+      </div>
+
+      {/* 1 dòng điều hướng gọn sang /base-docs (thay cho phần nhúng trùng HptHrmHsttWorkbench) */}
+      {!isCustomer ? (
+        <Link
+          href="/base-docs"
+          className="hp-panel hp-panel-interactive flex min-h-[52px] items-center justify-between gap-3 px-4 py-3 transition-transform active:scale-[0.99]"
+        >
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--hp-blue-soft)] text-[var(--hp-blue)]">
+              <IconFolder size={18} />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-bold text-[var(--hp-ink)]">
+                Hồ sơ Base.vn, Đơn từ &amp; HSTT
+              </span>
+              <span className="block truncate text-xs text-[var(--hp-muted)]">
+                7 cổng Base, 12 đơn HRM, dự toán 003/TCKT &amp; phụ lục PDF
+              </span>
+            </span>
+          </span>
+          <IconChevronRight size={18} className="text-[var(--hp-muted)]" />
+        </Link>
       ) : null}
 
-      {/* 1. 7 OFFLINE HOPPHAT E-FORMS + 2-PARTY SIGNATURE + PDF EXPORT */}
+      {/* 1. 7 OFFLINE HOPPHAT E-FORMS — Grouped Inset List */}
       <section aria-labelledby="seven-eforms-heading" className="space-y-2">
-        <h2 id="seven-eforms-heading" className="px-1 text-[15px] font-bold">
-          Chọn mẫu biên bản
+        <h2 id="seven-eforms-heading" className="hp-kicker px-0.5">
+          Chọn mẫu biên bản (7 mẫu)
         </h2>
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-[14px] border border-[#e5e9f0] bg-white">
+        <ul className="hp-panel overflow-hidden divide-y divide-[var(--hp-border)]">
           {templates.map((tpl, idx) => {
             const active = tpl.reportType === selectedType;
             return (
@@ -306,21 +318,25 @@ export default function ReportsAndPdfPage() {
                   id={`tpl-${tpl.reportType}`}
                   aria-current={active ? "true" : undefined}
                   onClick={() => setSelectedType(tpl.reportType as HopphatReportType)}
-                  className={`flex min-h-[52px] w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] ${
-                    active ? "bg-[#ebf3fc] font-semibold text-[#0056b3]" : "text-[var(--hp-ink)] hover:bg-slate-50"
+                  className={`flex min-h-[50px] w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] transition-colors active:scale-[0.99] ${
+                    active
+                      ? "bg-[var(--hp-blue-soft)] font-bold text-[var(--hp-blue)]"
+                      : "text-[var(--hp-ink)] hover:bg-[var(--hp-subpanel)]"
                   }`}
                 >
                   <span
-                    className={`hp-num flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${
-                      active ? "bg-[#0056b3] text-white" : "bg-[#f4f6f9] text-[var(--hp-muted)]"
+                    className={`hp-num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                      active
+                        ? "bg-[#0056b3] text-white"
+                        : "bg-[var(--hp-subpanel)] text-[var(--hp-muted)]"
                     }`}
                   >
                     {idx + 1}
                   </span>
-                  <span className="min-w-0 flex-1">{tpl.title.replace("Biên bản ", "").replace("Checklist ", "")}</span>
-                  <svg className="h-4 w-4 shrink-0 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                  <span className="min-w-0 flex-1 truncate">
+                    {tpl.title.replace("Biên bản ", "").replace("Checklist ", "")}
+                  </span>
+                  <IconChevronRight size={16} className={active ? "text-[var(--hp-blue)]" : "text-[var(--hp-muted)]"} />
                 </button>
               </li>
             );
@@ -330,14 +346,14 @@ export default function ReportsAndPdfPage() {
 
       <section aria-label="Thông tin biên bản" className="hp-panel p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-[var(--hp-muted)]">
-            Nhập thông tin thực tế của dự án và khách hàng (để trống mặc định để tránh nhầm dữ liệu mẫu khi xuất PDF).
+          <p className="truncate text-xs text-[var(--hp-muted)]">
+            Nhập thông tin thực tế dự án trước khi ký xuất PDF.
           </p>
           <button
             type="button"
             id="btn-fill-report-sample"
             onClick={fillExampleCustomerMeta}
-            className="hp-btn-ghost min-h-[44px] px-3 py-2 text-xs font-semibold"
+            className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 text-xs font-bold text-[var(--hp-ink)] transition-transform hover:border-[var(--hp-blue)] active:scale-[0.98]"
           >
             Điền ví dụ mẫu
           </button>
@@ -346,70 +362,70 @@ export default function ReportsAndPdfPage() {
         {/* Common Header Metadata */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 pt-1">
           <div>
-            <label htmlFor="rep-proj" className="mb-1 block text-xs font-bold">Mã dự án:</label>
+            <label htmlFor="rep-proj" className="mb-1 block text-xs font-bold text-[var(--hp-ink)]">Mã dự án</label>
             <input
               id="rep-proj"
               type="text"
               value={projectCode}
               onChange={(e) => setProjectCode(e.target.value)}
               placeholder="VD: HP26-BP01"
-              className="hp-touch hp-mono w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm font-bold"
+              className="hp-touch hp-mono w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-2 text-sm font-bold text-[var(--hp-ink)]"
             />
           </div>
           <div>
-            <label htmlFor="rep-model" className="mb-1 block text-xs font-bold">Model máy:</label>
+            <label htmlFor="rep-model" className="mb-1 block text-xs font-bold text-[var(--hp-ink)]">Model máy</label>
             <input
               id="rep-model"
               type="text"
               value={modelCode}
               onChange={(e) => setModelCode(e.target.value)}
               placeholder="VD: P-LQL5 / LQ4"
-              className="hp-touch hp-mono w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm font-bold"
+              className="hp-touch hp-mono w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-2 text-sm font-bold text-[var(--hp-ink)]"
             />
           </div>
           <div>
-            <label htmlFor="rep-serial" className="mb-1 block text-xs font-bold">Số Serial:</label>
+            <label htmlFor="rep-serial" className="mb-1 block text-xs font-bold text-[var(--hp-ink)]">Số Serial</label>
             <input
               id="rep-serial"
               type="text"
               value={serial}
               onChange={(e) => setSerial(e.target.value)}
               placeholder="VD: HP-LQ4-202608"
-              className="hp-touch hp-mono w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm font-bold"
+              className="hp-touch hp-mono w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-2 text-sm font-bold text-[var(--hp-ink)]"
             />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="rep-cust" className="mb-1 block text-xs font-bold">Tên khách hàng / Nhà máy:</label>
+            <label htmlFor="rep-cust" className="mb-1 block text-xs font-bold text-[var(--hp-ink)]">Tên khách hàng / Nhà máy</label>
             <input
               id="rep-cust"
               type="text"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder="Nhập tên công ty / nhà máy khách hàng..."
-              className="hp-touch w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm"
+              className="hp-touch w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-2 text-sm text-[var(--hp-ink)]"
             />
           </div>
           <div>
-            <label htmlFor="rep-addr" className="mb-1 block text-xs font-bold">Địa điểm lắp đặt:</label>
+            <label htmlFor="rep-addr" className="mb-1 block text-xs font-bold text-[var(--hp-ink)]">Địa điểm lắp đặt</label>
             <input
               id="rep-addr"
               type="text"
               value={customerAddress}
               onChange={(e) => setCustomerAddress(e.target.value)}
               placeholder="VD: KCN Bắc Đồng Phú, Bình Phước"
-              className="hp-touch w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm"
+              className="hp-touch w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-2 text-sm text-[var(--hp-ink)]"
             />
           </div>
         </div>
 
         {/* Dynamic Template Fields */}
         <div className="border-t border-[var(--hp-border)] pt-4 space-y-3">
-          <h3 className="text-base font-bold text-[#0056b3]">{activeTemplate.title}</h3>
+          <h3 className="text-base font-bold text-[var(--hp-blue)]">{activeTemplate.title}</h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {activeTemplate.fields.map((field) => (
               <div key={field.id} className={field.type === "textarea" ? "sm:col-span-2" : ""}>
-                <label htmlFor={`f-${field.id}`} className="mb-1 block text-xs font-bold">
-                  {field.label}:
+                <label htmlFor={`f-${field.id}`} className="mb-1 block text-xs font-bold text-[var(--hp-ink)]">
+                  {field.label}
                 </label>
                 {field.type === "textarea" ? (
                   <textarea
@@ -418,7 +434,7 @@ export default function ReportsAndPdfPage() {
                     value={formValues[field.id] ?? ""}
                     onChange={(e) => setFormValues((p) => ({ ...p, [field.id]: e.target.value }))}
                     placeholder="Nhập kết quả kiểm tra thực tế..."
-                    className="w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-2 text-sm text-[var(--hp-ink)]"
                   />
                 ) : (
                   <input
@@ -427,7 +443,7 @@ export default function ReportsAndPdfPage() {
                     value={formValues[field.id] ?? ""}
                     onChange={(e) => setFormValues((p) => ({ ...p, [field.id]: e.target.value }))}
                     placeholder="Điền thông số thực tế..."
-                    className="hp-touch w-full rounded border border-[var(--hp-border-strong)] px-3 py-2 text-sm"
+                    className="hp-touch w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-2 text-sm text-[var(--hp-ink)]"
                   />
                 )}
               </div>
@@ -438,13 +454,13 @@ export default function ReportsAndPdfPage() {
         {/* 2-Party HTML5 Canvas Signatures */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 pt-2">
           <div className="space-y-2">
-            <label htmlFor="sig-eng-name" className="block text-xs font-bold">Họ và tên Kỹ sư Hợp Phát:</label>
+            <label htmlFor="sig-eng-name" className="block text-xs font-bold text-[var(--hp-ink)]">Họ và tên Kỹ sư Hợp Phát</label>
             <input
               id="sig-eng-name"
               type="text"
               value={technicianName}
               onChange={(e) => setTechnicianName(e.target.value)}
-              className="hp-touch w-full rounded border border-[var(--hp-border-strong)] px-3 py-1.5 text-sm font-semibold"
+              className="hp-touch w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-1.5 text-sm font-semibold text-[var(--hp-ink)]"
             />
             <SignaturePadCanvas
               id="canvas-sig-engineer"
@@ -456,14 +472,14 @@ export default function ReportsAndPdfPage() {
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="sig-cust-name" className="block text-xs font-bold">Họ tên Đại diện Khách hàng:</label>
+            <label htmlFor="sig-cust-name" className="block text-xs font-bold text-[var(--hp-ink)]">Họ tên Đại diện Khách hàng</label>
             <input
               id="sig-cust-name"
               type="text"
               value={customerRepName}
               onChange={(e) => setCustomerRepName(e.target.value)}
               placeholder="Nhập họ tên người đại diện ký nhận..."
-              className="hp-touch w-full rounded border border-[var(--hp-border-strong)] px-3 py-1.5 text-sm font-semibold"
+              className="hp-touch w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-1.5 text-sm font-semibold text-[var(--hp-ink)]"
             />
             <SignaturePadCanvas
               id="canvas-sig-customer"
@@ -476,40 +492,43 @@ export default function ReportsAndPdfPage() {
         </div>
 
         {reportNotice ? (
-          <div role="status" className="rounded-md border border-[#10b981] bg-[#10b981]/10 px-4 py-2.5 text-sm font-semibold">
+          <div role="status" className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-800 dark:text-emerald-200">
             {reportNotice}
           </div>
         ) : null}
 
-        <div className="flex flex-wrap gap-3 pt-2">
+        <div className="flex flex-wrap gap-2.5 pt-2">
           <button
             type="button"
             id="btn-save-report-offline"
             onClick={handleSaveReportOffline}
-            className="hp-touch rounded-md border-2 border-[#0b4ea2] px-4 py-2.5 text-sm font-bold text-[#0b4ea2] dark:text-[#60a5fa]"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-4 text-sm font-bold text-[var(--hp-ink)] transition-transform hover:border-[var(--hp-blue)] active:scale-[0.98]"
           >
-            💾 Lưu biên bản ngoại tuyến
+            <IconSave size={18} />
+            <span>Lưu ngoại tuyến</span>
           </button>
           <button
             type="button"
             id="btn-export-signed-pdf"
             disabled={pdfBusy}
             onClick={handleExportPdf}
-            className="hp-touch rounded-md bg-[#0b4ea2] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#083a7a] disabled:opacity-60"
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#0056b3] px-5 text-sm font-bold text-white transition-transform hover:bg-[#004494] active:scale-[0.98] disabled:opacity-60 sm:flex-none"
           >
-            {pdfBusy ? "Đang kết xuất PDF…" : "📄 Xuất file PDF có chữ ký (@react-pdf)"}
+            <IconFileText size={18} />
+            <span>{pdfBusy ? "Đang kết xuất PDF…" : "Xuất file PDF có chữ ký"}</span>
           </button>
         </div>
 
         {(stored?.reports ?? []).length > 0 ? (
           <div className="border-t border-[var(--hp-border)] pt-3">
             <span className="block text-xs font-bold text-[var(--hp-muted)] mb-2">
-              Biên bản đã lưu trên máy ({stored?.reports.length}):
+              Biên bản đã lưu trên máy (<span className="hp-num">{stored?.reports.length}</span>):
             </span>
             <div className="flex flex-wrap gap-2">
               {(stored?.reports ?? []).slice(0, 5).map((r) => (
-                <span key={r.id} className="hp-subpanel px-3 py-1.5 text-xs font-semibold">
-                  ✓ {r.title} ({r.projectCode} · {r.date})
+                <span key={r.id} className="hp-subpanel inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)]">
+                  <IconCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
+                  <span>{r.title} ({r.projectCode} · {r.date})</span>
                 </span>
               ))}
             </div>
@@ -520,16 +539,16 @@ export default function ReportsAndPdfPage() {
       {/* 2. GUIDED PHOTO CAPTURE OVERLAY (6 MANDATORY SLOTS) */}
       <section aria-labelledby="guided-photos-heading" className="hp-panel p-4 sm:p-5 space-y-4">
         <div>
-          <h2 id="guided-photos-heading" className="text-xl font-bold">
-            2. Chụp ảnh nghiệm thu có khung dẫn hướng (6 Hạng mục bắt buộc)
+          <h2 id="guided-photos-heading" className="text-[16px] font-bold text-[var(--hp-ink)]">
+            Chụp ảnh nghiệm thu (6 hạng mục)
           </h2>
-          <p className="text-sm text-[var(--hp-muted)]">
-            Tự động nén ảnh &le; 1280px và đặt tên chuẩn <code className="hp-mono">[MaDuAn]_[HangMuc]_[YYYYMMDD].jpg</code>.
+          <p className="mt-0.5 truncate text-xs text-[var(--hp-muted)]">
+            Tự nén &le; 1280px và đặt tên chuẩn <code className="hp-mono">[MaDuAn]_[HangMuc]_[YYYYMMDD].jpg</code>.
           </p>
         </div>
 
         {photoError ? (
-          <div role="alert" className="rounded-md border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800">
+          <div role="alert" className="rounded-xl border border-red-500/35 bg-red-500/10 px-3.5 py-2.5 text-xs font-semibold text-red-700 dark:text-red-300">
             {photoError}
           </div>
         ) : null}
@@ -540,37 +559,39 @@ export default function ReportsAndPdfPage() {
               (p) => p.slotKey === slot.slotKey && p.projectCode === (projectCode.trim() || "HP26").replace(/[^A-Za-z0-9_-]/g, ""),
             );
             return (
-              <div key={slot.slotKey} className="hp-subpanel flex flex-col justify-between p-3.5 space-y-3">
-                <div className="space-y-1">
+              <div key={slot.slotKey} className="hp-subpanel flex flex-col justify-between p-3.5 space-y-2.5">
+                <div className="space-y-0.5">
                   <div className="flex items-center justify-between gap-2">
-                    <strong className="text-sm font-bold">{slot.label}</strong>
+                    <strong className="truncate text-sm font-bold text-[var(--hp-ink)]">{slot.label}</strong>
                     {existing ? (
-                      <span className="rounded bg-[#10b981]/15 px-2 py-0.5 text-[11px] font-bold text-[#047857]">
-                        ✓ Đã chụp
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                        <IconCheck size={12} />
+                        <span>Đã chụp</span>
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-xs text-[var(--hp-muted)]">{slot.hint}</p>
+                  <p className="truncate text-xs text-[var(--hp-muted)]">{slot.hint}</p>
                 </div>
 
                 {/* Visual Reticle Guide Frame */}
-                <div className="relative flex h-32 items-center justify-center overflow-hidden rounded border-2 border-dashed border-[#0056b3]/60 bg-[#0b1120]/90 text-xs text-slate-300">
+                <div className="relative flex h-32 items-center justify-center overflow-hidden rounded-xl border border-dashed border-[var(--hp-border-strong)] bg-[#0b1120] text-xs text-slate-300">
                   {existing ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={existing.dataUrl} alt={slot.label} className="h-full w-full object-cover" />
                   ) : (
-                    <span className="px-3 text-center">⌜ Khung ngắm chuẩn: {slot.slotKey} ⌟</span>
+                    <span className="px-3 text-center">Khung chuẩn: {slot.slotKey}</span>
                   )}
                 </div>
 
                 {existing ? (
-                  <p className="hp-mono truncate text-[11px] font-semibold text-[#0056b3]">
+                  <p className="hp-mono truncate text-[11px] font-semibold text-[var(--hp-blue)]">
                     {existing.fileName} ({Math.round(existing.sizeBytes / 1024)} KB)
                   </p>
                 ) : null}
 
-                <label className="hp-touch flex min-h-[44px] cursor-pointer items-center justify-center rounded-md bg-[#0056b3] px-3 py-2 text-xs font-bold text-white hover:bg-[#004494]">
-                  <span>📷 Chụp / Chọn ảnh hạng mục</span>
+                <label className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-2 text-xs font-bold text-[var(--hp-ink)] transition-transform hover:border-[var(--hp-blue)] active:scale-[0.98]">
+                  <IconCamera size={16} />
+                  <span>Chụp / Chọn ảnh</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -589,32 +610,20 @@ export default function ReportsAndPdfPage() {
         </div>
       </section>
 
-      {/* 3. OFFICIAL HOPPHAT HRM & HSTT FORMS WORKBENCH (STRICTLY HIDDEN FOR CUSTOMER ROLE!) */}
-      {!isCustomer ? (
-        <HptHrmHsttWorkbench
-          defaultEmployeeName={technicianName}
-          defaultProjectCode={projectCode}
-          defaultCustomerName={customerName}
-          defaultCustomerAddress={customerAddress}
-          sharedEngineerSignature={engSig}
-          onPdfExported={setPdfToast}
-        />
-      ) : null}
-
-      {/* Floating Toast Notification after PDF Save (Android Documents path + Zalo/PDF Share) */}
+      {/* Floating Toast Notification after PDF Save */}
       {pdfToast ? (
         <div
           id="pdf-export-toast"
           role="status"
           aria-live="polite"
-          className="fixed right-3 bottom-[calc(96px+env(safe-area-inset-bottom))] left-3 z-50 mx-auto max-w-md rounded-lg border-2 border-[#10b981] bg-[#064e3b] p-4 text-white shadow-2xl lg:left-auto lg:right-6 lg:bottom-6"
+          className="fixed right-3 bottom-[calc(96px+env(safe-area-inset-bottom))] left-3 z-50 mx-auto max-w-md rounded-2xl border border-emerald-500/60 bg-[#064e3b] p-4 text-white shadow-2xl lg:left-auto lg:right-6 lg:bottom-6"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 space-y-1">
-              <p className="text-sm font-bold text-[#6ee7b7]">
-                ✓ Đã lưu file PDF thành công ({pdfToast.sizeKb} KB)
+              <p className="flex items-center gap-1.5 text-sm font-bold text-[#6ee7b7]">
+                <IconCheck size={16} />
+                <span>Đã lưu file PDF ({pdfToast.sizeKb} KB)</span>
               </p>
-              <p className="text-xs text-slate-200">Đường dẫn tệp vừa lưu:</p>
               <code className="hp-mono block break-all rounded bg-black/30 px-2 py-1 text-xs font-bold text-white">
                 {pdfToast.displayPath}
               </code>
@@ -624,9 +633,9 @@ export default function ReportsAndPdfPage() {
               id="btn-close-pdf-toast"
               onClick={() => setPdfToast(null)}
               aria-label="Đóng thông báo"
-              className="hp-touch shrink-0 rounded bg-white/15 px-2.5 py-1 text-xs font-bold text-white hover:bg-white/25"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white hover:bg-white/25"
             >
-              ✕
+              <IconX size={16} />
             </button>
           </div>
           {pdfToast.uri ? (
@@ -635,9 +644,10 @@ export default function ReportsAndPdfPage() {
                 type="button"
                 id="btn-reshare-pdf-toast"
                 onClick={handleReshareToastPdf}
-                className="hp-touch flex-1 rounded-md bg-[#10b981] px-3 py-2 text-xs font-bold text-slate-950 hover:bg-[#34d399]"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#10b981] px-3 py-2 text-xs font-bold text-slate-950 transition-transform hover:bg-[#34d399] active:scale-[0.98]"
               >
-                📤 Chia sẻ qua Zalo / Mở xem PDF
+                <IconShare size={16} />
+                <span>Chia sẻ qua Zalo / Mở PDF</span>
               </button>
             </div>
           ) : null}
@@ -646,13 +656,13 @@ export default function ReportsAndPdfPage() {
 
       <Link
         href="/cai-dat#sao-luu"
-        className="hp-panel hp-panel-interactive flex min-h-[56px] items-center justify-between gap-3 px-4 py-3"
+        className="hp-panel hp-panel-interactive flex min-h-[54px] items-center justify-between gap-3 px-4 py-3 transition-transform active:scale-[0.99]"
       >
-        <span>
-          <span className="block text-[15px] font-bold">Cài đặt &amp; Sao lưu dữ liệu</span>
-          <span className="block text-xs text-[var(--hp-muted)]">Tải tệp sao lưu trước khi gỡ / cài lại app · API AI · cập nhật</span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-bold text-[var(--hp-ink)]">Cài đặt &amp; Sao lưu dữ liệu</span>
+          <span className="block truncate text-xs text-[var(--hp-muted)]">Sao lưu ngoại tuyến, Telegram, API AI &amp; cập nhật</span>
         </span>
-        <span aria-hidden className="text-[var(--hp-blue)]">→</span>
+        <IconChevronRight size={18} className="text-[var(--hp-muted)]" />
       </Link>
     </div>
   );

@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import type { ChatAttachment, CopilotCitation, ThinkingEffort } from "@/types/contracts";
 import { MarkdownText } from "@/components/ui/MarkdownText";
+import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { AnswerFeedback } from "@/components/ai/CopilotLearning";
 import { runCopilotTurn } from "@/lib/copilot-api-client";
 import { runLocalAgentTurn } from "@/lib/ai/local-agent-turn";
@@ -260,6 +261,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
   const [toolStatus, setToolStatus] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState<null | "attach" | "mode">(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [pendingDeleteConv, setPendingDeleteConv] = useState<ChatConversation | null>(null);
   const [historyQuery, setHistoryQuery] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -581,10 +583,16 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
     stickToBottom.current = true;
   }
 
-  async function removeConversation(c: ChatConversation) {
-    if (!window.confirm(`Xoá cuộc trò chuyện "${c.title}"?`)) return;
-    await deleteConversation(c.id);
-    if (c.id === convId) newConversation();
+  function removeConversation(c: ChatConversation) {
+    setPendingDeleteConv(c);
+  }
+
+  async function confirmRemoveConversation() {
+    if (!pendingDeleteConv) return;
+    const target = pendingDeleteConv;
+    setPendingDeleteConv(null);
+    await deleteConversation(target.id);
+    if (target.id === convId) newConversation();
   }
 
   async function renameCurrent(c: ChatConversation) {
@@ -1167,6 +1175,15 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
           <input ref={fileRef} type="file" multiple accept={CHAT_ATTACHMENT_ACCEPT} className="sr-only" aria-label="Chọn tệp" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
         </div>
       </div>
+
+      <ConfirmSheet
+        open={pendingDeleteConv !== null}
+        title={pendingDeleteConv ? `Xoá cuộc trò chuyện "${pendingDeleteConv.title}"?` : "Xoá cuộc trò chuyện?"}
+        description="Toàn bộ tin nhắn trong cuộc trò chuyện này sẽ bị xoá khỏi thiết bị."
+        confirmLabel="Xoá"
+        onConfirm={confirmRemoveConversation}
+        onCancel={() => setPendingDeleteConv(null)}
+      />
     </section>
   );
 }

@@ -1,9 +1,9 @@
 {
-  "version": "2.13.0",
-  "versionCode": 30,
-  "publishedAt": "2026-12-08T10:35:00Z",
-  "releaseNotes": "Bản phát hành v2.13.0: Tích hợp trực tiếp Hộp thư Email Hợp Phát (dat.nguyen@hopphattech.com.vn · IMAP pro207.emailserver.vn:993 SSL/TLS, hỗ trợ Username & IMAP path prefix, chế độ chỉ đọc EXAMINE + BODY.PEEK không làm mất dấu Chưa đọc): (1) Plugin Android native HopphatImapPlugin kết nối thẳng TLS 993 trên APK + API /api/mail/imap cho Web/Vercel; (2) Tự phân loại việc @base.vn vs email công việc, lưu cache offline Dexie v8, tạo Bản tin sáng 07:00 ngay trong app; (3) Tab 5 Hộp thư IMAP tại /base-docs, lối tắt Trang chủ & cấu hình gọn tại /cai-dat; mật khẩu chỉ lưu cục bộ (PRIVATE_SETTING_KEYS), không bao giờ xuất ra tệp sao lưu.",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.13.0.apk",
+  "version": "2.14.0",
+  "versionCode": 31,
+  "publishedAt": "2026-12-08T14:55:00Z",
+  "releaseNotes": "Bản phát hành v2.14.0: (1) Nâng cấp giao diện Native cao cấp (NativeIcons, ConfirmSheet, thanh điều hướng & nhóm cài đặt gọn, tách mô-đun 5 tab /base-docs); (2) Chuông Nhắc việc trực tiếp trên Header + Gửi nhanh báo cáo qua Telegram (Bot Token lưu cục bộ PRIVATE_SETTING_KEYS); (3) Đồng bộ đầy đủ 70 dòng thiết bị từ hopphattech.vn kèm ảnh sản phẩm; (4) Giữ trọn vẹn tính năng Hộp thư Email IMAP Hợp Phát (dat.nguyen@hopphattech.com.vn · SSL/TLS 993, plugin Android native HopphatImapPlugin, Dexie v8 cachedEmails, tạo Bản tin sáng offline).",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.14.0.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false

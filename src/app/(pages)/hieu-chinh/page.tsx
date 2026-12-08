@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { HMI_CODE_RANGE, MACHINES, PENDING, inferHmiSystem, normalizeModelCode } from "@/data";
 import type { HmiControl, HmiSystem, Recipe } from "@/types/contracts";
+import { IconZap } from "@/components/ui/NativeIcons";
 import {
   DEFAULT_LINUX_VALVE_COUNT,
   createWizard,
@@ -665,9 +666,10 @@ function CalibrationWorkbench() {
                   type="button"
                   id="btn-xuat-luon"
                   onClick={() => localDispatch({ type: "XUAT_LUON" })}
-                  className="hp-touch rounded-xl border-2 border-amber-500/70 bg-amber-500/12 px-3.5 py-1.5 text-sm font-bold text-amber-900 dark:text-amber-200 hover:bg-amber-500/20"
+                  className="hp-touch inline-flex items-center gap-1.5 rounded-xl border border-amber-500/60 bg-amber-500/12 px-3.5 py-1.5 text-sm font-bold text-amber-900 transition-transform hover:bg-amber-500/20 active:scale-[0.98] dark:text-amber-200"
                 >
-                  ⚡ Xuất luôn (Bỏ qua Bước 1 → Bước 2)
+                  <IconZap size={16} />
+                  <span>Xuất luôn (Bỏ qua Bước 1 → Bước 2)</span>
                 </button>
               ) : null}
             </div>

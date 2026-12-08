@@ -8,8 +8,10 @@ import { APP_VERSION, SETTING_KEYS, getDb, resolveTechnicianName } from "@/lib/d
 import { assetPath } from "@/lib/asset-path";
 import { AppUpdateBanner } from "@/components/layout/AppUpdateBanner";
 import { ReminderScheduler } from "@/components/notifications/ReminderScheduler";
+import { NotificationBellButton } from "@/components/notifications/NotificationBellButton";
 import { useContinuousAi } from "@/components/providers/ContinuousAiProvider";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
+import { IconChevronRight, IconSettings } from "@/components/ui/NativeIcons";
 
 interface PrimaryTab {
   href: string;
@@ -26,8 +28,8 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
     label: "Trang chủ",
     shortLabel: "Trang chủ",
     icon: () => (
-      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" strokeLinejoin="round" />
+      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" />
       </svg>
     ),
   },
@@ -37,11 +39,11 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
     label: "Thiết bị & Hạ tầng",
     shortLabel: "Thiết bị",
     icon: () => (
-      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="3" y="4" width="18" height="6" rx="1.5" />
         <rect x="3" y="14" width="18" height="6" rx="1.5" />
-        <circle cx="7" cy="7" r="1" fill="currentColor" />
-        <circle cx="7" cy="17" r="1" fill="currentColor" />
+        <circle cx="7" cy="7" r="1" fill="currentColor" stroke="none" />
+        <circle cx="7" cy="17" r="1" fill="currentColor" stroke="none" />
       </svg>
     ),
   },
@@ -51,9 +53,9 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
     label: "AI Kỹ sư",
     shortLabel: "AI Kỹ sư",
     icon: () => (
-      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z" strokeLinejoin="round" />
-        <path d="M19 16v4M17 18h4" strokeLinecap="round" />
+      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z" />
+        <path d="M19 16v4M17 18h4" />
       </svg>
     ),
   },
@@ -63,8 +65,8 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
     label: "Canh chỉnh & Lỗi",
     shortLabel: "Canh chỉnh",
     icon: () => (
-      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <path d="M2 12h4l2.5-6 4 12 3-8 2.5 2H22" strokeLinecap="round" strokeLinejoin="round" />
+      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2 12h4l2.5-6 4 12 3-8 2.5 2H22" />
       </svg>
     ),
   },
@@ -74,9 +76,9 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
     label: "Hồ sơ & Biên bản",
     shortLabel: "Hồ sơ",
     icon: () => (
-      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="4" y="3" width="16" height="18" rx="2" />
-        <path d="M8 8h8M8 12h8M8 16h5" strokeLinecap="round" />
+        <path d="M8 8h8M8 12h8M8 16h5" />
       </svg>
     ),
   },
@@ -110,14 +112,20 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-5 space-y-5">
           <div className="space-y-2">
-            {/* Logo công ty — bấm về Trang chủ */}
-            <Link
-              href="/"
-              aria-label="Về Trang chủ"
-              className="hp-keep-white flex min-h-[64px] items-center justify-center rounded-[14px] border border-[var(--hp-border)] bg-white px-4 py-3"
-            >
-              <img src={logoUrl} alt="Hopphat Technologies" className="h-12 w-auto object-contain" />
-            </Link>
+            {/* Logo công ty + Chuông thông báo */}
+            <div className="flex items-center gap-2">
+              <Link
+                href="/"
+                aria-label="Về Trang chủ"
+                className="hp-keep-white flex min-h-[58px] flex-1 items-center justify-center rounded-[14px] border border-[var(--hp-border)] bg-white px-3 py-2 transition-transform active:scale-[0.98]"
+              >
+                <img src={logoUrl} alt="Hopphat Technologies" className="h-10 w-auto object-contain" />
+              </Link>
+              <NotificationBellButton
+                id="btn-desktop-notifications"
+                className="border border-[var(--hp-border)] bg-[var(--hp-subpanel)]"
+              />
+            </div>
 
             {runningNow || (hasCloudKey && researchCfg.enabled) ? (
               <Link
@@ -146,7 +154,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav className="space-y-1">
             <div className="hp-kicker px-3 pb-1.5">Phân hệ</div>
             {PRIMARY_TABS.map((tab) => {
-              // Sidebar có mục riêng cho "Hệ thống nội bộ" ⇒ không sáng tab chính khi đang ở /settings hoặc /base-docs
               const active =
                 isTabActive(pathname, tab) &&
                 !(tab.href === "/" && pathname.startsWith("/settings")) &&
@@ -156,7 +163,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={tab.href}
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`group flex min-h-[46px] items-center gap-3 rounded-xl px-2.5 py-1.5 text-[14.5px] font-semibold transition-all ${
+                  className={`group flex min-h-[46px] items-center gap-3 rounded-xl px-2.5 py-1.5 text-[14.5px] font-semibold transition-all active:scale-[0.98] ${
                     active
                       ? "bg-[var(--hp-blue-soft)] text-[var(--hp-blue)] ring-1 ring-[var(--hp-blue-border)]"
                       : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)] hover:text-[var(--hp-ink)]"
@@ -165,7 +172,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <span
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
                       active
-                        ? "text-white shadow-sm [background-image:var(--hp-gradient-brand)]"
+                        ? "bg-[#0056b3] text-white"
                         : "bg-[var(--hp-subpanel)] text-[var(--hp-muted)] group-hover:text-[var(--hp-blue)]"
                     }`}
                   >
@@ -179,31 +186,29 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           {/* Internal shortcuts */}
           <div className="space-y-1">
-              <div className="hp-kicker px-3 pb-1.5">Hệ thống nội bộ</div>
-              {[
-                ...(!isCustomer ? [{ href: "/base-docs", label: "Hồ sơ Base.vn", match: "/base-docs" }] : []),
-                { href: "/settings/knowledge", label: "Kho tài liệu HP", match: "/settings" },
-                { href: "/cai-dat", label: "Cài đặt thiết bị", match: "/cai-dat" },
-              ].map((item) => {
-                const active = pathname.startsWith(item.match);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex min-h-[44px] items-center justify-between rounded-xl px-3 py-1.5 text-[13.5px] font-medium transition-colors ${
-                      active
-                        ? "bg-[var(--hp-blue-soft)] font-semibold text-[var(--hp-blue)]"
-                        : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)] hover:text-[var(--hp-ink)]"
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    <svg className="h-3.5 w-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                      <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </Link>
-                );
-              })}
+            <div className="hp-kicker px-3 pb-1.5">Hệ thống nội bộ</div>
+            {[
+              ...(!isCustomer ? [{ href: "/base-docs", label: "Hồ sơ Base.vn", match: "/base-docs" }] : []),
+              { href: "/settings/knowledge", label: "Kho tài liệu HP", match: "/settings" },
+              { href: "/cai-dat", label: "Cài đặt thiết bị", match: "/cai-dat" },
+            ].map((item) => {
+              const active = pathname.startsWith(item.match);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-[44px] items-center justify-between rounded-xl px-3 py-1.5 text-[13.5px] font-medium transition-colors active:scale-[0.98] ${
+                    active
+                      ? "bg-[var(--hp-blue-soft)] font-semibold text-[var(--hp-blue)]"
+                      : "text-[var(--hp-ink-secondary)] hover:bg-[var(--hp-subpanel)] hover:text-[var(--hp-ink)]"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <IconChevronRight size={15} className="opacity-60" />
+                </Link>
+              );
+            })}
           </div>
         </div>
 
@@ -217,18 +222,33 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main column */}
-      <div className="flex min-w-0 flex-1 flex-col pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-10">
+      <div className="flex min-w-0 flex-1 flex-col pb-[calc(92px+env(safe-area-inset-bottom))] lg:pb-10">
         {/* Mobile frosted top bar */}
-        <header className="hp-keep-white sticky top-0 z-30 border-b border-slate-200/80 bg-white pt-[env(safe-area-inset-top)] lg:hidden">
-          <div className="flex min-h-[56px] items-center justify-center px-3.5 py-1.5">
-            <Link href="/" aria-label="Về Trang chủ" className="flex min-h-[44px] items-center justify-center px-2">
-              <img src={logoUrl} alt="Hopphat Technologies" className="h-11 w-auto object-contain" />
+        <header className="hp-glass sticky top-0 z-30 border-b border-[var(--hp-border)] pt-[env(safe-area-inset-top)] lg:hidden">
+          <div className="flex min-h-[54px] items-center justify-between gap-2 px-3.5 py-1.5">
+            <Link
+              href="/"
+              aria-label="Về Trang chủ"
+              className="hp-keep-white inline-flex min-h-[40px] items-center rounded-xl bg-white px-2.5 py-1 transition-transform active:scale-[0.98]"
+            >
+              <img src={logoUrl} alt="Hopphat Technologies" className="h-8 w-auto object-contain" />
             </Link>
+
+            <div className="flex items-center gap-1">
+              <NotificationBellButton id="btn-mobile-notifications" />
+              <Link
+                href="/cai-dat"
+                aria-label="Cài đặt thiết bị"
+                className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-xl text-[var(--hp-ink)] transition-transform hover:bg-[var(--hp-subpanel)] active:scale-[0.98]"
+              >
+                <IconSettings size={20} />
+              </Link>
+            </div>
           </div>
 
           {!online ? (
-            <div className="border-t border-amber-400/50 bg-amber-500/12 px-3.5 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
-              Đang mất mạng — mọi công cụ tra cứu &amp; biên bản hiện trường vẫn chạy 100%.
+            <div className="border-t border-amber-400/40 bg-amber-500/12 px-3.5 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
+              Đang ngoại tuyến — mọi công cụ tra cứu &amp; biên bản hiện trường vẫn chạy 100%.
             </div>
           ) : null}
         </header>
@@ -236,7 +256,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <AppUpdateBanner />
         <ReminderScheduler />
 
-        <main id="main-content" className="hp-fade-up mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
+        <main id="main-content" className="hp-fade-up mx-auto w-full max-w-6xl flex-1 px-4 py-4 sm:px-6 lg:px-10 lg:py-8">
           {children}
         </main>
       </div>
@@ -244,9 +264,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile floating 5-tab bar */}
       <nav
         aria-label="5 phân hệ chính"
-        className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 lg:hidden"
+        className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 lg:hidden"
       >
-        <ul className="grid grid-cols-5 rounded-[28px] border border-[var(--hp-border)] bg-[var(--hp-glass)] p-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.10)] backdrop-blur-md">
+        <ul className="hp-glass grid grid-cols-5 rounded-[26px] border border-[var(--hp-border)] p-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.12)]">
           {PRIMARY_TABS.map((tab) => {
             const active = isTabActive(pathname, tab);
             return (
@@ -254,13 +274,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-[22px] px-0.5 text-[10.5px] tracking-tight transition-colors ${
-                    active ? "font-bold text-[#0056b3]" : "font-medium text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
+                  className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-[20px] px-0.5 text-[10.5px] tracking-tight transition-transform active:scale-[0.98] ${
+                    active ? "font-bold text-[var(--hp-blue)]" : "font-medium text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
                   }`}
                 >
                   <span
                     className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
-                      active ? "bg-[#ebf3fc] text-[#0056b3]" : ""
+                      active ? "bg-[var(--hp-blue-soft)] text-[var(--hp-blue)]" : ""
                     }`}
                   >
                     {tab.icon()}
