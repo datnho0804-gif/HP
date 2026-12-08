@@ -331,11 +331,56 @@ export function IconInfo({ size = 18, className, ...rest }: NativeIconProps) {
   );
 }
 
+export function IconCalculator({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <rect x="4" y="2" width="16" height="20" rx="2" />
+      <line x1="8" y1="6" x2="16" y2="6" />
+      <line x1="8" y1="10" x2="8.01" y2="10" />
+      <line x1="12" y1="10" x2="12.01" y2="10" />
+      <line x1="16" y1="10" x2="16.01" y2="10" />
+      <line x1="8" y1="14" x2="8.01" y2="14" />
+      <line x1="12" y1="14" x2="12.01" y2="14" />
+      <line x1="16" y1="14" x2="16.01" y2="14" />
+      <line x1="8" y1="18" x2="8.01" y2="18" />
+      <line x1="12" y1="18" x2="16" y2="18" />
+    </svg>
+  );
+}
+
+export function IconQrCode({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <rect x="3" y="3" width="6" height="6" rx="1" />
+      <rect x="15" y="3" width="6" height="6" rx="1" />
+      <rect x="3" y="15" width="6" height="6" rx="1" />
+      <path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2zM11 3v6M3 11h6M11 11h2v2h-2z" />
+    </svg>
+  );
+}
+
+export function IconWrench({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+    </svg>
+  );
+}
+
+export function IconCheckCircle({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9 12l2 2 4-4" />
+    </svg>
+  );
+}
+
 export function IconMail({ size = 18, className, ...rest }: NativeIconProps) {
   return (
     <svg {...baseProps(size, className)} {...rest}>
       <rect x="2" y="4" width="20" height="16" rx="2" />
-      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+      <path d="M22 6l-10 7L2 6" />
     </svg>
   );
 }

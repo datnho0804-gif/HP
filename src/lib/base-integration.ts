@@ -1,4 +1,5 @@
 import { Capacitor } from "@capacitor/core";
+import { AppLauncher } from "@capacitor/app-launcher";
 import { Browser } from "@capacitor/browser";
 import { Clipboard } from "@capacitor/clipboard";
 import {
@@ -20,7 +21,9 @@ import type {
 
 export type { BaseAdvanceRecord, BaseCopyHistoryRecord, MorningBriefingCounts, MorningBriefingRecord };
 
+export const BASE_ANDROID_PACKAGE = "vn.base.next";
 export const BASE_COPY_TOAST_MESSAGE = "Đã copy nội dung báo cáo — chỉ cần Dán vào Base!";
+export const BASE_COPY_NATIVE_TOAST_MESSAGE = "Đã copy nội dung — đang mở app Base 2.0 (chỉ cần Dán)!";
 export const BASE_PROFILE_STORAGE_KEY = "hp.base.employeeProfile.v1";
 export const MORNING_BRIEFING_STORAGE_KEY = "hp.ops.latestMorningBriefing.v1";
 
@@ -53,6 +56,8 @@ export interface OpenBaseWorkflowOptions {
   onToast?: (message: string) => void;
   /** Không mở trình duyệt (dùng cho test hoặc chỉ copy). */
   skipOpenBrowser?: boolean;
+  /** Bắt buộc mở URL web trực tiếp (bỏ qua app Base 2.0 trên Android). */
+  forceWeb?: boolean;
   /** Không ghi vào IndexedDB (dùng cho test thuần). */
   skipHistory?: boolean;
   /** Tiền tố URL Base Workflow; bỏ trống ⇒ đọc từ Cài đặt thiết bị. */
@@ -66,6 +71,7 @@ export interface OpenBaseWorkflowResult {
   copied: boolean;
   copiedText: string;
   toastMessage: string;
+  openedTarget?: "native-app" | "browser" | "skipped";
 }
 
 export interface BusinessTripBudgetInput {
@@ -388,17 +394,44 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
   return false;
 }
 
-export async function openExternalBaseUrl(url: string): Promise<void> {
-  if (typeof window === "undefined") return;
+/** Đọc tùy chọn ưu tiên mở ứng dụng Base 2.0 (vn.base.next) trên Android APK (mặc định: true). */
+export async function readPreferBaseNativeApp(): Promise<boolean> {
+  if (typeof indexedDB === "undefined") return true;
+  try {
+    const row = await getDb().settings.get(SETTING_KEYS.preferBaseNativeApp);
+    return typeof row?.value === "boolean" ? row.value : true;
+  } catch {
+    return true;
+  }
+}
+
+export async function openExternalBaseUrl(
+  url: string,
+  options?: { forceWeb?: boolean },
+): Promise<"native-app" | "browser"> {
+  if (typeof window === "undefined") return "browser";
   try {
     if (Capacitor.isNativePlatform()) {
+      const preferNative = !options?.forceWeb && (await readPreferBaseNativeApp());
+      if (preferNative) {
+        try {
+          const check = await AppLauncher.canOpenUrl({ url: BASE_ANDROID_PACKAGE });
+          if (check?.value) {
+            await AppLauncher.openUrl({ url: BASE_ANDROID_PACKAGE });
+            return "native-app";
+          }
+        } catch {
+          // fallback xuống Browser.open nếu AppLauncher lỗi hoặc máy chưa cài Base 2.0
+        }
+      }
       await Browser.open({ url, presentationStyle: "popover" });
-      return;
+      return "browser";
     }
   } catch {
     // fallback window.open
   }
   window.open(url, "_blank", "noopener,noreferrer");
+  return "browser";
 }
 
 async function recordBaseCopyHistory(entry: Omit<BaseCopyHistoryRecord, "id" | "createdAt">): Promise<void> {
@@ -432,7 +465,8 @@ export async function readWorkflowPrefix(): Promise<string> {
 
 /**
  * Helper chính: Format báo cáo / tiêu đề / ghi chú chuẩn Hợp Phát → Copy Clipboard (Capacitor/Web)
- * → Lưu vào lịch sử Gần đây → Hiện Toast → Mở cổng Base.vn (giữ phiên đăng nhập Chrome trên Android).
+ * → Lưu vào lịch sử Gần đây → Hiện Toast → Trên Android APK ưu tiên mở thẳng app Base 2.0 (`vn.base.next`),
+ * fallback mở trình duyệt `Browser.open({ url })` nếu chưa cài hoặc bật `forceWeb`.
  */
 export async function openBaseWorkflowWithPrefill(
   workflowKey: BaseWorkflowKey,
@@ -452,13 +486,23 @@ export async function openBaseWorkflowWithPrefill(
       content: copiedText,
       contextSource: options?.contextSource,
     });
+    if (workflowKey === "cham_cong" && typeof indexedDB !== "undefined") {
+      try {
+        await setSetting(getDb(), SETTING_KEYS.lastBaseCheckinAt, nowIso());
+      } catch {
+        // ignore IndexedDB error
+      }
+    }
   }
 
-  options?.onToast?.(BASE_COPY_TOAST_MESSAGE);
-
+  let openedTarget: "native-app" | "browser" | "skipped" = "skipped";
   if (!options?.skipOpenBrowser) {
-    await openExternalBaseUrl(url);
+    openedTarget = await openExternalBaseUrl(url, { forceWeb: options?.forceWeb });
   }
+
+  const toastMessage =
+    openedTarget === "native-app" ? BASE_COPY_NATIVE_TOAST_MESSAGE : BASE_COPY_TOAST_MESSAGE;
+  options?.onToast?.(toastMessage);
 
   return {
     ok: true,
@@ -466,8 +510,27 @@ export async function openBaseWorkflowWithPrefill(
     url,
     copied,
     copiedText,
-    toastMessage: BASE_COPY_TOAST_MESSAGE,
+    toastMessage,
+    openedTarget,
   };
+}
+
+/**
+ * Helper 1 chạm Check-in ngoài văn phòng: tự copy `"Làm việc ngoài văn phòng"` (+ ghi chú địa điểm nếu có)
+ * rồi mở thẳng app Base 2.0 (`vn.base.next`) trên Android hoặc fallback URL chấm công trên trình duyệt.
+ */
+export async function openBaseOutsideCheckin(
+  locationNote = "",
+  options?: OpenBaseWorkflowOptions,
+): Promise<OpenBaseWorkflowResult> {
+  return openBaseWorkflowWithPrefill(
+    "cham_cong",
+    { locationNote },
+    {
+      contextSource: "dashboard-checkin",
+      ...options,
+    },
+  );
 }
 
 export function loadLocalEmployeeProfile(): BaseEmployeeProfile {
