@@ -8,8 +8,11 @@ import {
   BASE_HRM_POLICY_2026,
   BASE_PORTAL_MAP,
   BASE_WORKFLOW_PORTALS,
+  BASE_WORKFLOW_URL_FLAG,
   FINANCE_POLICY_003,
   HSTT_POLICY_2026,
+  getFinanceRank,
+  resolveBasePortalUrl,
   type BaseWorkflowKey,
   type FinanceRankId,
   type HsttPrefixCode,
@@ -30,10 +33,11 @@ import {
   type BaseEmployeeProfile,
 } from "@/lib/base-integration";
 import { assetPath } from "@/lib/asset-path";
-import { getDb, newId, nowIso } from "@/lib/db";
+import { SETTING_KEYS, getDb, newId, nowIso } from "@/lib/db";
 import type { PdfExportResult } from "@/lib/native-pdf-export";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
+import { FlagBannerList } from "@/components/ui/DataStatusPrimitives";
 
 type BaseDocsTab = "ky-thuat" | "hrm" | "hstt" | "tracking";
 
@@ -115,13 +119,15 @@ export function BaseDocsPage() {
 
   const liveData = useLiveQuery(async () => {
     const db = getDb();
-    const [history, advances] = await Promise.all([
+    const [history, advances, prefixRow] = await Promise.all([
       db.baseCopyHistory.orderBy("createdAt").reverse().limit(15).toArray(),
       db.baseAdvanceTracking.orderBy("advanceDate").reverse().toArray(),
+      db.settings.get(SETTING_KEYS.baseWorkflowUrlPrefix),
     ]);
     return {
       history: history as BaseCopyHistoryRecord[],
       advances: advances as BaseAdvanceRecord[],
+      workflowPrefix: typeof prefixRow?.value === "string" ? prefixRow.value.trim() : "",
     };
   }, []);
 
@@ -472,6 +478,27 @@ export function BaseDocsPage() {
             <h2 id="base-wf-grid-heading" className="text-base font-bold text-[#0f172a]">
               5 cổng Base Workflow kỹ thuật chính thức
             </h2>
+            {liveData?.workflowPrefix ? (
+              <p
+                id="base-wf-prefix-status"
+                className="rounded-lg border border-emerald-600/30 bg-emerald-50 px-3 py-2 text-[13px] text-emerald-900"
+              >
+                Đang mở theo tiền tố đã cài: <code className="hp-mono break-all font-semibold">{liveData.workflowPrefix}</code> ·{" "}
+                <Link href="/cai-dat" className="font-semibold underline underline-offset-2">
+                  Đổi ở Cài đặt
+                </Link>
+              </p>
+            ) : (
+              <div id="base-wf-prefix-status" className="space-y-1.5">
+                <FlagBannerList flags={[BASE_WORKFLOW_URL_FLAG]} />
+                <Link
+                  href="/cai-dat"
+                  className="inline-flex min-h-[44px] items-center text-[13px] font-semibold text-[#0056b3] underline underline-offset-2"
+                >
+                  Cài tiền tố URL Base Workflow →
+                </Link>
+              </div>
+            )}
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {BASE_WORKFLOW_PORTALS.map((portal) => {
                 const selected = techWorkflow === portal.key;
@@ -492,7 +519,7 @@ export function BaseDocsPage() {
                       {portal.description}
                     </span>
                     <span className={`hp-mono mt-1.5 w-full break-all text-[11px] font-semibold ${selected ? "text-white/90" : "text-[#0056b3]"}`}>
-                      workflow.base.vn/{portal.slug}
+                      {resolveBasePortalUrl(portal, liveData?.workflowPrefix).replace(/^https?:\/\//, "")}
                     </span>
                   </button>
                 );
@@ -920,7 +947,7 @@ export function BaseDocsPage() {
                 Máy tính Dự toán &amp; Quyết toán Công tác phí (Quy chế {FINANCE_POLICY_003.code})
               </h2>
               <p className="mt-0.5 text-xs text-[#475569]">
-                Tự áp trần lưu trú {formatVndCurrency(tripBudget.lodgingCapPerNightVnd)}/đêm, phụ cấp 150k/ngày (qua đêm), cảnh báo chuyển khoản &gt;= 5 triệu &amp; thẩm quyền duyệt.
+                Tự áp trần lưu trú {formatVndCurrency(tripBudget.lodgingCapPerNightVnd)}/đêm, phụ cấp theo cấp bậc {getFinanceRank(profile.rankId).label} {tripBudget.perDiemUnitLabel} (qua đêm), cảnh báo chuyển khoản &gt;= 5 triệu &amp; thẩm quyền duyệt.
               </p>
             </div>
 

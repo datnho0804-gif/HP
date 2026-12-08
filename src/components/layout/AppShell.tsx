@@ -7,6 +7,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { APP_VERSION, SETTING_KEYS, getDb, resolveTechnicianName } from "@/lib/db";
 import { assetPath } from "@/lib/asset-path";
 import { AppUpdateBanner } from "@/components/layout/AppUpdateBanner";
+import { ReminderScheduler } from "@/components/notifications/ReminderScheduler";
 import { useContinuousAi } from "@/components/providers/ContinuousAiProvider";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 
@@ -233,6 +234,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         <AppUpdateBanner />
+        <ReminderScheduler />
 
         <main id="main-content" className="hp-fade-up mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
           {children}

@@ -19,6 +19,7 @@ import { exportPdfFile, reshareSavedPdf, type PdfExportResult } from "@/lib/nati
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
 import { BaseReportActionButton } from "@/components/base/BaseHubSheet";
+import { describeFieldReportWork } from "@/lib/base-integration";
 
 const HptHrmHsttWorkbench = dynamic(
   () => import("@/components/reports/HptHrmHsttWorkbench").then((m) => m.HptHrmHsttWorkbench),
@@ -271,15 +272,13 @@ export default function ReportsAndPdfPage() {
                 technicianName,
                 airPressureMpa: formValues.apSuatKhiMpa || "",
                 voltage: formValues.dienNguon || "",
-                workDone: [
-                  templates.find((t) => t.reportType === selectedType)?.title,
-                  projectCode ? `Mã dự án: ${projectCode}` : "",
-                  ...Object.entries(formValues)
-                    .filter(([, v]) => Boolean(v && v.trim()))
-                    .map(([k, v]) => `${k}: ${v.trim()}`),
-                ]
-                  .filter(Boolean)
-                  .join(" · "),
+                workDone: describeFieldReportWork({
+                  title: activeTemplate.title,
+                  projectCode,
+                  fields: activeTemplate.fields,
+                  values: formValues,
+                  excludeIds: ["apSuatKhiMpa", "dienNguon"],
+                }),
               }}
             />
             <Link

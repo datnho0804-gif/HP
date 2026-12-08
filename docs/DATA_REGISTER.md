@@ -41,6 +41,7 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 | V8 | Bảng Inovance Err02–Err14 | Máy dùng dòng biến tần nào (MD290 / MD380 / MD500…)? | Nội dung theo manual dòng MD, `status: reference`; Err08 để `pending` (khác nhau giữa các dòng) |
 | V9 | 7 E-Form | Danh sách & trường chính thức | Mở máy · BB Chạy thử · BB Giao–Nghiệm thu · Form lưu mẫu · Kiểm tra/Bảo dưỡng · Khắc phục sự cố · Xuất lệnh vật tư (khung đề xuất) |
 | V10 | Slug Base.vn | `amkiemtramaybaoduongmayhp-886`, `amkhacphucsucohp-940` bắt đầu bằng "am" | Giữ nguyên văn |
+| V11 | Gốc URL Base Workflow | `https://workflow.base.vn/` + slug (yêu cầu #030) chưa mở thử được — chủ dự án chưa có tài khoản Base (08/12/2026) | `base-policies.ts` dùng làm mặc định, có cờ `BASE_WORKFLOW_URL_FLAG`. Người dùng nhập tiền tố ở *Cài đặt thiết bị* (key `base.workflowUrlPrefix`) ⇒ cả `/base-docs` mở theo tiền tố đó (`resolveBasePortalUrl`) |
 
 ## 4. `Đang cập nhật từ Kỹ sư trưởng` — còn thiếu
 
@@ -151,4 +152,28 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 
 - Tệp mới `src/data/base-policies.ts` phục vụ phân hệ `/base-docs` ("Hồ sơ & Giấy tờ Base.vn").
 - Nguồn: đặc tả chính thức do chủ dự án cung cấp ngày 08/12/2026 gồm 7 cổng Base.vn chính thức của Hợp Phát (`https://workflow.base.vn/momayhp-996`, `giaochaythunghiemthumaymoihp-818`, `amkiemtramaybaoduongmayhp-886`, `amkhacphucsucohp-940`, `xuatlenhcotbdphp-6107`, `https://request.base.vn/`, `https://hopphat.base.vn/me`), Quy định Base HRM 2026 (3 chế độ chấm công, 12 loại đơn / 4 nhóm, quy tắc báo trước & tiêu đề đơn), Quy định HSTT `HPT-TCKT-QTTT001` (hiệu lực `01/07/2026`: 5 mẫu mã chứng từ, 7 phụ lục, 4 cảnh báo bắt buộc) và Quy chế Tài chính `003/TCKT` (hiệu lực `01/07/2026`: phụ cấp công tác phí, trần lưu trú theo cấp bậc/hóa đơn, phụ cấp điện thoại, thẩm quyền duyệt & ngưỡng chuyển khoản `>= 5.000.000 VNĐ`). Không thay đổi thông số catalog máy hay cờ `PENDING` / `[DISCREPANCY]`.
+
+### 14.1 Gia cố dữ liệu Base.vn (#031 — 08/12/2026, Claude Code)
+
+- Đối chiếu `base-policies.ts` với `hpt-official-forms.json`: trần lưu trú 460.000 / 520.000 / 580.000 / 630.000 VNĐ khớp `jobLevels`; công tác phí và cú pháp tiêu đề đơn mâu thuẫn ⇒ ghi D3, D4 (không chọn hộ).
+- URL Base Workflow chưa kiểm ⇒ V11; phụ cấp đi cùng chuyên gia ⇒ V12.
+- 3 bảng Dexie v6 (`baseCopyHistory`, `baseAdvanceTracking`, `morningBriefings`) nay có trong tệp sao lưu / khôi phục.
+
+### 14.2 Chủ dự án chốt D3, D4, V12 (08/12/2026 — đối chiếu trực tiếp PDF gốc)
+
+Nguồn: `2. HPT_Quy che tai chinh.pdf` (003/TCKT) và `4. HPT_Quy dinh cham cong va huong dan su dung Base HRM.pdf`. Đã gỡ cờ khỏi mục 2 và 3.
+
+- **D3 → đã xác nhận — công tác phí THEO CẤP** (Điều 5 Chương I 003/TCKT), mặc định cấp *Nhân viên*. Trùng khớp `hpt-official-forms.json` `jobLevels`:
+
+  | Cấp | Phụ cấp / ngày | Lưu trú có hoá đơn / đêm | Nước ngoài (`jobLevels`) |
+  |---|---|---|---|
+  | Nhân viên / Kỹ sư | 150.000 VNĐ | 460.000 VNĐ | 15 USD |
+  | Trưởng nhóm | 200.000 VNĐ | 520.000 VNĐ | 25 USD |
+  | Phó phòng | 250.000 VNĐ | 580.000 VNĐ | 30 USD |
+  | Trưởng phòng | 300.000 VNĐ | 630.000 VNĐ | 35 USD |
+
+  Không có hoá đơn lưu trú: tối đa 300.000 VNĐ/đêm (mọi cấp). Code: `FINANCE_POLICY_003.ranks[].perDiemDomesticVnd`, `perDiemInternationalUsd`.
+- **D4 → đã xác nhận — tiêu đề đơn HRM 1 định dạng:** OT `Họ và tên - Phòng - dd/mm/yyyy`; đơn khác `Họ và tên - [Tên loại đơn] - dd/mm/yyyy` (tên loại đơn nguyên văn Base HRM, không thêm "xin"). `/base-docs` chỉ hiện 1 tiêu đề.
+- **V12 → đã xác nhận** (Điều 9 mục 2 003/TCKT): đi cùng chuyên gia 150.000 VNĐ/ngày; ăn uống tối đa 450.000 VNĐ/ngày (gồm VAT). Code: `perDiemWithExpertVnd`, `mealCapWithExpertVnd`.
+- **V11 giữ nguyên:** URL Workflow theo tiền tố ở *Cài đặt thiết bị* cho đến khi có tài khoản Base.
 
