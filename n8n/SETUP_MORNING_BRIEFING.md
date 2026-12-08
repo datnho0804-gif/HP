@@ -1,46 +1,48 @@
 # Hướng dẫn cấu hình Workflow n8n — "Morning Ops Briefing Agent" (07:00 sáng T2–T7)
 
-Workflow `n8n/morning-ops-briefing-workflow.json` tự động kiểm tra hộp thư Hợp Phát & thông báo giao việc Base.vn lúc **07:00 sáng Thứ 2 – Thứ 7** (`Asia/Ho_Chi_Minh`), tổng hợp kế hoạch hiện trường 6 mục bằng **Google Gemini**, gửi gọn về **Telegram** (tự cắt đoạn `<= 3900` ký tự) và tùy chọn đẩy bản tin hiển thị ngay trên Trang chủ **Hopphat TechOps Pro**.
+Bộ tự động hóa gồm **2 workflow phối hợp chuẩn kiến trúc n8n** (chạy tốt trên cả **n8n Cloud** lẫn **n8n tự host**, **không cần `$env`** và **không hardcode bất kỳ khóa bí mật nào**):
+1. **`n8n/imap-inbox-collector-workflow.json`** *(Workflow 1 — IMAP Trigger chạy nền)*: Vì node `n8n-nodes-base.emailReadImap` của n8n là **node Trigger gốc** (không nối sau Schedule Trigger được), Workflow 1 lắng nghe hộp thư Hợp Phát theo thời gian thực, gỡ HTML/chữ ký Outlook/spam, tách sẵn việc `@base.vn` vs email công việc và lưu gọn vào bảng hàng đợi `InboxQueue` (Google Sheets hoặc n8n Data Table).
+2. **`n8n/morning-ops-briefing-workflow.json`** *(Workflow 2 — Lập kế hoạch 07:00 T2–T7)*: Đúng **07:00 sáng Thứ 2 – Thứ 7** (`Asia/Ho_Chi_Minh`), đọc hàng đợi 24h gần nhất từ Workflow 1, dùng **Google Gemini** tổng hợp bản tin hiện trường đúng **6 mục** cấm bịa đặt, cắt đoạn `<= 3900` ký tự gửi dạng văn bản thuần về **Telegram** (không `parse_mode` để không vỡ ký tự `_`/`*`), và tùy chọn đẩy Webhook về bản Web có máy chủ API.
 
 ---
 
-## 1. Bảng Credentials & Biến môi trường cần điền trong n8n
+## 1. Bảng Credentials & Tham số cần điền trong n8n
 
-| Nhóm | Tên biến / Credential | Giá trị cấu hình chuẩn Hợp Phát | Bắt buộc |
+| Nhóm | Nơi khai báo trong n8n | Giá trị cấu hình chuẩn Hợp Phát | Bắt buộc |
 |---|---|---|---|
-| **Email IMAP (Hợp Phát)** | Credential `IMAP` trong node *Đọc Email IMAP Hợp Phát* | Host: **`pro207.emailserver.vn`** · Port: **`993`** · **SSL/TLS: Bật** · User: email đầy đủ `@hopphattech.vn` hoặc `@hopphattech.com.vn` · Password: mật khẩu hộp thư | Có |
+| **Email IMAP (Hợp Phát)** | Credential `IMAP` trong Workflow 1 | Host: **`pro207.emailserver.vn`** · Port: **`993`** · **SSL/TLS: Bật** · User: email đầy đủ `@hopphattech.vn` hoặc `@hopphattech.com.vn` · Password: mật khẩu hộp thư | Có |
 | **SMTP dự phòng** *(khi cần gửi mail)* | Credential `SMTP` | Host: **`pro207.emailserver.vn`** · Port: **`465`** · **SSL/TLS: Bật** | Tuỳ chọn |
-| **Google Gemini API** | Biến môi trường `GEMINI_API_KEY` | Khóa API tạo tại [Google AI Studio](https://aistudio.google.com/apikey) *(tuyệt đối không dán cứng vào file JSON)* | Có |
-| **Model Gemini** | Biến môi trường `GEMINI_MODEL` | Mặc định **`gemini-4-hydrogen`** *(có thể đổi model Gemini khác bất cứ lúc nào mà không cần sửa workflow)* | Tuỳ chọn |
-| **Telegram Bot** | Credential `Telegram API` | Bot Token tạo từ `@BotFather` trên Telegram | Có |
-| **Telegram đích** | Biến môi trường `TELEGRAM_CHAT_ID` | ID chat cá nhân hoặc nhóm kỹ thuật nhận bản tin sáng (lấy nhanh qua `@userinfobot`) | Có |
-| **Webhook về App** | `BRIEFING_WEBHOOK_URL` | VD: `https://<ten-mien-vercel-cua-ban>/api/webhooks/morning-briefing` *(chỉ cần khi bật nhánh Webhook)* | Tuỳ chọn |
-| **Khóa bảo mật Webhook** | `BRIEFING_WEBHOOK_SECRET` | Chuỗi bí mật ngẫu nhiên khớp với biến `BRIEFING_WEBHOOK_SECRET` đặt trên Vercel / máy chủ Web của app | Tuỳ chọn |
-| **Base API mở rộng** *(chỉ dùng nếu có quyền Admin Base)* | `BASE_API_URL`, `BASE_ACCESS_TOKEN` | Chỉ dùng khi bật node *Kéo thẻ Job Base.vn (API mở rộng)* đang tắt mặc định | Tuỳ chọn |
+| **Hàng đợi trung gian (`InboxQueue`)** | Credential `Google Sheets OAuth2` + trường `queueSheetId` trong node *Cấu hình Tham số* | Tạo 1 Google Sheet có sheet tên `InboxQueue` (cột: `category`, `source`, `subject`, `from`, `receivedAt`, `snippet`, `processed`) và dán Sheet ID vào cả 2 workflow *(hoặc thay bằng n8n Data Table)* | Có |
+| **Google Gemini API** | Credential `Header Auth` trong node *Gemini AI Lập Kế Hoạch 07:00* | Header Name: **`x-goog-api-key`** · Value: API Key từ [Google AI Studio](https://aistudio.google.com/apikey) *(tuyệt đối không dán cứng vào JSON; **khuyến nghị dùng gói trả phí Paid Tier** để nội dung email khách hàng không bị dùng huấn luyện mô hình)* | Có |
+| **Model Gemini** | Trường `geminiModel` trong node *Cấu hình Tham số* | Mặc định **`gemini-4-hydrogen`** *(kiểm tra tên mã model đang mở trong Google AI Studio — đổi trực tiếp 1 dòng tại node Cấu hình Tham số mà không cần sửa code)* | Có |
+| **Telegram Bot & Chat ID** | Credential `Telegram API` + trường `telegramChatId` trong node *Cấu hình Tham số* | Bot Token từ `@BotFather`; lấy `telegramChatId` cá nhân/nhóm qua `@userinfobot` | Có |
+| **Webhook về App (Tuỳ chọn)** | Trường `briefingWebhookUrl` + Credential `Header Auth` (`x-briefing-secret`) | Chỉ bật khi dùng bản Web có server API (VD: Vercel `https://<domain>/api/webhooks/morning-briefing`). Bản APK/GitHub Pages tĩnh dùng kênh Telegram chính (hoặc dán JSON thủ công vào thẻ *Bản tin sáng 07:00*) | Tuỳ chọn |
+| **Base API mở rộng (Tuỳ chọn)** | Node *Kéo thẻ Job Base.vn* (`disabled: true`) + `Header Auth` | Chỉ bật khi được cấp quyền Admin/API Base.vn cho 5 luồng Workflow & Base Request | Tuỳ chọn |
 
 ---
 
 ## 2. Hướng dẫn cài đặt 5 bước (chạy được trong 10 phút)
 
-### Bước 1: Import file workflow vào n8n
-1. Mở giao diện n8n → bấm **Add workflow** → menu **`⋮`** góc phải → **Import from File**.
-2. Chọn file **`n8n/morning-ops-briefing-workflow.json`** (hoặc tải trực tiếp từ app trong mục **Hồ sơ Base.vn → Tab 4: Theo dõi & Gần đây**).
+### Bước 1: Import cả 2 file workflow vào n8n
+1. Trong n8n → **Add workflow** → menu **`⋮`** → **Import from File**, lần lượt import:
+   - **`n8n/imap-inbox-collector-workflow.json`** (Workflow 1 — Thu thập Email).
+   - **`n8n/morning-ops-briefing-workflow.json`** (Workflow 2 — Bản tin sáng 07:00).
+2. *(Hoặc tải trực tiếp cả 2 file từ trong app tại **Hồ sơ Base.vn → Tab 4: Theo dõi & Gần đây**.)*
 
-### Bước 2: Khai báo Credentials & Biến môi trường (Env)
-1. Trong n8n → **Settings → Variables / Environment**, khai báo `GEMINI_API_KEY`, `TELEGRAM_CHAT_ID` (và tùy chọn `GEMINI_MODEL=gemini-4-hydrogen`, `BRIEFING_WEBHOOK_URL`, `BRIEFING_WEBHOOK_SECRET`).
-2. Mở node **Đọc Email IMAP Hợp Phát** → tạo Credential IMAP với Host `pro207.emailserver.vn`, Port `993`, SSL/TLS, User & Password email Hợp Phát của bạn.
-3. Mở node **Gửi Telegram Bản Tin Sáng** → gắn Credential Telegram Bot Token.
+### Bước 2: Khai báo Credentials & điền 1 node Cấu hình Tham số
+1. **Workflow 1:** Gắn Credential `IMAP` (`pro207.emailserver.vn`, Port `993`, SSL/TLS) và Credential `Google Sheets` + điền `queueSheetId` của bảng `InboxQueue`.
+2. **Workflow 2:** Mở node **Cấu hình Tham số (Không cần $env)** → điền `geminiModel`, `telegramChatId`, `queueSheetId` (và `briefingWebhookUrl` nếu dùng bản Web API). Gắn Credential `Header Auth` (`x-goog-api-key`) cho node Gemini và Credential `Telegram API` cho node Telegram.
 
-### Bước 3: Bật thông báo Email từ Base.vn & gộp mail cũ (không cần quyền Admin Base)
-1. Đăng nhập `https://hopphat.base.vn/me` → **Cài đặt thông báo** → bật gửi email khi được giao thẻ Workflow (`momayhp-996`, `giaochaythunghiemthumaymoihp-818`, `amkiemtramaybaoduongmayhp-886`, `amkhacphucsucohp-940`, `xuatlenhcotbdphp-6107`) và duyệt phiếu Base Request. Workflow tự nhận diện mọi email từ `@base.vn` để tách riêng mảng `base_jobs[]`.
-2. Nếu bạn vẫn còn nhận thư khách hàng ở các hộp thư cũ của công ty, thiết lập **Forward (Chuyển tiếp tự động)** về hộp thư chính `pro207.emailserver.vn`:
+### Bước 3: Bật thông báo Email từ Base.vn & forward mail cũ (không cần quyền Admin Base)
+1. Đăng nhập `https://hopphat.base.vn/me` → **Cài đặt thông báo** → bật gửi email khi được giao thẻ Workflow (`momayhp-996`, `giaochaythunghiemthumaymoihp-818`, `amkiemtramaybaoduongmayhp-886`, `amkhacphucsucohp-940`, `xuatlenhcotbdphp-6107`) và duyệt phiếu Base Request. Workflow 1 tự nhận diện mọi email từ `@base.vn` để gắn nhãn `base_job`.
+2. Nếu còn nhận thư khách hàng tại các hộp thư cũ của công ty, thiết lập **Forward (Chuyển tiếp tự động)** về hộp thư chính `pro207.emailserver.vn`:
    - Email `@hopphatme.vn`: đăng nhập Webmail **`https://pro50.emailserver.vn:2096`** → Forwarders → chuyển tiếp về email `@hopphattech.vn`.
    - Email `@ssort.vn`: đăng nhập Webmail **`https://pro23.emailserver.vn:2096`** → Forwarders → chuyển tiếp về email `@hopphattech.vn`.
 
 ### Bước 4: Chạy thử lần đầu bằng `Manual Trigger`
-1. Bấm nút **Test workflow** (kích hoạt node `Manual Trigger`) để kiểm tra toàn tuyến IMAP → Làm sạch → Gemini → Cắt đoạn `<= 3900` ký tự → Telegram.
-2. Kiểm tra tin nhắn nhận được trên Telegram có đủ **6 mục** (Tổng quan 30 giây, Danh sách việc Base, Email quan trọng, Khung giờ 07:30–17:30, Checklist đồ nghề & HRM/HSTT, Nháp phản hồi nhanh) và không bị cắt ngang câu.
-3. *(Tuỳ chọn hiển thị trên Trang chủ App):* Bật node **Đẩy Bản Tin Về App TechOps Pro (Webhook)** (`disabled: false`), điền `BRIEFING_WEBHOOK_URL` + `BRIEFING_WEBHOOK_SECRET` và bấm Test lại → mở Trang chủ app bấm **Cập nhật** ở thẻ **Bản tin sáng 07:00**.
+1. Bật **Active** cho **Workflow 1** trước (hoặc thử gửi 1 email mẫu vào hộp thư) để kiểm tra dòng sạch ghi vào `InboxQueue`.
+2. Mở **Workflow 2** → bấm **Test workflow** (`Manual Trigger`) để kiểm tra tuyến Đọc hàng đợi → Gemini → Cắt đoạn `<= 3900` ký tự → Telegram.
+3. Kiểm tra tin nhắn Telegram nhận được có đủ **6 mục** (Tổng quan 30 giây, Danh sách việc Base, Email quan trọng, Khung giờ 07:30–17:30, Checklist đồ nghề & HRM/HSTT, Nháp phản hồi nhanh) và không bị vỡ định dạng hay cắt ngang câu.
 
-### Bước 5: Bật công tắc `Active`
-Gạt công tắc **Active** ở góc trên bên phải n8n sang màu xanh. Từ đó trở đi, đúng **07:00 sáng Thứ 2 – Thứ 7** (`Asia/Ho_Chi_Minh`), trợ lý tự động gửi kế hoạch vận hành ngày mới cho bạn trước khi ra công trường.
+### Bước 5: Bật công tắc `Active` cho cả 2 Workflow
+Gạt công tắc **Active** sang xanh cho cả **Workflow 1** (thu thập mail trong ngày) và **Workflow 2** (`07:00 sáng Thứ 2 – Thứ 7`, `Asia/Ho_Chi_Minh`). Từ đó trở đi, mỗi sáng 07:00 trợ lý sẽ gửi bản tin vận hành gọn sạch thẳng về Telegram trước giờ ra xưởng.

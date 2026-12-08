@@ -21,6 +21,9 @@ const DISPLAY_ORDER: readonly BackupCollection[] = [
   "fieldReports",
   "guidedPhotos",
   "hrmHsttRecords",
+  "baseAdvanceTracking",
+  "baseCopyHistory",
+  "morningBriefings",
   "handbookBookmarks",
   "aiInteractions",
   "passports",
@@ -70,6 +73,9 @@ export function BackupRestorePanel() {
       hrmHsttRecords,
       handbookBookmarks,
       aiInteractions,
+      baseCopyHistory,
+      baseAdvanceTracking,
+      morningBriefings,
     ] = await Promise.all([
       db.passports.count(),
       db.recipes.count(),
@@ -83,6 +89,9 @@ export function BackupRestorePanel() {
       db.hrmHsttRecords.count(),
       db.handbookBookmarks.count(),
       db.aiInteractions.count(),
+      db.baseCopyHistory.count(),
+      db.baseAdvanceTracking.count(),
+      db.morningBriefings.count(),
     ]);
     const settings = allSettings.filter((s) => !PRIVATE_SETTING_KEYS.has(s.key)).length;
     const counts: Record<BackupCollection, number> = {
@@ -98,6 +107,9 @@ export function BackupRestorePanel() {
       hrmHsttRecords,
       handbookBookmarks,
       aiInteractions,
+      baseCopyHistory,
+      baseAdvanceTracking,
+      morningBriefings,
     };
     return counts;
   }, []);

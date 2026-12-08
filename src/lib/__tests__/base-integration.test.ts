@@ -168,4 +168,14 @@ describe("Gói B — Webhook POST/GET /api/webhooks/morning-briefing", () => {
     expect(getJson.ok).toBe(true);
     expect(getJson.briefing.fullText).toContain("P-LQL5");
   });
+
+  it("sao lưu JSON phủ đủ 3 bảng Dexie v6 của phân hệ Base.vn & Bản tin sáng", async () => {
+    const { ALL_COLLECTIONS, BACKUP_COLLECTION_LABELS } = await import("@/lib/offline-backup");
+    expect(ALL_COLLECTIONS).toContain("baseCopyHistory");
+    expect(ALL_COLLECTIONS).toContain("baseAdvanceTracking");
+    expect(ALL_COLLECTIONS).toContain("morningBriefings");
+    expect(BACKUP_COLLECTION_LABELS.baseCopyHistory).toBeTruthy();
+    expect(BACKUP_COLLECTION_LABELS.baseAdvanceTracking).toBeTruthy();
+    expect(BACKUP_COLLECTION_LABELS.morningBriefings).toBeTruthy();
+  });
 });
