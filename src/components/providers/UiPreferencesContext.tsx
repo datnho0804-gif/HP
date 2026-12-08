@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { Capacitor } from "@capacitor/core";
+import { StatusBar, Style } from "@capacitor/status-bar";
 import type { UserRole } from "@/types/contracts";
 import { offlineHardNavigationUrl } from "@/lib/offline-nav";
 
@@ -24,11 +26,21 @@ const UiPreferencesContext = createContext<UiPreferencesState>({
   online: true,
 });
 
+function syncNativeStatusBar() {
+  if (!Capacitor.isNativePlatform()) return;
+  const isDark = document.documentElement.dataset.theme === "dark";
+  void StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
+  void StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light }).catch(() => {});
+}
+
 export function UiPreferencesProvider({ children }: { children: ReactNode }) {
   const [online, setOnline] = useState<boolean>(true);
 
   useEffect(() => {
     document.documentElement.dataset.theme = "light";
+    syncNativeStatusBar();
+    const observer = new MutationObserver(() => syncNativeStatusBar());
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     setOnline(navigator.onLine);
     const onOnline = () => setOnline(true);
     const onOffline = () => setOnline(false);
@@ -61,6 +73,7 @@ export function UiPreferencesProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("click", onLinkClick, true);
     return () => {
+      observer.disconnect();
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("click", onLinkClick, true);

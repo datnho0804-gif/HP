@@ -9,8 +9,9 @@ import { BASE_WORKFLOW_PORTALS } from "@/data/base-policies";
 import baseWorkflows from "@/data/base-workflows.json";
 import machinesSeed from "@/data/machines.json";
 import { DEFAULT_TECHNICIAN_NAME, SETTING_KEYS, getDb, resolveTechnicianName } from "@/lib/db";
-import { computeAdvanceCountdown, openBaseOutsideCheckin } from "@/lib/base-integration";
+import { computeAdvanceCountdown } from "@/lib/base-integration";
 import { buildPlannedNotifications, normalizeReminderSettings } from "@/lib/reminders";
+import { useBaseActionConfirm } from "@/components/providers/BaseActionConfirmProvider";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { MorningBriefingCard } from "@/components/base/MorningBriefingCard";
 import {
@@ -90,6 +91,7 @@ function formatShortDate(iso: string): string {
 export function DashboardWorkbench() {
   const router = useRouter();
   const { isCustomer } = useUiPreferences();
+  const { confirmBaseCheckin } = useBaseActionConfirm();
   const [baseToast, setBaseToast] = useState<string | null>(null);
 
   const liveStats = useLiveQuery(async () => {
@@ -208,7 +210,7 @@ export function DashboardWorkbench() {
       router.push("/base-docs");
       return;
     }
-    await openBaseOutsideCheckin("", {
+    await confirmBaseCheckin("", {
       contextSource: "dashboard-checkin",
       onToast: (msg) => {
         setBaseToast(msg);
@@ -220,17 +222,17 @@ export function DashboardWorkbench() {
   return (
     <div className="space-y-5">
       {/* 1. Greeting & Field Context (Real Technician Name from Dexie) */}
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex items-end justify-between gap-2.5">
         <div className="min-w-0">
           <p className="text-[12px] font-medium text-[var(--hp-muted)]">
             {isCustomer ? "Khách hàng Hợp Phát · Thiết bị & Tra cứu" : "Kỹ thuật viên dịch vụ · Hiện trường"}
           </p>
-          <h1 className="mt-0.5 truncate text-[22px] font-bold tracking-tight text-[var(--hp-ink)]">
+          <h1 className="mt-0.5 text-[19px] font-bold leading-tight tracking-tight text-[var(--hp-ink)] sm:text-[22px]">
             {technicianName}
           </h1>
         </div>
         {!isCustomer ? (
-          <div className="hp-num shrink-0 text-right text-[12px] text-[var(--hp-muted)]">
+          <div className="hp-num shrink-0 text-right text-[11.5px] leading-snug text-[var(--hp-muted)] sm:text-[12px]">
             <p className="font-semibold text-[var(--hp-ink)]">
               {checkIn.checkedIn ? "Đã chấm công" : "Chưa chấm công"}
             </p>
@@ -357,7 +359,7 @@ export function DashboardWorkbench() {
           <div className="col-span-6 flex flex-col gap-3 sm:col-span-5">
             <Link
               href="/calculators"
-              className="flex min-h-[78px] flex-1 flex-col justify-between rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3.5 py-3 text-left transition-all hover:bg-[var(--hp-subpanel)] active:scale-[0.98]"
+              className="flex h-auto min-h-[76px] flex-1 flex-col justify-between rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3.5 py-3 text-left transition-all hover:bg-[var(--hp-subpanel)] active:scale-[0.98]"
             >
               <div className="flex items-center justify-between text-[var(--hp-ink)]">
                 <IconCalculator size={19} className="text-[#0056b3] dark:text-blue-400" />
@@ -367,13 +369,13 @@ export function DashboardWorkbench() {
                 <p className="text-[13.5px] font-semibold leading-snug text-[var(--hp-ink)] sm:text-[14px]">
                   Tính Hạ Tầng
                 </p>
-                <p className="mt-0.5 text-[12px] text-[var(--hp-muted)]">Máy nén · Ổn áp</p>
+                <p className="mt-0.5 text-[12px] leading-snug text-[var(--hp-muted)]">Máy nén · Ổn áp</p>
               </div>
             </Link>
 
             <Link
               href={isCustomer ? "/field-lab" : "/passports"}
-              className="flex min-h-[78px] flex-1 flex-col justify-between rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3.5 py-3 text-left transition-all hover:bg-[var(--hp-subpanel)] active:scale-[0.98]"
+              className="flex h-auto min-h-[76px] flex-1 flex-col justify-between rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-panel)] px-3.5 py-3 text-left transition-all hover:bg-[var(--hp-subpanel)] active:scale-[0.98]"
             >
               <div className="flex items-center justify-between text-[var(--hp-ink)]">
                 {isCustomer ? (
@@ -387,7 +389,7 @@ export function DashboardWorkbench() {
                 <p className="text-[13.5px] font-semibold leading-snug text-[var(--hp-ink)] sm:text-[14px]">
                   {isCustomer ? "Canh chỉnh hiện trường" : "Quét QR Hộ chiếu Máy"}
                 </p>
-                <p className="mt-0.5 text-[12px] text-[var(--hp-muted)]">Tra lịch sử · Canh chỉnh</p>
+                <p className="mt-0.5 text-[12px] leading-snug text-[var(--hp-muted)]">Lịch sử · Canh chỉnh</p>
               </div>
             </Link>
           </div>

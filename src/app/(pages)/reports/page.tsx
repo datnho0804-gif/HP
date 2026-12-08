@@ -15,6 +15,7 @@ import {
   resolveTechnicianName,
 } from "@/lib/db";
 import { exportPdfFile, reshareSavedPdf, type PdfExportResult } from "@/lib/native-pdf-export";
+import { useBaseActionConfirm } from "@/components/providers/BaseActionConfirmProvider";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
 import { BaseReportActionButton } from "@/components/base/BaseHubSheet";
@@ -71,6 +72,7 @@ async function compressPhotoToJpeg(file: File, maxDim = 1280): Promise<{
 
 export default function ReportsAndPdfPage() {
   const { isCustomer } = useUiPreferences();
+  const { confirmFileShare } = useBaseActionConfirm();
   const templates = baseWorkflows.fieldReportTemplates;
 
   // 7 Offline E-Forms + PDF state (để trống mặc định, tránh xuất nhầm tên khách hàng mẫu lên biên bản pháp lý)
@@ -165,51 +167,75 @@ export default function ReportsAndPdfPage() {
   }
 
   async function handleExportPdf() {
-    setPdfBusy(true);
-    setReportNotice(null);
-    setPdfToast(null);
-    try {
-      const { record, missingRequired } = buildCurrentReportObject();
-      await getDb().fieldReports.put(record);
-      const cleanProj = (projectCode.trim() || "HP26").replace(/[^A-Za-z0-9_-]/g, "");
-      const projectPhotos = (stored?.photos ?? []).filter((p) => p.projectCode === cleanProj);
-      const { generateFieldReportPdfBlob } = await import("@/lib/pdf-report");
-      const blob = await generateFieldReportPdfBlob(record, activeTemplate.fields, { photos: projectPhotos });
+    const { record, missingRequired } = buildCurrentReportObject();
+    const cleanProj = (projectCode.trim() || "HP26").replace(/[^A-Za-z0-9_-]/g, "");
+    const projectPhotos = (stored?.photos ?? []).filter((p) => p.projectCode === cleanProj);
+    const previewFileName = `${record.modelCode || record.projectCode || "BienBan"}_${cleanProj}.pdf`;
 
-      const photoNote = projectPhotos.length > 0 ? ` · kèm ${projectPhotos.length} ảnh hiện trường` : "";
-      const draftNote = missingRequired.length > 0 ? ` · Bản nháp — còn thiếu: ${missingRequired.join(", ")}` : "";
-      const exported = await exportPdfFile(blob, {
-        modelCode: record.modelCode || record.projectCode,
-        title: record.title,
-        subtitle: `${record.customerName || "Khách hàng"} · S/N ${record.serial || "—"}`,
-        onSaved: (savedInfo) => {
-          setPdfToast(savedInfo);
-          setReportNotice(
-            `✓ Đã kết xuất PDF tiếng Việt có chữ ký${photoNote}${draftNote} tại: ${savedInfo.displayPath} (${savedInfo.sizeKb} KB).`,
-          );
-        },
-      });
+    await confirmFileShare({
+      title: "Xác nhận xuất & chia sẻ Biên bản PDF",
+      fileName: previewFileName,
+      extraLines: [
+        `Biên bản: ${record.title}`,
+        `Khách hàng: ${record.customerName || "Chưa nhập"}`,
+        `Model / Serial: ${record.modelCode || "—"} · S/N ${record.serial || "—"}`,
+        projectPhotos.length > 0 ? `Ảnh hiện trường đính kèm: ${projectPhotos.length} ảnh` : "",
+      ],
+      action: async () => {
+        setPdfBusy(true);
+        setReportNotice(null);
+        setPdfToast(null);
+        try {
+          await getDb().fieldReports.put(record);
+          const { generateFieldReportPdfBlob } = await import("@/lib/pdf-report");
+          const blob = await generateFieldReportPdfBlob(record, activeTemplate.fields, { photos: projectPhotos });
 
-      setPdfToast(exported);
-      if (exported.shareWarning) {
-        setReportNotice(
-          `✓ Đã lưu PDF tại: ${exported.displayPath} (${exported.sizeKb} KB). Mở chia sẻ không thành công: ${exported.shareWarning}`,
-        );
-      }
-    } catch (err) {
-      setReportNotice(`[!] Lỗi tạo / lưu file PDF: ${err instanceof Error ? err.message : "Không xác định"}`);
-    } finally {
-      setPdfBusy(false);
-    }
+          const photoNote = projectPhotos.length > 0 ? ` · kèm ${projectPhotos.length} ảnh hiện trường` : "";
+          const draftNote = missingRequired.length > 0 ? ` · Bản nháp — còn thiếu: ${missingRequired.join(", ")}` : "";
+          const exported = await exportPdfFile(blob, {
+            modelCode: record.modelCode || record.projectCode,
+            title: record.title,
+            subtitle: `${record.customerName || "Khách hàng"} · S/N ${record.serial || "—"}`,
+            onSaved: (savedInfo) => {
+              setPdfToast(savedInfo);
+              setReportNotice(
+                `✓ Đã kết xuất PDF tiếng Việt có chữ ký${photoNote}${draftNote} tại: ${savedInfo.displayPath} (${savedInfo.sizeKb} KB).`,
+              );
+            },
+          });
+
+          setPdfToast(exported);
+          if (exported.shareWarning) {
+            setReportNotice(
+              `✓ Đã lưu PDF tại: ${exported.displayPath} (${exported.sizeKb} KB). Mở chia sẻ không thành công: ${exported.shareWarning}`,
+            );
+          }
+        } catch (err) {
+          setReportNotice(`[!] Lỗi tạo / lưu file PDF: ${err instanceof Error ? err.message : "Không xác định"}`);
+        } finally {
+          setPdfBusy(false);
+        }
+      },
+    });
   }
 
   async function handleReshareToastPdf() {
     if (!pdfToast?.uri) return;
-    await reshareSavedPdf(
-      pdfToast.uri,
-      pdfToast.fileName,
-      `${activeTemplate.title} — ${modelCode} (${customerName})\nĐã lưu tại: ${pdfToast.displayPath}`,
-    );
+    await confirmFileShare({
+      title: "Xác nhận chia sẻ lại tệp PDF",
+      fileName: pdfToast.fileName,
+      extraLines: [
+        `Biên bản: ${activeTemplate.title}`,
+        `Khách hàng / Máy: ${customerName || "—"} · ${modelCode || "—"}`,
+      ],
+      action: async () => {
+        await reshareSavedPdf(
+          pdfToast.uri!,
+          pdfToast.fileName,
+          `${activeTemplate.title} — ${modelCode} (${customerName})\nĐã lưu tại: ${pdfToast.displayPath}`,
+        );
+      },
+    });
   }
 
   async function handleGuidedPhotoCapture(slotKey: string, slotLabel: string, file: File | null) {

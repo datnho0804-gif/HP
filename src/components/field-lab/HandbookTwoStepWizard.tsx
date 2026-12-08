@@ -192,15 +192,27 @@ export function HandbookTwoStepWizard() {
   async function shareGuide() {
     if (!guide) return;
     const text = guideToPlainText(guide);
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ title: guide.title, text });
-      } catch {
-        /* người dùng huỷ chia sẻ */
-      }
-    } else {
-      await copyGuide();
-    }
+    const { requestExternalActionConfirm, buildPreviewLines } = await import(
+      "@/components/providers/BaseActionConfirmProvider"
+    );
+    await requestExternalActionConfirm({
+      title: "Xác nhận chia sẻ hướng dẫn canh chỉnh",
+      description: "Kiểm tra nhanh nội dung trước khi mở bảng chia sẻ ra ngoài ứng dụng.",
+      previewLines: buildPreviewLines(`${guide.title}\n${text}`, 5),
+      confirmLabel: "Xác nhận thực hiện",
+      cancelLabel: "Hủy",
+      onConfirm: async () => {
+        if (typeof navigator.share === "function") {
+          try {
+            await navigator.share({ title: guide.title, text });
+          } catch {
+            /* người dùng huỷ chia sẻ */
+          }
+        } else {
+          await copyGuide();
+        }
+      },
+    });
   }
 
   function openBookmark(bm: HandbookBookmark) {
