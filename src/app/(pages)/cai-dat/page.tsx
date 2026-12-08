@@ -37,6 +37,7 @@ export default function SettingsPage() {
   const [technicianName, setTechnicianName] = useState(DEFAULT_TECHNICIAN_NAME);
   const [workflowPrefix, setWorkflowPrefix] = useState("");
   const [apiBaseUrl, setApiBaseUrl] = useState("");
+  const [preferBaseNativeApp, setPreferBaseNativeApp] = useState(true);
   const [online, setOnline] = useState(true);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [copiedDevice, setCopiedDevice] = useState(false);
@@ -51,17 +52,19 @@ export default function SettingsPage() {
     let active = true;
     (async () => {
       const db = getDb();
-      const [id, tech, prefix, apiBase] = await Promise.all([
+      const [id, tech, prefix, apiBase, preferNative] = await Promise.all([
         getDeviceId(db),
         getSetting<string>(db, SETTING_KEYS.technicianName, DEFAULT_TECHNICIAN_NAME),
         getSetting<string>(db, SETTING_KEYS.baseWorkflowUrlPrefix, ""),
         getSetting<string>(db, SETTING_KEYS.apiBaseUrl, ""),
+        getSetting<boolean>(db, SETTING_KEYS.preferBaseNativeApp, true),
       ]);
       if (!active) return;
       setDeviceId(id);
       setTechnicianName(resolveTechnicianName(tech));
       setWorkflowPrefix(prefix);
       setApiBaseUrl(apiBase);
+      setPreferBaseNativeApp(preferNative !== false);
       setLoaded(true);
     })();
 
@@ -79,6 +82,7 @@ export default function SettingsPage() {
       setSetting(db, SETTING_KEYS.technicianName, technicianName.trim()),
       setSetting(db, SETTING_KEYS.baseWorkflowUrlPrefix, workflowPrefix.trim()),
       setSetting(db, SETTING_KEYS.apiBaseUrl, apiBaseUrl.trim()),
+      setSetting(db, SETTING_KEYS.preferBaseNativeApp, preferBaseNativeApp),
     ]);
     setSavedNotice("Đã lưu cài đặt thiết bị vào bộ nhớ cục bộ.");
   }
@@ -224,6 +228,45 @@ export default function SettingsPage() {
                 placeholder="Bỏ trống nếu dùng trực tiếp trên Web"
                 className="hp-mono min-h-[46px] w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3.5 text-sm text-[var(--hp-ink)]"
               />
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)]/70 px-3.5 py-3">
+              <div className="min-w-0">
+                <label
+                  htmlFor="setting-prefer-base-native"
+                  className="block text-sm font-bold text-[var(--hp-ink)]"
+                >
+                  Ưu tiên mở app Base 2.0 (Android)
+                </label>
+                <p className="mt-0.5 text-xs text-[var(--hp-muted)]">
+                  Tự động mở thẳng ứng dụng Base 2.0 (<code className="hp-mono">vn.base.next</code>) sau khi copy nội dung; nếu chưa cài sẽ tự mở trên trình duyệt.
+                </p>
+              </div>
+              <button
+                id="setting-prefer-base-native"
+                type="button"
+                role="switch"
+                aria-checked={preferBaseNativeApp}
+                onClick={() => {
+                  const next = !preferBaseNativeApp;
+                  setPreferBaseNativeApp(next);
+                  void setSetting(getDb(), SETTING_KEYS.preferBaseNativeApp, next);
+                  setSavedNotice(
+                    next
+                      ? "Đã bật ưu tiên mở ứng dụng Base 2.0 trên Android."
+                      : "Đã tắt ưu tiên app Base 2.0 — luôn mở link web trên trình duyệt.",
+                  );
+                }}
+                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+                  preferBaseNativeApp ? "bg-[#0056b3]" : "bg-slate-300 dark:bg-slate-600"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                    preferBaseNativeApp ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </button>
             </div>
           </div>
 

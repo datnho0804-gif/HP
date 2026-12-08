@@ -181,6 +181,9 @@ export const SETTING_KEYS = {
   telegramChatId: "telegram.chatId",
   mailImapConfig: "mail.imapConfig",
   mailImapPassword: "mail.imapPassword",
+  preferBaseNativeApp: "base.preferNativeApp",
+  lastBaseCheckinAt: "base.lastCheckinAt",
+  completedNotificationKeys: "notify.completedKeys",
 } as const;
 
 export async function getSetting<T>(db: TechOpsDB, key: string, fallback: T): Promise<T> {

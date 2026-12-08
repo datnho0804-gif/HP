@@ -21,6 +21,7 @@
     "@anthropic-ai/sdk": "^1.14.0",
     "@capacitor-community/speech-recognition": "^8.0.0",
     "@capacitor/android": "^8.6.3",
+    "@capacitor/app-launcher": "^8.0.1",
     "@capacitor/browser": "^8.0.5",
     "@capacitor/clipboard": "^8.0.1",
     "@capacitor/core": "^8.6.3",

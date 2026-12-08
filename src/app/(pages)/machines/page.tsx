@@ -110,7 +110,20 @@ function MachinesCatalogContent() {
     <div className="space-y-4">
       <Tab2SubNav />
 
-      <h1 className="sr-only">Danh mục thiết bị Hợp Phát</h1>
+      {/* Crisp Header matching MachineCatalogView */}
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="text-[12px] font-medium text-[var(--hp-muted)]">
+            Danh mục thiết bị chính hãng Hợp Phát
+          </p>
+          <h1 className="mt-0.5 text-[22px] font-bold tracking-tight text-[var(--hp-ink)]">
+            Thiết bị &amp; Thông số
+          </h1>
+        </div>
+        <span className="hp-num text-[12px] font-semibold text-[var(--hp-muted)]">
+          {filteredItems.length} model
+        </span>
+      </div>
 
       {/* Unified Compact Filter & Search Bar */}
       <section aria-label="Bộ lọc thiết bị" className="hp-panel p-3.5 space-y-3">

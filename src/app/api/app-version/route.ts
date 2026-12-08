@@ -16,10 +16,10 @@ export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
     versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 31),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-08T14:55:00Z",
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-08T15:30:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Phát hành v2.14.0: Giao diện Native cao cấp, Chuông Nhắc việc trên Header, Gửi nhanh Telegram, Đồng bộ 70 thiết bị hopphattech.vn & giữ trọn vẹn Hộp thư Email IMAP Hợp Phát (dat.nguyen@hopphattech.com.vn · SSL/TLS 993, plugin Android native HopphatImapPlugin, Dexie v8 cachedEmails, mật khẩu & token lưu cục bộ PRIVATE_SETTING_KEYS).",
+      "Phát hành v2.14.0 (versionCode 31): Nâng cấp giao diện Native Trang chủ (KPI Dexie, Tác vụ nhanh, Máy gần đây & Hồ sơ nội bộ), Chuông Thông Báo 2 tab Cần xử lý/Tất cả có tick hoàn thành, /base-docs 2 cột gọn trên Desktop, hỗ trợ mở thẳng ứng dụng Base 2.0 (vn.base.next) trên Android APK qua @capacitor/app-launcher, giữ nguyên Hộp thư IMAP Hợp Phát & 74 ảnh máy thật hopphattech.vn.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

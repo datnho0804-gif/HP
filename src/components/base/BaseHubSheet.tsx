@@ -87,7 +87,7 @@ export function BaseHubSheet({
     );
   }
 
-  async function handleCopyAndOpen() {
+  async function handleCopyAndOpen(forceWeb = false) {
     setSubmitting(true);
     try {
       await openBaseWorkflowWithPrefill(
@@ -95,6 +95,7 @@ export function BaseHubSheet({
         { rawText: draftText },
         {
           contextSource,
+          forceWeb,
           onToast: (msg) => {
             setToast({ kind: "ok", text: msg });
             onSuccessToast?.(msg);
@@ -224,6 +225,17 @@ export function BaseHubSheet({
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--hp-border)] bg-[var(--hp-panel)] px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:px-5 sm:pb-3.5">
           <button
             type="button"
+            id="btn-sheet-open-web-url"
+            disabled={submitting || !draftText.trim()}
+            onClick={() => void handleCopyAndOpen(true)}
+            title="Copy nội dung & mở thẳng URL luồng Base trên trình duyệt"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-[var(--hp-border)] bg-transparent px-3 text-xs font-semibold text-[var(--hp-muted)] transition-colors hover:border-[var(--hp-blue)] hover:text-[var(--hp-blue)] active:scale-[0.98] disabled:opacity-60"
+          >
+            <span>Mở link web</span>
+            <IconExternalLink size={13} />
+          </button>
+          <button
+            type="button"
             id="btn-sheet-send-telegram"
             disabled={sendingTg || !draftText.trim()}
             onClick={() => void handleSendTelegram()}
@@ -236,7 +248,7 @@ export function BaseHubSheet({
             type="button"
             id="btn-sheet-copy-open-base"
             disabled={submitting || !draftText.trim()}
-            onClick={() => void handleCopyAndOpen()}
+            onClick={() => void handleCopyAndOpen(false)}
             className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0056b3] px-5 text-sm font-bold text-white transition-transform hover:bg-[#004494] active:scale-[0.98] disabled:opacity-60 sm:flex-none"
           >
             <span>{submitting ? "Đang copy & mở Base…" : "Copy & Mở Base.vn"}</span>

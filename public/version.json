@@ -1,8 +1,8 @@
 {
   "version": "2.14.0",
   "versionCode": 31,
-  "publishedAt": "2026-12-08T14:55:00Z",
-  "releaseNotes": "Bản phát hành v2.14.0: (1) Nâng cấp giao diện Native cao cấp (NativeIcons, ConfirmSheet, thanh điều hướng & nhóm cài đặt gọn, tách mô-đun 5 tab /base-docs); (2) Chuông Nhắc việc trực tiếp trên Header + Gửi nhanh báo cáo qua Telegram (Bot Token lưu cục bộ PRIVATE_SETTING_KEYS); (3) Đồng bộ đầy đủ 70 dòng thiết bị từ hopphattech.vn kèm ảnh sản phẩm; (4) Giữ trọn vẹn tính năng Hộp thư Email IMAP Hợp Phát (dat.nguyen@hopphattech.com.vn · SSL/TLS 993, plugin Android native HopphatImapPlugin, Dexie v8 cachedEmails, tạo Bản tin sáng offline).",
+  "publishedAt": "2026-12-08T15:30:00Z",
+  "releaseNotes": "Bản phát hành v2.14.0 (versionCode 31): (1) Nâng cấp giao diện Native sắc nét cho Trang chủ (KPI 3 cột đọc từ Dexie, Tác vụ nhanh bất đối xứng, Máy gần đây & Hồ sơ nội bộ 003/TCKT), Bottom Sheet Chuông Thông Báo (2 tab Cần xử lý / Tất cả + tick hoàn thành lưu cục bộ), /base-docs bố cục 2 cột gọn trên Desktop & Danh mục 70 thiết bị kèm 74 ảnh thật hopphattech.vn; (2) Hỗ trợ mở thẳng ứng dụng Base 2.0 (vn.base.next) trên Android APK qua @capacitor/app-launcher sau khi copy báo cáo/check-in, fallback trình duyệt khi chưa cài + nút Mở link web trong BaseHubSheet & tùy chọn gạt trong Cài đặt; (3) Giữ nguyên đầy đủ Hộp thư Email IMAP Hợp Phát (PR #67) & Gửi nhanh Telegram.",
   "apkFileName": "Hopphat-TechOps-Pro-v2.14.0.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
