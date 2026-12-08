@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import baseWorkflows from "@/data/base-workflows.json";
@@ -16,20 +15,8 @@ import {
   resolveTechnicianName,
 } from "@/lib/db";
 import { exportPdfFile, reshareSavedPdf, type PdfExportResult } from "@/lib/native-pdf-export";
-import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
 
-const HptHrmHsttWorkbench = dynamic(
-  () => import("@/components/reports/HptHrmHsttWorkbench").then((m) => m.HptHrmHsttWorkbench),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">
-        Đang tải bộ biểu mẫu chuẩn HRM &amp; HSTT Hợp Phát…
-      </div>
-    ),
-  },
-);
 
 function todayCompact(): string {
   const d = new Date();
@@ -71,7 +58,6 @@ async function compressPhotoToJpeg(file: File, maxDim = 1280): Promise<{
 }
 
 export default function ReportsAndPdfPage() {
-  const { isCustomer } = useUiPreferences();
   const templates = baseWorkflows.fieldReportTemplates;
 
   // 7 Offline E-Forms + PDF state (để trống mặc định, tránh xuất nhầm tên khách hàng mẫu lên biên bản pháp lý)
@@ -542,17 +528,37 @@ export default function ReportsAndPdfPage() {
         </div>
       </section>
 
-      {/* 3. OFFICIAL HOPPHAT HRM & HSTT FORMS WORKBENCH (STRICTLY HIDDEN FOR CUSTOMER ROLE!) */}
-      {!isCustomer ? (
-        <HptHrmHsttWorkbench
-          defaultEmployeeName={technicianName}
-          defaultProjectCode={projectCode}
-          defaultCustomerName={customerName}
-          defaultCustomerAddress={customerAddress}
-          sharedEngineerSignature={engSig}
-          onPdfExported={setPdfToast}
-        />
-      ) : null}
+      {/* 3. Đơn từ HRM & Hồ sơ thanh toán đã chuyển sang phân hệ Hồ sơ & Giấy tờ Base.vn (#030) */}
+      <section aria-labelledby="base-docs-pointer-heading" className="hp-panel space-y-3 p-4">
+        <div>
+          <h2 id="base-docs-pointer-heading" className="text-[16px] font-bold">
+            3. Đơn từ HRM &amp; Hồ sơ thanh toán → Hồ sơ &amp; Giấy tờ Base.vn
+          </h2>
+          <p className="mt-0.5 text-[13px] text-[var(--hp-muted)]">
+            7 Phụ lục HSTT, đơn Base HRM, check-in ngoài văn phòng, nhắc hạn hoàn ứng và gửi báo cáo sang Base nay ở một nơi.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <Link
+            href="/base-docs?tab=hstt"
+            className="inline-flex min-h-[52px] items-center justify-center rounded-xl bg-[#0056b3] px-4 text-[14px] font-bold text-white hover:bg-[#004494]"
+          >
+            Hồ sơ thanh toán (HSTT)
+          </Link>
+          <Link
+            href="/base-docs?tab=don-tu"
+            className="inline-flex min-h-[52px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-white px-4 text-[14px] font-bold text-[var(--hp-ink)] hover:border-[#0056b3]"
+          >
+            Đơn từ HRM · Check-in
+          </Link>
+          <Link
+            href="/base-docs?tab=ky-thuat"
+            className="inline-flex min-h-[52px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-white px-4 text-[14px] font-bold text-[var(--hp-ink)] hover:border-[#0056b3]"
+          >
+            Báo cáo sang Base Workflow
+          </Link>
+        </div>
+      </section>
 
       {/* Floating Toast Notification after PDF Save (Android Documents path + Zalo/PDF Share) */}
       {pdfToast ? (

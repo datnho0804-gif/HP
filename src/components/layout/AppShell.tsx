@@ -69,7 +69,7 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
   },
   {
     href: "/reports",
-    matchPrefixes: ["/reports", "/passports", "/cai-dat"],
+    matchPrefixes: ["/reports", "/passports", "/cai-dat", "/base-docs"],
     label: "Hồ sơ & Biên bản",
     shortLabel: "Hồ sơ",
     icon: () => (
@@ -177,6 +177,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="space-y-1">
               <div className="hp-kicker px-3 pb-1.5">Hệ thống nội bộ</div>
               {[
+                { href: "/base-docs", label: "Hồ sơ & Giấy tờ Base.vn", match: "/base-docs" },
                 { href: "/settings/knowledge", label: "Kho tài liệu HP", match: "/settings" },
                 { href: "/cai-dat", label: "Cài đặt thiết bị", match: "/cai-dat" },
               ].map((item) => {

@@ -1,51 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import { BASE_LINKS, COMPANY, PENDING, resolveBaseLinkUrl } from "@/data";
+import { COMPANY } from "@/data";
 import baseWorkflows from "@/data/base-workflows.json";
 import machinesSeed from "@/data/machines.json";
-import { SETTING_KEYS, getDb, setSetting } from "@/lib/db";
 import { assetPath } from "@/lib/asset-path";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
+import { BaseDocsHomeCard } from "@/components/base/BaseDocsHomeCard";
 
 const FEATURED_CODES = ["P-LQL5", "LMS4", "KIX640 Pro", "CS-AP3/S"] as const;
 
 export function DashboardWorkbench() {
   const { isCustomer } = useUiPreferences();
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [showPrefixEditor, setShowPrefixEditor] = useState(false);
-  const [prefixDraft, setPrefixDraft] = useState("");
-  const [prefixSavedMsg, setPrefixSavedMsg] = useState<string | null>(null);
 
-  const localStats = useLiveQuery(async () => {
-    const prefixRow = await getDb().settings.get(SETTING_KEYS.baseWorkflowUrlPrefix);
-    return { workflowPrefix: typeof prefixRow?.value === "string" ? prefixRow.value : "" };
-  }, []);
-
-  const workflowPrefix = localStats?.workflowPrefix ?? "";
   const featuredMachines = FEATURED_CODES.map((code) =>
     machinesSeed.cashewCatalog.find((m) => m.code === code),
   ).filter((m): m is (typeof machinesSeed.cashewCatalog)[number] => Boolean(m));
-
-  async function handleCopy(key: string, text: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedKey(key);
-      window.setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 2000);
-    } catch {
-      setCopiedKey(null);
-    }
-  }
-
-  async function savePrefix(e: React.FormEvent) {
-    e.preventDefault();
-    const cleaned = prefixDraft.trim();
-    await setSetting(getDb(), SETTING_KEYS.baseWorkflowUrlPrefix, cleaned);
-    setPrefixSavedMsg(cleaned ? "Đã lưu tiền tố URL Base Workflow." : "Đã xoá tiền tố — hiển thị mã slug gốc.");
-    setShowPrefixEditor(false);
-  }
 
   return (
     <div className="space-y-5">
@@ -119,6 +89,9 @@ export function DashboardWorkbench() {
         </div>
       </section>
 
+      {/* Hồ sơ & Giấy tờ Base.vn (#030) */}
+      <BaseDocsHomeCard />
+
       {/* Featured Machines Visual Showcase Strip */}
       <section aria-labelledby="featured-machines-heading" className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
@@ -155,7 +128,7 @@ export function DashboardWorkbench() {
         </div>
       </section>
 
-      {/* Internal Section: Sổ ghi chú HP + Compact Base.vn Shortcuts (HIDDEN FOR CUSTOMER ROLE!) */}
+      {/* Internal Section: Sổ ghi chú HP */}
       {!isCustomer ? (
         <div className="space-y-4">
           {/* Compact Sổ ghi chú HP Strip */}
@@ -198,117 +171,6 @@ export function DashboardWorkbench() {
             </div>
           </section>
 
-          {/* Compact Base.vn Quick Hub */}
-          <section id="base-vn-hub" aria-labelledby="base-links-heading" className="hp-panel p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 id="base-links-heading" className="text-[15px] font-bold">
-                  Lối tắt Base.vn nội bộ
-                </h2>
-                <p className="text-xs text-[var(--hp-muted)]">
-                  {workflowPrefix ? (
-                    <>
-                      Tiền tố URL: <code className="hp-mono font-semibold text-[var(--hp-ink)]">{workflowPrefix}</code>
-                    </>
-                  ) : (
-                    <>
-                      Chưa cài tiền tố Workflow ({PENDING}) — sao chép nhanh mã <code className="hp-mono">slug</code> 1 chạm.
-                    </>
-                  )}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                id="btn-toggle-prefix-editor"
-                onClick={() => {
-                  setPrefixDraft(workflowPrefix);
-                  setPrefixSavedMsg(null);
-                  setShowPrefixEditor((v) => !v);
-                }}
-                className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
-              >
-                {workflowPrefix ? "Đổi tiền tố URL" : "Cài tiền tố URL"}
-              </button>
-            </div>
-
-            {prefixSavedMsg ? (
-              <div role="status" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200">
-                {prefixSavedMsg}
-              </div>
-            ) : null}
-
-            {showPrefixEditor ? (
-              <form onSubmit={savePrefix} className="hp-subpanel p-3 space-y-2">
-                <label htmlFor="input-workflow-prefix" className="block text-xs font-semibold">
-                  Tiền tố URL Base Workflow:
-                </label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    id="input-workflow-prefix"
-                    type="url"
-                    value={prefixDraft}
-                    onChange={(e) => setPrefixDraft(e.target.value)}
-                    placeholder="https://workflow.base.vn/..."
-                    className="hp-mono min-h-[44px] flex-1 rounded-xl border border-[var(--hp-border-strong)] px-3 text-sm"
-                  />
-                  <button
-                    type="submit"
-                    className="min-h-[44px] rounded-xl bg-[#0056b3] px-4 text-xs font-semibold text-white hover:bg-[#004494]"
-                  >
-                    Lưu tiền tố
-                  </button>
-                </div>
-              </form>
-            ) : null}
-
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-              {BASE_LINKS.map((link) => {
-                const resolvedUrl = resolveBaseLinkUrl(link, workflowPrefix);
-                const copyTarget = resolvedUrl ?? link.slug;
-                const isCopied = copiedKey === link.key;
-
-                return (
-                  <div
-                    key={link.key}
-                    className="flex items-center justify-between gap-2.5 rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3 py-2.5"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="truncate text-xs font-bold text-[var(--hp-ink)] sm:text-[13px]">{link.label}</span>
-                        <span className="shrink-0 rounded bg-[var(--hp-panel)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--hp-muted)]">
-                          {link.kind === "hrm" ? "HRM" : "WF"}
-                        </span>
-                      </div>
-                      <code className="hp-mono mt-0.5 block truncate text-[11px] text-[var(--hp-blue)]">
-                        {resolvedUrl ?? link.slug}
-                      </code>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      {resolvedUrl ? (
-                        <a
-                          href={resolvedUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center rounded-lg bg-[#0056b3] px-3 text-[12px] font-semibold text-white"
-                        >
-                          Mở ↗
-                        </a>
-                      ) : null}
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(link.key, copyTarget)}
-                        className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
-                      >
-                        {isCopied ? "Đã chép" : "Sao chép"}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
         </div>
       ) : null}
 

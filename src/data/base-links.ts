@@ -1,5 +1,5 @@
 import type { BaseLink, BaseLinkKey, DataFlag } from "@/types/contracts";
-import { PENDING, verifyFlag } from "./status";
+import { PENDING, discrepancyFlag, verifyFlag } from "./status";
 
 const WORKFLOW_NOTE = `Slug giữ nguyên văn nguồn. Tiền tố URL Base Workflow: ${PENDING} — cài trong Cài đặt (key "base.workflowUrlPrefix").`;
 
@@ -92,3 +92,14 @@ export function resolveBaseLinkUrl(link: BaseLink, workflowPrefix?: string | nul
   if (!prefix) return null;
   return prefix.endsWith("/") ? `${prefix}${link.slug}` : `${prefix}/${link.slug}`;
 }
+
+/**
+ * D3 (DATA_REGISTER): phụ cấp công tác phí — yêu cầu #030 ghi một mức, dữ liệu `jobLevels` tính theo 7 cấp.
+ * Hiện ở tab Hồ sơ HSTT; code vẫn tính theo 7 cấp đến khi Kỹ sư trưởng chốt.
+ */
+export const PER_DIEM_DISCREPANCY_FLAG: DataFlag = discrepancyFlag(
+  "Phụ cấp công tác phí: yêu cầu ngày 08/12/2026 (Quy chế 003/TCKT) ghi 150.000 VNĐ/ngày trong nước và 15 USD/ngày nước ngoài cho mọi cấp; dữ liệu đang dùng tính theo 7 cấp (150.000–450.000 VNĐ, 15–50 USD). Đối chiếu quy chế bản giấy trước khi nộp.",
+  "jobLevels.domesticPerDiemVnd",
+  ["150.000 VNĐ/ngày (một mức)", "150.000–450.000 VNĐ/ngày (theo 7 cấp)"],
+);
+
