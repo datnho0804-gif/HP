@@ -7,14 +7,10 @@
  * Tuyệt đối không bịa đặt thông số ngoài quy định chuẩn Hợp Phát.
  */
 
-export type BaseWorkflowKey =
-  | "mo_may"
-  | "giao_may"
-  | "kiem_tra"
-  | "khac_phuc_su_co"
-  | "xuat_lenh"
-  | "de_xuat"
-  | "cham_cong";
+import type { BaseWorkflowKey } from "@/types/contracts";
+import { verifyFlag } from "./status";
+
+export type { BaseWorkflowKey };
 
 export interface BasePortalItem {
   key: BaseWorkflowKey;
@@ -110,6 +106,28 @@ export const BASE_PORTAL_MAP: Record<BaseWorkflowKey, BasePortalItem> = BASE_POR
 );
 
 export const BASE_WORKFLOW_PORTALS = BASE_PORTALS.filter((p) => p.category === "workflow");
+
+/**
+ * Gốc `https://workflow.base.vn/` của 5 luồng Workflow lấy từ yêu cầu #030, CHƯA mở thử được
+ * (chủ dự án chưa có tài khoản Base — 08/12/2026). Slug giữ nguyên văn và đã xác nhận.
+ */
+export const BASE_WORKFLOW_URL_FLAG = verifyFlag(
+  "Đường dẫn https://workflow.base.vn/<slug> của 5 luồng Base Workflow chưa mở thử được (chưa có tài khoản Base). Khi có tài khoản: mở thử 1 luồng; nếu sai, nhập tiền tố đúng ở Cài đặt thiết bị → Tiền tố URL Base Workflow.",
+  "base.workflowUrlPrefix",
+);
+
+/**
+ * URL mở một cổng Base. Luồng Workflow + người dùng đã cài tiền tố (Cài đặt, key "base.workflowUrlPrefix")
+ * ⇒ tiền tố + slug; còn lại dùng `url` mặc định của cổng.
+ */
+export function resolveBasePortalUrl(
+  portal: Pick<BasePortalItem, "url" | "slug" | "category">,
+  workflowPrefix?: string | null,
+): string {
+  const prefix = workflowPrefix?.trim();
+  if (portal.category !== "workflow" || !prefix) return portal.url;
+  return prefix.endsWith("/") ? `${prefix}${portal.slug}` : `${prefix}/${portal.slug}`;
+}
 
 export interface BaseHrmLeaveType {
   id: string;
@@ -245,8 +263,9 @@ export const BASE_HRM_POLICY_2026 = {
     { range: "Trường hợp khẩn cấp", notice: "Bổ sung đơn trong 1 ngày làm việc sau khi đi làm lại" },
   ],
   titleFormats: {
-    ot: "Họ và tên - Phòng - Ngày tăng ca",
-    standard: "Họ và tên - Đơn xin [loại đơn] - Ngày dd/mm/yyyy",
+    // D4 — chủ dự án chốt 08/12/2026 theo PDF "4. HPT_Quy dinh cham cong va huong dan su dung Base HRM": 1 định dạng duy nhất
+    ot: "Họ và tên - Phòng - dd/mm/yyyy",
+    standard: "Họ và tên - [Tên loại đơn] - dd/mm/yyyy",
   },
 } as const;
 
@@ -308,17 +327,18 @@ export type FinanceRankId = "nhan_vien" | "truong_nhom" | "pho_phong" | "truong_
 export const FINANCE_POLICY_003 = {
   code: "003/TCKT",
   effectiveDate: "01/07/2026",
-  perDiemDomesticVnd: 150_000,
-  perDiemInternationalUsd: 15,
+  // D3 — chủ dự án chốt 08/12/2026 theo PDF "2. HPT_Quy che tai chinh", Điều 5 Chương I: định mức THEO CẤP (`ranks`)
+  // V12 — Điều 9 mục 2: đi cùng chuyên gia 150.000 VNĐ/ngày, ăn uống tối đa 450.000 VNĐ/ngày (gồm VAT)
   perDiemWithExpertVnd: 150_000,
+  mealCapWithExpertVnd: 450_000,
   perDiemNote: "Chỉ áp dụng cho chuyến công tác có qua đêm; không áp dụng trong 15 ngày thử việc đầu.",
   lodgingCapNoInvoiceVnd: 300_000,
   bankTransferThresholdVnd: 5_000_000,
   ranks: [
-    { id: "nhan_vien" as FinanceRankId, label: "Nhân viên / Kỹ sư", lodgingWithInvoiceVnd: 460_000, phoneAllowanceVnd: 200_000 },
-    { id: "truong_nhom" as FinanceRankId, label: "Trưởng nhóm", lodgingWithInvoiceVnd: 520_000, phoneAllowanceVnd: 300_000 },
-    { id: "pho_phong" as FinanceRankId, label: "Phó phòng", lodgingWithInvoiceVnd: 580_000, phoneAllowanceVnd: 300_000 },
-    { id: "truong_phong" as FinanceRankId, label: "Trưởng phòng", lodgingWithInvoiceVnd: 630_000, phoneAllowanceVnd: 600_000 },
+    { id: "nhan_vien" as FinanceRankId, label: "Nhân viên / Kỹ sư", perDiemDomesticVnd: 150_000, perDiemInternationalUsd: 15, lodgingWithInvoiceVnd: 460_000, phoneAllowanceVnd: 200_000 },
+    { id: "truong_nhom" as FinanceRankId, label: "Trưởng nhóm", perDiemDomesticVnd: 200_000, perDiemInternationalUsd: 25, lodgingWithInvoiceVnd: 520_000, phoneAllowanceVnd: 300_000 },
+    { id: "pho_phong" as FinanceRankId, label: "Phó phòng", perDiemDomesticVnd: 250_000, perDiemInternationalUsd: 30, lodgingWithInvoiceVnd: 580_000, phoneAllowanceVnd: 300_000 },
+    { id: "truong_phong" as FinanceRankId, label: "Trưởng phòng", perDiemDomesticVnd: 300_000, perDiemInternationalUsd: 35, lodgingWithInvoiceVnd: 630_000, phoneAllowanceVnd: 600_000 },
   ],
   approvalTiers: [
     { maxExclusiveVnd: 10_000_000, label: "Trưởng phòng / Phó ban", rangeLabel: "< 10.000.000 VNĐ" },

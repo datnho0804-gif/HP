@@ -11,7 +11,7 @@
  *  - Thông số mâu thuẫn giữa các nguồn: status "discrepancy" + DataFlag kind "DISCREPANCY".
  */
 
-export const CONTRACTS_VERSION = "2.5.0" as const;
+export const CONTRACTS_VERSION = "2.7.0" as const;
 
 // ============================================================================
 // 1. Trạng thái dữ liệu
@@ -544,7 +544,8 @@ export type BackupCollection =
   | "aiInteractions"
   | "baseCopyHistory"
   | "baseAdvanceTracking"
-  | "morningBriefings";
+  | "morningBriefings"
+  | "maintenanceReminders";
 
 export interface SettingEntry {
   key: string;
@@ -566,9 +567,12 @@ export interface BackupData {
   hrmHsttRecords?: HptOfficialFormRecord[];
   handbookBookmarks?: HandbookBookmark[];
   aiInteractions?: AiInteraction[];
-  baseCopyHistory?: Record<string, unknown>[];
-  baseAdvanceTracking?: Record<string, unknown>[];
-  morningBriefings?: Record<string, unknown>[];
+  /** Từ CONTRACTS 2.6.0 (Dexie v6, phân hệ /base-docs) */
+  baseCopyHistory?: BaseCopyHistoryRecord[];
+  baseAdvanceTracking?: BaseAdvanceRecord[];
+  morningBriefings?: MorningBriefingRecord[];
+  /** Từ CONTRACTS 2.7.0 (Dexie v7, nhắc việc trên máy) */
+  maintenanceReminders?: MaintenanceReminder[];
 }
 
 export interface BackupBundle {
@@ -1428,4 +1432,122 @@ export interface LocalKbDocument {
   subsystem?: MachineSubsystem;
   content: string;
   sourceLabel?: string;
+}
+
+// ============================================================================
+// Phân hệ Hồ sơ & Giấy tờ Base.vn (/base-docs) — Dexie v6 (từ CONTRACTS 2.6.0)
+// ============================================================================
+
+/** 7 cổng Base.vn trong `src/data/base-policies.ts` (5 Workflow + Base Request + Base HRM) */
+export type BaseWorkflowKey =
+  | "mo_may"
+  | "giao_may"
+  | "kiem_tra"
+  | "khac_phuc_su_co"
+  | "xuat_lenh"
+  | "de_xuat"
+  | "cham_cong";
+
+/** Bảng `baseCopyHistory`: nội dung đã sao chép để dán vào Base (giữ 30 bản gần nhất) */
+export interface BaseCopyHistoryRecord {
+  id: string;
+  workflowKey: BaseWorkflowKey;
+  workflowLabel: string;
+  url: string;
+  content: string;
+  contextSource?: string;
+  createdAt: string;
+}
+
+/** Bảng `baseAdvanceTracking`: theo dõi tạm ứng đến khi hoàn ứng */
+export interface BaseAdvanceRecord {
+  id: string;
+  documentCode: string;
+  purpose: string;
+  customerOrDestination: string;
+  amountVnd: number;
+  /** yyyy-mm-dd */
+  advanceDate: string;
+  status: "open" | "settled";
+  settledAt?: string;
+  note?: string;
+  updatedAt: string;
+}
+
+export interface MorningBriefingCounts {
+  p0: number;
+  p1: number;
+  p2: number;
+  emails: number;
+}
+
+/** Bảng `morningBriefings`: Bản tin sáng 07:00 (n8n) lưu trên máy */
+export interface MorningBriefingRecord {
+  id: string;
+  date: string;
+  summary: string;
+  fullText: string;
+  counts: MorningBriefingCounts;
+  source?: string;
+  receivedAt: string;
+}
+
+// ============================================================================
+// Nhắc việc & thông báo cục bộ trên máy (Android APK) — Dexie v7 (từ CONTRACTS 2.7.0)
+// ============================================================================
+
+/** Loại nhắc việc. Lập lịch hoàn toàn trên máy, không cần mạng/máy chủ. */
+export type ReminderKind = "advance" | "hstt" | "checkin" | "checkout" | "maintenance";
+
+/** Giờ dạng "HH:mm" (24 giờ, giờ máy). */
+export type ClockTime = string;
+
+/** Thiết lập nhắc việc — lưu ở `settings` khoá `notify.settings`. */
+export interface ReminderSettings {
+  /** Công tắc tổng */
+  enabled: boolean;
+  advance: boolean;
+  advanceTime: ClockTime;
+  hstt: boolean;
+  hsttTime: ClockTime;
+  checkIn: boolean;
+  checkInTime: ClockTime;
+  checkOut: boolean;
+  checkOutTime: ClockTime;
+  /** Ngày làm việc nhắc check-in/out: 0 = CN … 6 = T7 */
+  workdays: number[];
+  maintenance: boolean;
+  maintenanceTime: ClockTime;
+  /** Nhắc trước hạn bảo dưỡng bao nhiêu ngày (ngoài nhắc đúng ngày) */
+  maintenanceLeadDays: number;
+}
+
+/** Bảng `maintenanceReminders`: lịch bảo dưỡng do kỹ sư tự nhập (không suy ra từ dữ liệu hãng). */
+export interface MaintenanceReminder {
+  id: string;
+  customerName: string;
+  machineLabel: string;
+  passportId?: string;
+  /** yyyy-mm-dd */
+  dueDate: string;
+  /** Lặp lại sau N tháng khi bấm "Đã làm" — người dùng nhập; trống = một lần */
+  repeatMonths?: number | null;
+  note?: string;
+  status: "active" | "done";
+  lastDoneAt?: string;
+  updatedAt: string;
+}
+
+/** Một thông báo đã lập lịch (đầu ra hàm thuần `planReminders`). */
+export interface PlannedNotification {
+  /** Số nguyên 31-bit, tất định theo `key` (Android cần id kiểu int) */
+  id: number;
+  key: string;
+  kind: ReminderKind;
+  title: string;
+  body: string;
+  /** ISO thời điểm hiển thị */
+  at: string;
+  /** Trang mở khi bấm thông báo */
+  route: string;
 }

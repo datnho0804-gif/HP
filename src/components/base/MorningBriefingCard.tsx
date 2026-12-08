@@ -204,15 +204,16 @@ export function MorningBriefingCard() {
       ) : (
         <div className="rounded-xl border border-dashed border-[#cbd5e1] bg-[#f4f6f9] p-3.5 text-xs leading-relaxed text-[#475569] space-y-2">
           <p>
-            Chưa có bản tin sáng 07:00 nào lưu trên máy. Nhập file workflow{" "}
-            <code className="hp-mono font-semibold text-[#0f172a]">morning-ops-briefing-workflow.json</code> vào n8n và bật nhánh Webhook{" "}
+            Chưa có bản tin sáng 07:00 nào lưu trên máy. Lấy file{" "}
+            <code className="hp-mono font-semibold text-[#0f172a]">n8n/morning-ops-briefing-workflow.json</code> trong thư mục{" "}
+            <code className="hp-mono font-semibold text-[#0f172a]">n8n/</code> của repo để nhập vào n8n và bật nhánh Webhook{" "}
             <code className="hp-mono font-semibold text-[#0f172a]">POST /api/webhooks/morning-briefing</code> để nhận bản tin tự động mỗi sáng.
           </p>
           <Link
             href="/base-docs?tab=tracking"
             className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#0056b3] px-4 text-xs font-bold text-white hover:bg-[#004494]"
           >
-            Tải Workflow n8n tại Hồ sơ Base.vn →
+            Xem hướng dẫn n8n tại Hồ sơ Base.vn →
           </Link>
         </div>
       )}

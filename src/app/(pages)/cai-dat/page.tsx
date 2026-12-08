@@ -17,6 +17,7 @@ import { AiProviderSettingsPanel } from "@/components/ai/AiProviderSettingsPanel
 import { AppUpdatePanel } from "@/components/settings/AppUpdatePanel";
 import { BackupRestorePanel } from "@/components/settings/BackupRestorePanel";
 import { AppWatchdogPanel } from "@/components/settings/AppWatchdogPanel";
+import { ReminderSettingsPanel } from "@/components/settings/ReminderSettingsPanel";
 
 export default function SettingsPage() {
   const [loaded, setLoaded] = useState(false);
@@ -97,6 +98,9 @@ export default function SettingsPage() {
       {/* Sao lưu & khôi phục dữ liệu trên máy (trước khi gỡ / cài lại app) */}
       <BackupRestorePanel />
 
+      {/* Thông báo nhắc việc trên máy (Android APK) */}
+      <ReminderSettingsPanel />
+
       {/* Cập nhật ứng dụng tự động (Android APK + Web PWA) */}
       <AppUpdatePanel />
 
@@ -144,7 +148,9 @@ export default function SettingsPage() {
             </label>
             <p className="text-sm text-[#475569]">
               Hiện tại tiền tố chính thức: <strong>{PENDING}</strong>. Khi chưa cài, Trang chủ hiển thị nguyên văn mã{" "}
-              <code className="hp-mono">slug</code>.
+              <code className="hp-mono">slug</code>, còn <strong>Hồ sơ Base.vn</strong> mở theo gợi ý{" "}
+              <code className="hp-mono">https://workflow.base.vn/</code> (chưa mở thử). Có tài khoản Base: mở thử 1 luồng; sai thì
+              nhập tiền tố đúng ở đây — cả app sẽ mở theo tiền tố này.
             </p>
             <input
               id="setting-base-prefix"

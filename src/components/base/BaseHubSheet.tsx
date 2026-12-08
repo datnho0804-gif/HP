@@ -41,17 +41,21 @@ export function BaseHubSheet({
   const [toast, setToast] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // So theo nội dung, không theo tham chiếu: trang cha render lại (live query…) không được xoá bản nháp đang sửa
+  const prefillKey = JSON.stringify(prefill ?? {});
+
   useEffect(() => {
     if (!open) return;
     setWorkflowKey(defaultWorkflow);
     setToast(null);
     const profile = loadLocalEmployeeProfile();
     const enriched: BasePrefillReportData = {
-      technicianName: prefill?.technicianName || profile.fullName,
       ...prefill,
+      technicianName: prefill?.technicianName || profile.fullName,
     };
     setDraftText(formatBaseTechnicalReport(defaultWorkflow, enriched));
-  }, [open, defaultWorkflow, prefill]);
+    // prefill được so theo prefillKey
+  }, [open, defaultWorkflow, prefillKey]);
 
   useEffect(() => {
     if (!open) return;
@@ -74,8 +78,8 @@ export function BaseHubSheet({
     const profile = loadLocalEmployeeProfile();
     setDraftText(
       formatBaseTechnicalReport(nextKey, {
-        technicianName: prefill?.technicianName || profile.fullName,
         ...prefill,
+        technicianName: prefill?.technicianName || profile.fullName,
       }),
     );
   }

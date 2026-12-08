@@ -1,6 +1,8 @@
 import Dexie, { type EntityTable } from "dexie";
 import type {
   AiInteraction,
+  BaseAdvanceRecord,
+  BaseCopyHistoryRecord,
   KnowledgeChunk,
   CalibrationSession,
   EFormRecord,
@@ -10,6 +12,8 @@ import type {
   HptOfficialFormRecord,
   KnowledgeSyncStatus,
   MachinePassport,
+  MaintenanceReminder,
+  MorningBriefingRecord,
   Recipe,
   SettingEntry,
   SparePartItem,
@@ -21,7 +25,7 @@ import type {
  * Supabase chỉ là bản sao lưu / đồng bộ tùy chọn khi có mạng.
  */
 export const DB_NAME = "hopphat-techops-v2";
-export const APP_VERSION = "2.11.0";
+export const APP_VERSION = "2.12.0";
 export const DEFAULT_TECHNICIAN_NAME = "Ks. Nguyễn Thành Đạt";
 export const DEFAULT_BANK_ACCOUNT_NAME = "NGUYỄN THÀNH ĐẠT";
 
@@ -52,41 +56,10 @@ export class TechOpsDB extends Dexie {
   aiInteractions!: EntityTable<AiInteraction, "id">;
   hrmHsttRecords!: EntityTable<HptOfficialFormRecord, "id">;
   handbookBookmarks!: EntityTable<HandbookBookmark, "id">;
-  baseCopyHistory!: EntityTable<{
-    id: string;
-    workflowKey: string;
-    workflowLabel: string;
-    url: string;
-    content: string;
-    contextSource?: string;
-    createdAt: string;
-  }, "id">;
-  baseAdvanceTracking!: EntityTable<{
-    id: string;
-    documentCode: string;
-    purpose: string;
-    customerOrDestination: string;
-    amountVnd: number;
-    advanceDate: string;
-    status: "open" | "settled";
-    settledAt?: string;
-    note?: string;
-    updatedAt: string;
-  }, "id">;
-  morningBriefings!: EntityTable<{
-    id: string;
-    date: string;
-    summary: string;
-    fullText: string;
-    counts: {
-      p0: number;
-      p1: number;
-      p2: number;
-      emails: number;
-    };
-    source?: string;
-    receivedAt: string;
-  }, "id">;
+  baseCopyHistory!: EntityTable<BaseCopyHistoryRecord, "id">;
+  baseAdvanceTracking!: EntityTable<BaseAdvanceRecord, "id">;
+  morningBriefings!: EntityTable<MorningBriefingRecord, "id">;
+  maintenanceReminders!: EntityTable<MaintenanceReminder, "id">;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -134,6 +107,11 @@ export class TechOpsDB extends Dexie {
       baseCopyHistory: "id, workflowKey, createdAt",
       baseAdvanceTracking: "id, documentCode, advanceDate, status, updatedAt",
       morningBriefings: "id, date, receivedAt",
+    });
+
+    // v7 — Nhắc việc trên máy: lịch bảo dưỡng do kỹ sư tự nhập (chỉ thêm bảng)
+    this.version(7).stores({
+      maintenanceReminders: "id, dueDate, status, updatedAt",
     });
   }
 }
@@ -191,6 +169,7 @@ export const SETTING_KEYS = {
   updateManifestUrl: "app.updateManifestUrl",
   lastUpdateCheckAt: "app.lastUpdateCheckAt",
   dismissedUpdateVersion: "app.dismissedUpdateVersion",
+  notifySettings: "notify.settings",
 } as const;
 
 export async function getSetting<T>(db: TechOpsDB, key: string, fallback: T): Promise<T> {

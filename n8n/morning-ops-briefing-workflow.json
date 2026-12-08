@@ -41,7 +41,7 @@
             {
               "id": "cfg-gemini-model",
               "name": "geminiModel",
-              "value": "gemini-4-hydrogen",
+              "value": "gemini-2.5-flash",
               "type": "string"
             },
             {
@@ -107,7 +107,8 @@
           "name": "Hopphat Google Sheets"
         }
       },
-      "notes": "Đọc các dòng email + @base.vn mà Workflow 1 (IMAP Trigger pro207.emailserver.vn:993) đã thu thập trong 24h qua. Bật continueOnFail để không sập khi rỗng."
+      "notes": "Đọc các dòng email + @base.vn mà Workflow 1 (IMAP Trigger SSL 993) đã thu thập trong 24h qua. Bật continueOnFail + alwaysOutputData để nhánh Merge luôn nhận đủ 2 đầu vào kể cả khi hàng đợi rỗng.",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -149,18 +150,34 @@
           "name": "Base.vn API Header Auth (Optional)"
         }
       },
-      "notes": "Tắt mặc định (disabled: true). Chỉ bật khi được cấp quyền Admin/API Base.vn để kéo trực tiếp 5 luồng Workflow & Base Request."
+      "notes": "Tắt mặc định (disabled: true). Chỉ bật khi được cấp quyền Admin/API Base.vn để kéo trực tiếp 5 luồng Workflow & Base Request.",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
-        "jsCode": "// Gom & lọc dữ liệu 24h từ Hàng đợi (Workflow 1) + nhánh Base API (nếu bật) thành base_jobs[] & work_emails[]\nconst cfg = $('Cấu hình Tham số (Không cần $env)').first().json || {};\nconst rawItems = $input.all();\nconst now = new Date();\nconst cutoffMs = now.getTime() - 26 * 60 * 60 * 1000;\n\nconst base_jobs = [];\nconst work_emails = [];\nlet queueError = null;\n\nfor (const item of rawItems) {\n  const j = item.json || {};\n  if (j.error) {\n    queueError = String(j.error.message || j.error);\n    continue;\n  }\n\n  // Nhánh API mở rộng Base.vn (nếu bật)\n  if (Array.isArray(j.jobs) || j.source === \"base_api\") {\n    const list = Array.isArray(j.jobs) ? j.jobs : [j];\n    for (const job of list.slice(0, 25)) {\n      base_jobs.push({\n        source: \"base_api\",\n        workflow: String(job.workflow || job.slug || \"base-workflow\"),\n        subject: String(job.name || job.title || \"Thẻ việc Base.vn\").slice(0, 180),\n        from: String(job.assignee || job.creator || \"Base.vn\"),\n        date: String(job.updated_at || job.created_at || now.toISOString()),\n        snippet: String(job.content || job.description || \"\").slice(0, 700),\n      });\n    }\n    continue;\n  }\n\n  const subject = String(j.subject || \"\").trim();\n  const snippet = String(j.snippet || j.text || \"\").trim();\n  if (!subject && !snippet) continue;\n\n  const dtRaw = j.receivedAt || j.date;\n  if (dtRaw) {\n    const ts = Date.parse(String(dtRaw));\n    if (!Number.isNaN(ts) && ts < cutoffMs) continue;\n  }\n\n  const fromRaw = String(j.from || \"\").trim();\n  const isBase = j.category === \"base_job\" || j.source === \"base_email\" || /@base\\.vn\\b/i.test(fromRaw);\n  const entry = {\n    source: isBase ? \"base_email\" : \"imap_email\",\n    subject: subject.slice(0, 180) || \"(Không có tiêu đề)\",\n    from: fromRaw.slice(0, 140),\n    date: dtRaw ? String(dtRaw) : now.toISOString(),\n    snippet: snippet.slice(0, 700),\n  };\n\n  if (isBase) {\n    if (base_jobs.length < 25) base_jobs.push(entry);\n  } else {\n    if (work_emails.length < 25) work_emails.push(entry);\n  }\n}\n\nconst vnDate = new Intl.DateTimeFormat(\"vi-VN\", {\n  timeZone: \"Asia/Ho_Chi_Minh\",\n  day: \"2-digit\",\n  month: \"2-digit\",\n  year: \"numeric\",\n}).format(now);\n\nconst status = queueError\n  ? \"queue_error\"\n  : base_jobs.length === 0 && work_emails.length === 0\n    ? \"no_new_mail\"\n    : \"ok\";\n\nreturn [\n  {\n    json: {\n      date: vnDate,\n      checkedAtIso: now.toISOString(),\n      status,\n      queueError,\n      geminiModel: String(cfg.geminiModel || \"gemini-4-hydrogen\").trim(),\n      telegramChatId: String(cfg.telegramChatId || \"\").trim(),\n      briefingWebhookUrl: String(cfg.briefingWebhookUrl || \"\").trim(),\n      counts: {\n        base_jobs: base_jobs.length,\n        work_emails: work_emails.length,\n      },\n      base_jobs,\n      work_emails,\n    },\n  },\n];\n"
+        "mode": "append",
+        "options": {}
+      },
+      "id": "node-merge-sources",
+      "name": "Gộp Hàng đợi Email & Base.vn",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        900,
+        300
+      ],
+      "notes": "Chờ đủ 2 nhánh (Hàng đợi Email + Base API) rồi nối thành 1 danh sách, để node Tổng hợp chỉ chạy 1 lần ⇒ đúng 1 lần gọi Gemini & 1 đợt tin Telegram."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gom & lọc dữ liệu 24h từ Hàng đợi (Workflow 1) + nhánh Base API (nếu bật) thành base_jobs[] & work_emails[]\nconst cfg = $('Cấu hình Tham số (Không cần $env)').first().json || {};\nconst rawItems = $input.all();\nconst now = new Date();\nconst cutoffMs = now.getTime() - 26 * 60 * 60 * 1000;\n\nconst base_jobs = [];\nconst work_emails = [];\nlet queueError = null;\n\nfor (const item of rawItems) {\n  const j = item.json || {};\n  if (j.error) {\n    queueError = String(j.error.message || j.error);\n    continue;\n  }\n\n  // Nhánh API mở rộng Base.vn (nếu bật)\n  if (Array.isArray(j.jobs) || j.source === \"base_api\") {\n    const list = Array.isArray(j.jobs) ? j.jobs : [j];\n    for (const job of list.slice(0, 25)) {\n      if (!job || typeof job !== \"object\") continue;\n      const jobTitle = String(job.name || job.title || job.subject || \"\").trim();\n      if (!jobTitle) continue; // bỏ item rỗng / pass-through\n      if (base_jobs.length >= 25) break;\n      base_jobs.push({\n        source: \"base_api\",\n        workflow: String(job.workflow || job.slug || \"base-workflow\"),\n        subject: jobTitle.slice(0, 180),\n        from: String(job.assignee || job.creator || \"Base.vn\"),\n        date: String(job.updated_at || job.created_at || now.toISOString()),\n        snippet: String(job.content || job.description || \"\").slice(0, 700),\n      });\n    }\n    continue;\n  }\n\n  // Lọc item pass-through (cấu hình, dòng trống của Merge/Sheets): bắt buộc có subject/title hoặc sender/from\n  const subject = String(j.subject || j.title || \"\").trim();\n  const fromRaw = String(j.from || j.sender || \"\").trim();\n  const snippet = String(j.snippet || j.text || \"\").trim();\n  if (!subject && !fromRaw) continue;\n\n  const dtRaw = j.receivedAt || j.date;\n  if (dtRaw) {\n    const ts = Date.parse(String(dtRaw));\n    if (!Number.isNaN(ts) && ts < cutoffMs) continue;\n  }\n\n  const isBase = j.category === \"base_job\" || j.source === \"base_email\" || /@base\\.vn\\b/i.test(fromRaw);\n  const entry = {\n    source: isBase ? \"base_email\" : \"imap_email\",\n    subject: subject.slice(0, 180) || \"(Không có tiêu đề)\",\n    from: fromRaw.slice(0, 140),\n    date: dtRaw ? String(dtRaw) : now.toISOString(),\n    snippet: snippet.slice(0, 700),\n  };\n\n  if (isBase) {\n    if (base_jobs.length < 25) base_jobs.push(entry);\n  } else {\n    if (work_emails.length < 25) work_emails.push(entry);\n  }\n}\n\nconst vnDate = new Intl.DateTimeFormat(\"vi-VN\", {\n  timeZone: \"Asia/Ho_Chi_Minh\",\n  day: \"2-digit\",\n  month: \"2-digit\",\n  year: \"numeric\",\n}).format(now);\n\nconst isEmpty = base_jobs.length === 0 && work_emails.length === 0;\nconst status = isEmpty ? (queueError ? \"queue_error\" : \"no_new_mail\") : \"ok\";\n\nreturn [\n  {\n    json: {\n      date: vnDate,\n      checkedAtIso: now.toISOString(),\n      status,\n      queueError,\n      geminiModel: String(cfg.geminiModel || \"gemini-2.5-flash\").trim(),\n      telegramChatId: String(cfg.telegramChatId || \"\").trim(),\n      briefingWebhookUrl: String(cfg.briefingWebhookUrl || \"\").trim(),\n      counts: {\n        base_jobs: base_jobs.length,\n        work_emails: work_emails.length,\n      },\n      base_jobs,\n      work_emails,\n    },\n  },\n];\n"
       },
       "id": "node-clean-classify",
       "name": "Tổng hợp & Phân loại Email + Base.vn",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        900,
+        1160,
         300
       ],
       "notes": "Lọc cửa sổ 24h, tách base_jobs[] và work_emails[], giới hạn <= 700 ký tự/mục; nếu rỗng hoặc lỗi vẫn xuất payload trạng thái hợp lệ."
@@ -192,7 +209,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1160,
+        1420,
         300
       ],
       "continueOnFail": true,
@@ -214,7 +231,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1420,
+        1680,
         300
       ],
       "notes": "Cắt bản tin theo ranh giới đoạn/dòng <= 3900 ký tự để tránh lỗi giới hạn 4096 ký tự của Telegram và chuẩn bị JSON cho nhánh Webhook mở rộng."
@@ -233,7 +250,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1700,
+        1960,
         200
       ],
       "credentials": {
@@ -271,7 +288,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        1700,
+        1960,
         420
       ],
       "notes": "Đảm bảo dù bản tin dài chia nhiều tin Telegram thì Webhook về app chỉ gọi đúng 1 lần với fullText đầy đủ."
@@ -303,7 +320,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1980,
+        2240,
         420
       ],
       "disabled": true,
@@ -361,7 +378,7 @@
       "main": [
         [
           {
-            "node": "Tổng hợp & Phân loại Email + Base.vn",
+            "node": "Gộp Hàng đợi Email & Base.vn",
             "type": "main",
             "index": 0
           }
@@ -372,9 +389,9 @@
       "main": [
         [
           {
-            "node": "Tổng hợp & Phân loại Email + Base.vn",
+            "node": "Gộp Hàng đợi Email & Base.vn",
             "type": "main",
-            "index": 0
+            "index": 1
           }
         ]
       ]
@@ -427,6 +444,17 @@
           }
         ],
         []
+      ]
+    },
+    "Gộp Hàng đợi Email & Base.vn": {
+      "main": [
+        [
+          {
+            "node": "Tổng hợp & Phân loại Email + Base.vn",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
