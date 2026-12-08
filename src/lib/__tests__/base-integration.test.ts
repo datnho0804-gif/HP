@@ -18,6 +18,7 @@ import {
   buildHsttCode,
   calculateBusinessTripBudget,
   computeAdvanceCountdown,
+  describeFieldReportWork,
   formatBaseTechnicalReport,
 } from "@/lib/base-integration";
 import { GET, POST } from "@/app/api/webhooks/morning-briefing/route";
@@ -232,5 +233,27 @@ describe("Gia cố #031 — URL theo tiền tố & cờ dữ liệu", () => {
     });
     expect(title).toBe("Nguyễn Văn A - Đơn xin công tác - Ngày 05/05/2026");
     expect(title.replace(" - Đơn xin ", " - Đơn ")).toBe("Nguyễn Văn A - Đơn công tác - Ngày 05/05/2026");
+  });
+
+  it("biên bản /reports → Base: nhãn mẫu nguyên văn, bỏ trường đã có dòng riêng, không lặp đơn vị MPa", () => {
+    const fields = [
+      { id: "apSuatKhiMpa", label: "Áp suất khí nén sau lọc 1 µm (0,6–0,8 MPa)" },
+      { id: "songNenRgb", label: "Sóng nền Đỏ / Lục / Lam (chuẩn 64–192)" },
+      { id: "canhBienPixel", label: "Canh biên Pixel" },
+    ];
+    const work = describeFieldReportWork({
+      title: "Checklist Kiểm tra trước vận hành",
+      projectCode: "HP26-BP01",
+      fields,
+      values: { apSuatKhiMpa: "0,7 MPa", songNenRgb: "128/130/125", canhBienPixel: " " },
+      excludeIds: ["apSuatKhiMpa"],
+    });
+    expect(work).toBe(
+      "Checklist Kiểm tra trước vận hành · Mã dự án: HP26-BP01 · Sóng nền Đỏ / Lục / Lam (chuẩn 64–192): 128/130/125",
+    );
+    expect(describeFieldReportWork({ title: "Biên bản Giao nhận", fields, values: {} })).toBe("");
+    const text = formatBaseTechnicalReport("kiem_tra", { airPressureMpa: "0,7 MPa", workDone: work });
+    expect(text).toContain("Áp suất khí: 0,7 MPa");
+    expect(text).not.toContain("MPa MPa");
   });
 });

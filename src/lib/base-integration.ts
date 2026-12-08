@@ -298,6 +298,27 @@ export function computeAdvanceCountdown(
 }
 
 /** Pure helper: Format chuỗi báo cáo kỹ thuật chuẩn Hợp Phát để dán ngay vào Base.vn Workflow. */
+/**
+ * "Hạng mục đã thực hiện" từ biên bản đang soạn ở /reports: nhãn mẫu giữ nguyên văn, chỉ trường đã nhập.
+ * Trường đã đưa sang dòng riêng (áp suất khí, điện áp) bỏ qua qua `excludeIds`. Biên bản trống ⇒ "".
+ */
+export function describeFieldReportWork(input: {
+  title?: string;
+  projectCode?: string;
+  fields: readonly { id: string; label: string }[];
+  values: Readonly<Record<string, string>>;
+  excludeIds?: readonly string[];
+}): string {
+  const items = input.fields
+    .filter((f) => !input.excludeIds?.includes(f.id))
+    .map((f) => [f.label, input.values[f.id]?.trim()] as const)
+    .filter(([, v]) => Boolean(v))
+    .map(([label, v]) => `${label}: ${v}`);
+  const project = input.projectCode?.trim() ? `Mã dự án: ${input.projectCode.trim()}` : "";
+  if (items.length === 0 && !project) return "";
+  return [input.title?.trim(), project, ...items].filter(Boolean).join(" · ");
+}
+
 export function formatBaseTechnicalReport(
   workflowKey: BaseWorkflowKey,
   data?: BasePrefillReportData,
@@ -320,7 +341,7 @@ export function formatBaseTechnicalReport(
   }
   if (data?.airPressureMpa?.trim() || data?.voltage?.trim()) {
     const envStr = [
-      data.airPressureMpa?.trim() ? `Áp suất khí: ${data.airPressureMpa.trim()} MPa` : "",
+      data.airPressureMpa?.trim() ? `Áp suất khí: ${data.airPressureMpa.trim().replace(/\s*MPa\s*$/i, "")} MPa` : "",
       data.voltage?.trim() ? `Điện áp: ${data.voltage.trim()}` : "",
     ]
       .filter(Boolean)
