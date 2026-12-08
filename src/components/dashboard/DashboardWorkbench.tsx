@@ -84,7 +84,7 @@ export function DashboardWorkbench() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <button
                 type="button"
                 id="btn-dashboard-checkin-field"
@@ -105,6 +105,13 @@ export function DashboardWorkbench() {
               >
                 <span>Check-in Ngoài Văn Phòng ↗</span>
               </button>
+              <Link
+                id="btn-dashboard-open-mail-imap"
+                href="/base-docs?tab=mail"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#cbd5e1] bg-white px-4 text-sm font-bold text-[#0f172a] hover:bg-[#f4f6f9]"
+              >
+                <span>Hộp thư IMAP →</span>
+              </Link>
               <BaseReportActionButton
                 id="btn-dashboard-send-base"
                 contextSource="dashboard"

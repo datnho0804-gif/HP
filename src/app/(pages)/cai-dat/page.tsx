@@ -18,6 +18,7 @@ import { AppUpdatePanel } from "@/components/settings/AppUpdatePanel";
 import { BackupRestorePanel } from "@/components/settings/BackupRestorePanel";
 import { AppWatchdogPanel } from "@/components/settings/AppWatchdogPanel";
 import { ReminderSettingsPanel } from "@/components/settings/ReminderSettingsPanel";
+import { HopphatMailPanel } from "@/components/mail/HopphatMailPanel";
 
 export default function SettingsPage() {
   const [loaded, setLoaded] = useState(false);
@@ -100,6 +101,11 @@ export default function SettingsPage() {
 
       {/* Thông báo nhắc việc trên máy (Android APK) */}
       <ReminderSettingsPanel />
+
+      {/* Hộp thư IMAP Hợp Phát (dat.nguyen@hopphattech.com.vn · pro207.emailserver.vn:993) */}
+      <div id="mail-imap" className="scroll-mt-24">
+        <HopphatMailPanel compact />
+      </div>
 
       {/* Cập nhật ứng dụng tự động (Android APK + Web PWA) */}
       <AppUpdatePanel />
