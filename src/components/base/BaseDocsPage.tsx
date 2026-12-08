@@ -8,8 +8,13 @@ import {
   BASE_HRM_POLICY_2026,
   BASE_PORTAL_MAP,
   BASE_WORKFLOW_PORTALS,
+  BASE_WORKFLOW_URL_FLAG,
   FINANCE_POLICY_003,
+  HRM_TITLE_DISCREPANCY_FLAG,
+  HRM_TITLE_NO_XIN_LEAVE_IDS,
   HSTT_POLICY_2026,
+  PER_DIEM_DISCREPANCY_FLAG,
+  resolveBasePortalUrl,
   type BaseWorkflowKey,
   type FinanceRankId,
   type HsttPrefixCode,
@@ -30,10 +35,11 @@ import {
   type BaseEmployeeProfile,
 } from "@/lib/base-integration";
 import { assetPath } from "@/lib/asset-path";
-import { getDb, newId, nowIso } from "@/lib/db";
+import { SETTING_KEYS, getDb, newId, nowIso } from "@/lib/db";
 import type { PdfExportResult } from "@/lib/native-pdf-export";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
+import { FlagBannerList } from "@/components/ui/DataStatusPrimitives";
 
 type BaseDocsTab = "ky-thuat" | "hrm" | "hstt" | "tracking";
 
@@ -115,13 +121,15 @@ export function BaseDocsPage() {
 
   const liveData = useLiveQuery(async () => {
     const db = getDb();
-    const [history, advances] = await Promise.all([
+    const [history, advances, prefixRow] = await Promise.all([
       db.baseCopyHistory.orderBy("createdAt").reverse().limit(15).toArray(),
       db.baseAdvanceTracking.orderBy("advanceDate").reverse().toArray(),
+      db.settings.get(SETTING_KEYS.baseWorkflowUrlPrefix),
     ]);
     return {
       history: history as BaseCopyHistoryRecord[],
       advances: advances as BaseAdvanceRecord[],
+      workflowPrefix: typeof prefixRow?.value === "string" ? prefixRow.value.trim() : "",
     };
   }, []);
 
@@ -162,6 +170,11 @@ export function BaseDocsPage() {
       }),
     [profile.fullName, profile.department, selectedLeave.label, selectedLeave.isOt, leaveDate],
   );
+
+  // [DISCREPANCY] cú pháp tiêu đề: cách ghi không có chữ "xin" theo biểu mẫu HRM cũ
+  const altLeaveTitle = HRM_TITLE_NO_XIN_LEAVE_IDS.includes(selectedLeave.id)
+    ? generatedLeaveTitle.replace(" - Đơn xin ", " - Đơn ")
+    : null;
 
   const generatedHsttCode = useMemo(
     () => buildHsttCode(hsttPrefix, profile.employeeCode, hsttDate),
@@ -472,6 +485,27 @@ export function BaseDocsPage() {
             <h2 id="base-wf-grid-heading" className="text-base font-bold text-[#0f172a]">
               5 cổng Base Workflow kỹ thuật chính thức
             </h2>
+            {liveData?.workflowPrefix ? (
+              <p
+                id="base-wf-prefix-status"
+                className="rounded-lg border border-emerald-600/30 bg-emerald-50 px-3 py-2 text-[13px] text-emerald-900"
+              >
+                Đang mở theo tiền tố đã cài: <code className="hp-mono break-all font-semibold">{liveData.workflowPrefix}</code> ·{" "}
+                <Link href="/cai-dat" className="font-semibold underline underline-offset-2">
+                  Đổi ở Cài đặt
+                </Link>
+              </p>
+            ) : (
+              <div id="base-wf-prefix-status" className="space-y-1.5">
+                <FlagBannerList flags={[BASE_WORKFLOW_URL_FLAG]} />
+                <Link
+                  href="/cai-dat"
+                  className="inline-flex min-h-[44px] items-center text-[13px] font-semibold text-[#0056b3] underline underline-offset-2"
+                >
+                  Cài tiền tố URL Base Workflow →
+                </Link>
+              </div>
+            )}
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {BASE_WORKFLOW_PORTALS.map((portal) => {
                 const selected = techWorkflow === portal.key;
@@ -492,7 +526,7 @@ export function BaseDocsPage() {
                       {portal.description}
                     </span>
                     <span className={`hp-mono mt-1.5 w-full break-all text-[11px] font-semibold ${selected ? "text-white/90" : "text-[#0056b3]"}`}>
-                      workflow.base.vn/{portal.slug}
+                      {resolveBasePortalUrl(portal, liveData?.workflowPrefix).replace(/^https?:\/\//, "")}
                     </span>
                   </button>
                 );
@@ -773,6 +807,34 @@ export function BaseDocsPage() {
               <p className="text-xs text-[#334155]">Quy định áp dụng: {selectedLeave.rule}</p>
             </div>
 
+            {altLeaveTitle && altLeaveTitle !== generatedLeaveTitle ? (
+              <div id="hrm-title-discrepancy" className="space-y-2">
+                <FlagBannerList flags={[HRM_TITLE_DISCREPANCY_FLAG]} />
+                <div className="flex flex-col gap-2 rounded-xl border border-[#fcd34d] bg-[#fffbeb] p-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-[#92400e]">Cách ghi theo biểu mẫu HRM (không có &ldquo;xin&rdquo;)</div>
+                    <div id="hrm-generated-title-alt" className="break-words text-sm font-bold text-[#0f172a]">
+                      {altLeaveTitle}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    id="btn-copy-open-hrm-title-alt"
+                    onClick={() =>
+                      void openBaseWorkflowWithPrefill(
+                        "cham_cong",
+                        { rawText: altLeaveTitle },
+                        { contextSource: "base-docs-hrm", onToast: showToast },
+                      )
+                    }
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border-2 border-[#92400e]/40 bg-white px-3.5 text-[13px] font-bold text-[#92400e] hover:bg-[#fef3c7]"
+                  >
+                    Copy cách này &amp; Mở ↗
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
             <button
               type="button"
               id="btn-copy-open-hrm-title"
@@ -923,6 +985,7 @@ export function BaseDocsPage() {
                 Tự áp trần lưu trú {formatVndCurrency(tripBudget.lodgingCapPerNightVnd)}/đêm, phụ cấp 150k/ngày (qua đêm), cảnh báo chuyển khoản &gt;= 5 triệu &amp; thẩm quyền duyệt.
               </p>
             </div>
+            <FlagBannerList flags={[PER_DIEM_DISCREPANCY_FLAG]} />
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div>

@@ -4,7 +4,10 @@ import { Clipboard } from "@capacitor/clipboard";
 import {
   BASE_PORTAL_MAP,
   FINANCE_POLICY_003,
+  PER_DIEM_DISCREPANCY_FLAG,
+  PER_DIEM_WITH_EXPERT_FLAG,
   getFinanceRank,
+  resolveBasePortalUrl,
   type BaseWorkflowKey,
   type FinanceRankId,
   type HsttPrefixCode,
@@ -54,6 +57,8 @@ export interface OpenBaseWorkflowOptions {
   skipOpenBrowser?: boolean;
   /** Không ghi vào IndexedDB (dùng cho test thuần). */
   skipHistory?: boolean;
+  /** Tiền tố URL Base Workflow; bỏ trống ⇒ đọc từ Cài đặt thiết bị. */
+  workflowPrefix?: string;
 }
 
 export interface OpenBaseWorkflowResult {
@@ -239,6 +244,12 @@ export function calculateBusinessTripBudget(input: BusinessTripBudgetInput): Bus
   if (days > 15) {
     warnings.push("Chuyến công tác > 15 ngày: phải lập hồ sơ thanh toán theo từng giai đoạn.");
   }
+  if (input.tripType === "with_expert") {
+    warnings.push(PER_DIEM_WITH_EXPERT_FLAG.message);
+  } else if (input.rankId !== "nhan_vien" && perDiemTotalVnd > 0) {
+    // Hai nguồn chỉ trùng ở cấp Nhân viên / Kỹ sư
+    warnings.push(PER_DIEM_DISCREPANCY_FLAG.message);
+  }
 
   return {
     overnightEligible,
@@ -392,6 +403,17 @@ async function recordBaseCopyHistory(entry: Omit<BaseCopyHistoryRecord, "id" | "
   }
 }
 
+/** Tiền tố URL Base Workflow người dùng cài ở Cài đặt thiết bị ("" nếu chưa cài hoặc IndexedDB lỗi). */
+export async function readWorkflowPrefix(): Promise<string> {
+  if (typeof indexedDB === "undefined") return "";
+  try {
+    const row = await getDb().settings.get(SETTING_KEYS.baseWorkflowUrlPrefix);
+    return typeof row?.value === "string" ? row.value.trim() : "";
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Helper chính: Format báo cáo / tiêu đề / ghi chú chuẩn Hợp Phát → Copy Clipboard (Capacitor/Web)
  * → Lưu vào lịch sử Gần đây → Hiện Toast → Mở cổng Base.vn (giữ phiên đăng nhập Chrome trên Android).
@@ -402,6 +424,7 @@ export async function openBaseWorkflowWithPrefill(
   options?: OpenBaseWorkflowOptions,
 ): Promise<OpenBaseWorkflowResult> {
   const portal = BASE_PORTAL_MAP[workflowKey];
+  const url = resolveBasePortalUrl(portal, options?.workflowPrefix ?? (await readWorkflowPrefix()));
   const copiedText = formatBaseTechnicalReport(workflowKey, prefillData);
   const copied = await copyTextToClipboard(copiedText);
 
@@ -409,7 +432,7 @@ export async function openBaseWorkflowWithPrefill(
     await recordBaseCopyHistory({
       workflowKey,
       workflowLabel: portal.label,
-      url: portal.url,
+      url,
       content: copiedText,
       contextSource: options?.contextSource,
     });
@@ -418,13 +441,13 @@ export async function openBaseWorkflowWithPrefill(
   options?.onToast?.(BASE_COPY_TOAST_MESSAGE);
 
   if (!options?.skipOpenBrowser) {
-    await openExternalBaseUrl(portal.url);
+    await openExternalBaseUrl(url);
   }
 
   return {
     ok: true,
     workflowKey,
-    url: portal.url,
+    url,
     copied,
     copiedText,
     toastMessage: BASE_COPY_TOAST_MESSAGE,

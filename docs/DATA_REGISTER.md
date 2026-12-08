@@ -26,6 +26,8 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 |---|---|---|---|---|
 | D1 | KIX640 Pro (X-Ray) | Số súng | **128** vs **64** | `src/data/machines.ts` |
 | D2 | LZB-120-M3 (Cân chân không) | Năng suất | **70–120** vs **80–120** túi/h | `src/data/machines.ts` |
+| D3 | Quy chế tài chính 003/TCKT | Phụ cấp công tác phí | `base-policies.ts` (yêu cầu #030): **một mức** 150.000 VNĐ/ngày trong nước, 15 USD/ngày nước ngoài · `hpt-official-forms.json` `jobLevels`: **theo cấp** 150.000 → 450.000 VNĐ, 15 → 50 USD. Trùng nhau ở cấp Nhân viên | `src/data/base-policies.ts` (`PER_DIEM_DISCREPANCY_FLAG`) — máy tính công tác phí vẫn tính một mức, hiện cờ + cảnh báo từ Trưởng nhóm trở lên |
+| D4 | Base HRM | Cú pháp tiêu đề đơn công tác / vắng mặt / đi trễ về sớm / check-in–out | `base-policies.ts` (yêu cầu #030): **"Họ và tên - Đơn xin [loại đơn] - Ngày dd/mm/yyyy"** · `hpt-official-forms.json`: **"Họ Tên - Đơn công tác - Ngày dd/mm/yyyy"** (không có "xin") | `src/data/base-policies.ts` (`HRM_TITLE_DISCREPANCY_FLAG`) — `/base-docs` hiện cả 2 cách, mỗi cách có nút Copy |
 
 ## 3. `[CẦN XÁC NHẬN]` — cách hiểu cần chốt
 
@@ -41,6 +43,8 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 | V8 | Bảng Inovance Err02–Err14 | Máy dùng dòng biến tần nào (MD290 / MD380 / MD500…)? | Nội dung theo manual dòng MD, `status: reference`; Err08 để `pending` (khác nhau giữa các dòng) |
 | V9 | 7 E-Form | Danh sách & trường chính thức | Mở máy · BB Chạy thử · BB Giao–Nghiệm thu · Form lưu mẫu · Kiểm tra/Bảo dưỡng · Khắc phục sự cố · Xuất lệnh vật tư (khung đề xuất) |
 | V10 | Slug Base.vn | `amkiemtramaybaoduongmayhp-886`, `amkhacphucsucohp-940` bắt đầu bằng "am" | Giữ nguyên văn |
+| V11 | Gốc URL Base Workflow | `https://workflow.base.vn/` + slug (yêu cầu #030) chưa mở thử được — chủ dự án chưa có tài khoản Base (08/12/2026) | `base-policies.ts` dùng làm mặc định, có cờ `BASE_WORKFLOW_URL_FLAG`. Người dùng nhập tiền tố ở *Cài đặt thiết bị* (key `base.workflowUrlPrefix`) ⇒ cả `/base-docs` mở theo tiền tố đó (`resolveBasePortalUrl`) |
+| V12 | Phụ cấp đi cùng chuyên gia | Yêu cầu #030 ghi 150.000 VNĐ/ngày (bằng mức trong nước) — có mức riêng không, áp cho cấp nào? | `FINANCE_POLICY_003.perDiemWithExpertVnd = 150000`, cảnh báo `PER_DIEM_WITH_EXPERT_FLAG` khi chọn loại chuyến này |
 
 ## 4. `Đang cập nhật từ Kỹ sư trưởng` — còn thiếu
 
@@ -151,4 +155,10 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 
 - Tệp mới `src/data/base-policies.ts` phục vụ phân hệ `/base-docs` ("Hồ sơ & Giấy tờ Base.vn").
 - Nguồn: đặc tả chính thức do chủ dự án cung cấp ngày 08/12/2026 gồm 7 cổng Base.vn chính thức của Hợp Phát (`https://workflow.base.vn/momayhp-996`, `giaochaythunghiemthumaymoihp-818`, `amkiemtramaybaoduongmayhp-886`, `amkhacphucsucohp-940`, `xuatlenhcotbdphp-6107`, `https://request.base.vn/`, `https://hopphat.base.vn/me`), Quy định Base HRM 2026 (3 chế độ chấm công, 12 loại đơn / 4 nhóm, quy tắc báo trước & tiêu đề đơn), Quy định HSTT `HPT-TCKT-QTTT001` (hiệu lực `01/07/2026`: 5 mẫu mã chứng từ, 7 phụ lục, 4 cảnh báo bắt buộc) và Quy chế Tài chính `003/TCKT` (hiệu lực `01/07/2026`: phụ cấp công tác phí, trần lưu trú theo cấp bậc/hóa đơn, phụ cấp điện thoại, thẩm quyền duyệt & ngưỡng chuyển khoản `>= 5.000.000 VNĐ`). Không thay đổi thông số catalog máy hay cờ `PENDING` / `[DISCREPANCY]`.
+
+### 14.1 Gia cố dữ liệu Base.vn (#031 — 08/12/2026, Claude Code)
+
+- Đối chiếu `base-policies.ts` với `hpt-official-forms.json`: trần lưu trú 460.000 / 520.000 / 580.000 / 630.000 VNĐ khớp `jobLevels`; công tác phí và cú pháp tiêu đề đơn mâu thuẫn ⇒ ghi D3, D4 (không chọn hộ).
+- URL Base Workflow chưa kiểm ⇒ V11; phụ cấp đi cùng chuyên gia ⇒ V12.
+- 3 bảng Dexie v6 (`baseCopyHistory`, `baseAdvanceTracking`, `morningBriefings`) nay có trong tệp sao lưu / khôi phục.
 

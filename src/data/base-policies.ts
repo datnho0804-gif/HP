@@ -8,6 +8,7 @@
  */
 
 import type { BaseWorkflowKey } from "@/types/contracts";
+import { discrepancyFlag, verifyFlag } from "./status";
 
 export type { BaseWorkflowKey };
 
@@ -105,6 +106,28 @@ export const BASE_PORTAL_MAP: Record<BaseWorkflowKey, BasePortalItem> = BASE_POR
 );
 
 export const BASE_WORKFLOW_PORTALS = BASE_PORTALS.filter((p) => p.category === "workflow");
+
+/**
+ * Gốc `https://workflow.base.vn/` của 5 luồng Workflow lấy từ yêu cầu #030, CHƯA mở thử được
+ * (chủ dự án chưa có tài khoản Base — 08/12/2026). Slug giữ nguyên văn và đã xác nhận.
+ */
+export const BASE_WORKFLOW_URL_FLAG = verifyFlag(
+  "Đường dẫn https://workflow.base.vn/<slug> của 5 luồng Base Workflow chưa mở thử được (chưa có tài khoản Base). Khi có tài khoản: mở thử 1 luồng; nếu sai, nhập tiền tố đúng ở Cài đặt thiết bị → Tiền tố URL Base Workflow.",
+  "base.workflowUrlPrefix",
+);
+
+/**
+ * URL mở một cổng Base. Luồng Workflow + người dùng đã cài tiền tố (Cài đặt, key "base.workflowUrlPrefix")
+ * ⇒ tiền tố + slug; còn lại dùng `url` mặc định của cổng.
+ */
+export function resolveBasePortalUrl(
+  portal: Pick<BasePortalItem, "url" | "slug" | "category">,
+  workflowPrefix?: string | null,
+): string {
+  const prefix = workflowPrefix?.trim();
+  if (portal.category !== "workflow" || !prefix) return portal.url;
+  return prefix.endsWith("/") ? `${prefix}${portal.slug}` : `${prefix}/${portal.slug}`;
+}
 
 export interface BaseHrmLeaveType {
   id: string;
@@ -245,6 +268,15 @@ export const BASE_HRM_POLICY_2026 = {
   },
 } as const;
 
+/** Loại đơn mà `hpt-official-forms.json` ghi tiêu đề KHÔNG có chữ "xin" (khác `titleFormats.standard`). */
+export const HRM_TITLE_NO_XIN_LEAVE_IDS: readonly string[] = ["don_cong_tac", "don_vang_mat", "nuoi_con_nho", "bo_sung_cham_cong"];
+
+export const HRM_TITLE_DISCREPANCY_FLAG = discrepancyFlag(
+  'Tiêu đề đơn công tác / vắng mặt / đi trễ về sớm / check-in–check-out: yêu cầu #030 ghi "Họ và tên - Đơn xin [loại đơn] - Ngày dd/mm/yyyy"; biểu mẫu HRM trong hpt-official-forms.json ghi KHÔNG có chữ "xin" (vd "Nguyễn Văn A - Đơn công tác - Ngày 05/05/2026"). App hiện cả 2 cách — dùng theo mẫu Phòng HCNS đang áp dụng.',
+  "BASE_HRM_POLICY_2026.titleFormats.standard",
+  ["Họ và tên - Đơn xin [loại đơn] - Ngày dd/mm/yyyy", "Họ Tên - Đơn công tác - Ngày dd/mm/yyyy (không có \"xin\")"],
+);
+
 export type HsttPrefixCode = "ĐNTT" | "ĐNTU-OH" | "ĐNTTTU-OH" | "ĐNTU-CTP" | "ĐNTTTU-CTP";
 
 export const HSTT_POLICY_2026 = {
@@ -321,6 +353,22 @@ export const FINANCE_POLICY_003 = {
     { maxExclusiveVnd: Number.POSITIVE_INFINITY, label: "Ban Tổng Giám đốc", rangeLabel: ">= 20.000.000 VNĐ" },
   ],
 } as const;
+
+/**
+ * Công tác phí: 2 nguồn mâu thuẫn — KHÔNG chọn hộ. `FINANCE_POLICY_003` (máy tính) đang tính một mức;
+ * `hpt-official-forms.json` → `jobLevels` ghi theo cấp. Trùng nhau ở cấp Nhân viên / Kỹ sư.
+ */
+export const PER_DIEM_DISCREPANCY_FLAG = discrepancyFlag(
+  "Phụ cấp công tác phí: yêu cầu #030 ghi MỘT mức 150.000 VNĐ/ngày trong nước và 15 USD/ngày nước ngoài cho mọi cấp; hpt-official-forms.json (jobLevels) ghi THEO CẤP — Nhân viên 150.000 VNĐ / 15 USD · Trưởng nhóm 200.000 / 25 · Phó phòng 250.000 / 30 · Trưởng phòng 300.000 / 35 (đến 450.000 VNĐ / 50 USD ở cấp cao nhất). Máy tính đang dùng một mức — từ Trưởng nhóm trở lên cần đối chiếu Phòng TCKT.",
+  "FINANCE_POLICY_003.perDiemDomesticVnd",
+  ["150.000 VNĐ/ngày · 15 USD/ngày (một mức)", "150.000–450.000 VNĐ/ngày · 15–50 USD/ngày (theo cấp)"],
+);
+
+/** Phụ cấp đi cùng chuyên gia: yêu cầu #030 ghi 150.000 VNĐ/ngày, chưa rõ có tách mức riêng / áp cho cấp nào. */
+export const PER_DIEM_WITH_EXPERT_FLAG = verifyFlag(
+  "Phụ cấp đi cùng chuyên gia 150.000 VNĐ/ngày (yêu cầu #030) chưa rõ có mức riêng hay áp dụng cho cấp nào — cần Phòng TCKT xác nhận.",
+  "FINANCE_POLICY_003.perDiemWithExpertVnd",
+);
 
 export function getFinanceRank(rankId: FinanceRankId) {
   return FINANCE_POLICY_003.ranks.find((r) => r.id === rankId) ?? FINANCE_POLICY_003.ranks[0];

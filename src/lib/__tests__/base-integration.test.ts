@@ -2,11 +2,19 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import {
   BASE_HRM_POLICY_2026,
   BASE_PORTALS,
+  BASE_PORTAL_MAP,
+  BASE_WORKFLOW_URL_FLAG,
   FINANCE_POLICY_003,
+  HRM_TITLE_DISCREPANCY_FLAG,
+  HRM_TITLE_NO_XIN_LEAVE_IDS,
   HSTT_POLICY_2026,
+  PER_DIEM_DISCREPANCY_FLAG,
+  PER_DIEM_WITH_EXPERT_FLAG,
+  resolveBasePortalUrl,
 } from "@/data/base-policies";
 import {
   buildBaseLeaveTitle,
+  openBaseWorkflowWithPrefill,
   buildHsttCode,
   calculateBusinessTripBudget,
   computeAdvanceCountdown,
@@ -167,5 +175,62 @@ describe("Gói B — Webhook POST/GET /api/webhooks/morning-briefing", () => {
     const getJson = (await getRes.json()) as { ok: boolean; briefing: { date: string; fullText: string } };
     expect(getJson.ok).toBe(true);
     expect(getJson.briefing.fullText).toContain("P-LQL5");
+  });
+});
+
+describe("Gia cố #031 — URL theo tiền tố & cờ dữ liệu", () => {
+  it("URL Workflow dùng tiền tố người dùng cài; chưa cài thì dùng gợi ý (có cờ CẦN XÁC NHẬN)", () => {
+    const portal = BASE_PORTAL_MAP.khac_phuc_su_co;
+    expect(resolveBasePortalUrl(portal, "")).toBe("https://workflow.base.vn/amkhacphucsucohp-940");
+    expect(resolveBasePortalUrl(portal, "https://hopphat.base.vn/workflow")).toBe(
+      "https://hopphat.base.vn/workflow/amkhacphucsucohp-940",
+    );
+    expect(resolveBasePortalUrl(portal, " https://x.base.vn/w/ ")).toBe("https://x.base.vn/w/amkhacphucsucohp-940");
+    // Base Request / Base HRM không bị tiền tố Workflow ghi đè
+    expect(resolveBasePortalUrl(BASE_PORTAL_MAP.cham_cong, "https://x.base.vn/w/")).toBe("https://hopphat.base.vn/me");
+    expect(BASE_WORKFLOW_URL_FLAG.message.startsWith("[CẦN XÁC NHẬN]")).toBe(true);
+  });
+
+  it("openBaseWorkflowWithPrefill mở theo tiền tố đã cài", async () => {
+    const res = await openBaseWorkflowWithPrefill(
+      "xuat_lenh",
+      { rawText: "Xuất 2 van LT" },
+      { skipHistory: true, skipOpenBrowser: true, workflowPrefix: "https://hopphat.base.vn/wf/" },
+    );
+    expect(res.url).toBe("https://hopphat.base.vn/wf/xuatlenhcotbdphp-6107");
+    expect(res.copiedText).toContain("Xuất 2 van LT");
+  });
+
+  it("công tác phí: cảnh báo [DISCREPANCY] từ Trưởng nhóm trở lên, không cảnh báo ở cấp Nhân viên", () => {
+    const base = {
+      tripType: "domestic" as const,
+      days: 2,
+      nights: 1,
+      hasLodgingInvoice: true,
+      actualLodgingPerNightVnd: 400_000,
+      transportVnd: 0,
+      otherExpenseVnd: 0,
+    };
+    expect(PER_DIEM_DISCREPANCY_FLAG.message.startsWith("[DISCREPANCY]")).toBe(true);
+    expect(PER_DIEM_DISCREPANCY_FLAG.values).toHaveLength(2);
+    expect(calculateBusinessTripBudget({ ...base, rankId: "nhan_vien" }).warnings).not.toContain(PER_DIEM_DISCREPANCY_FLAG.message);
+    expect(calculateBusinessTripBudget({ ...base, rankId: "truong_nhom" }).warnings).toContain(PER_DIEM_DISCREPANCY_FLAG.message);
+    expect(calculateBusinessTripBudget({ ...base, rankId: "nhan_vien", tripType: "with_expert" }).warnings).toContain(
+      PER_DIEM_WITH_EXPERT_FLAG.message,
+    );
+  });
+
+  it("tiêu đề đơn: cờ [DISCREPANCY] áp đúng 4 loại đơn có trong biểu mẫu HRM cũ", () => {
+    expect(HRM_TITLE_DISCREPANCY_FLAG.message.startsWith("[DISCREPANCY]")).toBe(true);
+    const ids = BASE_HRM_POLICY_2026.leaveTypes.map((t) => t.id);
+    for (const id of HRM_TITLE_NO_XIN_LEAVE_IDS) expect(ids).toContain(id);
+    const title = buildBaseLeaveTitle({
+      employeeName: "Nguyễn Văn A",
+      department: "Phòng Kỹ thuật",
+      leaveLabel: "Đơn công tác",
+      date: "2026-05-05",
+    });
+    expect(title).toBe("Nguyễn Văn A - Đơn xin công tác - Ngày 05/05/2026");
+    expect(title.replace(" - Đơn xin ", " - Đơn ")).toBe("Nguyễn Văn A - Đơn công tác - Ngày 05/05/2026");
   });
 });
