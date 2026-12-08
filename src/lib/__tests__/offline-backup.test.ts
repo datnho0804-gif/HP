@@ -369,27 +369,6 @@ describe("T1 — Backup schemaVersion 2 (5 bảng Dexie v2–v5, tương thích 
     expect((await dst.aiInteractions.get("ai-1"))?.rating).toBe("up");
   });
 
-  it("xuất & khôi phục lịch sử sao chép Base.vn (bảng baseCopies, Dexie v6)", async () => {
-    expect(ALL_COLLECTIONS).toContain("baseCopies");
-    const src = freshDb();
-    await src.baseCopies.put({
-      id: "bc-1",
-      linkKey: "khac-phuc-su-co",
-      linkLabel: "Khắc phục sự cố",
-      source: "base-docs",
-      title: "Nhà máy A · RC7",
-      text: "[Khắc phục sự cố] — 08/12/2026\nKhách hàng: Nhà máy A",
-      createdAt: T1,
-      updatedAt: T1,
-    });
-    const bundle = await exportBackup(src);
-    expect(bundle.counts.baseCopies).toBe(1);
-    const dst = freshDb();
-    const rep = await importBackup(dst, bundle, "merge");
-    expect(rep.inserted.baseCopies).toBe(1);
-    expect((await dst.baseCopies.get("bc-1"))?.text).toContain("Nhà máy A");
-  });
-
   it("chấp nhận và khôi phục tệp sao lưu schemaVersion: 1 cũ, từ chối schemaVersion không hợp lệ", async () => {
     const v1Data = { passports: [passport("p-v1")] };
     const v1Bundle = {

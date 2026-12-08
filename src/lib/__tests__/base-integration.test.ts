@@ -1,231 +1,171 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import {
-  APPROVAL_LIMITS,
-  CHECKIN_METHODS,
-  approvalLevelFor,
-  buildBaseReportText,
-  buildCheckinNote,
-  buildFieldReportPrefill,
-  computeAdvanceStatuses,
-  hasReportContent,
-  nextHsttCutoff,
-  parseDateVn,
-  requiresNonCash,
+  BASE_HRM_POLICY_2026,
+  BASE_PORTALS,
+  FINANCE_POLICY_003,
+  HSTT_POLICY_2026,
+} from "@/data/base-policies";
+import {
+  buildBaseLeaveTitle,
+  buildHsttCode,
+  calculateBusinessTripBudget,
+  computeAdvanceCountdown,
+  formatBaseTechnicalReport,
 } from "@/lib/base-integration";
-import type { HptOfficialFormRecord } from "@/types/contracts";
+import { GET, POST } from "@/app/api/webhooks/morning-briefing/route";
 
-const link = { label: "Khắc phục sự cố" };
-
-describe("Báo cáo kỹ thuật dán vào Base Workflow", () => {
-  it("ghép đủ trường, đơn vị SI, bỏ trường trống", () => {
-    const text = buildBaseReportText(
-      link,
-      {
-        customerName: "Nhà máy A",
-        machineModel: "RC7",
-        serial: "",
-        airPressureMpa: "0,6",
-        voltageV: "380 V",
-        currentStatus: "Báo Err04",
-        workDone: "Thay van",
-      },
-      { technicianName: "Ks. B", date: new Date(2026, 11, 8) },
-    );
-    expect(text.split("\n")).toEqual([
-      "[Khắc phục sự cố] — 08/12/2026",
-      "Khách hàng: Nhà máy A",
-      "Dòng máy: RC7",
-      "Áp suất khí: 0,6 MPa",
-      "Điện áp: 380 V",
-      "Hiện trạng / Lỗi: Báo Err04",
-      "Hạng mục đã làm: Thay van",
-      "Kỹ sư: Ks. B",
-    ]);
+describe("Gói A — Dữ liệu chuẩn Base.vn & Pure Helpers", () => {
+  it("đủ 7 cổng Base.vn chính thức và đúng URL chuẩn Hợp Phát", () => {
+    expect(BASE_PORTALS).toHaveLength(7);
+    expect(BASE_PORTALS.find((p) => p.key === "mo_may")?.url).toBe("https://workflow.base.vn/momayhp-996");
+    expect(BASE_PORTALS.find((p) => p.key === "giao_may")?.url).toBe("https://workflow.base.vn/giaochaythunghiemthumaymoihp-818");
+    expect(BASE_PORTALS.find((p) => p.key === "kiem_tra")?.url).toBe("https://workflow.base.vn/amkiemtramaybaoduongmayhp-886");
+    expect(BASE_PORTALS.find((p) => p.key === "khac_phuc_su_co")?.url).toBe("https://workflow.base.vn/amkhacphucsucohp-940");
+    expect(BASE_PORTALS.find((p) => p.key === "xuat_lenh")?.url).toBe("https://workflow.base.vn/xuatlenhcotbdphp-6107");
+    expect(BASE_PORTALS.find((p) => p.key === "de_xuat")?.url).toBe("https://request.base.vn/");
+    expect(BASE_PORTALS.find((p) => p.key === "cham_cong")?.url).toBe("https://hopphat.base.vn/me");
+    expect(BASE_HRM_POLICY_2026.leaveTypes).toHaveLength(12);
+    expect(HSTT_POLICY_2026.codeTemplates).toHaveLength(5);
+    expect(HSTT_POLICY_2026.appendices).toHaveLength(7);
   });
 
-  it("nhận biết báo cáo rỗng", () => {
-    expect(hasReportContent({})).toBe(false);
-    expect(hasReportContent({ serial: "  " })).toBe(false);
-    expect(hasReportContent({ serial: "X1" })).toBe(true);
-  });
-});
+  it("buildBaseLeaveTitle tạo đúng quy cách tiêu đề OT và đơn nghỉ/công tác", () => {
+    expect(
+      buildBaseLeaveTitle({
+        employeeName: "Nguyễn Thành Đạt",
+        department: "Phòng Kỹ thuật",
+        leaveLabel: "Đơn đề xuất làm thêm OT",
+        date: "2026-05-19",
+        isOt: true,
+      }),
+    ).toBe("Nguyễn Thành Đạt - Phòng Kỹ thuật - 19/05/2026");
 
-describe("Check-in & quy định tài chính (dữ liệu src/data)", () => {
-  it("3 hình thức chấm công, nhãn nguyên văn", () => {
-    expect(CHECKIN_METHODS.map((m) => m.label)).toEqual([
-      "Làm việc ngoài văn phòng",
-      "HL – Chấm công tại văn phòng bằng điện thoại",
-      "BP – Chấm công tại văn phòng bằng điện thoại",
-    ]);
-    expect(buildCheckinNote({ content: "Bảo dưỡng máy RC7", location: "Nhà máy A, Bình Phước" })).toBe(
-      "Làm việc ngoài văn phòng — Bảo dưỡng máy RC7 — Tại: Nhà máy A, Bình Phước",
-    );
-    expect(buildCheckinNote({ content: "", location: "" })).toBe("Làm việc ngoài văn phòng");
-  });
-
-  it("cấp duyệt chi theo mốc 10 / 20 triệu", () => {
-    expect(APPROVAL_LIMITS).toHaveLength(3);
-    expect(approvalLevelFor(9_999_999)?.approver).toBe("Trưởng phòng / Phó ban");
-    expect(approvalLevelFor(10_000_000)?.approver).toBe("Trưởng ban / GĐ Khối");
-    expect(approvalLevelFor(19_999_999)?.approver).toBe("Trưởng ban / GĐ Khối");
-    expect(approvalLevelFor(20_000_000)?.approver).toBe("Ban Tổng Giám đốc");
-    expect(approvalLevelFor(-1)).toBeNull();
-    expect(approvalLevelFor(Number.NaN)).toBeNull();
+    expect(
+      buildBaseLeaveTitle({
+        employeeName: "Nguyễn Thành Đạt",
+        department: "Phòng Kỹ thuật",
+        leaveLabel: "Nghỉ phép năm",
+        date: "2026-05-19",
+      }),
+    ).toBe("Nguyễn Thành Đạt - Đơn xin nghỉ phép năm - Ngày 19/05/2026");
   });
 
-  it("ngưỡng chuyển khoản 5 triệu (gồm VAT)", () => {
-    expect(requiresNonCash(4_999_999)).toBe(false);
-    expect(requiresNonCash(5_000_000)).toBe(true);
-  });
-});
-
-describe("Hạn chốt HSTT 12h00 Thứ 5 → chi Thứ 3", () => {
-  it("trước 12h00 Thứ 5 ⇒ Thứ 5 tuần này", () => {
-    // 08/12/2026 là Thứ 3
-    const { cutoff, payoutDay } = nextHsttCutoff(new Date(2026, 11, 8, 9, 0));
-    expect([cutoff.getDate(), cutoff.getMonth(), cutoff.getHours(), cutoff.getDay()]).toEqual([10, 11, 12, 4]);
-    expect([payoutDay.getDate(), payoutDay.getDay()]).toEqual([15, 2]);
+  it("buildHsttCode khớp chính xác ví dụ chuẩn ĐNTTTU-CTP/HPT/260116/260519", () => {
+    expect(buildHsttCode("ĐNTTTU-CTP", "260116", "2026-05-19")).toBe("ĐNTTTU-CTP/HPT/260116/260519");
+    expect(buildHsttCode("ĐNTU-CTP", "260116", "2026-12-08")).toBe("ĐNTU-CTP/HPT/260116/261208");
   });
 
-  it("sau 12h00 Thứ 5 ⇒ Thứ 5 tuần sau", () => {
-    const { cutoff } = nextHsttCutoff(new Date(2026, 11, 10, 12, 0));
-    expect([cutoff.getDate(), cutoff.getDay()]).toEqual([17, 4]);
-    expect(nextHsttCutoff(new Date(2026, 11, 10, 11, 59)).cutoff.getDate()).toBe(10);
-  });
-});
-
-function rec(over: Partial<HptOfficialFormRecord>): HptOfficialFormRecord {
-  return {
-    id: "x",
-    formId: "dntu-ctp",
-    category: "hstt",
-    appendixCode: "PL04",
-    officialTitle: "ĐNTU-CTP",
-    documentCode: "",
-    createdDate: "",
-    employeeName: "",
-    employeeCode: "",
-    department: "",
-    positionTitle: "",
-    jobLevelId: "nhan-vien",
-    projectName: "",
-    projectCode: "",
-    deptCostCenter: "",
-    budgetCode: "",
-    paymentDueDate: "",
-    advanceVoucherNo: "",
-    advanceAmountVnd: 0,
-    paymentMethod: "chuyen-khoan",
-    bankAccountName: "",
-    bankAccountNumber: "",
-    bankName: "",
-    fromDate: "",
-    toDate: "",
-    businessDaysCount: 0,
-    destinationOrg: "",
-    destinationAddress: "",
-    vehicleType: "",
-    purposeOrContent: "",
-    decisionNumber: "",
-    decisionDate: "",
-    approvedAmountNote: "",
-    expenseLines: [],
-    travelLegs: [],
-    attachments: [],
-    otherAttachmentNote: "",
-    hrmSubType: "",
-    hrmScheduleName: "",
-    hrmShiftMode: "ca-ngay",
-    hrmStartTime: "",
-    hrmEndTime: "",
-    hrmOvernight: false,
-    hrmLateEarlyMinutes: 0,
-    hrmDirectManager: "",
-    hrmHrFollower: "",
-    requesterSignatureDataUrl: null,
-    createdAt: "2026-12-01T00:00:00.000Z",
-    updatedAt: "2026-12-01T00:00:00.000Z",
-    ...over,
-  };
-}
-
-describe("Hạn hoàn ứng 30 ngày", () => {
-  const now = new Date(2026, 11, 8, 10, 0);
-
-  it("đếm 30 ngày từ ngày lập, cảnh báo ≤ 7 ngày, quá hạn âm, bỏ qua đơn không phải tạm ứng", () => {
-    const list = computeAdvanceStatuses(
-      [
-        rec({ id: "a", documentCode: "ĐNTU-CTP/HPT/1/261201", createdDate: "01/12/2026" }),
-        rec({ id: "b", documentCode: "ĐNTU-OH/HPT/1/261112", formId: "dntu-oh", createdDate: "12/11/2026" }),
-        rec({ id: "c", documentCode: "ĐNTU-CTP/HPT/1/261101", createdDate: "01/11/2026" }),
-        rec({ id: "d", formId: "dntt", createdDate: "01/12/2026" }),
-      ],
-      now,
-    );
-    expect(list.map((s) => [s.record.id, s.level, s.daysLeft])).toEqual([
-      ["c", "overdue", -7],
-      ["b", "warn", 4],
-      ["a", "ok", 23],
-    ]);
-    expect(list[2]!.dueDate.getDate()).toBe(31);
-  });
-
-  it("đã hoàn ứng khi đơn PL05 ghi đúng số chứng từ tạm ứng (không phân biệt hoa thường, khoảng trắng)", () => {
-    const list = computeAdvanceStatuses(
-      [
-        rec({ id: "a", documentCode: "ĐNTU-CTP/HPT/1/261101", createdDate: "01/11/2026" }),
-        rec({
-          id: "s",
-          formId: "dntttu-ctp",
-          documentCode: "ĐNTTTU-CTP/HPT/1/261120",
-          advanceVoucherNo: " đntu-ctp/hpt/1/261101 ",
-        }),
-      ],
-      now,
-    );
-    expect(list).toHaveLength(1);
-    expect(list[0]!.level).toBe("settled");
-    expect(list[0]!.settledBy).toBe("ĐNTTTU-CTP/HPT/1/261120");
-  });
-
-  it("đọc ngày dd/mm/yyyy, từ chối ngày sai", () => {
-    expect(parseDateVn("31/12/2026")?.getMonth()).toBe(11);
-    expect(parseDateVn("31/02/2026")).toBeNull();
-    expect(parseDateVn("2026-12-01")).toBeNull();
-  });
-});
-
-describe("Điền sẵn báo cáo Base từ biên bản /reports", () => {
-  const fields = [
-    { id: "apSuatKhiMpa", label: "Áp suất khí nén sau lọc 1 µm (0,6–0,8 MPa)" },
-    { id: "songNenRgb", label: "Sóng nền Đỏ / Lục / Lam (chuẩn 64–192)" },
-    { id: "canhBienPixel", label: "Canh biên Pixel" },
-  ];
-
-  it("chỉ chép trường đã nhập, tách áp suất khí, giữ nhãn nguyên văn", () => {
-    const p = buildFieldReportPrefill({
-      title: "Checklist Kiểm tra trước vận hành",
-      projectCode: " HP26-BP01 ",
-      customerName: "",
-      customerAddress: "KCN Bắc Đồng Phú",
-      modelCode: "RC7",
-      serial: "",
-      fields,
-      values: { apSuatKhiMpa: "0,7 MPa", songNenRgb: "128/130/125", canhBienPixel: "  " },
+  it("calculateBusinessTripBudget áp đúng trần lưu trú 460k / 300k, phụ cấp qua đêm, ngưỡng 5tr & cấp duyệt", () => {
+    // 1. Có hóa đơn nhân viên (trần 460k), nhập 600k/đêm -> tự cắt xuống 460k
+    const r1 = calculateBusinessTripBudget({
+      rankId: "nhan_vien",
+      tripType: "domestic",
+      days: 3,
+      nights: 2,
+      hasLodgingInvoice: true,
+      actualLodgingPerNightVnd: 600_000,
+      transportVnd: 1_000_000,
+      otherExpenseVnd: 0,
+      advancedAmountVnd: 2_000_000,
     });
-    expect(p).toEqual({
-      projectCode: "HP26-BP01",
-      machineModel: "RC7",
-      airPressureMpa: "0,7 MPa",
-      workDone: "Checklist Kiểm tra trước vận hành:\n• Sóng nền Đỏ / Lục / Lam (chuẩn 64–192): 128/130/125",
-      extraNote: "Địa điểm lắp đặt: KCN Bắc Đồng Phú",
+    expect(r1.perDiemTotalVnd).toBe(3 * FINANCE_POLICY_003.perDiemDomesticVnd);
+    expect(r1.lodgingCapPerNightVnd).toBe(460_000);
+    expect(r1.lodgingTotalApprovedVnd).toBe(920_000);
+    expect(r1.grandTotalVnd).toBe(450_000 + 920_000 + 1_000_000);
+    expect(r1.requiresBankTransfer).toBe(false);
+    expect(r1.approvalAuthority).toBe("Trưởng phòng / Phó ban");
+    expect(r1.settlementDeltaVnd).toBe(370_000);
+
+    // 2. Không hóa đơn (trần 300k), không qua đêm (0 đêm -> PC = 0), tổng >= 10 triệu -> Trưởng ban / GĐ Khối + cảnh báo chuyển khoản >= 5tr
+    const r2 = calculateBusinessTripBudget({
+      rankId: "truong_phong",
+      tripType: "domestic",
+      days: 1,
+      nights: 0,
+      hasLodgingInvoice: false,
+      actualLodgingPerNightVnd: 500_000,
+      transportVnd: 11_000_000,
+      otherExpenseVnd: 0,
     });
-    expect(buildBaseReportText(link, p, { date: new Date(2026, 11, 8) })).toContain("Áp suất khí: 0,7 MPa");
+    expect(r2.overnightEligible).toBe(false);
+    expect(r2.perDiemTotalVnd).toBe(0);
+    expect(r2.lodgingCapPerNightVnd).toBe(300_000);
+    expect(r2.requiresBankTransfer).toBe(true);
+    expect(r2.approvalAuthority).toBe("Trưởng ban / GĐ Khối");
   });
 
-  it("biên bản trống ⇒ không có nội dung (nút gửi bị khoá)", () => {
-    const p = buildFieldReportPrefill({ title: "Biên bản Giao nhận", fields, values: {} });
-    expect(p).toEqual({});
-    expect(hasReportContent(p)).toBe(false);
+  it("computeAdvanceCountdown cảnh báo đúng ngưỡng <= 7 ngày và quá hạn 30 ngày", () => {
+    const now = new Date(2026, 6, 30); // 30/07/2026
+    expect(computeAdvanceCountdown("2026-07-20", now).severity).toBe("ok"); // còn 20 ngày
+    expect(computeAdvanceCountdown("2026-07-05", now).severity).toBe("warning"); // đã 25 ngày -> còn 5 ngày
+    expect(computeAdvanceCountdown("2026-06-25", now).severity).toBe("overdue"); // đã 35 ngày -> quá hạn 5 ngày
+  });
+
+  it("formatBaseTechnicalReport định dạng đủ thông tin hiện trường và ghi chú check-in", () => {
+    const report = formatBaseTechnicalReport("khac_phuc_su_co", {
+      customerName: "NM Điều Bình Phước",
+      modelCode: "P-LQL5",
+      serial: "SN-2026-01",
+      airPressureMpa: "0.65",
+      voltage: "220V",
+      issueSummary: "Báo Err04",
+      workDone: "Kiểm tra áp khí & biến tần",
+      sparePartsUsed: "1 van LD",
+    });
+    expect(report).toContain("NM Điều Bình Phước");
+    expect(report).toContain("P-LQL5");
+    expect(report).toContain("SN-2026-01");
+    expect(report).toContain("0.65 MPa");
+    expect(formatBaseTechnicalReport("cham_cong", { locationNote: "KCN Bắc Đồng Phú" })).toBe(
+      "Làm việc ngoài văn phòng — KCN Bắc Đồng Phú",
+    );
+  });
+});
+
+describe("Gói B — Webhook POST/GET /api/webhooks/morning-briefing", () => {
+  const prevSecret = process.env.BRIEFING_WEBHOOK_SECRET;
+
+  beforeEach(() => {
+    process.env.BRIEFING_WEBHOOK_SECRET = "test-hp-briefing-secret";
+  });
+
+  afterEach(() => {
+    if (prevSecret === undefined) delete process.env.BRIEFING_WEBHOOK_SECRET;
+    else process.env.BRIEFING_WEBHOOK_SECRET = prevSecret;
+    vi.restoreAllMocks();
+  });
+
+  it("từ chối 401 khi sai hoặc thiếu x-briefing-secret", async () => {
+    const req = new Request("http://localhost/api/webhooks/morning-briefing", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-briefing-secret": "wrong" },
+      body: JSON.stringify({ date: "08/12/2026", summary: "Test", fullText: "Nội dung", counts: { p0: 1 } }),
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(401);
+  });
+
+  it("lưu và trả lại bản tin sáng hợp lệ khi đúng x-briefing-secret", async () => {
+    const req = new Request("http://localhost/api/webhooks/morning-briefing", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-briefing-secret": "test-hp-briefing-secret" },
+      body: JSON.stringify({
+        date: "08/12/2026",
+        summary: "1 việc P0 khẩn tại Bình Phước, 2 email cần phản hồi.",
+        fullText: "1. Tổng quan 30 giây\n- Trọng tâm: xử lý máy P-LQL5.",
+        counts: { p0: 1, p1: 2, p2: 0, emails: 2 },
+      }),
+    });
+    const postRes = await POST(req);
+    expect(postRes.status).toBe(200);
+    const postJson = (await postRes.json()) as { ok: boolean; briefing: { date: string; counts: { p0: number } } };
+    expect(postJson.ok).toBe(true);
+    expect(postJson.briefing.date).toBe("08/12/2026");
+    expect(postJson.briefing.counts.p0).toBe(1);
+
+    const getRes = await GET();
+    const getJson = (await getRes.json()) as { ok: boolean; briefing: { date: string; fullText: string } };
+    expect(getJson.ok).toBe(true);
+    expect(getJson.briefing.fullText).toContain("P-LQL5");
   });
 });

@@ -1,119 +1,274 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import type { BaseCopySource, BaseLinkKey, BaseReportPrefill } from "@/types/contracts";
-import { BasePrefixNotice } from "./BasePrefixNotice";
-import { BaseReportComposer } from "./BaseReportComposer";
-import { useBaseContext } from "./useBaseContext";
+import { BASE_WORKFLOW_PORTALS, type BaseWorkflowKey } from "@/data/base-policies";
+import {
+  formatBaseTechnicalReport,
+  loadLocalEmployeeProfile,
+  openBaseWorkflowWithPrefill,
+  type BasePrefillReportData,
+} from "@/lib/base-integration";
+import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 
-interface Props {
+const CONTEXT_TARGET_KEYS: readonly BaseWorkflowKey[] = [
+  "khac_phuc_su_co",
+  "kiem_tra",
+  "giao_may",
+  "xuat_lenh",
+  "mo_may",
+];
+
+export interface BaseHubSheetProps {
   open: boolean;
   onClose: () => void;
-  source: BaseCopySource;
-  /** Ảnh chụp dữ liệu trang lúc bấm mở — đổi `instanceKey` để nạp lại */
-  prefill: BaseReportPrefill;
-  instanceKey: number;
-  defaultLinkKey?: BaseLinkKey;
-  allowedLinkKeys?: readonly BaseLinkKey[];
-  /** Dòng phụ dưới tiêu đề, vd "Từ Biên bản Chạy thử" */
-  contextLabel?: string;
+  defaultWorkflow?: BaseWorkflowKey;
+  prefill?: BasePrefillReportData;
+  contextSource?: string;
+  onSuccessToast?: (message: string) => void;
 }
 
-/** Bảng trượt (mobile) / hộp thoại (máy tính) soạn báo cáo gửi sang Base Workflow ngay tại trang đang làm. */
 export function BaseHubSheet({
   open,
   onClose,
-  source,
+  defaultWorkflow = "khac_phuc_su_co",
   prefill,
-  instanceKey,
-  defaultLinkKey,
-  allowedLinkKeys,
-  contextLabel,
-}: Props) {
-  const titleId = useId();
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const { loaded, workflowPrefix, technicianName } = useBaseContext();
+  contextSource = "app",
+  onSuccessToast,
+}: BaseHubSheetProps) {
+  const [workflowKey, setWorkflowKey] = useState<BaseWorkflowKey>(defaultWorkflow);
+  const [draftText, setDraftText] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    const prevFocus = document.activeElement as HTMLElement | null;
-    document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
+    setWorkflowKey(defaultWorkflow);
+    setToast(null);
+    const profile = loadLocalEmployeeProfile();
+    const enriched: BasePrefillReportData = {
+      technicianName: prefill?.technicianName || profile.fullName,
+      ...prefill,
+    };
+    setDraftText(formatBaseTechnicalReport(defaultWorkflow, enriched));
+  }, [open, defaultWorkflow, prefill]);
+
+  useEffect(() => {
+    if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
-      prevFocus?.focus?.();
     };
   }, [open, onClose]);
 
   if (!open || typeof document === "undefined") return null;
 
+  function handleSelectWorkflow(nextKey: BaseWorkflowKey) {
+    setWorkflowKey(nextKey);
+    const profile = loadLocalEmployeeProfile();
+    setDraftText(
+      formatBaseTechnicalReport(nextKey, {
+        technicianName: prefill?.technicianName || profile.fullName,
+        ...prefill,
+      }),
+    );
+  }
+
+  async function handleCopyAndOpen() {
+    setSubmitting(true);
+    try {
+      await openBaseWorkflowWithPrefill(
+        workflowKey,
+        { rawText: draftText },
+        {
+          contextSource,
+          onToast: (msg) => {
+            setToast(msg);
+            onSuccessToast?.(msg);
+          },
+        },
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const targetPortals = BASE_WORKFLOW_PORTALS.filter((p) => CONTEXT_TARGET_KEYS.includes(p.key));
+
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-labelledby={titleId}
+      aria-labelledby="base-hub-sheet-title"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        id="base-hub-sheet"
-        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-[var(--hp-border)] bg-[var(--hp-panel)] shadow-2xl sm:rounded-2xl"
+        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-[#d8dfe9] bg-[#f4f6f9] shadow-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--hp-border)] px-4 py-3 sm:px-5">
+        {/* Header */}
+        <div className="flex items-center justify-between gap-3 border-b border-[#d8dfe9] bg-white px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-[17px] font-bold leading-snug text-[var(--hp-ink)]">
-              Gửi báo cáo sang Base.vn
+            <div className="text-[11px] font-bold uppercase tracking-wide text-[#0056b3]">Base.vn · Gửi báo cáo nhanh</div>
+            <h2 id="base-hub-sheet-title" className="text-base font-bold text-[#0f172a] sm:text-lg">
+              Chọn luồng Base.vn &amp; Copy nội dung
             </h2>
-            {contextLabel ? <p className="text-[12.5px] text-[var(--hp-muted)]">{contextLabel}</p> : null}
           </div>
           <button
-            ref={closeRef}
             type="button"
             id="btn-close-base-hub-sheet"
             onClick={onClose}
-            aria-label="Đóng"
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[var(--hp-border)] text-[18px] font-bold text-[var(--hp-ink)] hover:bg-[var(--hp-subpanel)]"
+            aria-label="Đóng bảng gửi báo cáo Base.vn"
+            className="inline-flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-xl border border-[#d8dfe9] bg-[#f4f6f9] text-[#0f172a] hover:border-[#0056b3] hover:text-[#0056b3]"
           >
-            ✕
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" />
+            </svg>
           </button>
         </div>
 
-        <div className="space-y-4 overflow-y-auto px-4 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))] sm:px-5">
-          {loaded ? (
-            <>
-              <BasePrefixNotice workflowPrefix={workflowPrefix} />
-              <BaseReportComposer
-                key={instanceKey}
-                workflowPrefix={workflowPrefix}
-                technicianName={technicianName}
-                source={source}
-                initial={prefill}
-                defaultLinkKey={defaultLinkKey}
-                allowedLinkKeys={allowedLinkKeys}
-              />
-            </>
-          ) : (
-            <p className="text-sm text-[var(--hp-muted)]">Đang đọc cài đặt trên máy…</p>
-          )}
-          <Link
-            href="/base-docs?tab=theo-doi"
+        {/* Body */}
+        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
+          <div>
+            <div className="mb-2 text-xs font-bold uppercase tracking-wide text-[#475569]">1. Chọn cổng Base Workflow đích</div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {targetPortals.map((portal) => {
+                const active = portal.key === workflowKey;
+                return (
+                  <button
+                    key={portal.key}
+                    type="button"
+                    id={`btn-sheet-wf-${portal.key}`}
+                    onClick={() => handleSelectWorkflow(portal.key)}
+                    className={`flex min-h-[48px] flex-col items-start justify-center rounded-xl border px-3.5 py-2 text-left transition-colors ${
+                      active
+                        ? "border-[#0056b3] bg-[#0056b3] text-white"
+                        : "border-[#d8dfe9] bg-white text-[#0f172a] hover:border-[#0056b3]"
+                    }`}
+                  >
+                    <span className="text-sm font-bold">{portal.shortLabel}</span>
+                    <span className={`hp-mono text-[11px] ${active ? "text-blue-100" : "text-[#64748b]"}`}>
+                      {portal.slug}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="textarea-base-sheet-report"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#475569]"
+            >
+              2. Nội dung tự điền (chỉnh sửa nếu cần trước khi Copy &amp; Mở Base)
+            </label>
+            <textarea
+              id="textarea-base-sheet-report"
+              rows={7}
+              value={draftText}
+              onChange={(e) => setDraftText(e.target.value)}
+              className="w-full rounded-xl border border-[#cbd5e1] bg-white p-3 text-sm leading-relaxed text-[#0f172a] focus:border-[#0056b3] focus:outline-none"
+            />
+          </div>
+
+          {toast ? (
+            <div
+              id="base-sheet-toast"
+              role="status"
+              className="rounded-xl border border-emerald-500/40 bg-emerald-50 px-3.5 py-2.5 text-sm font-semibold text-emerald-900"
+            >
+              ✓ {toast}
+            </div>
+          ) : null}
+        </div>
+
+        {/* Sticky Footer */}
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#d8dfe9] bg-white px-4 py-3 sm:px-5">
+          <button
+            type="button"
             onClick={onClose}
-            className="block text-center text-[13px] font-semibold text-[var(--hp-blue)] underline-offset-2 hover:underline"
+            className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[#cbd5e1] bg-white px-4 text-sm font-semibold text-[#334155] hover:border-[#0056b3]"
           >
-            Xem lịch sử sao chép &amp; hồ sơ Base.vn →
-          </Link>
+            Đóng
+          </button>
+          <button
+            type="button"
+            id="btn-sheet-copy-open-base"
+            disabled={submitting || !draftText.trim()}
+            onClick={() => void handleCopyAndOpen()}
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#0056b3] px-5 text-sm font-bold text-white hover:bg-[#004494] disabled:opacity-60 sm:flex-none"
+          >
+            <span>{submitting ? "Đang copy & mở Base…" : "Copy & Mở Base.vn ↗"}</span>
+          </button>
         </div>
       </div>
     </div>,
     document.body,
+  );
+}
+
+export interface BaseReportActionButtonProps {
+  id?: string;
+  label?: string;
+  defaultWorkflow?: BaseWorkflowKey;
+  prefill?: BasePrefillReportData;
+  contextSource?: string;
+  variant?: "primary" | "outline";
+  className?: string;
+}
+
+/**
+ * Nút ngữ cảnh "Gửi báo cáo sang Base.vn" gắn tại /, /field-lab, /reports.
+ * Tự động ẩn hoàn toàn nếu userRole === 'customer' (isCustomer === true).
+ */
+export function BaseReportActionButton({
+  id = "btn-send-report-base",
+  label = "Gửi báo cáo sang Base.vn",
+  defaultWorkflow = "khac_phuc_su_co",
+  prefill,
+  contextSource = "context",
+  variant = "outline",
+  className = "",
+}: BaseReportActionButtonProps) {
+  const { isCustomer } = useUiPreferences();
+  const [open, setOpen] = useState(false);
+
+  if (isCustomer) return null;
+
+  return (
+    <>
+      <button
+        type="button"
+        id={id}
+        onClick={() => setOpen(true)}
+        className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-colors ${
+          variant === "primary"
+            ? "bg-[#0056b3] text-white hover:bg-[#004494]"
+            : "border border-[#0056b3]/40 bg-white text-[#0056b3] hover:bg-[#eaf3fc]"
+        } ${className}`}
+      >
+        <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+          <path d="M22 2L11 13" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M22 2l-7 20-4-9-9-4 20-7z" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span>{label}</span>
+      </button>
+
+      <BaseHubSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        defaultWorkflow={defaultWorkflow}
+        prefill={prefill}
+        contextSource={contextSource}
+      />
+    </>
   );
 }

@@ -6,7 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { HandbookTwoStepWizard } from "@/components/field-lab/HandbookTwoStepWizard";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
-import { BaseReportActionButton } from "@/components/base/BaseReportActionButton";
+import { BaseReportActionButton } from "@/components/base/BaseHubSheet";
 
 const TabFallback = () => (
   <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">Đang tải công cụ canh chỉnh &amp; sơ đồ…</div>
@@ -104,24 +104,24 @@ function FieldLabContent() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <div className="hp-page-kicker">Canh chỉnh &amp; Lỗi</div>
-        <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">
-          Canh chỉnh Máy tách màu &amp; Chẩn đoán Lỗi
-        </h1>
-        <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
-          Gom đủ 3 công cụ hiệu chỉnh (2 bước theo Cẩm nang, Wizard Dual-HMI, Hiệu chỉnh lặp AI), mô phỏng C.kim &amp; Sóng nền 64–192 và cây bắt bệnh tại xưởng.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="hp-page-kicker">Canh chỉnh &amp; Lỗi</div>
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">
+            Canh chỉnh Máy tách màu &amp; Chẩn đoán Lỗi
+          </h1>
+          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
+            Gom đủ 3 công cụ hiệu chỉnh (2 bước theo Cẩm nang, Wizard Dual-HMI, Hiệu chỉnh lặp AI), mô phỏng C.kim &amp; Sóng nền 64–192 và cây bắt bệnh tại xưởng.
+          </p>
+        </div>
         <BaseReportActionButton
           id="btn-fieldlab-send-base"
-          source="field-lab"
-          className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-[#0056b3] bg-white px-4 text-[14px] font-bold text-[#0056b3] hover:bg-[#ebf3fc] sm:w-auto"
-          defaultLinkKey={view === "diagnostics" ? "khac-phuc-su-co" : "kiem-tra-bao-duong"}
-          contextLabel={`Từ: ${fieldLabTabs.find((t) => t.id === view)?.label ?? "Canh chỉnh & Lỗi"}`}
-          getPrefill={() =>
-            // Chỉ điền dòng máy khi người dùng đã chọn (qua ?model= hoặc ô chọn ở Hiệu chỉnh lặp) — không điền mặc định
-            paramModel || view === "ai-calibration" ? { machineModel: modelCode } : {}
-          }
+          contextSource="field-lab"
+          defaultWorkflow="khac_phuc_su_co"
+          prefill={{
+            modelCode,
+            workDone: `Canh chỉnh / kiểm tra tại Canh chỉnh & Lỗi (mục ${view})`,
+          }}
         />
       </div>
 

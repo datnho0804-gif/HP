@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import baseWorkflows from "@/data/base-workflows.json";
@@ -15,13 +16,21 @@ import {
   resolveTechnicianName,
 } from "@/lib/db";
 import { exportPdfFile, reshareSavedPdf, type PdfExportResult } from "@/lib/native-pdf-export";
+import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
-import { BaseReportActionButton } from "@/components/base/BaseReportActionButton";
-import { buildFieldReportPrefill } from "@/lib/base-integration";
+import { BaseReportActionButton } from "@/components/base/BaseHubSheet";
 
-/** Biên bản ở /reports gửi sang các luồng Base Workflow liên quan (#030) */
-const REPORTS_BASE_LINK_KEYS = ["giao-chay-thu-nghiem-thu", "kiem-tra-bao-duong", "khac-phuc-su-co", "xuat-lenh"] as const;
-
+const HptHrmHsttWorkbench = dynamic(
+  () => import("@/components/reports/HptHrmHsttWorkbench").then((m) => m.HptHrmHsttWorkbench),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">
+        Đang tải bộ biểu mẫu chuẩn HRM &amp; HSTT Hợp Phát…
+      </div>
+    ),
+  },
+);
 
 function todayCompact(): string {
   const d = new Date();
@@ -63,6 +72,7 @@ async function compressPhotoToJpeg(file: File, maxDim = 1280): Promise<{
 }
 
 export default function ReportsAndPdfPage() {
+  const { isCustomer } = useUiPreferences();
   const templates = baseWorkflows.fieldReportTemplates;
 
   // 7 Offline E-Forms + PDF state (để trống mặc định, tránh xuất nhầm tên khách hàng mẫu lên biên bản pháp lý)
@@ -234,6 +244,53 @@ export default function ReportsAndPdfPage() {
   return (
     <div className="space-y-4">
       <h1 className="sr-only">Hồ sơ — 7 Biên bản ký tay xuất PDF</h1>
+
+      {!isCustomer ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#bfdbfe] bg-white px-4 py-3">
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-wide text-[#0056b3]">Base.vn · Đồng bộ biên bản</div>
+            <p className="text-xs text-[#475569]">
+              Copy nhanh thông tin biên bản hiện tại để dán lên Base Workflow hoặc mở phân hệ Hồ sơ Base.vn.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <BaseReportActionButton
+              id="btn-reports-send-base"
+              contextSource="reports"
+              defaultWorkflow={
+                selectedType === "kiem-tra-truoc-vh"
+                  ? "mo_may"
+                  : selectedType === "giao-may" || selectedType === "chay-thu" || selectedType === "nghiem-thu"
+                    ? "giao_may"
+                    : "kiem_tra"
+              }
+              prefill={{
+                customerName,
+                modelCode,
+                serial,
+                technicianName,
+                airPressureMpa: formValues.apSuatKhiMpa || "",
+                voltage: formValues.dienNguon || "",
+                workDone: [
+                  templates.find((t) => t.reportType === selectedType)?.title,
+                  projectCode ? `Mã dự án: ${projectCode}` : "",
+                  ...Object.entries(formValues)
+                    .filter(([, v]) => Boolean(v && v.trim()))
+                    .map(([k, v]) => `${k}: ${v.trim()}`),
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+              }}
+            />
+            <Link
+              href="/base-docs"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#0056b3] px-4 text-xs font-bold text-white hover:bg-[#004494]"
+            >
+              Hồ sơ Base.vn →
+            </Link>
+          </div>
+        </div>
+      ) : null}
 
       {/* 1. 7 OFFLINE HOPPHAT E-FORMS + 2-PARTY SIGNATURE + PDF EXPORT */}
       <section aria-labelledby="seven-eforms-heading" className="space-y-2">
@@ -443,25 +500,6 @@ export default function ReportsAndPdfPage() {
           >
             {pdfBusy ? "Đang kết xuất PDF…" : "📄 Xuất file PDF có chữ ký (@react-pdf)"}
           </button>
-          <BaseReportActionButton
-            id="btn-reports-send-base"
-            source="reports"
-            allowedLinkKeys={REPORTS_BASE_LINK_KEYS}
-            defaultLinkKey="giao-chay-thu-nghiem-thu"
-            contextLabel={`Điền sẵn từ: ${activeTemplate.title}`}
-            getPrefill={() =>
-              buildFieldReportPrefill({
-                title: activeTemplate.title,
-                projectCode,
-                customerName,
-                customerAddress,
-                modelCode,
-                serial,
-                fields: activeTemplate.fields,
-                values: formValues,
-              })
-            }
-          />
         </div>
 
         {(stored?.reports ?? []).length > 0 ? (
@@ -552,37 +590,17 @@ export default function ReportsAndPdfPage() {
         </div>
       </section>
 
-      {/* 3. Đơn từ HRM & Hồ sơ thanh toán đã chuyển sang phân hệ Hồ sơ & Giấy tờ Base.vn (#030) */}
-      <section aria-labelledby="base-docs-pointer-heading" className="hp-panel space-y-3 p-4">
-        <div>
-          <h2 id="base-docs-pointer-heading" className="text-[16px] font-bold">
-            3. Đơn từ HRM &amp; Hồ sơ thanh toán → Hồ sơ &amp; Giấy tờ Base.vn
-          </h2>
-          <p className="mt-0.5 text-[13px] text-[var(--hp-muted)]">
-            7 Phụ lục HSTT, đơn Base HRM, check-in ngoài văn phòng, nhắc hạn hoàn ứng và gửi báo cáo sang Base nay ở một nơi.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <Link
-            href="/base-docs?tab=hstt"
-            className="inline-flex min-h-[52px] items-center justify-center rounded-xl bg-[#0056b3] px-4 text-[14px] font-bold text-white hover:bg-[#004494]"
-          >
-            Hồ sơ thanh toán (HSTT)
-          </Link>
-          <Link
-            href="/base-docs?tab=don-tu"
-            className="inline-flex min-h-[52px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-white px-4 text-[14px] font-bold text-[var(--hp-ink)] hover:border-[#0056b3]"
-          >
-            Đơn từ HRM · Check-in
-          </Link>
-          <Link
-            href="/base-docs?tab=ky-thuat"
-            className="inline-flex min-h-[52px] items-center justify-center rounded-xl border border-[var(--hp-border-strong)] bg-white px-4 text-[14px] font-bold text-[var(--hp-ink)] hover:border-[#0056b3]"
-          >
-            Báo cáo sang Base Workflow
-          </Link>
-        </div>
-      </section>
+      {/* 3. OFFICIAL HOPPHAT HRM & HSTT FORMS WORKBENCH (STRICTLY HIDDEN FOR CUSTOMER ROLE!) */}
+      {!isCustomer ? (
+        <HptHrmHsttWorkbench
+          defaultEmployeeName={technicianName}
+          defaultProjectCode={projectCode}
+          defaultCustomerName={customerName}
+          defaultCustomerAddress={customerAddress}
+          sharedEngineerSignature={engSig}
+          onPdfExported={setPdfToast}
+        />
+      ) : null}
 
       {/* Floating Toast Notification after PDF Save (Android Documents path + Zalo/PDF Share) */}
       {pdfToast ? (

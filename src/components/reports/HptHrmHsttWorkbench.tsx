@@ -46,10 +46,6 @@ interface Props {
   defaultCustomerAddress: string;
   sharedEngineerSignature: string | null;
   onPdfExported: (result: PdfExportResult) => void;
-  /** Cố định 1 nhóm (ẩn nút chuyển HSTT / HRM) — dùng ở các tab của `/base-docs` */
-  category?: "hstt" | "hrm";
-  /** Tiêu đề khối (mặc định tiêu đề cũ) */
-  heading?: string;
 }
 
 export function HptHrmHsttWorkbench({
@@ -59,14 +55,12 @@ export function HptHrmHsttWorkbench({
   defaultCustomerAddress,
   sharedEngineerSignature,
   onPdfExported,
-  category,
-  heading,
 }: Props) {
   const todayIso = useMemo(() => toIsoDateInput(new Date()), []);
   const todayVn = useMemo(() => formatDateVn(todayIso), [todayIso]);
 
-  const [activeCategory, setActiveCategory] = useState<"hstt" | "hrm">(category ?? "hstt");
-  const [selectedFormId, setSelectedFormId] = useState<HptOfficialFormId>(category === "hrm" ? "hrm-ot" : "dntttu-ctp");
+  const [activeCategory, setActiveCategory] = useState<"hstt" | "hrm">("hstt");
+  const [selectedFormId, setSelectedFormId] = useState<HptOfficialFormId>("dntttu-ctp");
   const [editingRecordId, setEditingRecordId] = useState<string | null>(null);
 
   // Employee persistent profile
@@ -208,12 +202,11 @@ export function HptHrmHsttWorkbench({
   // Saved official HRM/HSTT records from Dexie
   const savedRecords = useLiveQuery(async () => {
     try {
-      const all = await getDb().hrmHsttRecords.orderBy("updatedAt").reverse().toArray();
-      return category ? all.filter((r) => r.category === category) : all;
+      return await getDb().hrmHsttRecords.orderBy("updatedAt").reverse().toArray();
     } catch {
       return [] as HptOfficialFormRecord[];
     }
-  }, [category]);
+  }, []);
 
   const businessDaysCount = useMemo(
     () => countBusinessDaysInclusive(fromDateIso, toDateIso),
@@ -656,7 +649,7 @@ export function HptHrmHsttWorkbench({
       <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--hp-border)] pb-3">
         <div>
           <h2 id="hrm-helper-heading" className="text-xl font-bold">
-            {heading ?? "3. Biên bản & Biểu mẫu chuẩn Công ty Hợp Phát (HSTT & Base HRM 2026)"}
+            3. Biên bản &amp; Biểu mẫu chuẩn Công ty Hợp Phát (HSTT &amp; Base HRM 2026)
           </h2>
           <p className="mt-1 text-sm text-[var(--hp-muted)]">
             Chuẩn hoá 100% theo Quy định <strong className="hp-mono">HPT-TCKT-QTTT001</strong> (Phụ lục 01–07),
@@ -668,8 +661,8 @@ export function HptHrmHsttWorkbench({
         </span>
       </div>
 
-      {/* Category Switcher: HSTT (7 Phụ lục) vs Base HRM (5 nhóm / 12 đơn) — ẩn khi đã cố định nhóm */}
-      <div className={category ? "hidden" : "grid grid-cols-1 gap-2 sm:grid-cols-2"}>
+      {/* Category Switcher: HSTT (7 Phụ lục) vs Base HRM (5 nhóm / 12 đơn) */}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <button
           type="button"
           id="btn-cat-hstt"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BASE_WORKFLOW_LINKS, BASE_WORKFLOW_PREFIX_SUGGESTION, COMPANY, VERIFY_TAG, resolveBaseLinkUrl } from "@/data";
+import { BASE_LINKS, COMPANY, PENDING, resolveBaseLinkUrl } from "@/data";
 import {
   APP_VERSION,
   DB_NAME,
@@ -81,7 +81,7 @@ export default function SettingsPage() {
     }
   }
 
-  const sampleLink = BASE_WORKFLOW_LINKS[0];
+  const sampleLink = BASE_LINKS[0];
   const previewUrl = sampleLink ? resolveBaseLinkUrl(sampleLink, workflowPrefix) : null;
 
   return (
@@ -143,24 +143,9 @@ export default function SettingsPage() {
               Tiền tố URL Base Workflow
             </label>
             <p className="text-sm text-[#475569]">
-              Cần tài khoản Base để mở thử. Chưa cài thì các nút 5 luồng Workflow ở <strong>Hồ sơ &amp; Giấy tờ Base.vn</strong> chỉ
-              sao chép nội dung và mã <code className="hp-mono">slug</code>. Gợi ý{" "}
-              <code className="hp-mono">{BASE_WORKFLOW_PREFIX_SUGGESTION.value}</code> lấy từ yêu cầu của chủ dự án,{" "}
-              <span className="hp-mono font-semibold">{VERIFY_TAG}</span> vì chưa mở thử được.
+              Hiện tại tiền tố chính thức: <strong>{PENDING}</strong>. Khi chưa cài, Trang chủ hiển thị nguyên văn mã{" "}
+              <code className="hp-mono">slug</code>.
             </p>
-            {workflowPrefix.trim() !== BASE_WORKFLOW_PREFIX_SUGGESTION.value ? (
-              <button
-                type="button"
-                id="btn-settings-use-suggested-prefix"
-                onClick={() => {
-                  setWorkflowPrefix(BASE_WORKFLOW_PREFIX_SUGGESTION.value);
-                  setSavedNotice(null);
-                }}
-                className="hp-touch rounded-md border border-[#94a3b8] bg-white px-3.5 py-2 text-sm font-semibold text-[#0f172a] hover:border-[#0056b3]"
-              >
-                Dùng gợi ý (bấm Lưu thay đổi sau đó)
-              </button>
-            ) : null}
             <input
               id="setting-base-prefix"
               type="url"
@@ -169,7 +154,7 @@ export default function SettingsPage() {
                 setWorkflowPrefix(e.target.value);
                 setSavedNotice(null);
               }}
-              placeholder={BASE_WORKFLOW_PREFIX_SUGGESTION.value}
+              placeholder="Ví dụ: https://workflow.base.vn/open"
               className="hp-touch hp-mono w-full rounded-md border border-[#94a3b8] bg-white px-3.5 py-2.5 text-base text-[#0f172a]"
             />
             <div className="rounded border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-sm text-[#334155]">
@@ -177,18 +162,7 @@ export default function SettingsPage() {
               <code className="hp-mono font-semibold text-[#0f172a] break-all">
                 {previewUrl ?? (sampleLink?.slug ?? "momayhp-996")}
               </code>
-              {previewUrl ? (
-                <a
-                  href={previewUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ml-2 font-semibold text-[#0056b3] underline"
-                >
-                  Mở thử ↗
-                </a>
-              ) : (
-                <span className="ml-1.5 text-xs text-[#475569]">(chưa ghép URL)</span>
-              )}
+              {!previewUrl ? <span className="ml-1.5 text-xs text-[#475569]">(chưa ghép URL)</span> : null}
             </div>
           </div>
 
