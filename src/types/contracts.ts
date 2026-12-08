@@ -11,7 +11,7 @@
  *  - Thông số mâu thuẫn giữa các nguồn: status "discrepancy" + DataFlag kind "DISCREPANCY".
  */
 
-export const CONTRACTS_VERSION = "2.5.0" as const;
+export const CONTRACTS_VERSION = "2.6.0" as const;
 
 // ============================================================================
 // 1. Trạng thái dữ liệu
@@ -71,12 +71,13 @@ export type BaseLinkKey =
   | "kiem-tra-bao-duong"
   | "khac-phuc-su-co"
   | "xuat-lenh"
-  | "hrm";
+  | "hrm"
+  | "request";
 
 export interface BaseLink {
   key: BaseLinkKey;
   label: string;
-  kind: "workflow" | "hrm";
+  kind: "workflow" | "hrm" | "request";
   /** Giữ nguyên văn nguồn */
   slug: string;
   /** URL đầy đủ nếu đã xác nhận; null ⇒ dùng `resolveBaseLinkUrl(link, prefix)` với tiền tố người dùng cài */
@@ -541,7 +542,8 @@ export type BackupCollection =
   | "guidedPhotos"
   | "hrmHsttRecords"
   | "handbookBookmarks"
-  | "aiInteractions";
+  | "aiInteractions"
+  | "baseCopies";
 
 export interface SettingEntry {
   key: string;
@@ -563,6 +565,7 @@ export interface BackupData {
   hrmHsttRecords?: HptOfficialFormRecord[];
   handbookBookmarks?: HandbookBookmark[];
   aiInteractions?: AiInteraction[];
+  baseCopies?: BaseCopyRecord[];
 }
 
 export interface BackupBundle {
@@ -1422,4 +1425,42 @@ export interface LocalKbDocument {
   subsystem?: MachineSubsystem;
   content: string;
   sourceLabel?: string;
+}
+
+// ============================================================================
+// Hồ sơ & Giấy tờ Base.vn (`/base-docs`) — v2.6.0
+// ============================================================================
+
+/** Nơi tạo nội dung sao chép sang Base */
+export type BaseCopySource = "base-docs" | "checkin" | "field-lab" | "passports" | "reports";
+
+/** Một lần "Sao chép & Mở Base" — lưu để Copy lại 1 chạm (bảng Dexie `baseCopies`, có trong sao lưu) */
+export interface BaseCopyRecord {
+  id: string;
+  linkKey: BaseLinkKey;
+  /** Nhãn luồng Base lúc sao chép (nguyên văn `BASE_LINKS`) */
+  linkLabel: string;
+  source: BaseCopySource;
+  /** Tiêu đề ngắn hiển thị trong danh sách Gần đây */
+  title: string;
+  /** Nội dung đã sao chép */
+  text: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Thông tin báo cáo kỹ thuật dán vào Base Workflow — trường trống bị bỏ khi ghép văn bản */
+export interface BaseReportPrefill {
+  customerName?: string;
+  machineModel?: string;
+  serial?: string;
+  /** Áp suất khí, MPa */
+  airPressureMpa?: string;
+  /** Điện áp, V */
+  voltageV?: string;
+  currentStatus?: string;
+  workDone?: string;
+  partsUsed?: string;
+  projectCode?: string;
+  extraNote?: string;
 }

@@ -27,12 +27,25 @@
         "receive": "Sáng thứ 5 hàng tuần",
         "submitCeo": "Sáng thứ 3 hàng tuần",
         "disburse": "Chiều thứ 3 hàng tuần"
-      }
+      },
+      "weeklyCutoffNote": "Nộp hồ sơ trước 12h00 Thứ 5 hàng tuần → Phòng TCKT duyệt & chi tiền vào Thứ 3 tuần kế tiếp."
     },
     "finance": {
       "title": "Quy chế tài chính — Định mức công tác phí & Hạn mức phê duyệt",
+      "code": "003/TCKT",
+      "effectiveDate": "01/07/2026",
       "noInvoiceLodgingCapVnd": 300000,
-      "probationTechExcludeDays": 15
+      "probationTechExcludeDays": 15,
+      "approvalLimits": [
+        { "range": "Dưới 10 triệu", "minVnd": 0, "maxVndExclusive": 10000000, "approver": "Trưởng phòng / Phó ban" },
+        { "range": "Từ 10 đến dưới 20 triệu", "minVnd": 10000000, "maxVndExclusive": 20000000, "approver": "Trưởng ban / GĐ Khối" },
+        { "range": "Từ 20 triệu trở lên", "minVnd": 20000000, "maxVndExclusive": null, "approver": "Ban Tổng Giám đốc" }
+      ],
+      "techPhoneAllowance": [
+        { "level": "Nhân viên", "monthlyVnd": 200000 },
+        { "level": "Trưởng nhóm / Phó phòng", "monthlyVnd": 300000 },
+        { "level": "Trưởng phòng", "monthlyVnd": 600000 }
+      ]
     },
     "hrm": {
       "title": "Quy định chấm công và Hướng dẫn sử dụng Base HRM",
@@ -50,6 +63,17 @@
         { "range": "Nghỉ dưới 03 ngày", "minWorkDays": 1 },
         { "range": "Nghỉ từ 03 đến 05 ngày", "minWorkDays": 3 },
         { "range": "Nghỉ trên 05 ngày", "minWorkDays": 7 }
+      ],
+      "emergencyLeaveRule": "Nghỉ khẩn cấp: bổ sung đơn trong vòng 1 ngày làm việc sau khi đi làm lại.",
+      "paidPersonalLeaveDays": [
+        { "event": "Bản thân kết hôn", "days": 3 },
+        { "event": "Con kết hôn", "days": 1 },
+        { "event": "Thân nhân mất", "days": 3 }
+      ],
+      "checkinMethods": [
+        { "key": "ngoai-vp", "label": "Làm việc ngoài văn phòng", "note": "Kỹ sư đi nhà máy — ghi rõ nội dung & địa điểm." },
+        { "key": "hl", "label": "HL – Chấm công tại văn phòng bằng điện thoại", "note": "Văn phòng Him Lam (Trụ sở chính)." },
+        { "key": "bp", "label": "BP – Chấm công tại văn phòng bằng điện thoại", "note": "Văn phòng Bình Phước (Phước Long, Đồng Nai)." }
       ]
     }
   },

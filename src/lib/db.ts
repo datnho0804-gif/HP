@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from "dexie";
 import type {
+  BaseCopyRecord,
   AiInteraction,
   KnowledgeChunk,
   CalibrationSession,
@@ -52,6 +53,7 @@ export class TechOpsDB extends Dexie {
   aiInteractions!: EntityTable<AiInteraction, "id">;
   hrmHsttRecords!: EntityTable<HptOfficialFormRecord, "id">;
   handbookBookmarks!: EntityTable<HandbookBookmark, "id">;
+  baseCopies!: EntityTable<BaseCopyRecord, "id">;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -92,6 +94,11 @@ export class TechOpsDB extends Dexie {
     // v5 — Cẩm nang hiệu chỉnh 2 bước: hướng dẫn đã lưu để mở lại offline (chỉ thêm bảng)
     this.version(5).stores({
       handbookBookmarks: "id, modelCode, updatedAt",
+    });
+
+    // v6 — Hồ sơ & Giấy tờ Base.vn: lịch sử "Sao chép & Mở Base" để Copy lại 1 chạm (chỉ thêm bảng)
+    this.version(6).stores({
+      baseCopies: "id, linkKey, source, createdAt, updatedAt",
     });
   }
 }

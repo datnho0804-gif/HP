@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   BASE_LINKS,
+  BASE_WORKFLOW_LINKS,
+  BASE_WORKFLOW_PREFIX_SUGGESTION,
   COMPANY,
   DISCREPANCY_TAG,
   EFORM_DEFINITIONS,
@@ -29,7 +31,7 @@ describe("Công ty & Base.vn", () => {
     expect(COMPANY.address).toBe("163 Nguyễn Thị Thập, Him Lam, P. Tân Hưng, TP.HCM");
   });
 
-  it("có đủ 6 link Base.vn với slug nguyên văn", () => {
+  it("có đủ 7 link Base.vn với slug nguyên văn", () => {
     expect(BASE_LINKS.map((l) => l.slug)).toEqual([
       "momayhp-996",
       "giaochaythunghiemthumaymoihp-818",
@@ -37,7 +39,18 @@ describe("Công ty & Base.vn", () => {
       "amkhacphucsucohp-940",
       "xuatlenhcotbdphp-6107",
       "hopphat.base.vn/me",
+      "request.base.vn",
     ]);
+    expect(BASE_WORKFLOW_LINKS).toHaveLength(5);
+  });
+
+  it("tiền tố gợi ý chỉ là gợi ý có cờ [CẦN XÁC NHẬN], không tự ghép vào link", () => {
+    expect(BASE_WORKFLOW_PREFIX_SUGGESTION.flag.message.startsWith("[CẦN XÁC NHẬN]")).toBe(true);
+    expect(resolveBaseLinkUrl(BASE_WORKFLOW_LINKS[0]!)).toBeNull();
+    expect(resolveBaseLinkUrl(BASE_WORKFLOW_LINKS[0]!, BASE_WORKFLOW_PREFIX_SUGGESTION.value)).toBe(
+      "https://workflow.base.vn/momayhp-996",
+    );
+    expect(resolveBaseLinkUrl(BASE_LINKS[6]!)).toBe("https://request.base.vn");
   });
 
   it("chỉ ghép URL workflow khi người dùng cài tiền tố", () => {

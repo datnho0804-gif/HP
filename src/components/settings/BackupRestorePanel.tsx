@@ -70,6 +70,7 @@ export function BackupRestorePanel() {
       hrmHsttRecords,
       handbookBookmarks,
       aiInteractions,
+      baseCopies,
     ] = await Promise.all([
       db.passports.count(),
       db.recipes.count(),
@@ -83,6 +84,7 @@ export function BackupRestorePanel() {
       db.hrmHsttRecords.count(),
       db.handbookBookmarks.count(),
       db.aiInteractions.count(),
+      db.baseCopies.count(),
     ]);
     const settings = allSettings.filter((s) => !PRIVATE_SETTING_KEYS.has(s.key)).length;
     const counts: Record<BackupCollection, number> = {
@@ -98,6 +100,7 @@ export function BackupRestorePanel() {
       hrmHsttRecords,
       handbookBookmarks,
       aiInteractions,
+      baseCopies,
     };
     return counts;
   }, []);

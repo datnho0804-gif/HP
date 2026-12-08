@@ -26,6 +26,8 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 |---|---|---|---|---|
 | D1 | KIX640 Pro (X-Ray) | Số súng | **128** vs **64** | `src/data/machines.ts` |
 | D2 | LZB-120-M3 (Cân chân không) | Năng suất | **70–120** vs **80–120** túi/h | `src/data/machines.ts` |
+| D3 | Quy chế tài chính 003/TCKT | Phụ cấp công tác phí | Yêu cầu #030 (08/12/2026): **150.000 VNĐ/ngày** trong nước, **15 USD/ngày** nước ngoài, một mức · `hpt-official-forms.json` `jobLevels`: **150.000 → 450.000 VNĐ** và **15 → 50 USD** theo 7 cấp | `src/data/hpt-official-forms.json` — code vẫn tính theo 7 cấp, `/base-docs` hiện cờ này |
+| D4 | Base HRM | Cú pháp tiêu đề đơn nghỉ / công tác / vắng mặt | Yêu cầu #030: **"Họ và tên - Đơn xin [loại đơn] - Ngày dd/mm/yyyy"** · `hrmForms`: **"Nguyễn Văn A - Đơn công tác - Ngày …"**, **"… - Đơn vắng mặt - Ngày …"** (không có chữ "xin") | `src/data/hpt-official-forms.json` — giữ cách ghi hiện có |
 
 ## 3. `[CẦN XÁC NHẬN]` — cách hiểu cần chốt
 
@@ -41,6 +43,8 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 | V8 | Bảng Inovance Err02–Err14 | Máy dùng dòng biến tần nào (MD290 / MD380 / MD500…)? | Nội dung theo manual dòng MD, `status: reference`; Err08 để `pending` (khác nhau giữa các dòng) |
 | V9 | 7 E-Form | Danh sách & trường chính thức | Mở máy · BB Chạy thử · BB Giao–Nghiệm thu · Form lưu mẫu · Kiểm tra/Bảo dưỡng · Khắc phục sự cố · Xuất lệnh vật tư (khung đề xuất) |
 | V10 | Slug Base.vn | `amkiemtramaybaoduongmayhp-886`, `amkhacphucsucohp-940` bắt đầu bằng "am" | Giữ nguyên văn |
+| V11 | Tiền tố URL Base Workflow | `https://workflow.base.vn/` + slug (yêu cầu #030) chưa mở thử được vì chủ dự án chưa có tài khoản Base | Chỉ là gợi ý `BASE_WORKFLOW_PREFIX_SUGGESTION`; người dùng bấm "Dùng gợi ý" ở *Cài đặt thiết bị* / `/base-docs` rồi mở thử. Chưa cài thì nút chỉ sao chép |
+| V12 | Phụ cấp đi cùng chuyên gia | Yêu cầu #030 ghi 150.000 VNĐ/ngày, bằng mức trong nước — có cần tách riêng không, áp cho cấp nào? | Chưa đưa vào dữ liệu |
 
 ## 4. `Đang cập nhật từ Kỹ sư trưởng` — còn thiếu
 
@@ -146,3 +150,14 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 - Tệp mới `src/data/linux-color-sorter-zl-ls.json` + bộ nạp `src/lib/knowledge/linux-zl-ls-seed.ts` (`linux-zl-ls:*`, `trust: "field-verified"`) và 2 mục lõi bổ sung trong `src/data/deepseek-core-kb.ts` (`kb-linux-zl-ls-ui-menu`, `kb-linux-zl-ls-ban-caphe-tuoi`).
 - Nguồn: dữ liệu giao diện & thông số máy thực tế do chủ dự án / kỹ sư hiện trường cung cấp ngày 05/12/2026 (mã máy `ZL_LS`, 7 cửa / 64 van/cửa, camera `X 7 - 64`, cấu trúc 6 menu tiếng Việt `Độ nhạy` / `Tốc độ` / `Thổi bụi` / `Súng hơi` / `Cấu hình` / `Cài đặt`, thuật toán `Màu khác A` / `XANH` / `Xám A` / `HSV-A` / `SVMB`, mục `Cài đặt → Cao cấp` gồm `TT máy ảnh` / `Chia pixel` / `Nguồn CCS`, và bộ thông số tham chiếu phương án `BAN CAPHE TUOI`).
 - Tự động nạp vào IndexedDB qua `ContinuousAiProvider`, nhúng trực tiếp vào `runHopphatAgent`, `buildAgentGroundingContext` và RAG nội bộ DeepSeek (`CORE_HOPPHAT_KB`). Không thay đổi thông số catalog máy ngành điều trong `machines.json` hay cờ `PENDING` / `[DISCREPANCY]` sẵn có.
+
+## 14. Hồ sơ & Giấy tờ Base.vn (`/base-docs`) — #030 (08/12/2026)
+
+- Nguồn: yêu cầu "Antigravity_Prompt_Base_Docs_And_N8n" của chủ dự án (08/12/2026), trích Quy định HPT-TCKT-QTTT001, Quy chế tài chính 003/TCKT (hiệu lực 01/07/2026) và Quy định chấm công Base HRM 2026.
+- `src/data/base-links.ts`: thêm link thứ 7 **Base Request** `https://request.base.vn` (trùng `requestUrl` sẵn có trong `base-workflows.json`) và gợi ý tiền tố Workflow (V11). 5 link Workflow vẫn `url: null` đến khi người dùng cài tiền tố.
+- `src/data/hpt-official-forms.json`:
+  - `regulations.hstt.weeklyCutoffNote`: nộp trước 12h00 Thứ 5 → TCKT duyệt & chi Thứ 3 tuần kế tiếp (khớp `tcktWeeklySchedule` sẵn có).
+  - `regulations.finance`: `code` 003/TCKT, `effectiveDate`, `approvalLimits` (< 10 triệu: Trưởng phòng / Phó ban · 10 – < 20 triệu: Trưởng ban / GĐ Khối · ≥ 20 triệu: Ban Tổng Giám đốc), `techPhoneAllowance` Khối Kỹ thuật (200.000 / 300.000 / 600.000 VNĐ/tháng).
+  - `regulations.hrm`: `emergencyLeaveRule`, `paidPersonalLeaveDays` (kết hôn 3 · con kết hôn 1 · thân nhân mất 3 ngày), `checkinMethods` (3 hình thức chấm công điện thoại, nhãn nguyên văn). "BP" = Văn phòng Bình Phước (Phước Long, Đồng Nai) theo `company.offices`; yêu cầu ghi "VP Đồng Nai" — cùng một văn phòng sau sáp nhập tỉnh.
+- Không đưa vào dữ liệu: nhãn luồng Base theo cách ghi của yêu cầu ("Giao máy – Chạy thử – Nghiệm thu", "Kiểm tra máy / Bảo dưỡng"…) — giữ nhãn nguyên văn sẵn có; 12 loại đơn đã có sẵn dưới dạng `subTypes` của 5 `hrmForms`.
+

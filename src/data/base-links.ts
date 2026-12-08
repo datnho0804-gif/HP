@@ -1,9 +1,9 @@
-import type { BaseLink, BaseLinkKey } from "@/types/contracts";
-import { PENDING } from "./status";
+import type { BaseLink, BaseLinkKey, DataFlag } from "@/types/contracts";
+import { PENDING, verifyFlag } from "./status";
 
 const WORKFLOW_NOTE = `Slug giữ nguyên văn nguồn. Tiền tố URL Base Workflow: ${PENDING} — cài trong Cài đặt (key "base.workflowUrlPrefix").`;
 
-/** 6 liên kết Base.vn. Slug giữ NGUYÊN VĂN, không chỉnh chính tả. */
+/** 7 liên kết Base.vn (5 Workflow + HRM + Request). Slug giữ NGUYÊN VĂN, không chỉnh chính tả. */
 export const BASE_LINKS: readonly BaseLink[] = [
   { key: "mo-may", label: "Mở máy", kind: "workflow", slug: "momayhp-996", url: null, status: "verified", note: WORKFLOW_NOTE },
   {
@@ -50,7 +50,30 @@ export const BASE_LINKS: readonly BaseLink[] = [
     url: "https://hopphat.base.vn/me",
     status: "verified",
   },
+  {
+    key: "request",
+    label: "Base Request — Đề xuất / Tạm ứng / Hoàn ứng",
+    kind: "request",
+    slug: "request.base.vn",
+    url: "https://request.base.vn",
+    status: "verified",
+  },
 ] as const;
+
+/** 5 luồng Base Workflow (đích của nút "Gửi báo cáo sang Base.vn") */
+export const BASE_WORKFLOW_LINKS: readonly BaseLink[] = BASE_LINKS.filter((l) => l.kind === "workflow");
+
+/**
+ * Tiền tố URL Base Workflow do chủ dự án đưa trong yêu cầu #030 (08/12/2026): `https://workflow.base.vn/` + slug.
+ * CHƯA kiểm được vì chủ dự án chưa có tài khoản Base ⇒ KHÔNG tự áp dụng; người dùng bấm "Dùng gợi ý" rồi mở thử 1 luồng.
+ */
+export const BASE_WORKFLOW_PREFIX_SUGGESTION: { value: string; flag: DataFlag } = {
+  value: "https://workflow.base.vn/",
+  flag: verifyFlag(
+    "Tiền tố URL Base Workflow https://workflow.base.vn/ lấy từ yêu cầu của chủ dự án, chưa mở thử được (chưa có tài khoản Base).",
+    "base.workflowUrlPrefix",
+  ),
+};
 
 export function getBaseLink(key: BaseLinkKey): BaseLink {
   const link = BASE_LINKS.find((l) => l.key === key);
