@@ -447,4 +447,52 @@ describe("AgentKernel — Tool-Calling & Offline Fallback (v2.16.0)", () => {
     expect(pTg[0]?.name).toBe("send_telegram_summary");
     expect(String(pTg[0]?.arguments.text)).toContain("LQ4");
   });
+
+  it("Trí nhớ Kỹ sư Trưởng (Closed-Loop): chèn ca thực chiến khớp điểm cao làm ngữ cảnh ưu tiên #1 trước khi gọi AI", async () => {
+    const verifiedCases: LearnedCase[] = [
+      {
+        id: "case-plql5-silk",
+        modelCode: "P-LQL5",
+        subsystem: "optical",
+        symptom: "Sót lụa kim mặt sau khi chạy W320",
+        rootCause: "Kính quang học bám bụi dầu điều",
+        verifiedFix: "Lau sạch kính camera sau và canh lại sóng nền 128, tăng độ nhạy 42",
+        parameters: "Áp khí: 0.65 MPa | Độ nhạy: 42",
+        tags: ["P-LQL5", "sót lụa kim"],
+        verifiedByUser: true,
+        createdAt: "2026-12-02T00:00:00Z",
+        updatedAt: "2026-12-02T00:00:00Z",
+      },
+    ];
+
+    let capturedSystemPrompt = "";
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? "{}")) as {
+        messages: Array<{ role: string; content: string }>;
+      };
+      capturedSystemPrompt = body.messages[0]?.content ?? "";
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: "Áp dụng theo ca thực chiến đã xác nhận." } }],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+
+    const kernel = new AgentKernel();
+    const res = await kernel.planTurn({
+      prompt: "Máy P-LQL5 đang bị sót lụa kim mặt sau xử lý sao?",
+      modelCodeHint: "P-LQL5",
+      userConfig: { enabled: true, provider: "openrouter", apiKey: "sk-or-v1-test", model: "", baseUrl: "" },
+      learnedCases: verifiedCases,
+      now: fixedNow,
+      isOnline: true,
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+
+    expect(res.matchedLearnedCases).toHaveLength(1);
+    expect(res.matchedLearnedCases?.[0]?.item.id).toBe("case-plql5-silk");
+    expect(capturedSystemPrompt).toContain("TRÍ NHỚ KỸ SƯ TRƯỞNG (ƯU TIÊN SỐ 1");
+    expect(capturedSystemPrompt).toContain("Lau sạch kính camera sau và canh lại sóng nền 128");
+  });
 });

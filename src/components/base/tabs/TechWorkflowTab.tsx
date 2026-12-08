@@ -16,6 +16,7 @@ import {
 import { useBaseActionConfirm } from "@/components/providers/BaseActionConfirmProvider";
 import { FlagBannerList } from "@/components/ui/DataStatusPrimitives";
 import { IconChevronRight, IconCopy, IconExternalLink, IconSend } from "@/components/ui/NativeIcons";
+import { VoiceQuickReportSheet } from "@/components/base/VoiceQuickReportSheet";
 
 export interface TechWorkflowTabProps {
   profile: BaseEmployeeProfile;
@@ -36,6 +37,7 @@ export function TechWorkflowTab({ profile, workflowPrefix, onToast }: TechWorkfl
   const [techParts, setTechParts] = useState("");
   const [showAdvancedFields, setShowAdvancedFields] = useState(false);
   const [sendingTg, setSendingTg] = useState(false);
+  const [voiceSheetOpen, setVoiceSheetOpen] = useState(false);
 
   const activePortal = BASE_PORTAL_MAP[techWorkflow];
   const activeUrl = resolveBasePortalUrl(activePortal, workflowPrefix);
@@ -95,6 +97,34 @@ export function TechWorkflowTab({ profile, workflowPrefix, onToast }: TechWorkfl
           <FlagBannerList flags={[BASE_WORKFLOW_URL_FLAG]} />
         </div>
       )}
+
+      {/* Voice-to-Report 20s (Giai đoạn 2) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)] px-3.5 py-2.5">
+        <div className="min-w-0">
+          <div className="text-xs font-bold text-[var(--hp-blue)]">Voice-to-Report · Lập phiếu bằng giọng nói</div>
+          <div className="text-[11px] text-[var(--hp-muted)]">
+            Đọc nhanh tên xưởng, dòng máy, áp khí &amp; lỗi — tự bóc tách sang Base 2.0
+          </div>
+        </div>
+        <button
+          type="button"
+          id="btn-base-voice-quick-report"
+          onClick={() => setVoiceSheetOpen(true)}
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-[var(--hp-blue)] px-3.5 text-xs font-bold text-white shadow-sm transition active:scale-[0.98]"
+        >
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3" />
+            <path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8" strokeLinecap="round" />
+          </svg>
+          <span>Nói nhanh 20s</span>
+        </button>
+      </div>
+
+      <VoiceQuickReportSheet
+        isOpen={voiceSheetOpen}
+        onClose={() => setVoiceSheetOpen(false)}
+        onSavedLearnedCase={() => onToast("Đã lưu ca thực chiến vào Trí nhớ Kỹ sư Trưởng!")}
+      />
 
       {/* Compact 2-Column Desktop Layout (matches AI Studio BaseDocsView) */}
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">

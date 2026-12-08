@@ -1342,7 +1342,17 @@ export interface HandbookBookmark {
 /** reasoning_effort của DeepSeek (thinking mode) — app chỉ dùng 2 mức */
 export type ThinkingEffort = "high" | "max";
 
-export type MachineSubsystem = "optical" | "vfd" | "pneumatic" | "hmi" | "electrical" | "mechanical" | "other";
+export type MachineSubsystem =
+  | "optical"
+  | "vfd"
+  | "pneumatic"
+  | "hmi"
+  | "electrical"
+  | "mechanical"
+  | "other"
+  | "ejector"
+  | "software"
+  | "general";
 
 /** Ca hiện trường đã xử lý thành công, kỹ sư duyệt rồi mới lưu (DB riêng `HopphatLearnedCasesDB`) */
 export interface LearnedCase {

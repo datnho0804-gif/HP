@@ -30,10 +30,13 @@ import { knowledgeChunksToKbDocs } from "@/lib/local-rag";
 const SUBSYSTEM_LABELS: Record<MachineSubsystem, string> = {
   optical: "Quang học / Camera / Đèn",
   vfd: "Biến tần / Băng tải",
-  pneumatic: "Khí nén / Súng hơi",
+  pneumatic: "Khí nén / Lọc & Sấy khí",
+  ejector: "Súng hơi / Van LD–LT / Bo súng",
   hmi: "Màn hình HMI / Phần mềm",
+  software: "Phần mềm / Độ nhạy / SVM-AI",
   electrical: "Tủ điện / Nguồn / Relay",
   mechanical: "Cơ khí / Bộ rung / Máng",
+  general: "Tổng quát",
   other: "Khác",
 };
 
