@@ -151,7 +151,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Trạng thái:** Đóng (Đã tích hợp `QrFrameAssembler` tại Trang chủ & Passport)
 
 **[A→Kỹ sư trưởng] #004 · 28/11/2026 · Dữ liệu cần xác nhận**
-- Danh sách đầy đủ trong `docs/DATA_REGISTER.md` (mục 2 và 3): 2 mục `[DISCREPANCY]`, các mục `[CẦN XÁC NHẬN]` và thông số `Đang cập nhật`.
+- Danh sách đầy đủ trong `docs/DATA_REGISTER.md` (mục 2 và 3): 4 mục `[DISCREPANCY]`, các mục `[CẦN XÁC NHẬN]` và thông số `Đang cập nhật`.
 - **Trạng thái:** Mở
 
 **[A→B] #005 · 28/11/2026 · Vai trò mới & quyền merge**
@@ -553,7 +553,11 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
   - Không có vai trò customer (Single-User).
   - Trang đặt ở `src/app/(pages)/base-docs/` để được lưu sẵn offline trên bản máy tính.
   - Dexie v6 thêm bảng lịch sử sao chép, có trong tệp sao lưu.
-- **Trạng thái:** Gói A đang làm (Claude Code) · Gói B chờ Antigravity nhận.
+  - Nút "Gửi báo cáo sang Base.vn" có ở `/reports` (điền sẵn từ biên bản đang soạn) và `/field-lab`. `/passports` chỉ còn chuyển hướng sang `/reports` (29/11/2026) nên không thêm nút riêng.
+- **[A→B] Nhờ Antigravity kiểm trên máy thật** sau khi PR gói A merge và APK kế tiếp có `@capacitor/browser`:
+  1. `/base-docs` tab Kỹ thuật: điền 2 trường → **Sao chép & Mở Base**. Đạt khi mở Chrome Custom Tab và dán được nội dung vào ô bất kỳ.
+  2. Tắt mạng: mở `/base-docs` cả 4 tab, lưu một đơn HRM. Đạt khi không lỗi và đơn hiện trong danh sách đã lưu của tab Đơn từ.
+- **Trạng thái:** Gói A xong, chờ review PR #61 (Claude Code) · Gói B chờ Antigravity nhận.
 
 ### 5.1 Đang sửa (khoá file)
 
@@ -561,7 +565,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/app/(pages)/base-docs/`, `src/components/base/`, `src/lib/base-integration.ts`, `src/lib/__tests__/base-integration.test.ts`, `src/data/base-links.ts`, `src/data/hpt-official-forms.json`, `src/types/contracts.ts`, `src/lib/db.ts`, `src/lib/offline-backup.ts`, `src/components/reports/HptHrmHsttWorkbench.tsx`, `src/app/(pages)/reports/page.tsx`, `src/app/(pages)/cai-dat/page.tsx`, `src/components/dashboard/DashboardWorkbench.tsx`, `src/components/layout/AppShell.tsx`, `src/lib/__tests__/data.test.ts`, `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` (#030) | `track-a/backend` · #030 gói A | 08/12/2026 |
+| Claude Code | `src/app/(pages)/base-docs/`, `src/components/base/`, `src/lib/base-integration.ts`, `src/lib/__tests__/base-integration.test.ts`, `src/data/base-links.ts`, `src/data/hpt-official-forms.json`, `src/types/contracts.ts`, `src/lib/db.ts`, `src/lib/offline-backup.ts`, `src/components/reports/HptHrmHsttWorkbench.tsx`, `src/app/(pages)/reports/page.tsx`, `src/app/(pages)/field-lab/page.tsx`, `src/app/(pages)/cai-dat/page.tsx`, `src/components/settings/BackupRestorePanel.tsx`, `src/lib/__tests__/offline-backup.test.ts`, `src/components/dashboard/DashboardWorkbench.tsx`, `src/components/layout/AppShell.tsx`, `src/lib/__tests__/data.test.ts`, `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` (#030) | `track-a/backend` · #030 gói A | 08/12/2026 |
 
 ---
 
@@ -569,8 +573,8 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Loại | Số mục | Ví dụ |
 |---|---|---|
-| `[DISCREPANCY]` | 2 | KIX640 Pro: 128 vs 64 súng · LZB-120-M3: 70–120 vs 80–120 túi/h |
-| `[CẦN XÁC NHẬN]` | 10 | NY3 "20 HP" vs 2,2 kW · mã X4808-BS · định nghĩa % Tỷ lệ thu hồi · luồng wizard Windows/Linux · Canh biên BF 512/513 · dòng biến tần Inovance · 7 E-Form… |
+| `[DISCREPANCY]` | 4 | KIX640 Pro: 128 vs 64 súng · LZB-120-M3: 70–120 vs 80–120 túi/h · phụ cấp công tác phí 1 mức vs 7 cấp (D3) · cú pháp tiêu đề đơn HRM (D4) |
+| `[CẦN XÁC NHẬN]` | 12 | NY3 "20 HP" vs 2,2 kW · mã X4808-BS · định nghĩa % Tỷ lệ thu hồi · luồng wizard Windows/Linux · Canh biên BF 512/513 · dòng biến tần Inovance · 7 E-Form · tiền tố URL Base Workflow (V11) · phụ cấp đi cùng chuyên gia (V12)… |
 | `Đang cập nhật từ Kỹ sư trưởng` | nhiều | Thông số các model, dải Độ trễ/Mở/Giữ mới, C.kim, mã van LD/LT đầy đủ, tiền tố URL Base Workflow… |
 
 Chi tiết: `docs/DATA_REGISTER.md`.

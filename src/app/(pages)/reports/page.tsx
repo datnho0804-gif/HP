@@ -16,6 +16,11 @@ import {
 } from "@/lib/db";
 import { exportPdfFile, reshareSavedPdf, type PdfExportResult } from "@/lib/native-pdf-export";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
+import { BaseReportActionButton } from "@/components/base/BaseReportActionButton";
+import { buildFieldReportPrefill } from "@/lib/base-integration";
+
+/** Biên bản ở /reports gửi sang các luồng Base Workflow liên quan (#030) */
+const REPORTS_BASE_LINK_KEYS = ["giao-chay-thu-nghiem-thu", "kiem-tra-bao-duong", "khac-phuc-su-co", "xuat-lenh"] as const;
 
 
 function todayCompact(): string {
@@ -438,6 +443,25 @@ export default function ReportsAndPdfPage() {
           >
             {pdfBusy ? "Đang kết xuất PDF…" : "📄 Xuất file PDF có chữ ký (@react-pdf)"}
           </button>
+          <BaseReportActionButton
+            id="btn-reports-send-base"
+            source="reports"
+            allowedLinkKeys={REPORTS_BASE_LINK_KEYS}
+            defaultLinkKey="giao-chay-thu-nghiem-thu"
+            contextLabel={`Điền sẵn từ: ${activeTemplate.title}`}
+            getPrefill={() =>
+              buildFieldReportPrefill({
+                title: activeTemplate.title,
+                projectCode,
+                customerName,
+                customerAddress,
+                modelCode,
+                serial,
+                fields: activeTemplate.fields,
+                values: formValues,
+              })
+            }
+          />
         </div>
 
         {(stored?.reports ?? []).length > 0 ? (

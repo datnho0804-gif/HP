@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { HandbookTwoStepWizard } from "@/components/field-lab/HandbookTwoStepWizard";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
+import { BaseReportActionButton } from "@/components/base/BaseReportActionButton";
 
 const TabFallback = () => (
   <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">Đang tải công cụ canh chỉnh &amp; sơ đồ…</div>
@@ -111,6 +112,17 @@ function FieldLabContent() {
         <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
           Gom đủ 3 công cụ hiệu chỉnh (2 bước theo Cẩm nang, Wizard Dual-HMI, Hiệu chỉnh lặp AI), mô phỏng C.kim &amp; Sóng nền 64–192 và cây bắt bệnh tại xưởng.
         </p>
+        <BaseReportActionButton
+          id="btn-fieldlab-send-base"
+          source="field-lab"
+          className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-[#0056b3] bg-white px-4 text-[14px] font-bold text-[#0056b3] hover:bg-[#ebf3fc] sm:w-auto"
+          defaultLinkKey={view === "diagnostics" ? "khac-phuc-su-co" : "kiem-tra-bao-duong"}
+          contextLabel={`Từ: ${fieldLabTabs.find((t) => t.id === view)?.label ?? "Canh chỉnh & Lỗi"}`}
+          getPrefill={() =>
+            // Chỉ điền dòng máy khi người dùng đã chọn (qua ?model= hoặc ô chọn ở Hiệu chỉnh lặp) — không điền mặc định
+            paramModel || view === "ai-calibration" ? { machineModel: modelCode } : {}
+          }
+        />
       </div>
 
       <SegmentedNav

@@ -5,6 +5,7 @@ import {
   approvalLevelFor,
   buildBaseReportText,
   buildCheckinNote,
+  buildFieldReportPrefill,
   computeAdvanceStatuses,
   hasReportContent,
   nextHsttCutoff,
@@ -191,5 +192,40 @@ describe("Hạn hoàn ứng 30 ngày", () => {
     expect(parseDateVn("31/12/2026")?.getMonth()).toBe(11);
     expect(parseDateVn("31/02/2026")).toBeNull();
     expect(parseDateVn("2026-12-01")).toBeNull();
+  });
+});
+
+describe("Điền sẵn báo cáo Base từ biên bản /reports", () => {
+  const fields = [
+    { id: "apSuatKhiMpa", label: "Áp suất khí nén sau lọc 1 µm (0,6–0,8 MPa)" },
+    { id: "songNenRgb", label: "Sóng nền Đỏ / Lục / Lam (chuẩn 64–192)" },
+    { id: "canhBienPixel", label: "Canh biên Pixel" },
+  ];
+
+  it("chỉ chép trường đã nhập, tách áp suất khí, giữ nhãn nguyên văn", () => {
+    const p = buildFieldReportPrefill({
+      title: "Checklist Kiểm tra trước vận hành",
+      projectCode: " HP26-BP01 ",
+      customerName: "",
+      customerAddress: "KCN Bắc Đồng Phú",
+      modelCode: "RC7",
+      serial: "",
+      fields,
+      values: { apSuatKhiMpa: "0,7 MPa", songNenRgb: "128/130/125", canhBienPixel: "  " },
+    });
+    expect(p).toEqual({
+      projectCode: "HP26-BP01",
+      machineModel: "RC7",
+      airPressureMpa: "0,7 MPa",
+      workDone: "Checklist Kiểm tra trước vận hành:\n• Sóng nền Đỏ / Lục / Lam (chuẩn 64–192): 128/130/125",
+      extraNote: "Địa điểm lắp đặt: KCN Bắc Đồng Phú",
+    });
+    expect(buildBaseReportText(link, p, { date: new Date(2026, 11, 8) })).toContain("Áp suất khí: 0,7 MPa");
+  });
+
+  it("biên bản trống ⇒ không có nội dung (nút gửi bị khoá)", () => {
+    const p = buildFieldReportPrefill({ title: "Biên bản Giao nhận", fields, values: {} });
+    expect(p).toEqual({});
+    expect(hasReportContent(p)).toBe(false);
   });
 });

@@ -67,6 +67,42 @@ export function hasReportContent(p: BaseReportPrefill): boolean {
   return Object.values(p).some((v) => typeof v === "string" && v.trim() !== "");
 }
 
+/** Id trường áp suất khí trong mẫu "Checklist Kiểm tra trước vận hành" (base-workflows.json) */
+export const AIR_PRESSURE_FIELD_ID = "apSuatKhiMpa";
+
+/**
+ * Điền sẵn báo cáo Base từ biên bản đang soạn ở /reports.
+ * Chỉ chép những gì người dùng đã nhập — không thêm nội dung. Trường mẫu đã nhập ⇒ "Hạng mục đã làm"
+ * dạng "• Nhãn: giá trị" (nhãn giữ nguyên văn mẫu); áp suất khí tách sang trường riêng.
+ */
+export function buildFieldReportPrefill(input: {
+  title: string;
+  projectCode?: string;
+  customerName?: string;
+  customerAddress?: string;
+  modelCode?: string;
+  serial?: string;
+  fields: readonly { id: string; label: string }[];
+  values: Readonly<Record<string, string>>;
+}): BaseReportPrefill {
+  const clean = (v: string | undefined) => v?.trim() || undefined;
+  const bullets = input.fields
+    .filter((f) => f.id !== AIR_PRESSURE_FIELD_ID)
+    .map((f) => [f.label, input.values[f.id]?.trim()] as const)
+    .filter(([, v]) => Boolean(v))
+    .map(([label, v]) => `• ${label}: ${v}`);
+  const prefill: BaseReportPrefill = {
+    customerName: clean(input.customerName),
+    projectCode: clean(input.projectCode),
+    machineModel: clean(input.modelCode),
+    serial: clean(input.serial),
+    airPressureMpa: clean(input.values[AIR_PRESSURE_FIELD_ID]),
+    workDone: bullets.length > 0 ? [`${input.title}:`, ...bullets].join("\n") : undefined,
+    extraNote: input.customerAddress?.trim() ? `Địa điểm lắp đặt: ${input.customerAddress.trim()}` : undefined,
+  };
+  return Object.fromEntries(Object.entries(prefill).filter(([, v]) => v !== undefined)) as BaseReportPrefill;
+}
+
 export interface CheckinMethod {
   key: string;
   label: string;
