@@ -76,6 +76,7 @@ export function BackupRestorePanel() {
       baseCopyHistory,
       baseAdvanceTracking,
       morningBriefings,
+      maintenanceReminders,
     ] = await Promise.all([
       db.passports.count(),
       db.recipes.count(),
@@ -92,6 +93,7 @@ export function BackupRestorePanel() {
       db.baseCopyHistory.count(),
       db.baseAdvanceTracking.count(),
       db.morningBriefings.count(),
+      db.maintenanceReminders.count(),
     ]);
     const settings = allSettings.filter((s) => !PRIVATE_SETTING_KEYS.has(s.key)).length;
     const counts: Record<BackupCollection, number> = {
@@ -110,6 +112,7 @@ export function BackupRestorePanel() {
       baseCopyHistory,
       baseAdvanceTracking,
       morningBriefings,
+      maintenanceReminders,
     };
     return counts;
   }, []);

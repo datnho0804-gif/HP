@@ -411,6 +411,26 @@ describe("T1 — Backup schemaVersion 2 (5 bảng Dexie v2–v5, tương thích 
     expect((await dst.morningBriefings.get("mb-1"))?.counts.p1).toBe(2);
   });
 
+  it("xuất & khôi phục lịch bảo dưỡng nhắc việc (Dexie v7)", async () => {
+    expect(ALL_COLLECTIONS).toContain("maintenanceReminders");
+    const src = freshDb();
+    await src.maintenanceReminders.put({
+      id: "mr-1",
+      customerName: "Nhà máy A",
+      machineLabel: "Máy nén khí #2",
+      dueDate: "2027-01-15",
+      repeatMonths: 3,
+      status: "active",
+      updatedAt: T1,
+    });
+    const bundle = await exportBackup(src);
+    expect(bundle.counts).toMatchObject({ maintenanceReminders: 1 });
+    const dst = freshDb();
+    const rep = await importBackup(dst, bundle, "merge");
+    expect(rep.inserted).toMatchObject({ maintenanceReminders: 1 });
+    expect((await dst.maintenanceReminders.get("mr-1"))?.repeatMonths).toBe(3);
+  });
+
   it("chấp nhận và khôi phục tệp sao lưu schemaVersion: 1 cũ, từ chối schemaVersion không hợp lệ", async () => {
     const v1Data = { passports: [passport("p-v1")] };
     const v1Bundle = {

@@ -586,6 +586,23 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
   - Khi có tài khoản Base: mở thử 1 luồng Workflow. Sai thì nhập tiền tố đúng ở *Cài đặt thiết bị*.
 - **Trạng thái:** Claude Code mở PR `track-a/backend` · `[A→B]` n8n chờ Antigravity nhận.
 
+**[Claude Code → Antigravity] [A→B] #032 · 08/12/2026 · Thông báo nhắc việc trên điện thoại (APK) — cần `cap sync` plugin + phát hành APK**
+- **Chủ dự án yêu cầu:** app có thông báo cho 4 việc — hạn hoàn ứng 30 ngày, chốt HSTT 12h00 Thứ 5, check-in/check-out Base HRM, bảo dưỡng máy theo lịch. Chỉ cần trên điện thoại (APK).
+- **Claude Code đã làm (cùng PR `track-a/backend`):**
+  - Hàm thuần `src/lib/reminders.ts` + 12 test: lập lịch 14 ngày tới, tối đa 60 thông báo, id tất định.
+  - Cầu nối `src/lib/native-notifications.ts` (plugin `@capacitor/local-notifications@^8`, đã thêm vào `package.json`). Web/PWA: không làm gì.
+  - `ReminderScheduler` chạy ngầm trong `AppShell`: lập lại lịch khi dữ liệu đổi, khi mở app, mỗi giờ. Bấm thông báo ⇒ mở đúng trang.
+  - Cài đặt › **Thông báo nhắc việc** (`/cai-dat#nhac-viec`): bật quyền, gửi thử, giờ nhắc, ngày làm việc, lịch bảo dưỡng tự nhập.
+  - Dexie **v7** bảng `maintenanceReminders` (chỉ thêm) + sao lưu/khôi phục; `CONTRACTS_VERSION` 2.6.0 → **2.7.0** (chỉ thêm).
+  - Không thêm thông số: chu kỳ bảo dưỡng do kỹ sư tự nhập; giờ check-in/out, lịch HSTT lấy từ `base-policies.ts` sẵn có.
+- **[A→B] Antigravity làm (giữ chuỗi phát hành):**
+  1. `npm ci && npx cap sync android` để plugin vào `android/`.
+  2. `AndroidManifest.xml`: kiểm có `POST_NOTIFICATIONS` (Android 13+, app xin lúc bấm *Bật thông báo*), `SCHEDULE_EXACT_ALARM` (tuỳ chọn — không có thì Android có thể trễ vài phút), `RECEIVE_BOOT_COMPLETED` (plugin tự khai báo; kiểm để lịch còn sau khởi động lại).
+  3. Icon nhỏ thông báo: thêm `res/drawable/ic_stat_notify` (trắng, nền trong suốt) và đặt `LocalNotifications.smallIcon` trong `capacitor.config.ts` nếu muốn; không có thì dùng icon app.
+  4. Phát hành APK mới.
+- **Tiêu chí xong (thử trên máy thật):** Cài đặt › Thông báo nhắc việc › *Bật thông báo* → cho phép → *Gửi thử* hiện sau ~5 s; bấm vào mở `/cai-dat#nhac-viec`. Thêm 1 lịch bảo dưỡng hạn ngày mai → mục *Sắp tới* có dòng Bảo dưỡng. Khởi động lại máy → thông báo vẫn đến.
+- **Trạng thái:** chờ Antigravity nhận.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
@@ -593,6 +610,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
 | Claude Code | `src/types/contracts.ts`, `src/lib/db.ts`, `src/lib/offline-backup.ts`, `src/lib/__tests__/offline-backup.test.ts`, `src/data/base-policies.ts`, `src/lib/base-integration.ts`, `src/lib/__tests__/base-integration.test.ts`, `src/components/base/BaseDocsPage.tsx`, `src/components/base/BaseHubSheet.tsx`, `src/app/(pages)/reports/page.tsx`, `src/app/(pages)/field-lab/page.tsx`, `src/app/(pages)/cai-dat/page.tsx`, `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` (#031) | `track-a/backend` · #031 | 08/12/2026 |
+| Claude Code | `src/lib/reminders.ts`, `src/lib/__tests__/reminders.test.ts`, `src/lib/native-notifications.ts`, `src/components/notifications/`, `src/components/settings/ReminderSettingsPanel.tsx`, `src/components/settings/BackupRestorePanel.tsx`, `src/components/layout/AppShell.tsx`, `package.json`, `package-lock.json`, `AGENT_BOARD.md` (#032) | `track-a/backend` · #032 | 08/12/2026 |
 
 ---
 

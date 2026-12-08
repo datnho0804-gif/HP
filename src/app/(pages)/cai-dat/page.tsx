@@ -17,6 +17,7 @@ import { AiProviderSettingsPanel } from "@/components/ai/AiProviderSettingsPanel
 import { AppUpdatePanel } from "@/components/settings/AppUpdatePanel";
 import { BackupRestorePanel } from "@/components/settings/BackupRestorePanel";
 import { AppWatchdogPanel } from "@/components/settings/AppWatchdogPanel";
+import { ReminderSettingsPanel } from "@/components/settings/ReminderSettingsPanel";
 
 export default function SettingsPage() {
   const [loaded, setLoaded] = useState(false);
@@ -96,6 +97,9 @@ export default function SettingsPage() {
 
       {/* Sao lưu & khôi phục dữ liệu trên máy (trước khi gỡ / cài lại app) */}
       <BackupRestorePanel />
+
+      {/* Thông báo nhắc việc trên máy (Android APK) */}
+      <ReminderSettingsPanel />
 
       {/* Cập nhật ứng dụng tự động (Android APK + Web PWA) */}
       <AppUpdatePanel />
