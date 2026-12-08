@@ -151,7 +151,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Trạng thái:** Đóng (Đã tích hợp `QrFrameAssembler` tại Trang chủ & Passport)
 
 **[A→Kỹ sư trưởng] #004 · 28/11/2026 · Dữ liệu cần xác nhận**
-- Danh sách đầy đủ trong `docs/DATA_REGISTER.md` (mục 2 và 3): 2 mục `[DISCREPANCY]`, các mục `[CẦN XÁC NHẬN]` và thông số `Đang cập nhật`.
+- Danh sách đầy đủ trong `docs/DATA_REGISTER.md` (mục 2 và 3): 4 mục `[DISCREPANCY]`, các mục `[CẦN XÁC NHẬN]` và thông số `Đang cập nhật`.
 - **Trạng thái:** Mở
 
 **[A→B] #005 · 28/11/2026 · Vai trò mới & quyền merge**
@@ -548,13 +548,49 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Kiểm chứng:** `n8n JSON OK` · `npx tsc --noEmit` 0 lỗi · 40/40 tệp test (**339/339 test đạt**, gồm 8 test mới `base-integration.test.ts`) · `npm run build` + `npm run build:mobile` + `npx cap sync android` đạt · Playwright `390×844` & `1280×800` đạt (0 lỗi JS, 0 overflow, 0 eager `@react-pdf` chunk trên `/base-docs`).
 - **Trạng thái:** Hoàn tất, sẵn sàng merge PR vào `main`.
 
+**[Claude Code → Chủ dự án & Antigravity] #031 · 08/12/2026 · Gia cố `/base-docs` sau PR #62 + sửa workflow n8n**
+- **Bối cảnh:**
+  - Claude Code và Antigravity cùng làm `/base-docs`. Hộp thư `#030` và dòng khoá của Claude Code nằm trong PR #61 chưa merge ⇒ Antigravity không thấy.
+  - Chủ dự án chọn **giữ bản PR #62** (đã merge, đang chạy trên Pages). PR #61 đã đóng.
+- **Đề xuất quy trình:** việc lớn ⇒ merge trước 1 PR nhỏ chỉ gồm Hộp thư + dòng khoá, rồi mới code. Như vậy agent kia thấy ngay trên `main`.
+- **Claude Code đã vá trong PR này (trên nền PR #62):**
+  1. **Sao lưu:** 3 bảng Dexie v6 (`baseCopyHistory`, `baseAdvanceTracking`, `morningBriefings`) trước đây không có trong tệp sao lưu ⇒ cài lại app là mất phiếu tạm ứng đang theo dõi. Nay có trong xuất / khôi phục, có test.
+  2. **Hợp đồng:** kiểu 3 bảng + `BaseWorkflowKey` chuyển vào `contracts.ts` (`2.6.0`, chỉ thêm). `base-policies.ts` / `base-integration.ts` re-export ⇒ import cũ vẫn chạy.
+  3. **Dữ liệu** (`DATA_REGISTER` D3, D4, V11, V12):
+     - URL `https://workflow.base.vn/…` chưa mở thử ⇒ cờ `[CẦN XÁC NHẬN]`. Mọi nút mở Base nay theo tiền tố ở *Cài đặt thiết bị* nếu đã nhập ⇒ có tài khoản Base thì sửa trong app, không sửa code.
+     - Công tác phí một mức vs theo cấp ⇒ `[DISCREPANCY]`, cảnh báo từ Trưởng nhóm trở lên.
+     - Tiêu đề đơn có / không có chữ "xin" ⇒ `[DISCREPANCY]`, hiện cả 2 cách.
+     - Phụ cấp đi cùng chuyên gia ⇒ `[CẦN XÁC NHẬN]`.
+  4. **Báo cáo gửi Base:**
+     - `/reports` ghi nhãn mẫu thay cho mã trường (`songNenRgb`).
+     - `/field-lab` không tự điền máy P-LQL5 khi chưa chọn, bỏ câu "Hạng mục đã làm" tự sinh kèm mã tab.
+     - Hết lỗi "MPa MPa".
+     - Bảng trượt không xoá bản nháp khi trang cha render lại.
+- **[A→B] Nhờ Antigravity sửa `n8n/morning-ops-briefing-workflow.json`** (Gói B do Antigravity giữ):
+  1. `Đọc Email IMAP Hợp Phát` (`emailReadImap`) là **node trigger, không có đầu vào** ⇒ nối từ Schedule / Manual Trigger sẽ không chạy. Làm 2 workflow: IMAP Trigger ghi mail vào Data Table trong ngày; workflow 07:00 đọc bảng rồi xoá.
+     - Đạt khi: import vào n8n không báo lỗi node, bấm *Test workflow* đọc được mail.
+  2. `Làm sạch & Phân loại Email + Base.vn` nhận 2 nhánh vào **cùng một đầu vào**, không có Merge ⇒ chạy 2 lần ⇒ Gemini gọi 2 lần, Telegram gửi 2 bản tin. Thêm node **Merge** (chờ đủ 2 nhánh) trước node Code.
+     - Đạt khi: 1 lần chạy = 1 tin Telegram.
+  3. 7 biến `$env.*` (`GEMINI_API_KEY`, `TELEGRAM_CHAT_ID`, `BASE_ACCESS_TOKEN`…):
+     - n8n Cloud không có `$env`; bản tự host có thể chặn (`N8N_BLOCK_ENV_ACCESS_IN_NODE`).
+     - Khoá API dùng **Credentials** (Gemini: Header Auth `x-goog-api-key`; Telegram: Telegram API). Chat ID, tên model là tham số thường.
+     - Sửa `n8n/SETUP_MORNING_BRIEFING.md` theo.
+  4. Model `gemini-4-hydrogen`: kiểm tên trong Google AI Studio trước khi ghi vào workflow.
+  5. Tuỳ chọn: bỏ bản sao `public/n8n/…json`. Bản này được đóng gói vào APK và trang Pages kèm tên máy chủ mail công ty. Bản trong `n8n/` là đủ.
+- **Chủ dự án quyết:**
+  - D3 công tác phí: một mức hay theo cấp?
+  - D4 tiêu đề đơn: có chữ "xin" không?
+  - V12 phụ cấp đi cùng chuyên gia.
+  - Khi có tài khoản Base: mở thử 1 luồng Workflow. Sai thì nhập tiền tố đúng ở *Cài đặt thiết bị*.
+- **Trạng thái:** Claude Code mở PR `track-a/backend` · `[A→B]` n8n chờ Antigravity nhận.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| *(Trống)* | — | — | — |
+| Claude Code | `src/types/contracts.ts`, `src/lib/db.ts`, `src/lib/offline-backup.ts`, `src/lib/__tests__/offline-backup.test.ts`, `src/components/settings/BackupRestorePanel.tsx`, `src/data/base-policies.ts`, `src/lib/base-integration.ts`, `src/lib/__tests__/base-integration.test.ts`, `src/components/base/BaseDocsPage.tsx`, `src/components/base/BaseHubSheet.tsx`, `src/app/(pages)/reports/page.tsx`, `src/app/(pages)/field-lab/page.tsx`, `src/app/(pages)/cai-dat/page.tsx`, `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` (#031) | `track-a/backend` · #031 | 08/12/2026 |
 
 ---
 
@@ -562,8 +598,8 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Loại | Số mục | Ví dụ |
 |---|---|---|
-| `[DISCREPANCY]` | 2 | KIX640 Pro: 128 vs 64 súng · LZB-120-M3: 70–120 vs 80–120 túi/h |
-| `[CẦN XÁC NHẬN]` | 10 | NY3 "20 HP" vs 2,2 kW · mã X4808-BS · định nghĩa % Tỷ lệ thu hồi · luồng wizard Windows/Linux · Canh biên BF 512/513 · dòng biến tần Inovance · 7 E-Form… |
+| `[DISCREPANCY]` | 4 | KIX640 Pro: 128 vs 64 súng · LZB-120-M3: 70–120 vs 80–120 túi/h · công tác phí một mức vs theo cấp (D3) · tiêu đề đơn HRM có / không "xin" (D4) |
+| `[CẦN XÁC NHẬN]` | 12 | NY3 "20 HP" vs 2,2 kW · mã X4808-BS · định nghĩa % Tỷ lệ thu hồi · luồng wizard Windows/Linux · Canh biên BF 512/513 · dòng biến tần Inovance · 7 E-Form · URL Base Workflow (V11) · phụ cấp đi cùng chuyên gia (V12)… |
 | `Đang cập nhật từ Kỹ sư trưởng` | nhiều | Thông số các model, dải Độ trễ/Mở/Giữ mới, C.kim, mã van LD/LT đầy đủ, tiền tố URL Base Workflow… |
 
 Chi tiết: `docs/DATA_REGISTER.md`.
