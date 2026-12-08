@@ -170,6 +170,8 @@ export const SETTING_KEYS = {
   lastUpdateCheckAt: "app.lastUpdateCheckAt",
   dismissedUpdateVersion: "app.dismissedUpdateVersion",
   notifySettings: "notify.settings",
+  telegramBotToken: "telegram.botToken",
+  telegramChatId: "telegram.chatId",
 } as const;
 
 export async function getSetting<T>(db: TechOpsDB, key: string, fallback: T): Promise<T> {

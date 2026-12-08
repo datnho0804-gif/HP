@@ -28,12 +28,23 @@
       ],
       "productUrl": "https://hopphattech.vn/san-pham/may-ban-mau-hat-dieu-nhan-trang-p-lql5/",
       "sourceNote": "hopphattech.vn · Tài liệu kỹ thuật Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": null
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/ky7CkJPdae0",
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/ky7CkJPdae0",
+        "https://www.youtube.com/embed/vg_fMDgK6pI",
+        "https://www.youtube.com/embed/UUanRNAwedw",
+        "https://www.youtube.com/embed/cXy18bv04a0"
+      ]
     },
     {
       "code": "P-LQS4",
-      "aliases": ["LQS4"],
+      "aliases": [
+        "LQS4"
+      ],
       "displayName": "Máy bắn màu nhân trắng băng tải 2 tầng 36 camera",
       "group": "bang-tai-nhan-trang",
       "groupLabel": "Băng tải nhân trắng",
@@ -60,7 +71,16 @@
       "productUrl": "https://hopphattech.vn/danh-muc/may-ban-mau-hat-dieu/",
       "sourceNote": "hopphattech.vn · Tài liệu kỹ thuật Hợp Phát",
       "youtubeEmbedUrl": "https://www.youtube.com/embed/vqekwv1Q6z0",
-      "discrepancy": null
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/vqekwv1Q6z0",
+        "https://www.youtube.com/embed/ZsRDOlNvryA",
+        "https://www.youtube.com/embed/Ws4mQ_zsDa8",
+        "https://www.youtube.com/embed/vTqE7ToyAi8"
+      ]
     },
     {
       "code": "LQ4",
@@ -90,7 +110,15 @@
       "productUrl": "https://hopphattech.vn/san-pham/may-ban-mau-hat-dieu-nhan-trang-lq4/",
       "sourceNote": "hopphattech.vn · Tài liệu kỹ thuật Hợp Phát",
       "youtubeEmbedUrl": "https://www.youtube.com/embed/VNiyDtrAyX4",
-      "discrepancy": null
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/vqekwv1Q6z0",
+        "https://www.youtube.com/embed/ZsRDOlNvryA",
+        "https://www.youtube.com/embed/VNiyDtrAyX4"
+      ]
     },
     {
       "code": "LMS4",
@@ -120,7 +148,14 @@
       "productUrl": "https://hopphattech.vn/san-pham/may-ban-mau-hat-dieu-nhan-trang-lms4/",
       "sourceNote": "hopphattech.vn · Tài liệu kỹ thuật Hợp Phát",
       "youtubeEmbedUrl": "https://www.youtube.com/embed/BMT3E03MVAY",
-      "discrepancy": null
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/BMT3E03MVAY",
+        "https://www.youtube.com/embed/TAizLiD7HT0"
+      ]
     },
     {
       "code": "LM1",
@@ -150,7 +185,16 @@
       "productUrl": "https://hopphattech.vn/san-pham/may-ban-mau-hat-dieu-lm1-1-mang/",
       "sourceNote": "hopphattech.vn · Tài liệu kỹ thuật Hợp Phát",
       "youtubeEmbedUrl": "https://www.youtube.com/embed/0F-JlI-kp2g",
-      "discrepancy": null
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu",
+        "ca-phe",
+        "cac-loai-hat"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/yn1vaxsenRo",
+        "https://www.youtube.com/embed/0F-JlI-kp2g"
+      ]
     },
     {
       "code": "LM2",
@@ -180,7 +224,16 @@
       "productUrl": "https://hopphattech.vn/danh-muc/may-ban-mau-hat-dieu/",
       "sourceNote": "hopphattech.vn · Tài liệu kỹ thuật Hợp Phát",
       "youtubeEmbedUrl": "https://www.youtube.com/embed/VClrzHDXxiE",
-      "discrepancy": null
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu",
+        "ca-phe",
+        "cac-loai-hat"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/VClrzHDXxiE",
+        "https://www.youtube.com/embed/yn1vaxsenRo"
+      ]
     },
     {
       "code": "LM4",
@@ -209,8 +262,17 @@
       ],
       "productUrl": "https://hopphattech.vn/san-pham/may-ban-mau-hat-dieu-4-mang-lm4/",
       "sourceNote": "hopphattech.vn · Tài liệu kỹ thuật Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": null
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/TAizLiD7HT0",
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu",
+        "ca-phe",
+        "cac-loai-hat"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/TAizLiD7HT0",
+        "https://www.youtube.com/embed/yn1vaxsenRo"
+      ]
     },
     {
       "code": "RC1",
@@ -239,8 +301,17 @@
       ],
       "productUrl": "https://hopphattech.vn/san-pham/may-ban-mau-dieu-rc1-1-mang/",
       "sourceNote": "hopphattech.vn · Bảng mã kênh nội bộ Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": null
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/q_G73FN5SiY",
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu",
+        "ca-phe",
+        "cac-loai-hat"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/q_G73FN5SiY",
+        "https://www.youtube.com/embed/l0LRMCop0Ms"
+      ]
     },
     {
       "code": "RC2",
@@ -269,8 +340,17 @@
       ],
       "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-cac-loai-hat-rc2/",
       "sourceNote": "hopphattech.vn · Bảng mã kênh nội bộ Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": null
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/q_G73FN5SiY",
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu",
+        "ca-phe",
+        "cac-loai-hat"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/q_G73FN5SiY",
+        "https://www.youtube.com/embed/l0LRMCop0Ms"
+      ]
     },
     {
       "code": "RC3",
@@ -299,8 +379,17 @@
       ],
       "productUrl": "https://hopphattech.vn/san-pham/may-ban-mau-dieu-rc3-3-mang/",
       "sourceNote": "hopphattech.vn · Bảng mã kênh nội bộ Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": "[CẦN XÁC NHẬN] Công suất máy nén ghi 7,5 kW (~10 HP) trên trang web vs 20 HP trong bảng kỹ thuật nội bộ Hợp Phát"
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/q_G73FN5SiY",
+      "discrepancy": "[CẦN XÁC NHẬN] Công suất máy nén ghi 7,5 kW (~10 HP) trên trang web vs 20 HP trong bảng kỹ thuật nội bộ Hợp Phát",
+      "industries": [
+        "hat-dieu",
+        "ca-phe",
+        "cac-loai-hat"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/q_G73FN5SiY",
+        "https://www.youtube.com/embed/l0LRMCop0Ms"
+      ]
     },
     {
       "code": "RC5",
@@ -329,8 +418,18 @@
       ],
       "productUrl": "https://hopphattech.vn/san-pham/may-ban-mau-dieu-rc5-5-mang/",
       "sourceNote": "hopphattech.vn · Bảng mã kênh nội bộ Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": null
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/q_G73FN5SiY",
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu",
+        "ca-phe",
+        "cac-loai-hat"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/q_G73FN5SiY",
+        "https://www.youtube.com/embed/0OfgFkNprhU",
+        "https://www.youtube.com/embed/l0LRMCop0Ms"
+      ]
     },
     {
       "code": "RC7",
@@ -359,8 +458,18 @@
       ],
       "productUrl": "https://hopphattech.vn/danh-muc/may-ban-mau-hat-dieu/",
       "sourceNote": "hopphattech.vn · Bảng mã kênh nội bộ Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": null
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/q_G73FN5SiY",
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu",
+        "ca-phe",
+        "cac-loai-hat"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/q_G73FN5SiY",
+        "https://www.youtube.com/embed/0OfgFkNprhU",
+        "https://www.youtube.com/embed/l0LRMCop0Ms"
+      ]
     },
     {
       "code": "RC10",
@@ -389,8 +498,18 @@
       ],
       "productUrl": "https://hopphattech.vn/san-pham/may-ban-mau-hat-dieu-rc10-10-mang/",
       "sourceNote": "hopphattech.vn · Bảng mã kênh nội bộ Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": null
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/q_G73FN5SiY",
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu",
+        "ca-phe",
+        "cac-loai-hat"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/q_G73FN5SiY",
+        "https://www.youtube.com/embed/l0LRMCop0Ms",
+        "https://www.youtube.com/embed/Ir6zMOSaXuk"
+      ]
     },
     {
       "code": "RC12",
@@ -419,12 +538,25 @@
       ],
       "productUrl": "https://hopphattech.vn/san-pham/may-ban-mau-hat-dieu-rc12-12-mang/",
       "sourceNote": "hopphattech.vn · Bảng mã kênh nội bộ Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": null
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/q_G73FN5SiY",
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu",
+        "ca-phe",
+        "cac-loai-hat"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/q_G73FN5SiY",
+        "https://www.youtube.com/embed/l0LRMCop0Ms",
+        "https://www.youtube.com/embed/Ir6zMOSaXuk"
+      ]
     },
     {
       "code": "NY3",
-      "aliases": ["AMD NY3", "NY3-E"],
+      "aliases": [
+        "AMD NY3",
+        "NY3-E"
+      ],
       "displayName": "Máy bắn màu máng trượt AI thế hệ mới AMD NY3-E",
       "group": "mang-truot",
       "groupLabel": "Máng trượt AI thế hệ mới",
@@ -450,8 +582,16 @@
       ],
       "productUrl": "https://www.amdcolorsorter.com/amd-ny-kp-e-ai-powered-multi-functional-sorting-machine_p110.html",
       "sourceNote": "Catalog AMD NY(KP)-E · Tài liệu vận hành nội bộ Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": "[CẦN XÁC NHẬN] 20 HP là công suất máy nén khí cấp khí bên ngoài (2,2 kW là điện năng tiêu thụ máy)"
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/TAizLiD7HT0",
+      "discrepancy": "[CẦN XÁC NHẬN] 20 HP là công suất máy nén khí cấp khí bên ngoài (2,2 kW là điện năng tiêu thụ máy)",
+      "industries": [
+        "hat-dieu",
+        "cac-loai-hat"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/TAizLiD7HT0",
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ]
     },
     {
       "code": "FX4805-BS",
@@ -480,8 +620,14 @@
       ],
       "productUrl": "https://hopphattech.vn/san-pham/may-loai-bo-tap-chat-x-ray-x4808-bs/",
       "sourceNote": "Tài liệu kỹ thuật nội bộ Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": null
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/TAizLiD7HT0",
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/TAizLiD7HT0"
+      ]
     },
     {
       "code": "X4808-BS",
@@ -510,8 +656,15 @@
       ],
       "productUrl": "https://hopphattech.vn/san-pham/may-loai-bo-tap-chat-x-ray-x4808-bs/",
       "sourceNote": "hopphattech.vn · Tài liệu kỹ thuật Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": "[CẦN XÁC NHẬN] Mã thiếu tiền tố F so với FX4805-BS / FX4850-BS"
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "discrepancy": "[CẦN XÁC NHẬN] Mã thiếu tiền tố F so với FX4805-BS / FX4850-BS",
+      "industries": [
+        "x-ray",
+        "hat-dieu"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ]
     },
     {
       "code": "FX4850-BS",
@@ -540,8 +693,14 @@
       ],
       "productUrl": "https://hopphattech.vn/san-pham/may-loai-bo-tap-chat-x-ray-x4808-bs/",
       "sourceNote": "Tài liệu kỹ thuật nội bộ Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": null
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/TAizLiD7HT0",
+      "discrepancy": null,
+      "industries": [
+        "hat-dieu"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/TAizLiD7HT0"
+      ]
     },
     {
       "code": "KIX640 Pro",
@@ -570,8 +729,15 @@
       ],
       "productUrl": "https://hopphattech.vn/danh-muc/may-ban-mau-hat-dieu/",
       "sourceNote": "hopphattech.vn · Tài liệu kỹ thuật Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": "[DISCREPANCY] 128 súng trên trang sản phẩm vs 64 súng trong bài viết quy trình — cần Kỹ sư trưởng chốt"
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "discrepancy": "[DISCREPANCY] 128 súng trên trang sản phẩm vs 64 súng trong bài viết quy trình — cần Kỹ sư trưởng chốt",
+      "industries": [
+        "x-ray",
+        "hat-dieu"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ]
     },
     {
       "code": "LZB-120-M3",
@@ -600,8 +766,15 @@
       ],
       "productUrl": "https://hopphattech.vn/en/san-pham/lzb-120-m3-semi-automatic-vacuum-packing-machine/",
       "sourceNote": "hopphattech.vn · Tài liệu kỹ thuật Jialong / Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": "[DISCREPANCY] 70–120 túi/h (tài liệu Hợp Phát) vs 80–120 túi/h (tài liệu hãng Jialong)"
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/MhPCqA-e75A",
+      "discrepancy": "[DISCREPANCY] 70–120 túi/h (tài liệu Hợp Phát) vs 80–120 túi/h (tài liệu hãng Jialong)",
+      "industries": [
+        "can-dong-goi",
+        "hat-dieu"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/MhPCqA-e75A"
+      ]
     },
     {
       "code": "LZB-150-M3/S",
@@ -631,7 +804,14 @@
       "productUrl": "https://hopphattech.vn/en/san-pham/lzb-150-m3-s-semi-automatic-vacuum-packing-machine/",
       "sourceNote": "hopphattech.vn · Tài liệu kỹ thuật Hợp Phát",
       "youtubeEmbedUrl": "https://www.youtube.com/embed/dbXyIkvXy2Q",
-      "discrepancy": null
+      "discrepancy": null,
+      "industries": [
+        "can-dong-goi",
+        "hat-dieu"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/MhPCqA-e75A"
+      ]
     },
     {
       "code": "CS-AP3/S",
@@ -660,8 +840,15 @@
       ],
       "productUrl": "https://hopphattech.vn/san-pham/may-can-va-dong-goi-hut-chan-khong-cs-ap3-s/",
       "sourceNote": "hopphattech.vn · Tài liệu sản phẩm 2026 Hợp Phát",
-      "youtubeEmbedUrl": null,
-      "discrepancy": null
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/MhPCqA-e75A",
+      "discrepancy": null,
+      "industries": [
+        "can-dong-goi",
+        "hat-dieu"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/MhPCqA-e75A"
+      ]
     },
     {
       "code": "ACOMP",
@@ -690,37 +877,1742 @@
       ],
       "productUrl": "https://hopphattech.vn/san-pham/may-nen-khi-truc-vit-acomp/",
       "sourceNote": "hopphattech.vn · Tài liệu hạ tầng khí nén Hợp Phát",
-      "youtubeEmbedUrl": null,
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "discrepancy": null,
+      "industries": [
+        "khi-nen",
+        "hat-dieu"
+      ],
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ]
+    },
+    {
+      "code": "DIEU-12-HOC",
+      "displayName": "Máy tách màu điều 12 hộc (Phân loại 12 nhóm hạt)",
+      "group": "bang-tai-nhan-trang",
+      "groupLabel": "Băng tải nhân trắng · 12 hộc",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/may-tach-mau-dieu-12-hoc.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "Đang cập nhật từ Kỹ sư trưởng",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "Đang cập nhật từ Kỹ sư trưởng",
+      "compressorHp": null,
+      "airSpec": "Đang cập nhật từ Kỹ sư trưởng",
+      "weight": "Đang cập nhật từ Kỹ sư trưởng",
+      "dimensionsMm": "Đang cập nhật từ Kỹ sư trưởng",
+      "accuracy": "Đang cập nhật từ Kỹ sư trưởng",
+      "highlights": "Hệ thống tách màu điều 12 hộc chuyên phân loại đồng thời 12 nhóm hạt điều theo màu sắc & tiêu chuẩn xuất khẩu trên cùng một lượt chạy.",
+      "features": [
+        "Thiết kế 12 hộc phân loại độc lập cho 12 nhóm hạt điều thành phẩm",
+        "Tích hợp camera quang học AI tốc độ cao tối ưu độ sạch và giảm tái chạy",
+        "Phù hợp dây chuyền phân cỡ & phân màu hạt điều xuất khẩu công suất lớn"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-dieu-12-hoc/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/TAizLiD7HT0",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/TAizLiD7HT0"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "X400-P",
+      "displayName": "Máy dò tạp chất X-Ray thực phẩm đóng gói X400-P",
+      "group": "x-ray",
+      "groupLabel": "Hệ thống X-Ray công nghiệp",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/x400-p.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "Đang cập nhật từ Kỹ sư trưởng",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "Đang cập nhật từ Kỹ sư trưởng",
+      "compressorHp": null,
+      "airSpec": "Đang cập nhật từ Kỹ sư trưởng",
+      "weight": "Đang cập nhật từ Kỹ sư trưởng",
+      "dimensionsMm": "Đang cập nhật từ Kỹ sư trưởng",
+      "accuracy": "Đang cập nhật từ Kỹ sư trưởng",
+      "highlights": "Máy dò tạp chất X-Ray chuyên dụng cho sản phẩm & thực phẩm đã đóng gói, phát hiện kim loại, đá, thủy tinh, nhựa cứng mật độ cao.",
+      "features": [
+        "Chuyên quét dị vật cho hạt điều và thực phẩm đã đóng gói túi/hộp",
+        "Phát hiện đồng thời kim loại, đá, sỏi, thủy tinh và dị vật mật độ cao",
+        "Băng tải an toàn thực phẩm dễ vệ sinh, tích hợp cơ cấu loại bỏ tự động"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-do-kim-loai-x400-p/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "P-LYS6",
+      "displayName": "Máy tách màu đậu/ đỗ tương xanh P-LYS6",
+      "group": "cac-loai-hat",
+      "groupLabel": "Tách màu Đậu / Các loại hạt",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/p-lys6.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "3-6",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "380/50",
+      "compressorHp": null,
+      "airSpec": "Đang cập nhật từ Kỹ sư trưởng",
+      "weight": "2200",
+      "dimensionsMm": "5065x2740x2777",
+      "accuracy": ">= 99%",
+      "highlights": "Máy tách màu đậu/ đỗ tương xanh P-LYS6 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu Đậu / Các loại hạt.",
+      "features": [
+        "Năng suất / lưu lượng: 3-6",
+        "Độ chính xác / hiệu suất: >= 99%",
+        "Kích thước & khối lượng: 5065x2740x2777 · 2200"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-dau-do-tuong-xanh-p-lys6/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/BciB9_aDAcw",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/BciB9_aDAcw"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "RG*8-64X",
+      "displayName": "Máy tách màu gạo 8 máng RG*8-64X",
+      "group": "lua-gao",
+      "groupLabel": "Máy tách màu gạo",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/rg8-64x.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "512",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "Đang cập nhật từ Kỹ sư trưởng",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "Đang cập nhật từ Kỹ sư trưởng",
+      "compressorHp": null,
+      "airSpec": "Đang cập nhật từ Kỹ sư trưởng",
+      "weight": "Đang cập nhật từ Kỹ sư trưởng",
+      "dimensionsMm": "Đang cập nhật từ Kỹ sư trưởng",
+      "accuracy": "Đang cập nhật từ Kỹ sư trưởng",
+      "highlights": "Máy tách màu gạo 8 máng RG*8-64X chính hãng Hợp Phát (hopphattech.vn) — nhóm Máy tách màu gạo.",
+      "features": [
+        "Thiết bị chuyên dụng nhóm Máy tách màu gạo chính hãng Hợp Phát",
+        "Camera quang học độ phân giải cao, vận hành ổn định 24/7",
+        "Khung thép công nghiệp chắc chắn, dễ bảo trì tại nhà xưởng"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-gao-rg8-64x/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "RG*10-64X",
+      "displayName": "Máy tách màu gạo 10 máng rg*10 – 64x",
+      "group": "lua-gao",
+      "groupLabel": "Máy tách màu gạo",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/rg10-64x.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "640",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "Đang cập nhật từ Kỹ sư trưởng",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "Đang cập nhật từ Kỹ sư trưởng",
+      "compressorHp": null,
+      "airSpec": "Đang cập nhật từ Kỹ sư trưởng",
+      "weight": "Đang cập nhật từ Kỹ sư trưởng",
+      "dimensionsMm": "Đang cập nhật từ Kỹ sư trưởng",
+      "accuracy": "Đang cập nhật từ Kỹ sư trưởng",
+      "highlights": "Máy tách màu gạo 10 máng rg*10 – 64x chính hãng Hợp Phát (hopphattech.vn) — nhóm Máy tách màu gạo.",
+      "features": [
+        "Thiết bị chuyên dụng nhóm Máy tách màu gạo chính hãng Hợp Phát",
+        "Camera quang học độ phân giải cao, vận hành ổn định 24/7",
+        "Khung thép công nghiệp chắc chắn, dễ bảo trì tại nhà xưởng"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-gao-10-mang-rg10-64x/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "RG*12-64X",
+      "displayName": "Máy tách màu gạo 12 máng rg*12 – 64x",
+      "group": "lua-gao",
+      "groupLabel": "Máy tách màu gạo",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/rg12-64x.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "768",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "Đang cập nhật từ Kỹ sư trưởng",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "Đang cập nhật từ Kỹ sư trưởng",
+      "compressorHp": null,
+      "airSpec": "Đang cập nhật từ Kỹ sư trưởng",
+      "weight": "Đang cập nhật từ Kỹ sư trưởng",
+      "dimensionsMm": "Đang cập nhật từ Kỹ sư trưởng",
+      "accuracy": "Đang cập nhật từ Kỹ sư trưởng",
+      "highlights": "Máy tách màu gạo 12 máng rg*12 – 64x chính hãng Hợp Phát (hopphattech.vn) — nhóm Máy tách màu gạo.",
+      "features": [
+        "Thiết bị chuyên dụng nhóm Máy tách màu gạo chính hãng Hợp Phát",
+        "Camera quang học độ phân giải cao, vận hành ổn định 24/7",
+        "Khung thép công nghiệp chắc chắn, dễ bảo trì tại nhà xưởng"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-gao-10-mang-rg12-64x/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "M80",
+      "displayName": "Máy tách màu gạo M80",
+      "group": "lua-gao",
+      "groupLabel": "Máy tách màu gạo",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/m80.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "80",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "Đang cập nhật từ Kỹ sư trưởng",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "Đang cập nhật từ Kỹ sư trưởng",
+      "compressorHp": null,
+      "airSpec": "Đang cập nhật từ Kỹ sư trưởng",
+      "weight": "Đang cập nhật từ Kỹ sư trưởng",
+      "dimensionsMm": "Đang cập nhật từ Kỹ sư trưởng",
+      "accuracy": "Đang cập nhật từ Kỹ sư trưởng",
+      "highlights": "Máy tách màu gạo M80 chính hãng Hợp Phát (hopphattech.vn) — nhóm Máy tách màu gạo.",
+      "features": [
+        "Thiết bị chuyên dụng nhóm Máy tách màu gạo chính hãng Hợp Phát",
+        "Camera quang học độ phân giải cao, vận hành ổn định 24/7",
+        "Khung thép công nghiệp chắc chắn, dễ bảo trì tại nhà xưởng"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-gao-m80/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "PA10-GV",
+      "displayName": "Máy tách màu nhựa mảnh PA10-GV",
+      "group": "nhua",
+      "groupLabel": "Máy tách màu nhựa tái sinh",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/pa10-gv.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "4 – 8",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "< 5",
+      "weight": "2200",
+      "dimensionsMm": "4075 x1829x1887",
+      "accuracy": "> 99.8",
+      "highlights": "Máy tách màu nhựa mảnh PA10-GV chính hãng Hợp Phát (hopphattech.vn) — nhóm Máy tách màu nhựa tái sinh.",
+      "features": [
+        "Năng suất / lưu lượng: 4 – 8",
+        "Độ chính xác / hiệu suất: > 99.8",
+        "Kích thước & khối lượng: 4075 x1829x1887 · 2200"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-manh-pa10-gv/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "PA7-GI Pro",
+      "displayName": "Máy tách chất tiêu chuẩn cho pet PA7-GI Pro",
+      "group": "nhua",
+      "groupLabel": "Tách chất PET / Nhựa",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/pa7-gi-pro.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.8 – 5.3",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<3.5",
+      "weight": "2200/2250",
+      "dimensionsMm": "3518 x 1928 x 2385",
+      "accuracy": ">99.98",
+      "highlights": "Máy tách chất tiêu chuẩn cho pet PA7-GI Pro chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách chất PET / Nhựa.",
+      "features": [
+        "Năng suất / lưu lượng: 1.8 – 5.3",
+        "Độ chính xác / hiệu suất: >99.98",
+        "Kích thước & khối lượng: 3518 x 1928 x 2385 · 2200/2250"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-chat-tieu-chuan-cho-pet-pa7-gi-pro/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "PA4-GU6",
+      "displayName": "Máy tách màu nhựa lão hoá pa4-gu",
+      "group": "nhua",
+      "groupLabel": "Tách nhựa lão hoá",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/pa4-gu6.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.2 – 2.0",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<2.0",
+      "weight": "1150",
+      "dimensionsMm": "2160x1829x1887",
+      "accuracy": ">90",
+      "highlights": "Máy tách màu nhựa lão hoá pa4-gu chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách nhựa lão hoá.",
+      "features": [
+        "Năng suất / lưu lượng: 1.2 – 2.0",
+        "Độ chính xác / hiệu suất: >90",
+        "Kích thước & khối lượng: 2160x1829x1887 · 1150"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-lao-hoa-pa4-gu6/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GI4 Pro",
+      "displayName": "Máy tách màu nhựa và tách chất GI4 Pro/gi*4 pro",
+      "group": "nhua",
+      "groupLabel": "Tách màu & tách chất nhựa",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gi4-pro.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "0.8 – 3.0",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<2",
+      "weight": "1250/1300",
+      "dimensionsMm": "2150 x 1928 x 2385",
+      "accuracy": ">99.98",
+      "highlights": "Máy tách màu nhựa và tách chất GI4 Pro/gi*4 pro chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu & tách chất nhựa.",
+      "features": [
+        "Năng suất / lưu lượng: 0.8 – 3.0",
+        "Độ chính xác / hiệu suất: >99.98",
+        "Kích thước & khối lượng: 2150 x 1928 x 2385 · 1250/1300"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gi4-pro/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GI5 Pro",
+      "displayName": "Máy tách màu nhựa và tách chất GI5 Pro/gi*5 pro",
+      "group": "nhua",
+      "groupLabel": "Tách màu & tách chất nhựa",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gi5-pro.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "0.8 – 3.3",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<3",
+      "weight": "1750/1800",
+      "dimensionsMm": "2825 x 1928 x 2385",
+      "accuracy": ">99.98",
+      "highlights": "Máy tách màu nhựa và tách chất GI5 Pro/gi*5 pro chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu & tách chất nhựa.",
+      "features": [
+        "Năng suất / lưu lượng: 0.8 – 3.3",
+        "Độ chính xác / hiệu suất: >99.98",
+        "Kích thước & khối lượng: 2825 x 1928 x 2385 · 1750/1800"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gi5-pro/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GI6 Pro",
+      "displayName": "Máy tách màu nhựa và tách chất GI6 Pro/gi*6 pro",
+      "group": "nhua",
+      "groupLabel": "Tách màu & tách chất nhựa",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gi6-pro.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.0 – 4.0",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<3",
+      "weight": "1850/1900",
+      "dimensionsMm": "2825 x 1928 x 2385",
+      "accuracy": ">99.98",
+      "highlights": "Máy tách màu nhựa và tách chất GI6 Pro/gi*6 pro chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu & tách chất nhựa.",
+      "features": [
+        "Năng suất / lưu lượng: 1.0 – 4.0",
+        "Độ chính xác / hiệu suất: >99.98",
+        "Kích thước & khối lượng: 2825 x 1928 x 2385 · 1850/1900"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gi6-pro/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GI7 Pro",
+      "displayName": "Máy tách màu nhựa và tách chất GI7 Pro/gi*7 pro",
+      "group": "nhua",
+      "groupLabel": "Tách màu & tách chất nhựa",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gi7-pro.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.8 – 5.3",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<4",
+      "weight": "2200/2250",
+      "dimensionsMm": "3518 x 1928 x 2385",
+      "accuracy": ">99.98",
+      "highlights": "Máy tách màu nhựa và tách chất GI7 Pro/gi*7 pro chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu & tách chất nhựa.",
+      "features": [
+        "Năng suất / lưu lượng: 1.8 – 5.3",
+        "Độ chính xác / hiệu suất: >99.98",
+        "Kích thước & khối lượng: 3518 x 1928 x 2385 · 2200/2250"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gi7-pro/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GI8 Pro",
+      "displayName": "Máy tách màu và tách chất nhựa gi8/gi*8 pro",
+      "group": "nhua",
+      "groupLabel": "Tách màu & tách chất nhựa",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gi8-pro.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "2.0 – 6.0",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<4",
+      "weight": "2300/2350",
+      "dimensionsMm": "3518 x 1928 x 2385",
+      "accuracy": ">99.98",
+      "highlights": "Máy tách màu và tách chất nhựa gi8/gi*8 pro chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu & tách chất nhựa.",
+      "features": [
+        "Năng suất / lưu lượng: 2.0 – 6.0",
+        "Độ chính xác / hiệu suất: >99.98",
+        "Kích thước & khối lượng: 3518 x 1928 x 2385 · 2300/2350"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-va-tach-chat-nhua-gi8gi8-pro/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GI4",
+      "displayName": "Máy tách màu nhựa và tách chất GI4/gi*4",
+      "group": "nhua",
+      "groupLabel": "Tách màu & tách chất nhựa",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gi4.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "0.6 – 2.3",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<2",
+      "weight": "1150/1200",
+      "dimensionsMm": "2150 x 1928 x 2385",
+      "accuracy": ">99.98",
+      "highlights": "Máy tách màu nhựa và tách chất GI4/gi*4 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu & tách chất nhựa.",
+      "features": [
+        "Năng suất / lưu lượng: 0.6 – 2.3",
+        "Độ chính xác / hiệu suất: >99.98",
+        "Kích thước & khối lượng: 2150 x 1928 x 2385 · 1150/1200"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-va-tach-chat-gi4/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GI5",
+      "displayName": "Máy tách màu nhựa và tách chất GI5/gi*5",
+      "group": "nhua",
+      "groupLabel": "Tách màu & tách chất nhựa",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gi5.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "0.8 – 3.3",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<3",
+      "weight": "1750/1800",
+      "dimensionsMm": "2825 x 1928 x 2385",
+      "accuracy": ">99.98",
+      "highlights": "Máy tách màu nhựa và tách chất GI5/gi*5 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu & tách chất nhựa.",
+      "features": [
+        "Năng suất / lưu lượng: 0.8 – 3.3",
+        "Độ chính xác / hiệu suất: >99.98",
+        "Kích thước & khối lượng: 2825 x 1928 x 2385 · 1750/1800"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gi5/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GI6",
+      "displayName": "Máy tách màu và tách chất nhựa GI6/gi*6",
+      "group": "nhua",
+      "groupLabel": "Tách màu & tách chất nhựa",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gi6.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.0 – 4.0",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<3",
+      "weight": "1850/1900",
+      "dimensionsMm": "2825 x 1928 x 2385",
+      "accuracy": ">99.98",
+      "highlights": "Máy tách màu và tách chất nhựa GI6/gi*6 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu & tách chất nhựa.",
+      "features": [
+        "Năng suất / lưu lượng: 1.0 – 4.0",
+        "Độ chính xác / hiệu suất: >99.98",
+        "Kích thước & khối lượng: 2825 x 1928 x 2385 · 1850/1900"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-va-tach-chat-nhua-gi6gi6/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GI7",
+      "displayName": "Máy tách màu nhựa và tách chất GI7/gi*7",
+      "group": "nhua",
+      "groupLabel": "Tách màu & tách chất nhựa",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gi7.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.8 – 5.3",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<4",
+      "weight": "2200/2250",
+      "dimensionsMm": "3518 x 1928 x 2385",
+      "accuracy": ">99.98",
+      "highlights": "Máy tách màu nhựa và tách chất GI7/gi*7 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu & tách chất nhựa.",
+      "features": [
+        "Năng suất / lưu lượng: 1.8 – 5.3",
+        "Độ chính xác / hiệu suất: >99.98",
+        "Kích thước & khối lượng: 3518 x 1928 x 2385 · 2200/2250"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gi7/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GI8",
+      "displayName": "Máy tách màu nhựa và tách chất GI8/gi*8",
+      "group": "nhua",
+      "groupLabel": "Tách màu & tách chất nhựa",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gi8.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "2.0 – 6.0",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<4",
+      "weight": "2300/2350",
+      "dimensionsMm": "3518 x 1928 x 2385",
+      "accuracy": ">99.98",
+      "highlights": "Máy tách màu nhựa và tách chất GI8/gi*8 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu & tách chất nhựa.",
+      "features": [
+        "Năng suất / lưu lượng: 2.0 – 6.0",
+        "Độ chính xác / hiệu suất: >99.98",
+        "Kích thước & khối lượng: 3518 x 1928 x 2385 · 2300/2350"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gi8/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GV5",
+      "displayName": "Máy tách màu mảnh nhựa GV5",
+      "group": "nhua",
+      "groupLabel": "Tách màu mảnh nhựa GV",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gv5.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.8 – 3.5",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<2.5",
+      "weight": "1300",
+      "dimensionsMm": "2348 x 1829 x 1887",
+      "accuracy": ">99.8",
+      "highlights": "Máy tách màu mảnh nhựa GV5 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu mảnh nhựa GV.",
+      "features": [
+        "Năng suất / lưu lượng: 1.8 – 3.5",
+        "Độ chính xác / hiệu suất: >99.8",
+        "Kích thước & khối lượng: 2348 x 1829 x 1887 · 1300"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gv5/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GV6",
+      "displayName": "Máy tách màu mảnh nhựa GV6",
+      "group": "nhua",
+      "groupLabel": "Tách màu mảnh nhựa GV",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gv6.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "2 – 4",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<3",
+      "weight": "1450",
+      "dimensionsMm": "2663 x 1829 x 1887",
+      "accuracy": ">99.8",
+      "highlights": "Máy tách màu mảnh nhựa GV6 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu mảnh nhựa GV.",
+      "features": [
+        "Năng suất / lưu lượng: 2 – 4",
+        "Độ chính xác / hiệu suất: >99.8",
+        "Kích thước & khối lượng: 2663 x 1829 x 1887 · 1450"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gv6/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GV7",
+      "displayName": "Máy tách màu mảnh nhựa GV7",
+      "group": "nhua",
+      "groupLabel": "Tách màu mảnh nhựa GV",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gv7.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "2.8 – 5.6",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "0.6 ~ 0.8",
+      "compressorHp": null,
+      "airSpec": "<3.5",
+      "weight": "1600",
+      "dimensionsMm": "2978 x 1829 x 1887",
+      "accuracy": ">99.8",
+      "highlights": "Máy tách màu mảnh nhựa GV7 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu mảnh nhựa GV.",
+      "features": [
+        "Năng suất / lưu lượng: 2.8 – 5.6",
+        "Độ chính xác / hiệu suất: >99.8",
+        "Kích thước & khối lượng: 2978 x 1829 x 1887 · 1600"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gv7-2/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GV8",
+      "displayName": "Máy tách màu mảnh nhựa GV8",
+      "group": "nhua",
+      "groupLabel": "Tách màu mảnh nhựa GV",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gv8.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "3 – 6",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<4",
+      "weight": "1700",
+      "dimensionsMm": "3293 x 1829 x 1887",
+      "accuracy": ">99.8",
+      "highlights": "Máy tách màu mảnh nhựa GV8 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu mảnh nhựa GV.",
+      "features": [
+        "Năng suất / lưu lượng: 3 – 6",
+        "Độ chính xác / hiệu suất: >99.8",
+        "Kích thước & khối lượng: 3293 x 1829 x 1887 · 1700"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gv8/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GV10",
+      "displayName": "Máy tách màu nhựa GV10",
+      "group": "nhua",
+      "groupLabel": "Tách màu mảnh nhựa GV",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gv10.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "4 – 8",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "< 5",
+      "weight": "2050",
+      "dimensionsMm": "4033 x1829x1887",
+      "accuracy": "> 99.8",
+      "highlights": "Máy tách màu nhựa GV10 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu mảnh nhựa GV.",
+      "features": [
+        "Năng suất / lưu lượng: 4 – 8",
+        "Độ chính xác / hiệu suất: > 99.8",
+        "Kích thước & khối lượng: 4033 x1829x1887 · 2050"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gv10/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GV5 Pro",
+      "displayName": "Máy tách màu mảnh nhựa GV5 Pro",
+      "group": "nhua",
+      "groupLabel": "Tách màu mảnh nhựa GV Pro",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gv5-pro.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.8 – 3.5",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<2.5",
+      "weight": "1300",
+      "dimensionsMm": "2348 x 1829 x 1887",
+      "accuracy": ">99.8",
+      "highlights": "Máy tách màu mảnh nhựa GV5 Pro chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu mảnh nhựa GV Pro.",
+      "features": [
+        "Năng suất / lưu lượng: 1.8 – 3.5",
+        "Độ chính xác / hiệu suất: >99.8",
+        "Kích thước & khối lượng: 2348 x 1829 x 1887 · 1300"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gv-pro/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GV6 Pro",
+      "displayName": "Máy tách màu nhựa GV6 Pro",
+      "group": "nhua",
+      "groupLabel": "Tách màu mảnh nhựa GV Pro",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gv6-pro.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "2.0 – 4.0",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<3",
+      "weight": "1450",
+      "dimensionsMm": "2663 x 1829 x 1887",
+      "accuracy": ">99.8",
+      "highlights": "Máy tách màu nhựa GV6 Pro chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu mảnh nhựa GV Pro.",
+      "features": [
+        "Năng suất / lưu lượng: 2.0 – 4.0",
+        "Độ chính xác / hiệu suất: >99.8",
+        "Kích thước & khối lượng: 2663 x 1829 x 1887 · 1450"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gv6-pro/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GV7 Pro",
+      "displayName": "Máy tách màu mảnh nhựa GV7 Pro",
+      "group": "nhua",
+      "groupLabel": "Tách màu mảnh nhựa GV Pro",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gv7-pro.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "2.8 – 5.6",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "0.6 ~ 0.8",
+      "compressorHp": null,
+      "airSpec": "<3.5",
+      "weight": "1600",
+      "dimensionsMm": "2978 x 1829 x 1887",
+      "accuracy": ">99.8",
+      "highlights": "Máy tách màu mảnh nhựa GV7 Pro chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu mảnh nhựa GV Pro.",
+      "features": [
+        "Năng suất / lưu lượng: 2.8 – 5.6",
+        "Độ chính xác / hiệu suất: >99.8",
+        "Kích thước & khối lượng: 2978 x 1829 x 1887 · 1600"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gv7-3/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GV8 Pro",
+      "displayName": "Máy tách màu mảnh nhựa GV8 Pro",
+      "group": "nhua",
+      "groupLabel": "Tách màu mảnh nhựa GV Pro",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gv8-pro.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "3.0 – 6.0",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<4",
+      "weight": "1700",
+      "dimensionsMm": "3293 x 1829 x 1887",
+      "accuracy": ">99.8",
+      "highlights": "Máy tách màu mảnh nhựa GV8 Pro chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu mảnh nhựa GV Pro.",
+      "features": [
+        "Năng suất / lưu lượng: 3.0 – 6.0",
+        "Độ chính xác / hiệu suất: >99.8",
+        "Kích thước & khối lượng: 3293 x 1829 x 1887 · 1700"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gv7-pro/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GV10 Pro",
+      "displayName": "Máy tách màu mảnh nhựa GV10 Pro",
+      "group": "nhua",
+      "groupLabel": "Tách màu mảnh nhựa GV Pro",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gv10-pro.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "2.8 – 5.6",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "0.6 ~ 0.8",
+      "compressorHp": null,
+      "airSpec": "<3.5",
+      "weight": "1600",
+      "dimensionsMm": "2978 x 1829 x 1887",
+      "accuracy": ">99.8",
+      "highlights": "Máy tách màu mảnh nhựa GV10 Pro chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu mảnh nhựa GV Pro.",
+      "features": [
+        "Năng suất / lưu lượng: 2.8 – 5.6",
+        "Độ chính xác / hiệu suất: >99.8",
+        "Kích thước & khối lượng: 2978 x 1829 x 1887 · 1600"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-gv10-pro/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GU4",
+      "displayName": "Máy tách màu mảnh nhựa lão hoá GU4",
+      "group": "nhua",
+      "groupLabel": "Tách nhựa lão hoá GU",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gu4.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.2 – 2.0",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<2",
+      "weight": "1150",
+      "dimensionsMm": "2033x1829x1887",
+      "accuracy": ">90",
+      "highlights": "Máy tách màu mảnh nhựa lão hoá GU4 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách nhựa lão hoá GU.",
+      "features": [
+        "Năng suất / lưu lượng: 1.2 – 2.0",
+        "Độ chính xác / hiệu suất: >90",
+        "Kích thước & khối lượng: 2033x1829x1887 · 1150"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-manh-nhua-lao-hoa-gu4/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GU6",
+      "displayName": "Máy tách màu mảnh nhựa lão hoá GU6",
+      "group": "nhua",
+      "groupLabel": "Tách nhựa lão hoá GU",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gu6.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.5 – 2.5",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "<3",
+      "weight": "1450",
+      "dimensionsMm": "2150x1829x1887",
+      "accuracy": ">90",
+      "highlights": "Máy tách màu mảnh nhựa lão hoá GU6 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách nhựa lão hoá GU.",
+      "features": [
+        "Năng suất / lưu lượng: 1.5 – 2.5",
+        "Độ chính xác / hiệu suất: >90",
+        "Kích thước & khối lượng: 2150x1829x1887 · 1450"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-manh-nhua-lao-hoa-gu6/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GU7",
+      "displayName": "Máy tách màu mảnh nhựa lão hoá GU7",
+      "group": "nhua",
+      "groupLabel": "Tách nhựa lão hoá GU",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gu7.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "2 – 2.8",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "< 3.5",
+      "weight": "1600",
+      "dimensionsMm": "2978 x 1829 x 1887",
+      "accuracy": "> 90",
+      "highlights": "Máy tách màu mảnh nhựa lão hoá GU7 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách nhựa lão hoá GU.",
+      "features": [
+        "Năng suất / lưu lượng: 2 – 2.8",
+        "Độ chính xác / hiệu suất: > 90",
+        "Kích thước & khối lượng: 2978 x 1829 x 1887 · 1600"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-manh-nhua-lao-hoa-gu7/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GU8",
+      "displayName": "Máy tách màu mảnh nhựa lão hoá GU8",
+      "group": "nhua",
+      "groupLabel": "Tách nhựa lão hoá GU",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gu8.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "2.2 – 3.2",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "< 4",
+      "weight": "1700",
+      "dimensionsMm": "3933 x 1829 x 1887",
+      "accuracy": "> 90",
+      "highlights": "Máy tách màu mảnh nhựa lão hoá GU8 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách nhựa lão hoá GU.",
+      "features": [
+        "Năng suất / lưu lượng: 2.2 – 3.2",
+        "Độ chính xác / hiệu suất: > 90",
+        "Kích thước & khối lượng: 3933 x 1829 x 1887 · 1700"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-manh-nhua-lao-hoa-gu8/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GU10",
+      "displayName": "Máy tách màu mảnh nhựa lão hoá GU10",
+      "group": "nhua",
+      "groupLabel": "Tách nhựa lão hoá GU",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/gu10.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "3 – 4",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "< 5",
+      "weight": "2050",
+      "dimensionsMm": "3933 x 1829 x 1887",
+      "accuracy": "> 90",
+      "highlights": "Máy tách màu mảnh nhựa lão hoá GU10 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách nhựa lão hoá GU.",
+      "features": [
+        "Năng suất / lưu lượng: 3 – 4",
+        "Độ chính xác / hiệu suất: > 90",
+        "Kích thước & khối lượng: 3933 x 1829 x 1887 · 2050"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-manh-nhua-lao-hoa-gu10/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GLP2",
+      "displayName": "Máy tách màu nhựa GLP2",
+      "group": "nhua",
+      "groupLabel": "Máy tách màu nhựa GLP",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/glp2.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.5 – 2.0",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "3,5",
+      "weight": "4000",
+      "dimensionsMm": "9600 x 2000 x 2900",
+      "accuracy": ">99",
+      "highlights": "Máy tách màu nhựa GLP2 chính hãng Hợp Phát (hopphattech.vn) — nhóm Máy tách màu nhựa GLP.",
+      "features": [
+        "Năng suất / lưu lượng: 1.5 – 2.0",
+        "Độ chính xác / hiệu suất: >99",
+        "Kích thước & khối lượng: 9600 x 2000 x 2900 · 4000"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-glp2/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "GLP6",
+      "displayName": "Máy tách màu nhựa GLP6",
+      "group": "nhua",
+      "groupLabel": "Máy tách màu nhựa GLP",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/glp6.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "4.0 – 7.0",
+      "power": "Đang cập nhật từ Kỹ sư trưởng",
+      "voltage": "AC220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "9",
+      "weight": "6000",
+      "dimensionsMm": "9600 x 3700 x 2900",
+      "accuracy": ">99",
+      "highlights": "Máy tách màu nhựa GLP6 chính hãng Hợp Phát (hopphattech.vn) — nhóm Máy tách màu nhựa GLP.",
+      "features": [
+        "Năng suất / lưu lượng: 4.0 – 7.0",
+        "Độ chính xác / hiệu suất: >99",
+        "Kích thước & khối lượng: 9600 x 3700 x 2900 · 6000"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-nhua-glp6/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/5aSUp7M8KKc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/5aSUp7M8KKc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "KD4",
+      "displayName": "Máy tách màu đá ướt lớn KD4",
+      "group": "khoang-san",
+      "groupLabel": "Tách màu Khoáng sản / Đá",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/kd4.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "30 – 80 I 20 – 50",
+      "power": "7.6",
+      "voltage": "380V/50Hz",
+      "compressorHp": null,
+      "airSpec": "0.6 ~ 0.8",
+      "weight": "1700",
+      "dimensionsMm": "2937 x 2883 x 1620",
+      "accuracy": "> 15 : 1",
+      "highlights": "Máy tách màu đá ướt lớn KD4 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu Khoáng sản / Đá.",
+      "features": [
+        "Năng suất / lưu lượng: 30 – 80 I 20 – 50",
+        "Độ chính xác / hiệu suất: > 15 : 1",
+        "Kích thước & khối lượng: 2937 x 2883 x 1620 · 1700"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-da-kd4/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "K2C6",
+      "displayName": "Máy tách màu đá bột K2C6",
+      "group": "khoang-san",
+      "groupLabel": "Tách màu Đá bột",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/k2c6.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "2 tầng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "0.1 – 0.4 : 1.5 – 4.5 0.4 – 0.7 : 3.5 – 5.5 0.7 – 1.2 : 4.5 – 7.5",
+      "power": "6.6",
+      "voltage": "220V/50Hz",
+      "compressorHp": null,
+      "airSpec": "0.6 ~ 0.8",
+      "weight": "2350",
+      "dimensionsMm": "2814 x 2029 x 2609",
+      "accuracy": "1:15",
+      "highlights": "Máy tách màu đá bột K2C6 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu Đá bột.",
+      "features": [
+        "Năng suất / lưu lượng: 0.1 – 0.4 : 1.5 – 4.5 0.4 – 0.7 : 3.5 – 5.5 0.7 – 1.2 : 4.5 – 7.5",
+        "Độ chính xác / hiệu suất: 1:15",
+        "Kích thước & khối lượng: 2814 x 2029 x 2609 · 2350"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-da-k2c6-2/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "K2C6 Pro",
+      "displayName": "Máy tách màu đá bột K2C6 Pro",
+      "group": "khoang-san",
+      "groupLabel": "Tách màu Đá bột",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/k2c6-pro.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "2 tầng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "0.1 – 0.4 : 1.5 – 4.5 0.4 – 0.7 : 3.5 – 5.5 0.7 – 1.2 : 4.5 – 7.5",
+      "power": "6.6",
+      "voltage": "220/50",
+      "compressorHp": null,
+      "airSpec": "0.6 ~ 0.8",
+      "weight": "2350",
+      "dimensionsMm": "2814 x 2029 x 2609",
+      "accuracy": "1:15",
+      "highlights": "Máy tách màu đá bột K2C6 Pro chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu Đá bột.",
+      "features": [
+        "Năng suất / lưu lượng: 0.1 – 0.4 : 1.5 – 4.5 0.4 – 0.7 : 3.5 – 5.5 0.7 – 1.2 : 4.5 – 7.5",
+        "Độ chính xác / hiệu suất: 1:15",
+        "Kích thước & khối lượng: 2814 x 2029 x 2609 · 2350"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-da-k2c6/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "LKZ1440-1DA",
+      "displayName": "Máy tách màu đá thô LKZ1440-1DA",
+      "group": "khoang-san",
+      "groupLabel": "Tách màu Đá thô",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/lkz1440-1da.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "1 tầng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "10 – 40 I 8 – 15 2.5 – 5.0 I 4 – 9 1.2 – 2.5 I 3 – 6",
+      "power": "5.8",
+      "voltage": "380/50",
+      "compressorHp": null,
+      "airSpec": "0.6 ~ 0.8",
+      "weight": "1250",
+      "dimensionsMm": "2971 x 2171 x 1626",
+      "accuracy": "> 10 : 1",
+      "highlights": "Máy tách màu đá thô LKZ1440-1DA chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu Đá thô.",
+      "features": [
+        "Năng suất / lưu lượng: 10 – 40 I 8 – 15 2.5 – 5.0 I 4 – 9 1.2 – 2.5 I 3 – 6",
+        "Độ chính xác / hiệu suất: > 10 : 1",
+        "Kích thước & khối lượng: 2971 x 2171 x 1626 · 1250"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-da-lk1440-1da/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "LKZ1440-2DB",
+      "displayName": "Máy tách màu đá thô LKZ1440-2DB",
+      "group": "khoang-san",
+      "groupLabel": "Tách màu Đá thô",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/lkz1440-2db.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "2 tầng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "10 – 40 I 8 – 15 2.5 – 5.0 I 4 – 9 1.2 – 2.5 I 3 – 6",
+      "power": "11.3",
+      "voltage": "380V/50Hz",
+      "compressorHp": null,
+      "airSpec": "0.6 ~ 0.8",
+      "weight": "2450",
+      "dimensionsMm": "3617 x 2171 x 2215",
+      "accuracy": "> 10 : 1",
+      "highlights": "Máy tách màu đá thô LKZ1440-2DB chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu Đá thô.",
+      "features": [
+        "Năng suất / lưu lượng: 10 – 40 I 8 – 15 2.5 – 5.0 I 4 – 9 1.2 – 2.5 I 3 – 6",
+        "Độ chính xác / hiệu suất: > 10 : 1",
+        "Kích thước & khối lượng: 3617 x 2171 x 2215 · 2450"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-da-lk1440-2db/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "ACOMP-VSD",
+      "displayName": "Máy nén khí biến tần acomp",
+      "group": "may-nen-khi",
+      "groupLabel": "Máy nén khí biến tần ACOMP",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/acomp-vsd.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.2 – 45.5",
+      "power": "7.5 – 250",
+      "voltage": "Đang cập nhật từ Kỹ sư trưởng",
+      "compressorHp": null,
+      "airSpec": "7 – 12",
+      "weight": "220 – 3500",
+      "dimensionsMm": "Đang cập nhật từ Kỹ sư trưởng",
+      "accuracy": "Đang cập nhật từ Kỹ sư trưởng",
+      "highlights": "Máy nén khí biến tần acomp chính hãng Hợp Phát (hopphattech.vn) — nhóm Máy nén khí biến tần ACOMP.",
+      "features": [
+        "Năng suất / lưu lượng: 1.2 – 45.5",
+        "Camera quang học độ phân giải cao, vận hành ổn định 24/7",
+        "Khung thép công nghiệp chắc chắn, dễ bảo trì tại nhà xưởng"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-nen-khi-bien-tan-acomp/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "ACOMP-4IN1",
+      "displayName": "Máy nén khí tích hợp 4 trong 1 acomp",
+      "group": "may-nen-khi",
+      "groupLabel": "Máy nén khí 4 trong 1 ACOMP",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/acomp-4in1.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.2 – 3.6",
+      "power": "7.5 – 22",
+      "voltage": "Đang cập nhật từ Kỹ sư trưởng",
+      "compressorHp": null,
+      "airSpec": "7 – 12",
+      "weight": "400 – 640",
+      "dimensionsMm": "Đang cập nhật từ Kỹ sư trưởng",
+      "accuracy": "Đang cập nhật từ Kỹ sư trưởng",
+      "highlights": "Máy nén khí tích hợp 4 trong 1 acomp chính hãng Hợp Phát (hopphattech.vn) — nhóm Máy nén khí 4 trong 1 ACOMP.",
+      "features": [
+        "Năng suất / lưu lượng: 1.2 – 3.6",
+        "Camera quang học độ phân giải cao, vận hành ổn định 24/7",
+        "Khung thép công nghiệp chắc chắn, dễ bảo trì tại nhà xưởng"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-nen-khi-tich-hop-4-trong-1-acomp/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "ACOMP-DRYER",
+      "displayName": "Máy sấy khí acomp",
+      "group": "may-nen-khi",
+      "groupLabel": "Máy sấy khí ACOMP",
+      "industries": [
+        "hat-dieu"
+      ],
+      "image": "/images/machines/acomp-dryer.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "1.5 – 100",
+      "power": "0.5 – 18.4",
+      "voltage": "Đang cập nhật từ Kỹ sư trưởng",
+      "compressorHp": null,
+      "airSpec": "2 – 10",
+      "weight": "37 – 970",
+      "dimensionsMm": "Đang cập nhật từ Kỹ sư trưởng",
+      "accuracy": "Đang cập nhật từ Kỹ sư trưởng",
+      "highlights": "Máy sấy khí acomp chính hãng Hợp Phát (hopphattech.vn) — nhóm Máy sấy khí ACOMP.",
+      "features": [
+        "Năng suất / lưu lượng: 1.5 – 100",
+        "Camera quang học độ phân giải cao, vận hành ổn định 24/7",
+        "Khung thép công nghiệp chắc chắn, dễ bảo trì tại nhà xưởng"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-say-khi-tich-acomp/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "KG5",
+      "displayName": "Máy tách màu đá ướt KG5",
+      "group": "khoang-san",
+      "groupLabel": "Tách màu Đá ướt",
+      "industries": [
+        "khoang-san"
+      ],
+      "image": "/images/machines/kg5.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "1 tầng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "10 – 30 I 6 – 10 30 – 50 I 8 – 13",
+      "power": "8.1",
+      "voltage": "380V/50Hz",
+      "compressorHp": null,
+      "airSpec": "0.6 ~ 0.8",
+      "weight": "1500",
+      "dimensionsMm": "3682 x 2183 x 1463",
+      "accuracy": "> 10 : 1",
+      "highlights": "Máy tách màu đá ướt KG5 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu Đá ướt.",
+      "features": [
+        "Năng suất / lưu lượng: 10 – 30 I 6 – 10 30 – 50 I 8 – 13",
+        "Độ chính xác / hiệu suất: > 10 : 1",
+        "Kích thước & khối lượng: 3682 x 2183 x 1463 · 1500"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-da-ss-kg5/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
+      "discrepancy": null
+    },
+    {
+      "code": "KGS5",
+      "displayName": "Máy tách màu đá ướt KGS5",
+      "group": "khoang-san",
+      "groupLabel": "Tách màu Đá ướt",
+      "industries": [
+        "khoang-san"
+      ],
+      "image": "/images/machines/kgs5.webp",
+      "imageNote": null,
+      "hmi": "Đang cập nhật từ Kỹ sư trưởng",
+      "chutesOrDecks": "Đang cập nhật từ Kỹ sư trưởng",
+      "valves": "Đang cập nhật từ Kỹ sư trưởng",
+      "capacity": "10 – 30 mm: 7 – 12",
+      "power": "16",
+      "voltage": "380V/50Hz",
+      "compressorHp": null,
+      "airSpec": "0.6 ~ 0.8 Mpa",
+      "weight": "2830",
+      "dimensionsMm": "3777x2183x2280",
+      "accuracy": "> 10 : 1",
+      "highlights": "Máy tách màu đá ướt KGS5 chính hãng Hợp Phát (hopphattech.vn) — nhóm Tách màu Đá ướt.",
+      "features": [
+        "Năng suất / lưu lượng: 10 – 30 mm: 7 – 12",
+        "Độ chính xác / hiệu suất: > 10 : 1",
+        "Kích thước & khối lượng: 3777x2183x2280 · 2830"
+      ],
+      "productUrl": "https://hopphattech.vn/san-pham/may-tach-mau-da-kgs5/",
+      "sourceNote": "hopphattech.vn · Đồng bộ trực tiếp danh mục chính thức",
+      "youtubeEmbedUrl": "https://www.youtube.com/embed/G49p8Cq6lPc",
+      "videoEmbedUrls": [
+        "https://www.youtube.com/embed/G49p8Cq6lPc"
+      ],
       "discrepancy": null
     }
   ],
   "internalHmiChannelTable": [
-    { "hmiCode": "BS300DY-FX", "cameras": "2 camera", "channels": "48 van", "decks": "1 băng", "compressorHp": 10, "valveSeries": "LD" },
-    { "hmiCode": "BS600DY-FX", "cameras": "4 camera", "channels": "96 kênh", "decks": "1 băng", "compressorHp": 15, "valveSeries": "LD" },
-    { "hmiCode": "BS1200DY-FX", "cameras": "8 camera", "channels": "192 kênh", "decks": "1 băng", "compressorHp": 30, "valveSeries": "LD" },
-    { "hmiCode": "BS1200DY-2FX", "cameras": "16 camera", "channels": "192 + 192 kênh", "decks": "2 băng", "compressorHp": 40, "valveSeries": "LD" },
-    { "hmiCode": "BF1200CJ-FX", "cameras": "8 camera (mép 512/513)", "channels": "256 kênh (64 van/máng)", "decks": "1 băng", "compressorHp": 40, "valveSeries": "LD" },
-    { "hmiCode": "BF1200CJ-2FX", "cameras": "8 + 10 camera (mép 512/513)", "channels": "2 băng tải kép", "decks": "2 băng", "compressorHp": 50, "valveSeries": "LD" }
+    {
+      "hmiCode": "BS300DY-FX",
+      "cameras": "2 camera",
+      "channels": "48 van",
+      "decks": "1 băng",
+      "compressorHp": 10,
+      "valveSeries": "LD"
+    },
+    {
+      "hmiCode": "BS600DY-FX",
+      "cameras": "4 camera",
+      "channels": "96 kênh",
+      "decks": "1 băng",
+      "compressorHp": 15,
+      "valveSeries": "LD"
+    },
+    {
+      "hmiCode": "BS1200DY-FX",
+      "cameras": "8 camera",
+      "channels": "192 kênh",
+      "decks": "1 băng",
+      "compressorHp": 30,
+      "valveSeries": "LD"
+    },
+    {
+      "hmiCode": "BS1200DY-2FX",
+      "cameras": "16 camera",
+      "channels": "192 + 192 kênh",
+      "decks": "2 băng",
+      "compressorHp": 40,
+      "valveSeries": "LD"
+    },
+    {
+      "hmiCode": "BF1200CJ-FX",
+      "cameras": "8 camera (mép 512/513)",
+      "channels": "256 kênh (64 van/máng)",
+      "decks": "1 băng",
+      "compressorHp": 40,
+      "valveSeries": "LD"
+    },
+    {
+      "hmiCode": "BF1200CJ-2FX",
+      "cameras": "8 + 10 camera (mép 512/513)",
+      "channels": "2 băng tải kép",
+      "decks": "2 băng",
+      "compressorHp": 50,
+      "valveSeries": "LD"
+    }
   ],
   "expandableIndustries": [
     {
       "id": "ca-phe",
       "label": "Cà phê",
-      "models": ["RC5", "RC7", "RC10", "RC12"],
+      "models": [
+        "RC5",
+        "RC7",
+        "RC10",
+        "RC12"
+      ],
       "note": "Tách cà phê nhân xanh, đen, nâu, dị vật đá/cành; tham khảo cấu hình RC10 tại hopphattech.vn",
       "featuredModel": null
     },
     {
       "id": "lua-gao",
       "label": "Lúa gạo",
-      "models": ["RC6", "RC10", "RC12"],
+      "models": [
+        "RC6",
+        "RC10",
+        "RC12"
+      ],
       "note": "Tách hạt bạc bụng, vàng, tấm lẫn; thông số chuyên biệt: Đang cập nhật từ Kỹ sư trưởng",
       "featuredModel": null
     },
     {
       "id": "nhua",
       "label": "Nhựa tái sinh",
-      "models": ["PA10-GV"],
+      "models": [
+        "PA10-GV"
+      ],
       "note": "Model PA10-GV tách mảnh nhựa PET/PP/HDPE theo màu & tạp chất độ chính xác > 99,8%",
       "featuredModel": {
         "code": "PA10-GV",
@@ -739,14 +2631,22 @@
     {
       "id": "cac-loai-hat",
       "label": "Các loại hạt / Đậu",
-      "models": ["NY3", "LQ4", "RC3"],
+      "models": [
+        "NY3",
+        "LQ4",
+        "RC3"
+      ],
       "note": "Hạt tiêu (Điểm ≈ 100), đậu phộng, mắc ca, hạnh nhân — Thông số riêng: Đang cập nhật từ Kỹ sư trưởng",
       "featuredModel": null
     },
     {
       "id": "khoang-san",
       "label": "Khoáng sản / Quặng",
-      "models": ["K2C6", "K2C6 Pro", "KGS5"],
+      "models": [
+        "K2C6",
+        "K2C6 Pro",
+        "KGS5"
+      ],
       "note": "Tách thạch anh, bột đá CaCO3 16–120 mesh (dòng K2C6: 6,6 kW, 2.350 kg, 2.814 × 2.029 × 2.609 mm)",
       "featuredModel": null
     }

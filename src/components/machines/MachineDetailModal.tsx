@@ -14,6 +14,7 @@ export interface CatalogMachineItem {
   displayName: string;
   group: string;
   groupLabel: string;
+  industries?: string[];
   image: string;
   imageNote: string | null;
   hmi: string;
@@ -32,6 +33,7 @@ export interface CatalogMachineItem {
   productUrl: string | null;
   sourceNote: string | null;
   youtubeEmbedUrl: string | null;
+  videoEmbedUrls?: string[];
   discrepancy: string | null;
 }
 
@@ -40,12 +42,19 @@ interface MachineDetailModalProps {
   onClose: () => void;
 }
 
+function toYoutubeWatchUrl(embedUrl: string): string {
+  const m = /youtube\.com\/embed\/([A-Za-z0-9_-]{11})/.exec(embedUrl);
+  return m?.[1] ? `https://www.youtube.com/watch?v=${m[1]}` : embedUrl;
+}
+
 export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps) {
   const { online } = useUiPreferences();
   const [showVideo, setShowVideo] = useState(false);
+  const [activeVideoIdx, setActiveVideoIdx] = useState(0);
 
   useEffect(() => {
     setShowVideo(false);
+    setActiveVideoIdx(0);
   }, [machine?.code]);
 
   useEffect(() => {
@@ -103,9 +112,12 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-[var(--hp-border)] bg-[var(--hp-panel)] shadow-2xl sm:rounded-2xl"
+        className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[24px] border border-[var(--hp-border)] bg-[var(--hp-panel)] shadow-2xl sm:rounded-[24px]"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="pt-2.5 sm:hidden" aria-hidden="true">
+          <div className="mx-auto h-1 w-10 rounded-full bg-[var(--hp-border-strong)]" />
+        </div>
         {/* Top Modal Header */}
         <div className="flex items-start justify-between gap-3 border-b border-[var(--hp-border)] px-4 py-3.5 sm:px-6">
           <div className="min-w-0">
@@ -213,38 +225,87 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
             </dl>
           </div>
 
-          {/* Optional YouTube Demo Player */}
-          {machine.youtubeEmbedUrl ? (
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[var(--hp-ink)]">Video vận hành thực tế</h3>
-                <button
-                  type="button"
-                  onClick={() => setShowVideo((v) => !v)}
-                  className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 py-1.5 text-xs font-semibold text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
-                >
-                  {showVideo ? "Thu gọn video" : "Phát video demo"}
-                </button>
+          {/* Optional YouTube Demo Player (hỗ trợ nhiều video từ @maybanmauhopphat) */}
+          {(() => {
+            const videoList =
+              machine.videoEmbedUrls && machine.videoEmbedUrls.length > 0
+                ? machine.videoEmbedUrls
+                : machine.youtubeEmbedUrl
+                  ? [machine.youtubeEmbedUrl]
+                  : [];
+            if (videoList.length === 0) return null;
+            const currentEmbed = videoList[Math.min(activeVideoIdx, videoList.length - 1)]!;
+            const watchUrl = toYoutubeWatchUrl(currentEmbed);
+
+            return (
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-[var(--hp-ink)]">
+                    Video vận hành thực tế ({videoList.length})
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    {online ? (
+                      <a
+                        href={watchUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 text-xs font-semibold text-[var(--hp-blue)] hover:border-[var(--hp-blue)]"
+                      >
+                        Mở YouTube
+                      </a>
+                    ) : null}
+                    <button
+                      type="button"
+                      id="btn-toggle-machine-video"
+                      onClick={() => setShowVideo((v) => !v)}
+                      className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3 text-xs font-bold text-[var(--hp-ink)] transition-transform hover:border-[var(--hp-blue)] active:scale-[0.98]"
+                    >
+                      {showVideo ? "Thu gọn video" : "Phát video demo"}
+                    </button>
+                  </div>
+                </div>
+
+                {showVideo ? (
+                  online ? (
+                    <div className="space-y-2">
+                      {videoList.length > 1 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {videoList.map((_, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setActiveVideoIdx(idx)}
+                              className={`min-h-[36px] rounded-lg border px-3 text-xs font-bold transition-colors ${
+                                idx === activeVideoIdx
+                                  ? "border-[#0056b3] bg-[#0056b3] text-white"
+                                  : "border-[var(--hp-border)] bg-[var(--hp-subpanel)] text-[var(--hp-ink)] hover:border-[var(--hp-blue)]"
+                              }`}
+                            >
+                              Video {idx + 1}
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
+                      <div className="aspect-video overflow-hidden rounded-xl border border-[var(--hp-border)] bg-black">
+                        <iframe
+                          key={currentEmbed}
+                          src={currentEmbed}
+                          title={`Video vận hành ${machine.code} #${activeVideoIdx + 1}`}
+                          className="h-full w-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs font-medium text-amber-900 dark:text-amber-200">
+                      Video YouTube cần kết nối mạng để phát trực tiếp. Khi có mạng, bấm &ldquo;Phát video demo&rdquo; hoặc mở kênh @maybanmauhopphat.
+                    </div>
+                  )
+                ) : null}
               </div>
-              {showVideo ? (
-                online ? (
-                  <div className="aspect-video overflow-hidden rounded-xl border border-[var(--hp-border)] bg-black">
-                    <iframe
-                      src={machine.youtubeEmbedUrl}
-                      title={`Video vận hành ${machine.code}`}
-                      className="h-full w-full"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-amber-400/50 bg-amber-500/10 px-3.5 py-2.5 text-xs font-medium text-amber-900 dark:text-amber-200">
-                    Video trình diễn YouTube cần kết nối mạng ({machine.youtubeEmbedUrl}).
-                  </div>
-                )
-              ) : null}
-            </div>
-          ) : null}
+            );
+          })()}
 
           {machine.sourceNote ? (
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--hp-muted)]">

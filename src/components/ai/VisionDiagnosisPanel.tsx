@@ -18,6 +18,7 @@ import {
   type OpticalImageMetrics,
 } from "@/lib/ai/vision-local-analyzer";
 import { recordInteraction } from "@/lib/knowledge/learning";
+import { IconCamera, IconImage, IconThumbsDown, IconThumbsUp } from "@/components/ui/NativeIcons";
 import {
   CONFIDENCE_LABELS,
   DETECTED_TYPE_LABELS,
@@ -426,18 +427,20 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
               dragOver ? "border-[var(--hp-accent)] bg-[var(--hp-blue-soft)]" : "border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)]"
             }`}
           >
-            <div aria-hidden className="text-3xl">
-              📷
+            <div aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--hp-blue-soft)] text-[var(--hp-blue)]">
+              <IconCamera size={24} />
             </div>
             <p className="text-sm text-[var(--hp-ink-secondary)]">
               Chụp thẳng, đủ sáng, không loá. Trên máy tính có thể kéo thả hoặc dán ảnh (Ctrl+V).
             </p>
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
               <button type="button" onClick={() => cameraRef.current?.click()} disabled={busy} className="hp-btn-primary px-5">
-                📷 Chụp ảnh
+                <IconCamera size={18} />
+                <span>Chụp ảnh</span>
               </button>
               <button type="button" onClick={() => galleryRef.current?.click()} disabled={busy} className="hp-btn-ghost px-5">
-                🖼️ Chọn ảnh có sẵn
+                <IconImage size={18} />
+                <span>Chọn ảnh có sẵn</span>
               </button>
             </div>
           </div>
@@ -568,8 +571,18 @@ export function VisionDiagnosisPanel({ modelCode, hmiSystem, onModelChange, onAs
                   {h.correction ? `Kỹ sư sửa: ${h.correction}` : (h.answer.split("\n").find((l) => l.startsWith("Tóm tắt:")) ?? "").replace(/^Tóm tắt:\s*/, "")}
                 </p>
                 {h.rating ? (
-                  <span className="mt-1 inline-block text-xs font-semibold text-[var(--hp-muted)]">
-                    {h.rating === "up" ? "👍 Kỹ sư xác nhận đúng" : "👎 Kỹ sư báo sai"}
+                  <span className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--hp-muted)]">
+                    {h.rating === "up" ? (
+                      <>
+                        <IconThumbsUp size={14} className="text-emerald-600 dark:text-emerald-400" />
+                        <span>Kỹ sư xác nhận đúng</span>
+                      </>
+                    ) : (
+                      <>
+                        <IconThumbsDown size={14} className="text-red-600 dark:text-red-400" />
+                        <span>Kỹ sư báo sai</span>
+                      </>
+                    )}
                   </span>
                 ) : null}
               </li>

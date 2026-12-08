@@ -16,15 +16,17 @@ afterEach(async () => {
 async function seedPrivate(db: TechOpsDB, who: string) {
   await setSetting(db, SETTING_KEYS.technicianName, who);
   await setSetting(db, SETTING_KEYS.apiToken, `token-${who}`);
+  await setSetting(db, SETTING_KEYS.telegramBotToken, `tg-bot-${who}`);
   await setSetting(db, SETTING_KEYS.employeeBankAccountName, `TK ${who}`);
   await setSetting(db, SETTING_KEYS.employeeBankAccountNumber, `0000-${who}`);
   await setSetting(db, SETTING_KEYS.employeeBankName, `NH ${who}`);
 }
 
 describe("Bản sao lưu không mang thông tin riêng tư", () => {
-  it("danh sách riêng tư gồm token API và thông tin ngân hàng", () => {
+  it("danh sách riêng tư gồm token API, Telegram Bot Token và thông tin ngân hàng", () => {
     for (const k of [
       SETTING_KEYS.apiToken,
+      SETTING_KEYS.telegramBotToken,
       SETTING_KEYS.employeeBankAccountName,
       SETTING_KEYS.employeeBankAccountNumber,
       SETTING_KEYS.employeeBankName,

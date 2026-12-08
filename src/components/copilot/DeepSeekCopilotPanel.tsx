@@ -22,6 +22,7 @@ import { IMAGE_INPUT_ACCEPT } from "@/lib/image-decode";
 import { saveTextFile } from "@/lib/save-text-file";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
 import { MarkdownText } from "@/components/ui/MarkdownText";
+import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { DeepSeekKnowledgeImporter } from "@/components/ai/DeepSeekKnowledgeModule";
 import { getDb } from "@/lib/db";
 import { knowledgeChunksToKbDocs } from "@/lib/local-rag";
@@ -93,6 +94,7 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
   const [toolStatus, setToolStatus] = useState<string | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [pendingDeleteCase, setPendingDeleteCase] = useState<LearnedCase | null>(null);
   const [caseFilter, setCaseFilter] = useState("");
   const [draft, setDraft] = useState<LearnedCaseDraft | null>(null);
   const [tagsText, setTagsText] = useState("");
@@ -251,9 +253,14 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
     }
   }
 
-  async function removeCase(c: LearnedCase) {
-    if (!window.confirm(`Xoá ca "${c.symptom.slice(0, 60)}"?`)) return;
-    await deleteLearnedCase(c.id);
+  function removeCase(c: LearnedCase) {
+    setPendingDeleteCase(c);
+  }
+
+  async function confirmRemoveCase() {
+    if (!pendingDeleteCase) return;
+    await deleteLearnedCase(pendingDeleteCase.id);
+    setPendingDeleteCase(null);
     setToast("Đã xoá ca.");
   }
 
@@ -624,6 +631,15 @@ export function DeepSeekCopilotPanel({ extraKbDocs, modelCode, onModelChange }: 
           </div>
         </div>
       ) : null}
+
+      <ConfirmSheet
+        open={pendingDeleteCase !== null}
+        title={pendingDeleteCase ? `Xoá ca "${pendingDeleteCase.symptom.slice(0, 60)}"?` : "Xoá ca hiện trường?"}
+        description="Ca tự học này sẽ bị xoá khỏi Sổ tay trên thiết bị."
+        confirmLabel="Xoá ca"
+        onConfirm={confirmRemoveCase}
+        onCancel={() => setPendingDeleteCase(null)}
+      />
     </section>
   );
 }

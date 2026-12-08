@@ -16,6 +16,17 @@ import {
   subscribeUserAiConfig,
 } from "@/lib/ai/user-config";
 import { testAiProviderConnection } from "@/lib/api/client";
+import {
+  IconChevronDown,
+  IconChevronUp,
+  IconExternalLink,
+  IconKey,
+  IconLock,
+  IconSave,
+  IconSettings,
+  IconTrash,
+  IconZap,
+} from "@/components/ui/NativeIcons";
 
 export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultExpanded?: boolean }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
@@ -166,9 +177,26 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
           type="button"
           id="btn-toggle-ai-provider-panel"
           onClick={() => setExpanded((v) => !v)}
-          className="hp-touch shrink-0 rounded-md border border-[#0b4ea2] bg-[#0b4ea2]/10 px-4 py-2 text-sm font-bold text-[#0b4ea2] dark:text-[#60a5fa]"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-3.5 text-xs font-bold text-[var(--hp-ink)] transition-transform hover:border-[var(--hp-blue)] active:scale-[0.98]"
         >
-          {expanded ? "Thu gọn cấu hình ▲" : isActive ? "⚙ Đổi hãng / API Key ▼" : "🔑 Gắn API AI ngay ▼"}
+          {expanded ? (
+            <>
+              <span>Thu gọn cấu hình</span>
+              <IconChevronUp size={16} />
+            </>
+          ) : isActive ? (
+            <>
+              <IconSettings size={16} />
+              <span>Đổi hãng / API Key</span>
+              <IconChevronDown size={16} />
+            </>
+          ) : (
+            <>
+              <IconKey size={16} />
+              <span>Gắn API AI ngay</span>
+              <IconChevronDown size={16} />
+            </>
+          )}
         </button>
       </div>
 
@@ -183,10 +211,10 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
               id="select-ai-provider"
               value={config.provider}
               onChange={(e) => handleSelectProvider(e.target.value as AiProviderId)}
-              className="hp-touch w-full rounded-md border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-2 text-sm font-bold"
+              className="hp-touch w-full rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-3 py-2 text-sm font-bold"
             >
               <option value="auto">
-                ✨ Tự động nhận diện theo API Key {detectedFromKey ? `(Đang nhận: ${getAiProviderPreset(detectedFromKey).label})` : ""}
+                Tự động nhận diện theo API Key {detectedFromKey ? `(Đang nhận: ${getAiProviderPreset(detectedFromKey).label})` : ""}
               </option>
               {AI_PROVIDER_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -206,10 +234,10 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
                     type="button"
                     id={`quick-provider-${pid}`}
                     onClick={() => handleSelectProvider(pid)}
-                    className={`hp-touch rounded-md border px-2.5 py-1.5 text-xs font-bold ${
+                    className={`hp-touch rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-transform active:scale-[0.98] ${
                       selected
-                        ? "border-[#0b4ea2] bg-[#0b4ea2] text-white"
-                        : "border-[var(--hp-border)] bg-[var(--hp-subpanel)] hover:border-[#0b4ea2]"
+                        ? "border-[#0056b3] bg-[#0056b3] text-white"
+                        : "border-[var(--hp-border)] bg-[var(--hp-subpanel)] hover:border-[var(--hp-blue)]"
                     }`}
                   >
                     {pid === "custom" ? "Chuẩn OpenAI khác" : p.label}
@@ -227,9 +255,10 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
                     href={activePreset.docsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center font-bold text-[#0b4ea2] underline dark:text-[#60a5fa]"
+                    className="inline-flex min-h-[36px] items-center gap-1 font-bold text-[var(--hp-blue)] underline"
                   >
-                    Lấy API Key ↗
+                    <span>Lấy API Key</span>
+                    <IconExternalLink size={14} />
                   </a>
                 </>
               ) : null}
@@ -328,9 +357,11 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
           </div>
 
           {/* Privacy Guarantee */}
-          <div className="hp-subpanel px-3 py-2 text-xs text-[var(--hp-muted)]">
-            🔒 <strong>Bảo mật thiết bị:</strong> API Key chỉ lưu cục bộ trong trình duyệt / điện thoại của bạn,{" "}
-            <strong>không xuất kèm trong file sao lưu JSON/QR</strong> và tự động lùi về <em>AI nội bộ Offline</em> khi mất mạng.
+          <div className="hp-subpanel flex items-start gap-2 px-3 py-2 text-xs text-[var(--hp-muted)]">
+            <IconLock size={15} className="mt-0.5 text-[var(--hp-blue)]" />
+            <span>
+              <strong>Bảo mật thiết bị:</strong> API Key chỉ lưu cục bộ, <strong>không xuất vào tệp sao lưu JSON/QR</strong> và tự động lùi về AI nội bộ Offline khi mất mạng.
+            </span>
           </div>
 
           {/* Feedback Banners */}
@@ -338,7 +369,7 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
             <div
               role="status"
               id="ai-provider-saved-banner"
-              className="rounded-md border border-[#10b981] bg-[#10b981]/10 px-3.5 py-2.5 text-sm font-semibold text-[#047857] dark:text-[#34d399] break-words [overflow-wrap:anywhere]"
+              className="rounded-xl border border-[#10b981] bg-[#10b981]/10 px-3.5 py-2.5 text-sm font-semibold text-[#047857] dark:text-[#34d399] break-words [overflow-wrap:anywhere]"
             >
               {savedBanner}
             </div>
@@ -348,7 +379,7 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
             <div
               role="status"
               id="ai-provider-test-result"
-              className={`rounded-md border px-3.5 py-2.5 text-sm font-semibold break-words [overflow-wrap:anywhere] ${
+              className={`rounded-xl border px-3.5 py-2.5 text-sm font-semibold break-words [overflow-wrap:anywhere] ${
                 testResult.ok
                   ? "border-[#10b981] bg-[#10b981]/10 text-[#047857] dark:text-[#34d399]"
                   : "border-[#ef4444] bg-[#ef4444]/10 text-[#b91c1c] dark:text-[#fca5a5]"
@@ -370,27 +401,30 @@ export function AiProviderSettingsPanel({ defaultExpanded = false }: { defaultEx
             <button
               type="submit"
               id="btn-save-ai-provider"
-              className="hp-touch rounded-md bg-[#0b4ea2] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#083a7a]"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#0056b3] px-4 text-sm font-bold text-white transition-transform hover:bg-[#004494] active:scale-[0.98]"
             >
-              💾 Lưu cấu hình API AI
+              <IconSave size={17} />
+              <span>Lưu cấu hình API AI</span>
             </button>
             <button
               type="button"
               id="btn-test-ai-provider"
               disabled={testing}
               onClick={handleTestConnection}
-              className="hp-touch rounded-md border-2 border-[#0b4ea2] px-4 py-2.5 text-sm font-bold text-[#0b4ea2] dark:text-[#60a5fa] disabled:opacity-60"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-subpanel)] px-4 text-sm font-bold text-[var(--hp-ink)] transition-transform hover:border-[var(--hp-blue)] active:scale-[0.98] disabled:opacity-60"
             >
-              {testing ? "Đang kiểm tra kết nối…" : "⚡ Kiểm tra kết nối API"}
+              <IconZap size={17} />
+              <span>{testing ? "Đang kiểm tra kết nối…" : "Kiểm tra kết nối API"}</span>
             </button>
             {isActive || config.apiKey ? (
               <button
                 type="button"
                 id="btn-clear-ai-provider"
                 onClick={handleClearConfig}
-                className="hp-touch rounded-md border border-[#ef4444] px-4 py-2.5 text-sm font-bold text-[#b91c1c] dark:text-[#fca5a5]"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-red-500/35 bg-[var(--hp-subpanel)] px-4 text-sm font-bold text-red-700 transition-transform hover:bg-red-500/10 active:scale-[0.98] dark:text-red-300"
               >
-                🗑 Xoá key (về Offline)
+                <IconTrash size={17} />
+                <span>Xoá key</span>
               </button>
             ) : null}
           </div>

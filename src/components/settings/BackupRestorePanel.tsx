@@ -16,6 +16,7 @@ import {
 import { exportLearnedCasesJson, importLearnedCasesJson } from "@/lib/learned-cases-db";
 import { saveTextFile } from "@/lib/save-text-file";
 import type { BackupCollection } from "@/types/contracts";
+import { IconDownload, IconUpload } from "@/components/ui/NativeIcons";
 
 const DISPLAY_ORDER: readonly BackupCollection[] = [
   "fieldReports",
@@ -207,10 +208,12 @@ export function BackupRestorePanel() {
 
       <div className="grid gap-2 sm:grid-cols-2">
         <button type="button" onClick={exportAll} disabled={busy !== null} className="hp-btn-primary">
-          {busy === "export" ? "Đang tạo tệp…" : "⬇ Tải tệp sao lưu"}
+          <IconDownload size={17} />
+          <span>{busy === "export" ? "Đang tạo tệp…" : "Tải tệp sao lưu"}</span>
         </button>
         <button type="button" onClick={() => backupRef.current?.click()} disabled={busy !== null} className="hp-btn-ghost">
-          {busy === "import" ? "Đang khôi phục…" : "⬆ Khôi phục từ tệp"}
+          <IconUpload size={17} />
+          <span>{busy === "import" ? "Đang khôi phục…" : "Khôi phục từ tệp"}</span>
         </button>
       </div>
 

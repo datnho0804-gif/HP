@@ -22,6 +22,7 @@ import {
   sendTestNotification,
   syncNativeReminders,
 } from "@/lib/native-notifications";
+import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 
 const PERMISSION_TEXT: Record<NotifyPermission, string> = {
   granted: "Đã cho phép thông báo",
@@ -49,6 +50,7 @@ export function ReminderSettingsPanel() {
   const [exact, setExact] = useState<"granted" | "denied" | "unknown">("unknown");
   const [message, setMessage] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [pendingDelete, setPendingDelete] = useState<MaintenanceReminder | null>(null);
 
   const data = useLiveQuery(async () => {
     const db = getDb();
@@ -147,9 +149,14 @@ export function ReminderSettingsPanel() {
     );
   }
 
-  async function remove(r: MaintenanceReminder) {
-    if (!window.confirm(`Xoá lịch bảo dưỡng "${r.machineLabel}"?`)) return;
-    await getDb().maintenanceReminders.delete(r.id);
+  function remove(r: MaintenanceReminder) {
+    setPendingDelete(r);
+  }
+
+  async function confirmRemove() {
+    if (!pendingDelete) return;
+    await getDb().maintenanceReminders.delete(pendingDelete.id);
+    setPendingDelete(null);
   }
 
   const today = toLocalDateString(new Date());
@@ -455,6 +462,15 @@ export function ReminderSettingsPanel() {
           </ul>
         )}
       </div>
+
+      <ConfirmSheet
+        open={pendingDelete !== null}
+        title={pendingDelete ? `Xoá lịch bảo dưỡng "${pendingDelete.machineLabel}"?` : "Xoá lịch bảo dưỡng?"}
+        description="Lịch nhắc này sẽ bị gỡ khỏi thiết bị và không thể hoàn tác."
+        confirmLabel="Xoá lịch"
+        onConfirm={confirmRemove}
+        onCancel={() => setPendingDelete(null)}
+      />
     </section>
   );
 }

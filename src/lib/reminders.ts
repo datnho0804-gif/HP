@@ -272,6 +272,16 @@ export function planReminders(input: PlanRemindersInput): PlannedNotification[] 
   return [...out.values()].sort((a, b) => a.at.localeCompare(b.at) || a.key.localeCompare(b.key)).slice(0, limit);
 }
 
+/**
+ * Alias tiện dụng cho chuông thông báo đầu trang: mặc định lấy các đầu việc sắp đến hạn trong 3 ngày tới.
+ */
+export function buildPlannedNotifications(input: PlanRemindersInput): PlannedNotification[] {
+  return planReminders({
+    ...input,
+    horizonDays: input.horizonDays ?? 3,
+  });
+}
+
 /** Chữ ký kế hoạch để bỏ qua lập lịch lại khi không có gì đổi */
 export function planSignature(plan: readonly PlannedNotification[]): string {
   return plan.map((p) => `${p.id}@${p.at}#${p.title}`).join("|");

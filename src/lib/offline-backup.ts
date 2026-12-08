@@ -77,6 +77,7 @@ export const SYNC_PHOTOS_OMITTED_NOTICE = "Ảnh chỉ có trong tệp JSON";
  */
 export const PRIVATE_SETTING_KEYS: ReadonlySet<string> = new Set([
   SETTING_KEYS.apiToken,
+  SETTING_KEYS.telegramBotToken,
   SETTING_KEYS.employeeBankAccountName,
   SETTING_KEYS.employeeBankAccountNumber,
   SETTING_KEYS.employeeBankName,
