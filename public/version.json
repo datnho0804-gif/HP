@@ -1,9 +1,9 @@
 {
-  "version": "2.12.0",
-  "versionCode": 29,
-  "publishedAt": "2026-12-08T07:30:00Z",
-  "releaseNotes": "Bản phát hành v2.12.0 (#031 + #032): (1) Hồ sơ Base.vn chốt định mức 003/TCKT theo cấp bậc (NV 150k/460k, Trưởng nhóm 200k/520k, Phó phòng 250k/580k, Trưởng phòng 300k/630k; không hoá đơn lưu trú tối đa 300k/đêm), đi cùng chuyên gia 150k/ngày + ăn uống tối đa 450k/ngày gồm VAT, tiêu đề đơn HRM 1 định dạng gọn; (2) Workflow n8n 07:00 gộp Hàng đợi Email & Base.vn bằng node Merge để 1 lần chạy chỉ gọi Gemini (mặc định gemini-2.5-flash) 1 lần và gửi 1 đợt Telegram, lọc item pass-through; gỡ bản sao public/n8n khỏi APK/Pages (lấy workflow từ thư mục n8n/ trong repo); (3) Thông báo nhắc việc bảo trì trên Android bằng @capacitor/local-notifications (POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, SCHEDULE_EXACT_ALARM, icon thông báo ic_stat_notify).",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.12.0.apk",
+  "version": "2.13.0",
+  "versionCode": 30,
+  "publishedAt": "2026-12-08T10:35:00Z",
+  "releaseNotes": "Bản phát hành v2.13.0: Tích hợp trực tiếp Hộp thư Email Hợp Phát (dat.nguyen@hopphattech.com.vn · IMAP pro207.emailserver.vn:993 SSL/TLS, hỗ trợ Username & IMAP path prefix, chế độ chỉ đọc EXAMINE + BODY.PEEK không làm mất dấu Chưa đọc): (1) Plugin Android native HopphatImapPlugin kết nối thẳng TLS 993 trên APK + API /api/mail/imap cho Web/Vercel; (2) Tự phân loại việc @base.vn vs email công việc, lưu cache offline Dexie v8, tạo Bản tin sáng 07:00 ngay trong app; (3) Tab 5 Hộp thư IMAP tại /base-docs, lối tắt Trang chủ & cấu hình gọn tại /cai-dat; mật khẩu chỉ lưu cục bộ (PRIVATE_SETTING_KEYS), không bao giờ xuất ra tệp sao lưu.",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.13.0.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false

@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
+import type { ParsedImapEmail } from "@/lib/imap-parser";
 import type {
   AiInteraction,
   BaseAdvanceRecord,
@@ -25,7 +26,7 @@ import type {
  * Supabase chỉ là bản sao lưu / đồng bộ tùy chọn khi có mạng.
  */
 export const DB_NAME = "hopphat-techops-v2";
-export const APP_VERSION = "2.12.0";
+export const APP_VERSION = "2.13.0";
 export const DEFAULT_TECHNICIAN_NAME = "Ks. Nguyễn Thành Đạt";
 export const DEFAULT_BANK_ACCOUNT_NAME = "NGUYỄN THÀNH ĐẠT";
 
@@ -60,6 +61,7 @@ export class TechOpsDB extends Dexie {
   baseAdvanceTracking!: EntityTable<BaseAdvanceRecord, "id">;
   morningBriefings!: EntityTable<MorningBriefingRecord, "id">;
   maintenanceReminders!: EntityTable<MaintenanceReminder, "id">;
+  cachedEmails!: EntityTable<ParsedImapEmail, "id">;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -112,6 +114,11 @@ export class TechOpsDB extends Dexie {
     // v7 — Nhắc việc trên máy: lịch bảo dưỡng do kỹ sư tự nhập (chỉ thêm bảng)
     this.version(7).stores({
       maintenanceReminders: "id, dueDate, status, updatedAt",
+    });
+
+    // v8 — Hộp thư IMAP Hợp Phát lưu offline (dat.nguyen@hopphattech.com.vn · chỉ thêm bảng)
+    this.version(8).stores({
+      cachedEmails: "id, accountEmail, category, receivedAt, unread, syncedAt",
     });
   }
 }
@@ -170,6 +177,8 @@ export const SETTING_KEYS = {
   lastUpdateCheckAt: "app.lastUpdateCheckAt",
   dismissedUpdateVersion: "app.dismissedUpdateVersion",
   notifySettings: "notify.settings",
+  mailImapConfig: "mail.imapConfig",
+  mailImapPassword: "mail.imapPassword",
 } as const;
 
 export async function getSetting<T>(db: TechOpsDB, key: string, fallback: T): Promise<T> {
