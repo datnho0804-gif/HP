@@ -138,9 +138,9 @@ export function formatVndCurrency(amount: number): string {
 }
 
 /**
- * Pure helper: Tạo tiêu đề đơn Base HRM chuẩn 2026:
+ * Pure helper: Tạo tiêu đề đơn Base HRM chuẩn 2026 (đã chốt D4):
  * - Đơn OT: "Họ và tên - Phòng - dd/mm/yyyy"
- * - Đơn nghỉ phép / công tác / vắng mặt: "Họ và tên - Đơn xin [loại đơn] - Ngày dd/mm/yyyy"
+ * - Đơn khác: "Họ và tên - [Tên loại đơn] - dd/mm/yyyy"
  */
 export function buildBaseLeaveTitle(params: {
   employeeName: string;
