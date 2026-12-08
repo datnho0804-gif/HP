@@ -26,7 +26,7 @@ import type {
  * Supabase chỉ là bản sao lưu / đồng bộ tùy chọn khi có mạng.
  */
 export const DB_NAME = "hopphat-techops-v2";
-export const APP_VERSION = "2.14.0";
+export const APP_VERSION = "2.15.0";
 export const DEFAULT_TECHNICIAN_NAME = "Ks. Nguyễn Thành Đạt";
 export const DEFAULT_BANK_ACCOUNT_NAME = "NGUYỄN THÀNH ĐẠT";
 
@@ -184,6 +184,7 @@ export const SETTING_KEYS = {
   preferBaseNativeApp: "base.preferNativeApp",
   lastBaseCheckinAt: "base.lastCheckinAt",
   completedNotificationKeys: "notify.completedKeys",
+  fieldLabEjectorLogs: "fieldLab.ejectorLogs",
 } as const;
 
 export async function getSetting<T>(db: TechOpsDB, key: string, fallback: T): Promise<T> {

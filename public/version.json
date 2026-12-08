@@ -1,9 +1,9 @@
 {
-  "version": "2.14.0",
-  "versionCode": 31,
-  "publishedAt": "2026-12-08T15:30:00Z",
-  "releaseNotes": "Bản phát hành v2.14.0 (versionCode 31): (1) Nâng cấp giao diện Native sắc nét cho Trang chủ (KPI 3 cột đọc từ Dexie, Tác vụ nhanh bất đối xứng, Máy gần đây & Hồ sơ nội bộ 003/TCKT), Bottom Sheet Chuông Thông Báo (2 tab Cần xử lý / Tất cả + tick hoàn thành lưu cục bộ), /base-docs bố cục 2 cột gọn trên Desktop & Danh mục 70 thiết bị kèm 74 ảnh thật hopphattech.vn; (2) Hỗ trợ mở thẳng ứng dụng Base 2.0 (vn.base.next) trên Android APK qua @capacitor/app-launcher sau khi copy báo cáo/check-in, fallback trình duyệt khi chưa cài + nút Mở link web trong BaseHubSheet & tùy chọn gạt trong Cài đặt; (3) Giữ nguyên đầy đủ Hộp thư Email IMAP Hợp Phát (PR #67) & Gửi nhanh Telegram.",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.14.0.apk",
+  "version": "2.15.0",
+  "versionCode": 32,
+  "publishedAt": "2026-12-08T19:00:00Z",
+  "releaseNotes": "Bản phát hành v2.15.0 (versionCode 32) — Giai đoạn 0: (1) Tích hợp Field Lab — Canh chỉnh Chuyên sâu tại /field-lab (Sóng chữ W & canh biên Pixel RC/BS vs BF nối optical-validator.ts, Bản đồ súng hơi 1–8 Dạng Thẳng / Chữ U nối sổ vật tư xe spare-parts-log.ts & Xuất lệnh Base.vn, Sơ đồ khối tủ điện 5 khối tương tác); (2) Android Edge-to-Edge toàn màn hình tràn viền + safe-area Web/CSS + tinh chỉnh Trang chủ 390px; (3) Lớp khóa xác nhận 2 chạm BaseActionConfirmProvider cho 100% thao tác mở Base 2.0, gửi Telegram và xuất/chia sẻ PDF; giữ nguyên 74 ảnh máy thật hopphattech.vn & Hộp thư IMAP Hợp Phát.",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.15.0.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false
