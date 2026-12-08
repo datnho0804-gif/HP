@@ -541,7 +541,10 @@ export type BackupCollection =
   | "guidedPhotos"
   | "hrmHsttRecords"
   | "handbookBookmarks"
-  | "aiInteractions";
+  | "aiInteractions"
+  | "baseCopyHistory"
+  | "baseAdvanceTracking"
+  | "morningBriefings";
 
 export interface SettingEntry {
   key: string;
@@ -563,6 +566,9 @@ export interface BackupData {
   hrmHsttRecords?: HptOfficialFormRecord[];
   handbookBookmarks?: HandbookBookmark[];
   aiInteractions?: AiInteraction[];
+  baseCopyHistory?: Record<string, unknown>[];
+  baseAdvanceTracking?: Record<string, unknown>[];
+  morningBriefings?: Record<string, unknown>[];
 }
 
 export interface BackupBundle {
