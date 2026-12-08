@@ -23,6 +23,8 @@ import {
 } from "@/lib/imap-parser";
 import { copyTextToClipboard, openExternalBaseUrl } from "@/lib/base-integration";
 import { BaseHubSheet } from "@/components/base/BaseHubSheet";
+import { VoiceQuickReportSheet } from "@/components/base/VoiceQuickReportSheet";
+import { parseEmailToJobDraft, type EmailJobDraft } from "@/lib/ai/phase2-field-automation";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 
 type MailFilter = "all" | "base_job" | "work_email" | "unread";
@@ -48,6 +50,7 @@ export function HopphatMailPanel({ compact = false }: HopphatMailPanelProps) {
   const [unseenOnlySync, setUnseenOnlySync] = useState(false);
   const [expandedEmailId, setExpandedEmailId] = useState<string | null>(null);
   const [sheetEmail, setSheetEmail] = useState<ParsedImapEmail | null>(null);
+  const [aiJobDraft, setAiJobDraft] = useState<EmailJobDraft | null>(null);
 
   useEffect(() => {
     if (isCustomer) return;
@@ -582,6 +585,27 @@ export function HopphatMailPanel({ compact = false }: HopphatMailPanelProps) {
                       ) : null}
                     </button>
 
+                    <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const draft = parseEmailToJobDraft({
+                            from: mail.fromEmail || mail.fromName,
+                            subject: mail.subject,
+                            body: mail.body || mail.snippet,
+                            date: mail.receivedAt,
+                          });
+                          setAiJobDraft(draft);
+                        }}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#0056b3] px-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#004494] active:scale-[0.98]"
+                      >
+                        <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                          <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        <span>AI Lập việc</span>
+                      </button>
+                    </div>
+
                     {isOpen ? (
                       <div className="mt-3 space-y-3 border-t border-[#e2e8f0] pt-3">
                         <div className="text-[11px] text-[#475569]">
@@ -637,6 +661,23 @@ export function HopphatMailPanel({ compact = false }: HopphatMailPanelProps) {
           }}
         />
       ) : null}
+
+      <VoiceQuickReportSheet
+        isOpen={Boolean(aiJobDraft)}
+        onClose={() => setAiJobDraft(null)}
+        initialDraft={aiJobDraft}
+        sourceNote={
+          aiJobDraft
+            ? `Email-to-Job (${aiJobDraft.isFromBase ? "Base.vn" : aiJobDraft.sourceFrom}) · Gợi ý nhắc: ${aiJobDraft.suggestedReminderDate}`
+            : undefined
+        }
+        onSavedLearnedCase={() =>
+          setStatusBanner({
+            tone: "ok",
+            text: "Đã lưu ca thực chiến từ email vào Trí nhớ Kỹ sư Trưởng!",
+          })
+        }
+      />
     </div>
   );
 }

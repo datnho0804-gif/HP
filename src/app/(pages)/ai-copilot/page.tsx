@@ -28,6 +28,11 @@ const ContinuousResearchPanel = dynamic(
   { ssr: false, loading: LazyPanelFallback },
 );
 
+const VoiceQuickReportSheet = dynamic(
+  () => import("@/components/base/VoiceQuickReportSheet").then((m) => m.VoiceQuickReportSheet),
+  { ssr: false },
+);
+
 type AgentViewTab = "agent" | "vision" | "research";
 
 function AiAgentHub() {
@@ -47,6 +52,7 @@ function AiAgentHub() {
     return "agent";
   });
   const [modelCode, setModelCode] = useState(paramModel || "P-LQL5");
+  const [voiceQuickOpen, setVoiceQuickOpen] = useState(false);
   const [externalPrompt, setExternalPrompt] = useState<{ text: string; nonce: number } | null>(() =>
     paramPrompt ? { text: paramPrompt, nonce: Date.now() } : null,
   );
@@ -105,6 +111,18 @@ function AiAgentHub() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            id="btn-ai-voice-quick-report"
+            onClick={() => setVoiceQuickOpen(true)}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--hp-blue)] px-3.5 text-xs font-bold text-white shadow-sm transition active:scale-[0.98]"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <rect x="9" y="2" width="6" height="12" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8" strokeLinecap="round" />
+            </svg>
+            <span>Nói nhanh 20s</span>
+          </button>
           <Link
             href="/field-lab"
             className="hp-btn-ghost !min-h-[44px] px-3.5 text-xs text-[var(--hp-blue)]"
@@ -114,18 +132,34 @@ function AiAgentHub() {
         </div>
       </div>
 
-      {/* 3 tab gọn trên 390 px (#028 T6, T7) */}
-      <SegmentedNav
-        ariaLabel="Chức năng AI Kỹ sư"
-        items={[
-          { id: "agent", label: "Hỏi đáp AI", shortLabel: "Hỏi đáp" },
-          { id: "vision", label: "AI Vision", shortLabel: "Vision" },
-          { id: "research", label: "Bộ nhớ & Tự học", shortLabel: "Bộ nhớ AI" },
-        ] as const}
-        activeId={activeTab}
-        onSelect={setActiveTab}
-        idPrefix="btn-ai-tab"
-      />
+      {/* 3 tab gọn trên 390 px (#028 T6, T7) + nút Nói nhanh 20s cho mobile */}
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <SegmentedNav
+            ariaLabel="Chức năng AI Kỹ sư"
+            items={[
+              { id: "agent", label: "Hỏi đáp AI", shortLabel: "Hỏi đáp" },
+              { id: "vision", label: "AI Vision", shortLabel: "Vision" },
+              { id: "research", label: "Bộ nhớ & Tự học", shortLabel: "Bộ nhớ AI" },
+            ] as const}
+            activeId={activeTab}
+            onSelect={setActiveTab}
+            idPrefix="btn-ai-tab"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setVoiceQuickOpen(true)}
+          aria-label="Nói nhanh 20s lập phiếu hiện trường"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-[var(--hp-blue)] px-3 text-xs font-bold text-white shadow-sm transition active:scale-[0.98] lg:hidden"
+        >
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3" />
+            <path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8" strokeLinecap="round" />
+          </svg>
+          <span>Nói 20s</span>
+        </button>
+      </div>
 
       {/* TAB 1: KHUNG CHAT HỎI ĐÁP (ảnh / video / tệp, suy luận, lịch sử) */}
       {activeTab === "agent" ? (
@@ -153,6 +187,11 @@ function AiAgentHub() {
 
       {/* TAB 3: CONTINUOUS AUTONOMOUS AI RESEARCH & MEMORY */}
       {activeTab === "research" ? <ContinuousResearchPanel /> : null}
+
+      <VoiceQuickReportSheet
+        isOpen={voiceQuickOpen}
+        onClose={() => setVoiceQuickOpen(false)}
+      />
     </div>
   );
 }

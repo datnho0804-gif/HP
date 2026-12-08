@@ -26,7 +26,7 @@ import {
   formatVnDate,
   type BasePrefillReportData,
 } from "@/lib/base-integration";
-import { addLearnedCase } from "@/lib/learned-cases-db";
+import { addLearnedCase, listLearnedCases } from "@/lib/learned-cases-db";
 import { parseLocalDate, toLocalDateString } from "@/lib/reminders";
 import {
   MACHINE_SUBSYSTEMS,
@@ -35,6 +35,7 @@ import {
 } from "@/lib/ai/deepseek-agent";
 import { extractMentionedModels } from "@/lib/ai/hopphat-agent";
 import { runLocalCopilotFallback } from "@/lib/ai/local-rule-engine";
+import { rankLearnedCasesForQuery, type RankedLearnedCase } from "@/lib/ai/phase2-field-automation";
 import { getAiProviderPreset, resolveEffectiveAiConfig } from "@/lib/ai/providers";
 import type {
   BaseActionConfirmContextValue,
@@ -109,6 +110,8 @@ export interface AgentTurnRequest {
   signal?: AbortSignal;
   /** Ép chạy offline (local-rule-engine) — dùng cho chế độ Nội bộ hoặc test */
   forceOffline?: boolean;
+  /** Tuỳ chọn truyền danh sách ca thực chiến để test (bỏ trống ⇒ tự đọc `listLearnedCases()`) */
+  learnedCases?: readonly LearnedCase[];
 }
 
 export interface AgentTurnResponse {
@@ -119,6 +122,8 @@ export interface AgentTurnResponse {
   fallbackUsed: boolean;
   fallbackReason?: string;
   latencyMs: number;
+  /** Ca thực chiến khớp điểm cao từ Trí nhớ Kỹ sư Trưởng (ưu tiên số 1) */
+  matchedLearnedCases?: RankedLearnedCase[];
 }
 
 /** Cổng xác nhận 2 chạm — tương thích 100% với `useBaseActionConfirm()` từ `BaseActionConfirmProvider`. */
@@ -942,12 +947,40 @@ export function detectLocalToolProposals(
 // Cloud Tool-Calling Adapters (OpenRouter DeepSeek V4.1-Flash & Gemini API)
 // ---------------------------------------------------------------------------
 
-function buildAgentSystemPrompt(now: Date, modelCodeHint?: string): string {
+const HIGH_CONFIDENCE_CASE_SCORE = 6;
+
+function formatRankedLearnedCasesBlock(ranked: readonly RankedLearnedCase[]): string {
+  if (ranked.length === 0) return "";
+  const lines = ranked.map((r, i) => {
+    const c = r.item;
+    return [
+      `${i + 1}. [${c.modelCode} · ${c.subsystem} · điểm khớp ${r.score}] Triệu chứng: ${c.symptom}`,
+      c.rootCause ? `   - Nguyên nhân gốc: ${c.rootCause}` : "",
+      `   - Cách xử lý đã xác nhận: ${c.verifiedFix}`,
+      c.parameters ? `   - Thông số: ${c.parameters}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  });
+  return [
+    "=== TRÍ NHỚ KỸ SƯ TRƯỞNG (ƯU TIÊN SỐ 1 — CA THỰC CHIẾN ĐÃ XÁC NHẬN) ===",
+    "Luôn ưu tiên đối chiếu & trích dẫn kinh nghiệm thực chiến bên dưới trước khi đưa ra khuyến nghị tổng quát:",
+    ...lines,
+  ].join("\n");
+}
+
+function buildAgentSystemPrompt(
+  now: Date,
+  modelCodeHint?: string,
+  rankedCases: readonly RankedLearnedCase[] = [],
+): string {
   const todayIso = toLocalDateString(now);
+  const memoryBlock = formatRankedLearnedCasesBlock(rankedCases);
   return [
     "Bạn là AI Kỹ sư điều phối công việc hiện trường của Hopphat TechOps Pro (Công ty TNHH Thiết bị Công nghệ Hợp Phát). Trả lời ngắn gọn bằng tiếng Việt.",
     `Ngày hôm nay trên thiết bị: ${todayIso} (${formatVnDate(todayIso)}).`,
     modelCodeHint ? `Máy đang chọn trong giao diện: ${modelCodeHint}.` : "",
+    memoryBlock,
     "Khi kỹ sư yêu cầu tạo lịch bảo dưỡng, lập phiếu Base 2.0, điền nháp biên bản PDF, lưu cấu hình 40-Slot, lưu ca sửa chữa hoặc gửi tóm tắt Telegram:",
     "1. Gọi đúng công cụ (function/tool) tương ứng với đầy đủ tham số bóc tách từ câu nói của kỹ sư.",
     "2. KHÔNG tự bịa thông số chưa được nhắc; chỉ điền dữ liệu có thật trong yêu cầu.",
@@ -1488,17 +1521,33 @@ export class AgentKernel {
           ? true
           : navigator.onLine !== false;
 
+    // Trí nhớ Kỹ sư Trưởng (Closed-Loop): luôn chấm điểm ca thực chiến đã xác nhận trước khi gọi AI tổng quát
+    const allCases: readonly LearnedCase[] =
+      req.learnedCases !== undefined
+        ? req.learnedCases
+        : typeof indexedDB !== "undefined"
+          ? await listLearnedCases().catch(() => [])
+          : [];
+    const matchedLearnedCases = rankLearnedCasesForQuery(prompt, allCases, req.modelCodeHint, 3).filter(
+      (r) => r.score >= HIGH_CONFIDENCE_CASE_SCORE,
+    );
+
     const runOfflineFallback = (fallbackReason?: string): AgentTurnResponse => {
       const toolCalls = detectLocalToolProposals(prompt, { modelCodeHint: req.modelCodeHint, now });
       if (toolCalls.length > 0) {
+        const memoryHint =
+          matchedLearnedCases.length > 0
+            ? `\n\n> **Trí nhớ Kỹ sư Trưởng (${matchedLearnedCases[0]!.item.modelCode}):** ${matchedLearnedCases[0]!.item.verifiedFix}`
+            : "";
         return {
-          reply: buildDefaultActionReply(toolCalls),
+          reply: buildDefaultActionReply(toolCalls) + memoryHint,
           toolCalls,
           provider: "local-rule-engine",
           model: "hopphat-local-agent-kernel-v1",
           fallbackUsed: true,
           fallbackReason,
           latencyMs: Math.max(1, Date.now() - t0),
+          ...(matchedLearnedCases.length > 0 ? { matchedLearnedCases } : {}),
         };
       }
       const localRes = runLocalCopilotFallback({
@@ -1506,14 +1555,19 @@ export class AgentKernel {
         context: req.modelCodeHint ? { modelCode: req.modelCodeHint } : undefined,
         history,
       });
+      const memoryPrefix =
+        matchedLearnedCases.length > 0
+          ? `**Trí nhớ Kỹ sư Trưởng (ưu tiên #1 — ${matchedLearnedCases[0]!.item.modelCode}):** ${matchedLearnedCases[0]!.item.verifiedFix}\n\n`
+          : "";
       return {
-        reply: localRes.answer,
+        reply: memoryPrefix + localRes.answer,
         toolCalls: [],
         provider: "local-rule-engine",
         model: localRes.model || "hopphat-local-rule-engine",
         fallbackUsed: true,
         fallbackReason,
         latencyMs: Math.max(1, Date.now() - t0),
+        ...(matchedLearnedCases.length > 0 ? { matchedLearnedCases } : {}),
       };
     };
 
@@ -1537,7 +1591,7 @@ export class AgentKernel {
       return runOfflineFallback("Fetch không khả dụng");
     }
 
-    const systemPrompt = buildAgentSystemPrompt(now, req.modelCodeHint);
+    const systemPrompt = buildAgentSystemPrompt(now, req.modelCodeHint, matchedLearnedCases);
 
     try {
       if (resolved.provider === "gemini" || resolved.provider === "vertex") {
@@ -1560,6 +1614,7 @@ export class AgentKernel {
           model,
           fallbackUsed: false,
           latencyMs: Math.max(1, Date.now() - t0),
+          ...(matchedLearnedCases.length > 0 ? { matchedLearnedCases } : {}),
         };
       }
 
@@ -1587,6 +1642,7 @@ export class AgentKernel {
           model,
           fallbackUsed: false,
           latencyMs: Math.max(1, Date.now() - t0),
+          ...(matchedLearnedCases.length > 0 ? { matchedLearnedCases } : {}),
         };
       }
 
@@ -1612,6 +1668,7 @@ export class AgentKernel {
           model: resolved.model,
           fallbackUsed: false,
           latencyMs: Math.max(1, Date.now() - t0),
+          ...(matchedLearnedCases.length > 0 ? { matchedLearnedCases } : {}),
         };
       }
 

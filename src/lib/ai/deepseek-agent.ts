@@ -56,7 +56,18 @@ export function resolveDeepSeekGateway(key?: string | null, openRouterModel?: st
   return { kind: "openrouter", url: OPENROUTER_CHAT_URL, model: m && /^deepseek\//.test(m) ? m : OPENROUTER_DEEPSEEK_MODEL };
 }
 
-export const MACHINE_SUBSYSTEMS: readonly MachineSubsystem[] = ["optical", "vfd", "pneumatic", "hmi", "electrical", "mechanical", "other"];
+export const MACHINE_SUBSYSTEMS: readonly MachineSubsystem[] = [
+  "optical",
+  "vfd",
+  "pneumatic",
+  "hmi",
+  "electrical",
+  "mechanical",
+  "ejector",
+  "software",
+  "general",
+  "other",
+];
 
 /** Số ảnh tối đa gửi trong 1 lượt (ảnh + khung hình video + trang PDF scan). */
 export const MAX_IMAGES_PER_TURN = 16;

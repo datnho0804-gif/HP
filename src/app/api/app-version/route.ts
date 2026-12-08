@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 33),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-08T20:45:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 34),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-08T21:55:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Phát hành v2.16.0 (versionCode 33) — Giai đoạn 1: Dọn nợ kỹ thuật (gỡ HptHrmHsttWorkbench.tsx, giữ 7 Biên bản PDF + thẻ dẫn /base-docs trên /reports), lõi AI Agent Tool-Calling (AgentKernel hỗ trợ OpenRouter deepseek/deepseek-v4.1-flash-1017 & Gemini API, tự fallback local-rule-engine khi offline) với 6 công cụ Dexie/Base/Telegram đi qua xác nhận 2 chạm BaseActionConfirmProvider và Thẻ Hành động (Action Card) trên AI Kỹ sư (/ai-copilot).",
+      "Phát hành v2.17.0 (versionCode 34) — Giai đoạn 2: Voice-to-Report 20s tại /base-docs & /ai-copilot, Email-to-Job 1 chạm ('AI Lập việc' trên từng email IMAP đi qua khóa xác nhận 2 chạm BaseActionConfirmProvider) và Trí nhớ Kỹ sư Trưởng (Closed-Loop rankLearnedCasesForQuery ưu tiên số 1 trong AgentKernel).",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

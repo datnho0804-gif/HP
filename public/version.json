@@ -1,9 +1,9 @@
 {
-  "version": "2.16.0",
-  "versionCode": 33,
-  "publishedAt": "2026-12-08T20:45:00Z",
-  "releaseNotes": "Bản phát hành v2.16.0 (versionCode 33) — Giai đoạn 1: (1) Dọn nợ kỹ thuật: gỡ bỏ HptHrmHsttWorkbench.tsx trùng lặp, trên /reports chỉ giữ 7 Biên bản kỹ thuật PDF + thẻ dẫn gọn sang /base-docs; (2) Xây dựng lõi AI Agent có Tool-Calling (AgentKernel — OpenRouter deepseek/deepseek-v4.1-flash-1017 & Gemini API, tự fallback local-rule-engine khi offline) với 6 công cụ Dexie/Base/Telegram bắt buộc 100% đi qua xác nhận 2 chạm BaseActionConfirmProvider; (3) Gắn Thẻ Hành động (Action Card) trực tiếp vào màn hình AI Kỹ sư (/ai-copilot) mở ConfirmSheet duyệt & thực thi ngay.",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.16.0.apk",
+  "version": "2.17.0",
+  "versionCode": 34,
+  "publishedAt": "2026-12-08T21:55:00Z",
+  "releaseNotes": "Bản phát hành v2.17.0 (versionCode 34) — Giai đoạn 2: (1) Voice-to-Report 20s (VoiceQuickReportSheet + phase2-field-automation.ts) gắn tại /base-docs (Tab 1) & /ai-copilot — nói tiếng Việt tự bóc tách vào Base 2.0 & Trí nhớ Kỹ sư qua xác nhận 2 chạm; (2) Email-to-Job 1 chạm: nút 'AI Lập việc' trên từng email trong Hộp thư IMAP (HopphatMailPanel) gọi parseEmailToJobDraft() điền sẵn phiếu + gợi ý nhắc +3 ngày; (3) Trí nhớ Kỹ sư Trưởng (Closed-Loop) trong AgentKernel tự chấm điểm ca thực chiến (rankLearnedCasesForQuery) chèn làm ngữ cảnh ưu tiên số 1 trước khi gọi AI.",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.17.0.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false
