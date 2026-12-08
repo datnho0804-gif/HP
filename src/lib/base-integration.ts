@@ -4,8 +4,6 @@ import { Clipboard } from "@capacitor/clipboard";
 import {
   BASE_PORTAL_MAP,
   FINANCE_POLICY_003,
-  PER_DIEM_DISCREPANCY_FLAG,
-  PER_DIEM_WITH_EXPERT_FLAG,
   getFinanceRank,
   resolveBasePortalUrl,
   type BaseWorkflowKey,
@@ -157,11 +155,9 @@ export function buildBaseLeaveTitle(params: {
   if (params.isOt) {
     return `${name} - ${dept} - ${dateStr}`;
   }
-  const rawLeave = params.leaveLabel.trim() || "nghỉ phép năm";
-  const normalizedLeave = /^đơn(\s+xin)?\s+/i.test(rawLeave)
-    ? rawLeave.replace(/^đơn(\s+xin)?\s+/i, "Đơn xin ")
-    : `Đơn xin ${rawLeave.charAt(0).toLowerCase()}${rawLeave.slice(1)}`;
-  return `${name} - ${normalizedLeave} - Ngày ${dateStr}`;
+  // D4: "Họ và tên - [Tên loại đơn] - dd/mm/yyyy" — tên loại đơn giữ nguyên văn Base HRM
+  const leave = params.leaveLabel.trim() || "Nghỉ phép năm";
+  return `${name} - ${leave} - ${dateStr}`;
 }
 
 /**
@@ -195,14 +191,14 @@ export function calculateBusinessTripBudget(input: BusinessTripBudgetInput): Bus
   let perDiemUnitLabel = "150.000 VNĐ/ngày";
 
   if (input.tripType === "international") {
-    perDiemUnitLabel = `${FINANCE_POLICY_003.perDiemInternationalUsd} USD/ngày`;
-    perDiemTotalUsd = overnightEligible ? days * FINANCE_POLICY_003.perDiemInternationalUsd : 0;
+    perDiemUnitLabel = `${rank.perDiemInternationalUsd} USD/ngày`;
+    perDiemTotalUsd = overnightEligible ? days * rank.perDiemInternationalUsd : 0;
     perDiemTotalVnd = Math.round(perDiemTotalUsd * usdRate);
   } else {
     const rate =
       input.tripType === "with_expert"
         ? FINANCE_POLICY_003.perDiemWithExpertVnd
-        : FINANCE_POLICY_003.perDiemDomesticVnd;
+        : rank.perDiemDomesticVnd;
     perDiemUnitLabel = `${new Intl.NumberFormat("vi-VN").format(rate)} VNĐ/ngày`;
     perDiemTotalVnd = overnightEligible ? days * rate : 0;
   }
@@ -245,10 +241,9 @@ export function calculateBusinessTripBudget(input: BusinessTripBudgetInput): Bus
     warnings.push("Chuyến công tác > 15 ngày: phải lập hồ sơ thanh toán theo từng giai đoạn.");
   }
   if (input.tripType === "with_expert") {
-    warnings.push(PER_DIEM_WITH_EXPERT_FLAG.message);
-  } else if (input.rankId !== "nhan_vien" && perDiemTotalVnd > 0) {
-    // Hai nguồn chỉ trùng ở cấp Nhân viên / Kỹ sư
-    warnings.push(PER_DIEM_DISCREPANCY_FLAG.message);
+    warnings.push(
+      `Đi cùng chuyên gia (Điều 9 mục 2 ${FINANCE_POLICY_003.code}): phụ cấp ${formatVndCurrency(FINANCE_POLICY_003.perDiemWithExpertVnd)}/ngày; ăn uống tối đa ${formatVndCurrency(FINANCE_POLICY_003.mealCapWithExpertVnd)}/ngày (gồm VAT).`,
+    );
   }
 
   return {

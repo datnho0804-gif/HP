@@ -579,12 +579,13 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
      - Đạt khi: 1 lần chạy = 1 tin Telegram.
   2. Model mặc định `gemini-4-hydrogen` trong node `Cấu hình Tham số`: kiểm tên đúng trong Google AI Studio trước khi chủ dự án nhập workflow.
   - Tuỳ chọn: bản sao trong `public/n8n/` được đóng gói vào APK và trang Pages kèm tên máy chủ mail công ty. Nếu không cần nút tải trong app thì bỏ.
-- **Chủ dự án quyết:**
-  - D3 công tác phí: một mức hay theo cấp?
-  - D4 tiêu đề đơn: có chữ "xin" không?
-  - V12 phụ cấp đi cùng chuyên gia.
-  - Khi có tài khoản Base: mở thử 1 luồng Workflow. Sai thì nhập tiền tố đúng ở *Cài đặt thiết bị*.
-- **Trạng thái:** Claude Code mở PR `track-a/backend` · `[A→B]` n8n chờ Antigravity nhận.
+- **Chủ dự án đã chốt (08/12/2026, đối chiếu PDF gốc `2. HPT_Quy che tai chinh.pdf` & `4. HPT_Quy dinh cham cong va huong dan su dung Base HRM.pdf`) — Claude Code đã áp vào PR này:**
+  - **D3:** công tác phí theo cấp (Điều 5 Chương I `003/TCKT`): NV 150k / lưu trú 460k · Trưởng nhóm 200k / 520k · Phó phòng 250k / 580k · Trưởng phòng 300k / 630k; không hoá đơn tối đa 300k/đêm; mặc định *Nhân viên*. Gỡ `[DISCREPANCY]`.
+  - **D4:** tiêu đề đơn HRM 1 định dạng — OT `Họ và tên - Phòng - dd/mm/yyyy`; đơn khác `Họ và tên - [Tên loại đơn] - dd/mm/yyyy`. Bỏ hiển thị 2 biến thể. Gỡ `[DISCREPANCY]`.
+  - **V12:** đi cùng chuyên gia 150.000 VNĐ/ngày, ăn uống tối đa 450.000 VNĐ/ngày gồm VAT (Điều 9 mục 2). Gỡ `[CẦN XÁC NHẬN]`.
+  - **V11:** giữ cơ chế tiền tố ở *Cài đặt thiết bị*.
+  - Không đụng `n8n/`, `public/n8n/` (phần của Antigravity).
+- **Trạng thái:** ✅ **Sẵn sàng để Antigravity merge PR #031** (PR #64, nhánh `track-a/backend`; gồm cả #032 thông báo — an toàn khi APK chưa có plugin: tự tắt). `tsc` 0 lỗi · `npm test` 359/359. `[A→B]` n8n vẫn chờ Antigravity nhận.
 
 **[Claude Code → Antigravity] [A→B] #032 · 08/12/2026 · Thông báo nhắc việc trên điện thoại (APK) — cần `cap sync` plugin + phát hành APK**
 - **Chủ dự án yêu cầu:** app có thông báo cho 4 việc — hạn hoàn ứng 30 ngày, chốt HSTT 12h00 Thứ 5, check-in/check-out Base HRM, bảo dưỡng máy theo lịch. Chỉ cần trên điện thoại (APK).
@@ -618,8 +619,8 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Loại | Số mục | Ví dụ |
 |---|---|---|
-| `[DISCREPANCY]` | 4 | KIX640 Pro: 128 vs 64 súng · LZB-120-M3: 70–120 vs 80–120 túi/h · công tác phí một mức vs theo cấp (D3) · tiêu đề đơn HRM có / không "xin" (D4) |
-| `[CẦN XÁC NHẬN]` | 12 | NY3 "20 HP" vs 2,2 kW · mã X4808-BS · định nghĩa % Tỷ lệ thu hồi · luồng wizard Windows/Linux · Canh biên BF 512/513 · dòng biến tần Inovance · 7 E-Form · URL Base Workflow (V11) · phụ cấp đi cùng chuyên gia (V12)… |
+| `[DISCREPANCY]` | 2 | KIX640 Pro: 128 vs 64 súng · LZB-120-M3: 70–120 vs 80–120 túi/h (D3, D4 đã chốt 08/12/2026) |
+| `[CẦN XÁC NHẬN]` | 11 | NY3 "20 HP" vs 2,2 kW · mã X4808-BS · định nghĩa % Tỷ lệ thu hồi · luồng wizard Windows/Linux · Canh biên BF 512/513 · dòng biến tần Inovance · 7 E-Form · URL Base Workflow (V11)… (V12 đã chốt 08/12/2026) |
 | `Đang cập nhật từ Kỹ sư trưởng` | nhiều | Thông số các model, dải Độ trễ/Mở/Giữ mới, C.kim, mã van LD/LT đầy đủ, tiền tố URL Base Workflow… |
 
 Chi tiết: `docs/DATA_REGISTER.md`.

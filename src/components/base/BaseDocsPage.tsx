@@ -10,10 +10,8 @@ import {
   BASE_WORKFLOW_PORTALS,
   BASE_WORKFLOW_URL_FLAG,
   FINANCE_POLICY_003,
-  HRM_TITLE_DISCREPANCY_FLAG,
-  HRM_TITLE_NO_XIN_LEAVE_IDS,
   HSTT_POLICY_2026,
-  PER_DIEM_DISCREPANCY_FLAG,
+  getFinanceRank,
   resolveBasePortalUrl,
   type BaseWorkflowKey,
   type FinanceRankId,
@@ -170,11 +168,6 @@ export function BaseDocsPage() {
       }),
     [profile.fullName, profile.department, selectedLeave.label, selectedLeave.isOt, leaveDate],
   );
-
-  // [DISCREPANCY] cú pháp tiêu đề: cách ghi không có chữ "xin" theo biểu mẫu HRM cũ
-  const altLeaveTitle = HRM_TITLE_NO_XIN_LEAVE_IDS.includes(selectedLeave.id)
-    ? generatedLeaveTitle.replace(" - Đơn xin ", " - Đơn ")
-    : null;
 
   const generatedHsttCode = useMemo(
     () => buildHsttCode(hsttPrefix, profile.employeeCode, hsttDate),
@@ -807,34 +800,6 @@ export function BaseDocsPage() {
               <p className="text-xs text-[#334155]">Quy định áp dụng: {selectedLeave.rule}</p>
             </div>
 
-            {altLeaveTitle && altLeaveTitle !== generatedLeaveTitle ? (
-              <div id="hrm-title-discrepancy" className="space-y-2">
-                <FlagBannerList flags={[HRM_TITLE_DISCREPANCY_FLAG]} />
-                <div className="flex flex-col gap-2 rounded-xl border border-[#fcd34d] bg-[#fffbeb] p-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-[#92400e]">Cách ghi theo biểu mẫu HRM (không có &ldquo;xin&rdquo;)</div>
-                    <div id="hrm-generated-title-alt" className="break-words text-sm font-bold text-[#0f172a]">
-                      {altLeaveTitle}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    id="btn-copy-open-hrm-title-alt"
-                    onClick={() =>
-                      void openBaseWorkflowWithPrefill(
-                        "cham_cong",
-                        { rawText: altLeaveTitle },
-                        { contextSource: "base-docs-hrm", onToast: showToast },
-                      )
-                    }
-                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border-2 border-[#92400e]/40 bg-white px-3.5 text-[13px] font-bold text-[#92400e] hover:bg-[#fef3c7]"
-                  >
-                    Copy cách này &amp; Mở ↗
-                  </button>
-                </div>
-              </div>
-            ) : null}
-
             <button
               type="button"
               id="btn-copy-open-hrm-title"
@@ -982,10 +947,9 @@ export function BaseDocsPage() {
                 Máy tính Dự toán &amp; Quyết toán Công tác phí (Quy chế {FINANCE_POLICY_003.code})
               </h2>
               <p className="mt-0.5 text-xs text-[#475569]">
-                Tự áp trần lưu trú {formatVndCurrency(tripBudget.lodgingCapPerNightVnd)}/đêm, phụ cấp 150k/ngày (qua đêm), cảnh báo chuyển khoản &gt;= 5 triệu &amp; thẩm quyền duyệt.
+                Tự áp trần lưu trú {formatVndCurrency(tripBudget.lodgingCapPerNightVnd)}/đêm, phụ cấp theo cấp bậc {getFinanceRank(profile.rankId).label} {tripBudget.perDiemUnitLabel} (qua đêm), cảnh báo chuyển khoản &gt;= 5 triệu &amp; thẩm quyền duyệt.
               </p>
             </div>
-            <FlagBannerList flags={[PER_DIEM_DISCREPANCY_FLAG]} />
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div>

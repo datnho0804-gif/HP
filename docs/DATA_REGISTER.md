@@ -26,8 +26,6 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 |---|---|---|---|---|
 | D1 | KIX640 Pro (X-Ray) | Số súng | **128** vs **64** | `src/data/machines.ts` |
 | D2 | LZB-120-M3 (Cân chân không) | Năng suất | **70–120** vs **80–120** túi/h | `src/data/machines.ts` |
-| D3 | Quy chế tài chính 003/TCKT | Phụ cấp công tác phí | `base-policies.ts` (yêu cầu #030): **một mức** 150.000 VNĐ/ngày trong nước, 15 USD/ngày nước ngoài · `hpt-official-forms.json` `jobLevels`: **theo cấp** 150.000 → 450.000 VNĐ, 15 → 50 USD. Trùng nhau ở cấp Nhân viên | `src/data/base-policies.ts` (`PER_DIEM_DISCREPANCY_FLAG`) — máy tính công tác phí vẫn tính một mức, hiện cờ + cảnh báo từ Trưởng nhóm trở lên |
-| D4 | Base HRM | Cú pháp tiêu đề đơn công tác / vắng mặt / đi trễ về sớm / check-in–out | `base-policies.ts` (yêu cầu #030): **"Họ và tên - Đơn xin [loại đơn] - Ngày dd/mm/yyyy"** · `hpt-official-forms.json`: **"Họ Tên - Đơn công tác - Ngày dd/mm/yyyy"** (không có "xin") | `src/data/base-policies.ts` (`HRM_TITLE_DISCREPANCY_FLAG`) — `/base-docs` hiện cả 2 cách, mỗi cách có nút Copy |
 
 ## 3. `[CẦN XÁC NHẬN]` — cách hiểu cần chốt
 
@@ -44,7 +42,6 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 | V9 | 7 E-Form | Danh sách & trường chính thức | Mở máy · BB Chạy thử · BB Giao–Nghiệm thu · Form lưu mẫu · Kiểm tra/Bảo dưỡng · Khắc phục sự cố · Xuất lệnh vật tư (khung đề xuất) |
 | V10 | Slug Base.vn | `amkiemtramaybaoduongmayhp-886`, `amkhacphucsucohp-940` bắt đầu bằng "am" | Giữ nguyên văn |
 | V11 | Gốc URL Base Workflow | `https://workflow.base.vn/` + slug (yêu cầu #030) chưa mở thử được — chủ dự án chưa có tài khoản Base (08/12/2026) | `base-policies.ts` dùng làm mặc định, có cờ `BASE_WORKFLOW_URL_FLAG`. Người dùng nhập tiền tố ở *Cài đặt thiết bị* (key `base.workflowUrlPrefix`) ⇒ cả `/base-docs` mở theo tiền tố đó (`resolveBasePortalUrl`) |
-| V12 | Phụ cấp đi cùng chuyên gia | Yêu cầu #030 ghi 150.000 VNĐ/ngày (bằng mức trong nước) — có mức riêng không, áp cho cấp nào? | `FINANCE_POLICY_003.perDiemWithExpertVnd = 150000`, cảnh báo `PER_DIEM_WITH_EXPERT_FLAG` khi chọn loại chuyến này |
 
 ## 4. `Đang cập nhật từ Kỹ sư trưởng` — còn thiếu
 
@@ -161,4 +158,22 @@ Nguồn duy nhất của dữ liệu là `src/data/`. Tài liệu này liệt k�
 - Đối chiếu `base-policies.ts` với `hpt-official-forms.json`: trần lưu trú 460.000 / 520.000 / 580.000 / 630.000 VNĐ khớp `jobLevels`; công tác phí và cú pháp tiêu đề đơn mâu thuẫn ⇒ ghi D3, D4 (không chọn hộ).
 - URL Base Workflow chưa kiểm ⇒ V11; phụ cấp đi cùng chuyên gia ⇒ V12.
 - 3 bảng Dexie v6 (`baseCopyHistory`, `baseAdvanceTracking`, `morningBriefings`) nay có trong tệp sao lưu / khôi phục.
+
+### 14.2 Chủ dự án chốt D3, D4, V12 (08/12/2026 — đối chiếu trực tiếp PDF gốc)
+
+Nguồn: `2. HPT_Quy che tai chinh.pdf` (003/TCKT) và `4. HPT_Quy dinh cham cong va huong dan su dung Base HRM.pdf`. Đã gỡ cờ khỏi mục 2 và 3.
+
+- **D3 → đã xác nhận — công tác phí THEO CẤP** (Điều 5 Chương I 003/TCKT), mặc định cấp *Nhân viên*. Trùng khớp `hpt-official-forms.json` `jobLevels`:
+
+  | Cấp | Phụ cấp / ngày | Lưu trú có hoá đơn / đêm | Nước ngoài (`jobLevels`) |
+  |---|---|---|---|
+  | Nhân viên / Kỹ sư | 150.000 VNĐ | 460.000 VNĐ | 15 USD |
+  | Trưởng nhóm | 200.000 VNĐ | 520.000 VNĐ | 25 USD |
+  | Phó phòng | 250.000 VNĐ | 580.000 VNĐ | 30 USD |
+  | Trưởng phòng | 300.000 VNĐ | 630.000 VNĐ | 35 USD |
+
+  Không có hoá đơn lưu trú: tối đa 300.000 VNĐ/đêm (mọi cấp). Code: `FINANCE_POLICY_003.ranks[].perDiemDomesticVnd`, `perDiemInternationalUsd`.
+- **D4 → đã xác nhận — tiêu đề đơn HRM 1 định dạng:** OT `Họ và tên - Phòng - dd/mm/yyyy`; đơn khác `Họ và tên - [Tên loại đơn] - dd/mm/yyyy` (tên loại đơn nguyên văn Base HRM, không thêm "xin"). `/base-docs` chỉ hiện 1 tiêu đề.
+- **V12 → đã xác nhận** (Điều 9 mục 2 003/TCKT): đi cùng chuyên gia 150.000 VNĐ/ngày; ăn uống tối đa 450.000 VNĐ/ngày (gồm VAT). Code: `perDiemWithExpertVnd`, `mealCapWithExpertVnd`.
+- **V11 giữ nguyên:** URL Workflow theo tiền tố ở *Cài đặt thiết bị* cho đến khi có tài khoản Base.
 

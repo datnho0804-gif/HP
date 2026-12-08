@@ -5,11 +5,7 @@ import {
   BASE_PORTAL_MAP,
   BASE_WORKFLOW_URL_FLAG,
   FINANCE_POLICY_003,
-  HRM_TITLE_DISCREPANCY_FLAG,
-  HRM_TITLE_NO_XIN_LEAVE_IDS,
   HSTT_POLICY_2026,
-  PER_DIEM_DISCREPANCY_FLAG,
-  PER_DIEM_WITH_EXPERT_FLAG,
   resolveBasePortalUrl,
 } from "@/data/base-policies";
 import {
@@ -56,7 +52,7 @@ describe("Gói A — Dữ liệu chuẩn Base.vn & Pure Helpers", () => {
         leaveLabel: "Nghỉ phép năm",
         date: "2026-05-19",
       }),
-    ).toBe("Nguyễn Thành Đạt - Đơn xin nghỉ phép năm - Ngày 19/05/2026");
+    ).toBe("Nguyễn Thành Đạt - Nghỉ phép năm - 19/05/2026");
   });
 
   it("buildHsttCode khớp chính xác ví dụ chuẩn ĐNTTTU-CTP/HPT/260116/260519", () => {
@@ -77,7 +73,7 @@ describe("Gói A — Dữ liệu chuẩn Base.vn & Pure Helpers", () => {
       otherExpenseVnd: 0,
       advancedAmountVnd: 2_000_000,
     });
-    expect(r1.perDiemTotalVnd).toBe(3 * FINANCE_POLICY_003.perDiemDomesticVnd);
+    expect(r1.perDiemTotalVnd).toBe(3 * 150_000);
     expect(r1.lodgingCapPerNightVnd).toBe(460_000);
     expect(r1.lodgingTotalApprovedVnd).toBe(920_000);
     expect(r1.grandTotalVnd).toBe(450_000 + 920_000 + 1_000_000);
@@ -212,37 +208,43 @@ describe("Gia cố #031 — URL theo tiền tố & cờ dữ liệu", () => {
     expect(res.copiedText).toContain("Xuất 2 van LT");
   });
 
-  it("công tác phí: cảnh báo [DISCREPANCY] từ Trưởng nhóm trở lên, không cảnh báo ở cấp Nhân viên", () => {
+  it("công tác phí theo cấp bậc (D3, Điều 5 Chương I 003/TCKT) & đi cùng chuyên gia (V12, Điều 9 mục 2)", () => {
     const base = {
       tripType: "domestic" as const,
       days: 2,
       nights: 1,
       hasLodgingInvoice: true,
-      actualLodgingPerNightVnd: 400_000,
+      actualLodgingPerNightVnd: 1_000_000,
       transportVnd: 0,
       otherExpenseVnd: 0,
     };
-    expect(PER_DIEM_DISCREPANCY_FLAG.message.startsWith("[DISCREPANCY]")).toBe(true);
-    expect(PER_DIEM_DISCREPANCY_FLAG.values).toHaveLength(2);
-    expect(calculateBusinessTripBudget({ ...base, rankId: "nhan_vien" }).warnings).not.toContain(PER_DIEM_DISCREPANCY_FLAG.message);
-    expect(calculateBusinessTripBudget({ ...base, rankId: "truong_nhom" }).warnings).toContain(PER_DIEM_DISCREPANCY_FLAG.message);
-    expect(calculateBusinessTripBudget({ ...base, rankId: "nhan_vien", tripType: "with_expert" }).warnings).toContain(
-      PER_DIEM_WITH_EXPERT_FLAG.message,
-    );
+    const expected = [
+      ["nhan_vien", 150_000, 460_000],
+      ["truong_nhom", 200_000, 520_000],
+      ["pho_phong", 250_000, 580_000],
+      ["truong_phong", 300_000, 630_000],
+    ] as const;
+    for (const [rankId, perDiem, lodging] of expected) {
+      const r = calculateBusinessTripBudget({ ...base, rankId });
+      expect(r.perDiemTotalVnd).toBe(2 * perDiem);
+      expect(r.lodgingCapPerNightVnd).toBe(lodging);
+      expect(r.warnings.some((w) => w.includes("[DISCREPANCY]") || w.includes("[CẦN XÁC NHẬN]"))).toBe(false);
+    }
+    expect(calculateBusinessTripBudget({ ...base, rankId: "truong_nhom", hasLodgingInvoice: false }).lodgingCapPerNightVnd).toBe(300_000);
+    const expert = calculateBusinessTripBudget({ ...base, rankId: "truong_phong", tripType: "with_expert" });
+    expect(expert.perDiemTotalVnd).toBe(2 * 150_000);
+    expect(expert.warnings.join(" ")).toContain("450.000");
   });
 
-  it("tiêu đề đơn: cờ [DISCREPANCY] áp đúng 4 loại đơn có trong biểu mẫu HRM cũ", () => {
-    expect(HRM_TITLE_DISCREPANCY_FLAG.message.startsWith("[DISCREPANCY]")).toBe(true);
-    const ids = BASE_HRM_POLICY_2026.leaveTypes.map((t) => t.id);
-    for (const id of HRM_TITLE_NO_XIN_LEAVE_IDS) expect(ids).toContain(id);
+  it("tiêu đề đơn HRM: 1 định dạng duy nhất (D4)", () => {
+    expect(BASE_HRM_POLICY_2026.titleFormats.standard).toBe("Họ và tên - [Tên loại đơn] - dd/mm/yyyy");
     const title = buildBaseLeaveTitle({
       employeeName: "Nguyễn Văn A",
       department: "Phòng Kỹ thuật",
       leaveLabel: "Đơn công tác",
       date: "2026-05-05",
     });
-    expect(title).toBe("Nguyễn Văn A - Đơn xin công tác - Ngày 05/05/2026");
-    expect(title.replace(" - Đơn xin ", " - Đơn ")).toBe("Nguyễn Văn A - Đơn công tác - Ngày 05/05/2026");
+    expect(title).toBe("Nguyễn Văn A - Đơn công tác - 05/05/2026");
   });
 
   it("biên bản /reports → Base: nhãn mẫu nguyên văn, bỏ trường đã có dòng riêng, không lặp đơn vị MPa", () => {

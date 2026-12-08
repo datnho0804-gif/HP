@@ -8,7 +8,7 @@
  */
 
 import type { BaseWorkflowKey } from "@/types/contracts";
-import { discrepancyFlag, verifyFlag } from "./status";
+import { verifyFlag } from "./status";
 
 export type { BaseWorkflowKey };
 
@@ -263,19 +263,11 @@ export const BASE_HRM_POLICY_2026 = {
     { range: "Trường hợp khẩn cấp", notice: "Bổ sung đơn trong 1 ngày làm việc sau khi đi làm lại" },
   ],
   titleFormats: {
-    ot: "Họ và tên - Phòng - Ngày tăng ca",
-    standard: "Họ và tên - Đơn xin [loại đơn] - Ngày dd/mm/yyyy",
+    // D4 — chủ dự án chốt 08/12/2026 theo PDF "4. HPT_Quy dinh cham cong va huong dan su dung Base HRM": 1 định dạng duy nhất
+    ot: "Họ và tên - Phòng - dd/mm/yyyy",
+    standard: "Họ và tên - [Tên loại đơn] - dd/mm/yyyy",
   },
 } as const;
-
-/** Loại đơn mà `hpt-official-forms.json` ghi tiêu đề KHÔNG có chữ "xin" (khác `titleFormats.standard`). */
-export const HRM_TITLE_NO_XIN_LEAVE_IDS: readonly string[] = ["don_cong_tac", "don_vang_mat", "nuoi_con_nho", "bo_sung_cham_cong"];
-
-export const HRM_TITLE_DISCREPANCY_FLAG = discrepancyFlag(
-  'Tiêu đề đơn công tác / vắng mặt / đi trễ về sớm / check-in–check-out: yêu cầu #030 ghi "Họ và tên - Đơn xin [loại đơn] - Ngày dd/mm/yyyy"; biểu mẫu HRM trong hpt-official-forms.json ghi KHÔNG có chữ "xin" (vd "Nguyễn Văn A - Đơn công tác - Ngày 05/05/2026"). App hiện cả 2 cách — dùng theo mẫu Phòng HCNS đang áp dụng.',
-  "BASE_HRM_POLICY_2026.titleFormats.standard",
-  ["Họ và tên - Đơn xin [loại đơn] - Ngày dd/mm/yyyy", "Họ Tên - Đơn công tác - Ngày dd/mm/yyyy (không có \"xin\")"],
-);
 
 export type HsttPrefixCode = "ĐNTT" | "ĐNTU-OH" | "ĐNTTTU-OH" | "ĐNTU-CTP" | "ĐNTTTU-CTP";
 
@@ -335,17 +327,18 @@ export type FinanceRankId = "nhan_vien" | "truong_nhom" | "pho_phong" | "truong_
 export const FINANCE_POLICY_003 = {
   code: "003/TCKT",
   effectiveDate: "01/07/2026",
-  perDiemDomesticVnd: 150_000,
-  perDiemInternationalUsd: 15,
+  // D3 — chủ dự án chốt 08/12/2026 theo PDF "2. HPT_Quy che tai chinh", Điều 5 Chương I: định mức THEO CẤP (`ranks`)
+  // V12 — Điều 9 mục 2: đi cùng chuyên gia 150.000 VNĐ/ngày, ăn uống tối đa 450.000 VNĐ/ngày (gồm VAT)
   perDiemWithExpertVnd: 150_000,
+  mealCapWithExpertVnd: 450_000,
   perDiemNote: "Chỉ áp dụng cho chuyến công tác có qua đêm; không áp dụng trong 15 ngày thử việc đầu.",
   lodgingCapNoInvoiceVnd: 300_000,
   bankTransferThresholdVnd: 5_000_000,
   ranks: [
-    { id: "nhan_vien" as FinanceRankId, label: "Nhân viên / Kỹ sư", lodgingWithInvoiceVnd: 460_000, phoneAllowanceVnd: 200_000 },
-    { id: "truong_nhom" as FinanceRankId, label: "Trưởng nhóm", lodgingWithInvoiceVnd: 520_000, phoneAllowanceVnd: 300_000 },
-    { id: "pho_phong" as FinanceRankId, label: "Phó phòng", lodgingWithInvoiceVnd: 580_000, phoneAllowanceVnd: 300_000 },
-    { id: "truong_phong" as FinanceRankId, label: "Trưởng phòng", lodgingWithInvoiceVnd: 630_000, phoneAllowanceVnd: 600_000 },
+    { id: "nhan_vien" as FinanceRankId, label: "Nhân viên / Kỹ sư", perDiemDomesticVnd: 150_000, perDiemInternationalUsd: 15, lodgingWithInvoiceVnd: 460_000, phoneAllowanceVnd: 200_000 },
+    { id: "truong_nhom" as FinanceRankId, label: "Trưởng nhóm", perDiemDomesticVnd: 200_000, perDiemInternationalUsd: 25, lodgingWithInvoiceVnd: 520_000, phoneAllowanceVnd: 300_000 },
+    { id: "pho_phong" as FinanceRankId, label: "Phó phòng", perDiemDomesticVnd: 250_000, perDiemInternationalUsd: 30, lodgingWithInvoiceVnd: 580_000, phoneAllowanceVnd: 300_000 },
+    { id: "truong_phong" as FinanceRankId, label: "Trưởng phòng", perDiemDomesticVnd: 300_000, perDiemInternationalUsd: 35, lodgingWithInvoiceVnd: 630_000, phoneAllowanceVnd: 600_000 },
   ],
   approvalTiers: [
     { maxExclusiveVnd: 10_000_000, label: "Trưởng phòng / Phó ban", rangeLabel: "< 10.000.000 VNĐ" },
@@ -353,22 +346,6 @@ export const FINANCE_POLICY_003 = {
     { maxExclusiveVnd: Number.POSITIVE_INFINITY, label: "Ban Tổng Giám đốc", rangeLabel: ">= 20.000.000 VNĐ" },
   ],
 } as const;
-
-/**
- * Công tác phí: 2 nguồn mâu thuẫn — KHÔNG chọn hộ. `FINANCE_POLICY_003` (máy tính) đang tính một mức;
- * `hpt-official-forms.json` → `jobLevels` ghi theo cấp. Trùng nhau ở cấp Nhân viên / Kỹ sư.
- */
-export const PER_DIEM_DISCREPANCY_FLAG = discrepancyFlag(
-  "Phụ cấp công tác phí: yêu cầu #030 ghi MỘT mức 150.000 VNĐ/ngày trong nước và 15 USD/ngày nước ngoài cho mọi cấp; hpt-official-forms.json (jobLevels) ghi THEO CẤP — Nhân viên 150.000 VNĐ / 15 USD · Trưởng nhóm 200.000 / 25 · Phó phòng 250.000 / 30 · Trưởng phòng 300.000 / 35 (đến 450.000 VNĐ / 50 USD ở cấp cao nhất). Máy tính đang dùng một mức — từ Trưởng nhóm trở lên cần đối chiếu Phòng TCKT.",
-  "FINANCE_POLICY_003.perDiemDomesticVnd",
-  ["150.000 VNĐ/ngày · 15 USD/ngày (một mức)", "150.000–450.000 VNĐ/ngày · 15–50 USD/ngày (theo cấp)"],
-);
-
-/** Phụ cấp đi cùng chuyên gia: yêu cầu #030 ghi 150.000 VNĐ/ngày, chưa rõ có tách mức riêng / áp cho cấp nào. */
-export const PER_DIEM_WITH_EXPERT_FLAG = verifyFlag(
-  "Phụ cấp đi cùng chuyên gia 150.000 VNĐ/ngày (yêu cầu #030) chưa rõ có mức riêng hay áp dụng cho cấp nào — cần Phòng TCKT xác nhận.",
-  "FINANCE_POLICY_003.perDiemWithExpertVnd",
-);
 
 export function getFinanceRank(rankId: FinanceRankId) {
   return FINANCE_POLICY_003.ranks.find((r) => r.id === rankId) ?? FINANCE_POLICY_003.ranks[0];
