@@ -184,6 +184,7 @@ export const SETTING_KEYS = {
   preferBaseNativeApp: "base.preferNativeApp",
   lastBaseCheckinAt: "base.lastCheckinAt",
   completedNotificationKeys: "notify.completedKeys",
+  fieldLabEjectorLogs: "fieldLab.ejectorLogs",
 } as const;
 
 export async function getSetting<T>(db: TechOpsDB, key: string, fallback: T): Promise<T> {

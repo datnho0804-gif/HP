@@ -12,6 +12,11 @@ const TabFallback = () => (
   <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">Đang tải công cụ canh chỉnh &amp; sơ đồ…</div>
 );
 
+const FieldLabWorkbench = dynamic(
+  () => import("@/components/field-lab/FieldLabWorkbench").then((m) => m.FieldLabWorkbench),
+  { ssr: false, loading: TabFallback },
+);
+
 const IterativeCalibrationWorkbench = dynamic(
   () => import("@/components/ai/IterativeCalibrationWorkbench").then((m) => m.IterativeCalibrationWorkbench),
   { ssr: false, loading: TabFallback },
@@ -47,16 +52,33 @@ const VncPasswordHelperPanel = dynamic(
   { ssr: false, loading: TabFallback },
 );
 
-type FieldLabView = "two-step" | "wizard" | "ai-calibration" | "handbook" | "optics" | "diagnostics";
+type FieldLabView =
+  | "field-lab"
+  | "two-step"
+  | "wizard"
+  | "ai-calibration"
+  | "handbook"
+  | "optics"
+  | "diagnostics";
 
 function parseFieldLabTab(rawTab: string | null, hasModel: boolean): FieldLabView {
   const t = rawTab?.trim().toLowerCase() ?? "";
+  if (t === "field-lab" || t === "lab" || t === "optical" || t === "ejector" || t === "electrical") {
+    return "field-lab";
+  }
   if (t === "ai-calibration" || t === "calibration") return "ai-calibration";
   if (t === "handbook") return "handbook";
   if (t === "optics") return "optics";
   if (t === "diagnostics") return "diagnostics";
   if (t === "two-step") return "two-step";
-  return hasModel ? "ai-calibration" : "two-step";
+  return hasModel ? "ai-calibration" : "field-lab";
+}
+
+function parseFieldLabSubTab(rawTab: string | null): "optical" | "ejector" | "electrical" {
+  const t = rawTab?.trim().toLowerCase() ?? "";
+  if (t === "ejector") return "ejector";
+  if (t === "electrical") return "electrical";
+  return "optical";
 }
 
 function speakVietnamese(text: string) {
@@ -90,12 +112,13 @@ function FieldLabContent() {
   const wizardHref = paramModel ? `/hieu-chinh?model=${encodeURIComponent(paramModel)}` : "/hieu-chinh";
 
   const fieldLabTabs = [
+    { id: "field-lab" as const, label: "Field Lab (Sóng · Súng · Tủ điện)", shortLabel: "Field Lab" },
     { id: "two-step" as const, label: "Hiệu chỉnh 2 bước", shortLabel: "Hiệu chỉnh 2 bước" },
     { id: "wizard" as const, label: "Wizard Dual-HMI", shortLabel: "Wizard Dual-HMI", href: wizardHref },
     { id: "ai-calibration" as const, label: "Hiệu chỉnh lặp (AI)", shortLabel: "Hiệu chỉnh lặp (AI)" },
     { id: "handbook" as const, label: "Cẩm nang Canh chỉnh & C.kim", shortLabel: "Cẩm nang & C.kim" },
-    { id: "optics" as const, label: "Sóng quang học & Sơ đồ Súng 1–8", shortLabel: "Sóng & Súng 1–8" },
-    { id: "diagnostics" as const, label: "Cây sự cố Yes/No · Tủ điện · VNC", shortLabel: "Sự cố · Tủ điện · VNC" },
+    { id: "optics" as const, label: "Sóng quang học & Sơ đồ Súng 1–8", shortLabel: "Mô phỏng nâng cao" },
+    { id: "diagnostics" as const, label: "Cây sự cố Yes/No · Tủ điện · VNC", shortLabel: "Sự cố · VNC" },
   ] as const;
 
   function askInAiChat(prompt: string) {
@@ -106,19 +129,17 @@ function FieldLabContent() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="hp-page-kicker">Canh chỉnh &amp; Lỗi</div>
-          <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">
-            Canh chỉnh Máy tách màu &amp; Chẩn đoán Lỗi
-          </h1>
-          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--hp-muted)]">
-            Gom đủ 3 công cụ hiệu chỉnh (2 bước theo Cẩm nang, Wizard Dual-HMI, Hiệu chỉnh lặp AI), mô phỏng C.kim &amp; Sóng nền 64–192 và cây bắt bệnh tại xưởng.
+          <p className="text-[12px] font-medium text-[var(--hp-muted)]">
+            Phòng thực hành hiện trường · Quang học, Súng hơi &amp; Tủ điện
           </p>
+          <h1 className="mt-0.5 text-[22px] font-bold leading-tight tracking-tight text-[var(--hp-ink)] sm:text-[26px]">
+            Field Lab — Canh chỉnh Chuyên sâu
+          </h1>
         </div>
         <BaseReportActionButton
           id="btn-fieldlab-send-base"
           contextSource="field-lab"
           defaultWorkflow={view === "diagnostics" ? "khac_phuc_su_co" : "kiem_tra"}
-          // Chỉ điền dòng máy người dùng đã chọn (?model= hoặc ô chọn ở Hiệu chỉnh lặp); không tự viết "Hạng mục đã làm"
           prefill={paramModel || view === "ai-calibration" ? { modelCode } : {}}
         />
       </div>
@@ -130,6 +151,13 @@ function FieldLabContent() {
         onSelect={setView}
         idPrefix="btn-fieldlab-tab"
       />
+
+      {view === "field-lab" ? (
+        <FieldLabWorkbench
+          defaultMachineCode={modelCode}
+          initialSubTab={parseFieldLabSubTab(paramTab)}
+        />
+      ) : null}
 
       {view === "two-step" ? <HandbookTwoStepWizard /> : null}
 

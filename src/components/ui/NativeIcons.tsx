@@ -384,3 +384,59 @@ export function IconMail({ size = 18, className, ...rest }: NativeIconProps) {
     </svg>
   );
 }
+
+export function IconRotateCcw({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  );
+}
+
+export function IconWind({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" />
+      <path d="M9.6 4.6A2 2 0 1 1 11 8H2" />
+      <path d="M12.6 19.4A2 2 0 1 0 14 16H2" />
+    </svg>
+  );
+}
+
+export function IconPlus({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+export function IconGauge({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="M12 14l4-4" />
+      <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+    </svg>
+  );
+}
+
+export function IconCpu({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <rect x="9" y="9" width="6" height="6" />
+      <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+    </svg>
+  );
+}
+
+export function IconShieldAlert({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="M12 8v4" />
+      <path d="M12 16h.01" />
+    </svg>
+  );
+}
