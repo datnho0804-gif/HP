@@ -369,6 +369,68 @@ describe("T1 — Backup schemaVersion 2 (5 bảng Dexie v2–v5, tương thích 
     expect((await dst.aiInteractions.get("ai-1"))?.rating).toBe("up");
   });
 
+  it("xuất & khôi phục 3 bảng Dexie v6 của /base-docs (sao chép, tạm ứng, bản tin sáng)", async () => {
+    expect(ALL_COLLECTIONS).toEqual(expect.arrayContaining(["baseCopyHistory", "baseAdvanceTracking", "morningBriefings"]));
+    const src = freshDb();
+    await src.baseCopyHistory.put({
+      id: "bch-1",
+      workflowKey: "khac_phuc_su_co",
+      workflowLabel: "Khắc phục sự cố",
+      url: "https://workflow.base.vn/amkhacphucsucohp-940",
+      content: "Khách hàng: Nhà máy A",
+      contextSource: "base-docs",
+      createdAt: T1,
+    });
+    await src.baseAdvanceTracking.put({
+      id: "adv-1",
+      documentCode: "ĐNTU-CTP/HPT/260116/261201",
+      purpose: "Công tác Bình Phước",
+      customerOrDestination: "Nhà máy A",
+      amountVnd: 3_000_000,
+      advanceDate: "2026-12-01",
+      status: "open",
+      updatedAt: T1,
+    });
+    await src.morningBriefings.put({
+      id: "mb-1",
+      date: "2026-12-08",
+      summary: "2 việc P1",
+      fullText: "1. TỔNG QUAN 30 GIÂY",
+      counts: { p0: 0, p1: 2, p2: 1, emails: 3 },
+      receivedAt: T1,
+    });
+
+    const bundle = await exportBackup(src);
+    expect(bundle.counts).toMatchObject({ baseCopyHistory: 1, baseAdvanceTracking: 1, morningBriefings: 1 });
+
+    const dst = freshDb();
+    const rep = await importBackup(dst, bundle, "merge");
+    expect(rep.inserted).toMatchObject({ baseCopyHistory: 1, baseAdvanceTracking: 1, morningBriefings: 1 });
+    expect((await dst.baseAdvanceTracking.get("adv-1"))?.amountVnd).toBe(3_000_000);
+    expect((await dst.baseCopyHistory.get("bch-1"))?.content).toContain("Nhà máy A");
+    expect((await dst.morningBriefings.get("mb-1"))?.counts.p1).toBe(2);
+  });
+
+  it("xuất & khôi phục lịch bảo dưỡng nhắc việc (Dexie v7)", async () => {
+    expect(ALL_COLLECTIONS).toContain("maintenanceReminders");
+    const src = freshDb();
+    await src.maintenanceReminders.put({
+      id: "mr-1",
+      customerName: "Nhà máy A",
+      machineLabel: "Máy nén khí #2",
+      dueDate: "2027-01-15",
+      repeatMonths: 3,
+      status: "active",
+      updatedAt: T1,
+    });
+    const bundle = await exportBackup(src);
+    expect(bundle.counts).toMatchObject({ maintenanceReminders: 1 });
+    const dst = freshDb();
+    const rep = await importBackup(dst, bundle, "merge");
+    expect(rep.inserted).toMatchObject({ maintenanceReminders: 1 });
+    expect((await dst.maintenanceReminders.get("mr-1"))?.repeatMonths).toBe(3);
+  });
+
   it("chấp nhận và khôi phục tệp sao lưu schemaVersion: 1 cũ, từ chối schemaVersion không hợp lệ", async () => {
     const v1Data = { passports: [passport("p-v1")] };
     const v1Bundle = {

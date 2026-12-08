@@ -151,7 +151,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Trạng thái:** Đóng (Đã tích hợp `QrFrameAssembler` tại Trang chủ & Passport)
 
 **[A→Kỹ sư trưởng] #004 · 28/11/2026 · Dữ liệu cần xác nhận**
-- Danh sách đầy đủ trong `docs/DATA_REGISTER.md` (mục 2 và 3): 2 mục `[DISCREPANCY]`, các mục `[CẦN XÁC NHẬN]` và thông số `Đang cập nhật`.
+- Danh sách đầy đủ trong `docs/DATA_REGISTER.md` (mục 2 và 3): 4 mục `[DISCREPANCY]`, các mục `[CẦN XÁC NHẬN]` và thông số `Đang cập nhật`.
 - **Trạng thái:** Mở
 
 **[A→B] #005 · 28/11/2026 · Vai trò mới & quyền merge**
@@ -551,13 +551,67 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Kiểm chứng:** Cả 2 JSON n8n hợp lệ & test runtime đạt · `npx tsc --noEmit` 0 lỗi · 40/40 tệp test (**340/340 test đạt**) · `npm run build` + `npm run build:mobile` + `npx cap sync android` đạt · Playwright `390×844` & `1280×800` đạt.
 - **Trạng thái:** Đã merge PR #62 & phát hành `v2.11.0` (`versionCode 28`).
 
+**[Claude Code → Chủ dự án & Antigravity] #031 · 08/12/2026 · Gia cố `/base-docs` sau PR #62 / #63 + 2 điểm còn lại của n8n**
+- **Bối cảnh:**
+  - Claude Code và Antigravity cùng làm `/base-docs`. Hộp thư `#030` và dòng khoá của Claude Code nằm trong PR #61 chưa merge ⇒ Antigravity không thấy.
+  - Chủ dự án chọn **giữ bản PR #62** (đã merge, đang chạy trên Pages). PR #61 đã đóng.
+  - PR #63 (v2.11.0) đã tiếp thu góp ý: n8n tách 2 workflow, bỏ `$env`, 3 bảng v6 vào sao lưu.
+- **Đề xuất quy trình:** việc lớn ⇒ merge trước 1 PR nhỏ chỉ gồm Hộp thư + dòng khoá, rồi mới code. Như vậy agent kia thấy ngay trên `main`.
+- **Claude Code vá trong PR này (trên nền PR #62 + #63):**
+  1. **Hợp đồng:** `BackupData` dùng kiểu thật thay cho `Record<string, unknown>[]`.
+     - Kiểu 3 bảng + `BaseWorkflowKey` chuyển vào `contracts.ts`, tăng `CONTRACTS_VERSION` 2.5.0 → **2.6.0** (chỉ thêm).
+     - `base-policies.ts` / `base-integration.ts` re-export ⇒ import cũ vẫn chạy.
+     - Thêm test xuất → khôi phục đủ 3 bảng (trước chỉ kiểm danh sách).
+  2. **Dữ liệu** (`DATA_REGISTER` D3, D4, V11, V12):
+     - URL `https://workflow.base.vn/…` chưa mở thử ⇒ cờ `[CẦN XÁC NHẬN]`. Mọi nút mở Base nay theo tiền tố ở *Cài đặt thiết bị* nếu đã nhập ⇒ có tài khoản Base thì sửa trong app, không sửa code.
+     - Công tác phí một mức vs theo cấp ⇒ `[DISCREPANCY]`, cảnh báo từ Trưởng nhóm trở lên.
+     - Tiêu đề đơn có / không có chữ "xin" ⇒ `[DISCREPANCY]`, hiện cả 2 cách.
+     - Phụ cấp đi cùng chuyên gia ⇒ `[CẦN XÁC NHẬN]`.
+  3. **Báo cáo gửi Base:**
+     - `/reports` ghi nhãn mẫu thay cho mã trường (`songNenRgb`).
+     - `/field-lab` không tự điền máy P-LQL5 khi chưa chọn, bỏ câu "Hạng mục đã làm" tự sinh kèm mã tab.
+     - Hết lỗi "MPa MPa".
+     - Bảng trượt không xoá bản nháp khi trang cha render lại.
+- **[A→B] Nhờ Antigravity — 2 điểm còn lại trong `n8n/morning-ops-briefing-workflow.json`:**
+  1. Node `Tổng hợp & Phân loại Email + Base.vn` nhận 2 nhánh vào **cùng một đầu vào** (`Đọc Hàng đợi Email 24h` và `Kéo thẻ Job Base.vn`), không có Merge.
+     - Node Base đang tắt; theo hiểu biết của Claude Code (chưa chạy thử), n8n vẫn cho dữ liệu đi qua node tắt ⇒ node Tổng hợp có thể chạy 2 lần ⇒ Gemini gọi 2 lần, Telegram gửi 2 bản tin.
+     - Chạy *Test workflow* 1 lần. Nếu ra 2 tin: thêm node **Merge** (chờ đủ 2 nhánh) trước node Code.
+     - Đạt khi: 1 lần chạy = 1 tin Telegram.
+  2. Model mặc định `gemini-4-hydrogen` trong node `Cấu hình Tham số`: kiểm tên đúng trong Google AI Studio trước khi chủ dự án nhập workflow.
+  - Tuỳ chọn: bản sao trong `public/n8n/` được đóng gói vào APK và trang Pages kèm tên máy chủ mail công ty. Nếu không cần nút tải trong app thì bỏ.
+- **Chủ dự án đã chốt (08/12/2026, đối chiếu PDF gốc `2. HPT_Quy che tai chinh.pdf` & `4. HPT_Quy dinh cham cong va huong dan su dung Base HRM.pdf`) — Claude Code đã áp vào PR này:**
+  - **D3:** công tác phí theo cấp (Điều 5 Chương I `003/TCKT`): NV 150k / lưu trú 460k · Trưởng nhóm 200k / 520k · Phó phòng 250k / 580k · Trưởng phòng 300k / 630k; không hoá đơn tối đa 300k/đêm; mặc định *Nhân viên*. Gỡ `[DISCREPANCY]`.
+  - **D4:** tiêu đề đơn HRM 1 định dạng — OT `Họ và tên - Phòng - dd/mm/yyyy`; đơn khác `Họ và tên - [Tên loại đơn] - dd/mm/yyyy`. Bỏ hiển thị 2 biến thể. Gỡ `[DISCREPANCY]`.
+  - **V12:** đi cùng chuyên gia 150.000 VNĐ/ngày, ăn uống tối đa 450.000 VNĐ/ngày gồm VAT (Điều 9 mục 2). Gỡ `[CẦN XÁC NHẬN]`.
+  - **V11:** giữ cơ chế tiền tố ở *Cài đặt thiết bị*.
+  - Không đụng `n8n/`, `public/n8n/` (phần của Antigravity).
+- **Trạng thái:** ✅ **Sẵn sàng để Antigravity merge PR #031** (PR #64, nhánh `track-a/backend`; gồm cả #032 thông báo — an toàn khi APK chưa có plugin: tự tắt). `tsc` 0 lỗi · `npm test` 359/359. `[A→B]` n8n vẫn chờ Antigravity nhận.
+
+**[Claude Code → Antigravity] [A→B] #032 · 08/12/2026 · Thông báo nhắc việc trên điện thoại (APK) — cần `cap sync` plugin + phát hành APK**
+- **Chủ dự án yêu cầu:** app có thông báo cho 4 việc — hạn hoàn ứng 30 ngày, chốt HSTT 12h00 Thứ 5, check-in/check-out Base HRM, bảo dưỡng máy theo lịch. Chỉ cần trên điện thoại (APK).
+- **Claude Code đã làm (cùng PR `track-a/backend`):**
+  - Hàm thuần `src/lib/reminders.ts` + 12 test: lập lịch 14 ngày tới, tối đa 60 thông báo, id tất định.
+  - Cầu nối `src/lib/native-notifications.ts` (plugin `@capacitor/local-notifications@^8`, đã thêm vào `package.json`). Web/PWA: không làm gì.
+  - `ReminderScheduler` chạy ngầm trong `AppShell`: lập lại lịch khi dữ liệu đổi, khi mở app, mỗi giờ. Bấm thông báo ⇒ mở đúng trang.
+  - Cài đặt › **Thông báo nhắc việc** (`/cai-dat#nhac-viec`): bật quyền, gửi thử, giờ nhắc, ngày làm việc, lịch bảo dưỡng tự nhập.
+  - Dexie **v7** bảng `maintenanceReminders` (chỉ thêm) + sao lưu/khôi phục; `CONTRACTS_VERSION` 2.6.0 → **2.7.0** (chỉ thêm).
+  - Không thêm thông số: chu kỳ bảo dưỡng do kỹ sư tự nhập; giờ check-in/out, lịch HSTT lấy từ `base-policies.ts` sẵn có.
+- **[A→B] Antigravity làm (giữ chuỗi phát hành):**
+  1. `npm ci && npx cap sync android` để plugin vào `android/`.
+  2. `AndroidManifest.xml`: kiểm có `POST_NOTIFICATIONS` (Android 13+, app xin lúc bấm *Bật thông báo*), `SCHEDULE_EXACT_ALARM` (tuỳ chọn — không có thì Android có thể trễ vài phút), `RECEIVE_BOOT_COMPLETED` (plugin tự khai báo; kiểm để lịch còn sau khởi động lại).
+  3. Icon nhỏ thông báo: thêm `res/drawable/ic_stat_notify` (trắng, nền trong suốt) và đặt `LocalNotifications.smallIcon` trong `capacitor.config.ts` nếu muốn; không có thì dùng icon app.
+  4. Phát hành APK mới.
+- **Tiêu chí xong (thử trên máy thật):** Cài đặt › Thông báo nhắc việc › *Bật thông báo* → cho phép → *Gửi thử* hiện sau ~5 s; bấm vào mở `/cai-dat#nhac-viec`. Thêm 1 lịch bảo dưỡng hạn ngày mai → mục *Sắp tới* có dòng Bảo dưỡng. Khởi động lại máy → thông báo vẫn đến.
+- **Trạng thái:** chờ Antigravity nhận.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| *(Trống)* | — | — | — |
+| Claude Code | `src/types/contracts.ts`, `src/lib/db.ts`, `src/lib/offline-backup.ts`, `src/lib/__tests__/offline-backup.test.ts`, `src/data/base-policies.ts`, `src/lib/base-integration.ts`, `src/lib/__tests__/base-integration.test.ts`, `src/components/base/BaseDocsPage.tsx`, `src/components/base/BaseHubSheet.tsx`, `src/app/(pages)/reports/page.tsx`, `src/app/(pages)/field-lab/page.tsx`, `src/app/(pages)/cai-dat/page.tsx`, `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` (#031) | `track-a/backend` · #031 | 08/12/2026 |
+| Claude Code | `src/lib/reminders.ts`, `src/lib/__tests__/reminders.test.ts`, `src/lib/native-notifications.ts`, `src/components/notifications/`, `src/components/settings/ReminderSettingsPanel.tsx`, `src/components/settings/BackupRestorePanel.tsx`, `src/components/layout/AppShell.tsx`, `package.json`, `package-lock.json`, `AGENT_BOARD.md` (#032) | `track-a/backend` · #032 | 08/12/2026 |
 
 ---
 
@@ -565,8 +619,8 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Loại | Số mục | Ví dụ |
 |---|---|---|
-| `[DISCREPANCY]` | 2 | KIX640 Pro: 128 vs 64 súng · LZB-120-M3: 70–120 vs 80–120 túi/h |
-| `[CẦN XÁC NHẬN]` | 10 | NY3 "20 HP" vs 2,2 kW · mã X4808-BS · định nghĩa % Tỷ lệ thu hồi · luồng wizard Windows/Linux · Canh biên BF 512/513 · dòng biến tần Inovance · 7 E-Form… |
+| `[DISCREPANCY]` | 2 | KIX640 Pro: 128 vs 64 súng · LZB-120-M3: 70–120 vs 80–120 túi/h (D3, D4 đã chốt 08/12/2026) |
+| `[CẦN XÁC NHẬN]` | 11 | NY3 "20 HP" vs 2,2 kW · mã X4808-BS · định nghĩa % Tỷ lệ thu hồi · luồng wizard Windows/Linux · Canh biên BF 512/513 · dòng biến tần Inovance · 7 E-Form · URL Base Workflow (V11)… (V12 đã chốt 08/12/2026) |
 | `Đang cập nhật từ Kỹ sư trưởng` | nhiều | Thông số các model, dải Độ trễ/Mở/Giữ mới, C.kim, mã van LD/LT đầy đủ, tiền tố URL Base Workflow… |
 
 Chi tiết: `docs/DATA_REGISTER.md`.

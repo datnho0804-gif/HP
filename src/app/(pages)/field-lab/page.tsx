@@ -117,11 +117,9 @@ function FieldLabContent() {
         <BaseReportActionButton
           id="btn-fieldlab-send-base"
           contextSource="field-lab"
-          defaultWorkflow="khac_phuc_su_co"
-          prefill={{
-            modelCode,
-            workDone: `Canh chỉnh / kiểm tra tại Canh chỉnh & Lỗi (mục ${view})`,
-          }}
+          defaultWorkflow={view === "diagnostics" ? "khac_phuc_su_co" : "kiem_tra"}
+          // Chỉ điền dòng máy người dùng đã chọn (?model= hoặc ô chọn ở Hiệu chỉnh lặp); không tự viết "Hạng mục đã làm"
+          prefill={paramModel || view === "ai-calibration" ? { modelCode } : {}}
         />
       </div>
 

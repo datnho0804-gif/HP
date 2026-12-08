@@ -2,14 +2,19 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import {
   BASE_HRM_POLICY_2026,
   BASE_PORTALS,
+  BASE_PORTAL_MAP,
+  BASE_WORKFLOW_URL_FLAG,
   FINANCE_POLICY_003,
   HSTT_POLICY_2026,
+  resolveBasePortalUrl,
 } from "@/data/base-policies";
 import {
   buildBaseLeaveTitle,
+  openBaseWorkflowWithPrefill,
   buildHsttCode,
   calculateBusinessTripBudget,
   computeAdvanceCountdown,
+  describeFieldReportWork,
   formatBaseTechnicalReport,
 } from "@/lib/base-integration";
 import { GET, POST } from "@/app/api/webhooks/morning-briefing/route";
@@ -47,7 +52,7 @@ describe("Gói A — Dữ liệu chuẩn Base.vn & Pure Helpers", () => {
         leaveLabel: "Nghỉ phép năm",
         date: "2026-05-19",
       }),
-    ).toBe("Nguyễn Thành Đạt - Đơn xin nghỉ phép năm - Ngày 19/05/2026");
+    ).toBe("Nguyễn Thành Đạt - Nghỉ phép năm - 19/05/2026");
   });
 
   it("buildHsttCode khớp chính xác ví dụ chuẩn ĐNTTTU-CTP/HPT/260116/260519", () => {
@@ -68,7 +73,7 @@ describe("Gói A — Dữ liệu chuẩn Base.vn & Pure Helpers", () => {
       otherExpenseVnd: 0,
       advancedAmountVnd: 2_000_000,
     });
-    expect(r1.perDiemTotalVnd).toBe(3 * FINANCE_POLICY_003.perDiemDomesticVnd);
+    expect(r1.perDiemTotalVnd).toBe(3 * 150_000);
     expect(r1.lodgingCapPerNightVnd).toBe(460_000);
     expect(r1.lodgingTotalApprovedVnd).toBe(920_000);
     expect(r1.grandTotalVnd).toBe(450_000 + 920_000 + 1_000_000);
@@ -177,5 +182,90 @@ describe("Gói B — Webhook POST/GET /api/webhooks/morning-briefing", () => {
     expect(BACKUP_COLLECTION_LABELS.baseCopyHistory).toBeTruthy();
     expect(BACKUP_COLLECTION_LABELS.baseAdvanceTracking).toBeTruthy();
     expect(BACKUP_COLLECTION_LABELS.morningBriefings).toBeTruthy();
+  });
+});
+
+describe("Gia cố #031 — URL theo tiền tố & cờ dữ liệu", () => {
+  it("URL Workflow dùng tiền tố người dùng cài; chưa cài thì dùng gợi ý (có cờ CẦN XÁC NHẬN)", () => {
+    const portal = BASE_PORTAL_MAP.khac_phuc_su_co;
+    expect(resolveBasePortalUrl(portal, "")).toBe("https://workflow.base.vn/amkhacphucsucohp-940");
+    expect(resolveBasePortalUrl(portal, "https://hopphat.base.vn/workflow")).toBe(
+      "https://hopphat.base.vn/workflow/amkhacphucsucohp-940",
+    );
+    expect(resolveBasePortalUrl(portal, " https://x.base.vn/w/ ")).toBe("https://x.base.vn/w/amkhacphucsucohp-940");
+    // Base Request / Base HRM không bị tiền tố Workflow ghi đè
+    expect(resolveBasePortalUrl(BASE_PORTAL_MAP.cham_cong, "https://x.base.vn/w/")).toBe("https://hopphat.base.vn/me");
+    expect(BASE_WORKFLOW_URL_FLAG.message.startsWith("[CẦN XÁC NHẬN]")).toBe(true);
+  });
+
+  it("openBaseWorkflowWithPrefill mở theo tiền tố đã cài", async () => {
+    const res = await openBaseWorkflowWithPrefill(
+      "xuat_lenh",
+      { rawText: "Xuất 2 van LT" },
+      { skipHistory: true, skipOpenBrowser: true, workflowPrefix: "https://hopphat.base.vn/wf/" },
+    );
+    expect(res.url).toBe("https://hopphat.base.vn/wf/xuatlenhcotbdphp-6107");
+    expect(res.copiedText).toContain("Xuất 2 van LT");
+  });
+
+  it("công tác phí theo cấp bậc (D3, Điều 5 Chương I 003/TCKT) & đi cùng chuyên gia (V12, Điều 9 mục 2)", () => {
+    const base = {
+      tripType: "domestic" as const,
+      days: 2,
+      nights: 1,
+      hasLodgingInvoice: true,
+      actualLodgingPerNightVnd: 1_000_000,
+      transportVnd: 0,
+      otherExpenseVnd: 0,
+    };
+    const expected = [
+      ["nhan_vien", 150_000, 460_000],
+      ["truong_nhom", 200_000, 520_000],
+      ["pho_phong", 250_000, 580_000],
+      ["truong_phong", 300_000, 630_000],
+    ] as const;
+    for (const [rankId, perDiem, lodging] of expected) {
+      const r = calculateBusinessTripBudget({ ...base, rankId });
+      expect(r.perDiemTotalVnd).toBe(2 * perDiem);
+      expect(r.lodgingCapPerNightVnd).toBe(lodging);
+      expect(r.warnings.some((w) => w.includes("[DISCREPANCY]") || w.includes("[CẦN XÁC NHẬN]"))).toBe(false);
+    }
+    expect(calculateBusinessTripBudget({ ...base, rankId: "truong_nhom", hasLodgingInvoice: false }).lodgingCapPerNightVnd).toBe(300_000);
+    const expert = calculateBusinessTripBudget({ ...base, rankId: "truong_phong", tripType: "with_expert" });
+    expect(expert.perDiemTotalVnd).toBe(2 * 150_000);
+    expect(expert.warnings.join(" ")).toContain("450.000");
+  });
+
+  it("tiêu đề đơn HRM: 1 định dạng duy nhất (D4)", () => {
+    expect(BASE_HRM_POLICY_2026.titleFormats.standard).toBe("Họ và tên - [Tên loại đơn] - dd/mm/yyyy");
+    const title = buildBaseLeaveTitle({
+      employeeName: "Nguyễn Văn A",
+      department: "Phòng Kỹ thuật",
+      leaveLabel: "Đơn công tác",
+      date: "2026-05-05",
+    });
+    expect(title).toBe("Nguyễn Văn A - Đơn công tác - 05/05/2026");
+  });
+
+  it("biên bản /reports → Base: nhãn mẫu nguyên văn, bỏ trường đã có dòng riêng, không lặp đơn vị MPa", () => {
+    const fields = [
+      { id: "apSuatKhiMpa", label: "Áp suất khí nén sau lọc 1 µm (0,6–0,8 MPa)" },
+      { id: "songNenRgb", label: "Sóng nền Đỏ / Lục / Lam (chuẩn 64–192)" },
+      { id: "canhBienPixel", label: "Canh biên Pixel" },
+    ];
+    const work = describeFieldReportWork({
+      title: "Checklist Kiểm tra trước vận hành",
+      projectCode: "HP26-BP01",
+      fields,
+      values: { apSuatKhiMpa: "0,7 MPa", songNenRgb: "128/130/125", canhBienPixel: " " },
+      excludeIds: ["apSuatKhiMpa"],
+    });
+    expect(work).toBe(
+      "Checklist Kiểm tra trước vận hành · Mã dự án: HP26-BP01 · Sóng nền Đỏ / Lục / Lam (chuẩn 64–192): 128/130/125",
+    );
+    expect(describeFieldReportWork({ title: "Biên bản Giao nhận", fields, values: {} })).toBe("");
+    const text = formatBaseTechnicalReport("kiem_tra", { airPressureMpa: "0,7 MPa", workDone: work });
+    expect(text).toContain("Áp suất khí: 0,7 MPa");
+    expect(text).not.toContain("MPa MPa");
   });
 });

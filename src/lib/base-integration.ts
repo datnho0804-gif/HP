@@ -5,11 +5,20 @@ import {
   BASE_PORTAL_MAP,
   FINANCE_POLICY_003,
   getFinanceRank,
+  resolveBasePortalUrl,
   type BaseWorkflowKey,
   type FinanceRankId,
   type HsttPrefixCode,
 } from "@/data/base-policies";
 import { DEFAULT_TECHNICIAN_NAME, SETTING_KEYS, getDb, newId, nowIso, resolveTechnicianName, setSetting } from "@/lib/db";
+import type {
+  BaseAdvanceRecord,
+  BaseCopyHistoryRecord,
+  MorningBriefingCounts,
+  MorningBriefingRecord,
+} from "@/types/contracts";
+
+export type { BaseAdvanceRecord, BaseCopyHistoryRecord, MorningBriefingCounts, MorningBriefingRecord };
 
 export const BASE_COPY_TOAST_MESSAGE = "Đã copy nội dung báo cáo — chỉ cần Dán vào Base!";
 export const BASE_PROFILE_STORAGE_KEY = "hp.base.employeeProfile.v1";
@@ -37,46 +46,6 @@ export interface BasePrefillReportData {
   locationNote?: string;
 }
 
-export interface BaseCopyHistoryRecord {
-  id: string;
-  workflowKey: BaseWorkflowKey;
-  workflowLabel: string;
-  url: string;
-  content: string;
-  contextSource?: string;
-  createdAt: string;
-}
-
-export interface BaseAdvanceRecord {
-  id: string;
-  documentCode: string;
-  purpose: string;
-  customerOrDestination: string;
-  amountVnd: number;
-  advanceDate: string; // yyyy-mm-dd
-  status: "open" | "settled";
-  settledAt?: string;
-  note?: string;
-  updatedAt: string;
-}
-
-export interface MorningBriefingCounts {
-  p0: number;
-  p1: number;
-  p2: number;
-  emails: number;
-}
-
-export interface MorningBriefingRecord {
-  id: string;
-  date: string;
-  summary: string;
-  fullText: string;
-  counts: MorningBriefingCounts;
-  source?: string;
-  receivedAt: string;
-}
-
 export interface OpenBaseWorkflowOptions {
   /** Ghi nguồn trang gọi (VD: "dashboard", "field-lab", "reports", "base-docs") để lưu vào Tab Gần đây. */
   contextSource?: string;
@@ -86,6 +55,8 @@ export interface OpenBaseWorkflowOptions {
   skipOpenBrowser?: boolean;
   /** Không ghi vào IndexedDB (dùng cho test thuần). */
   skipHistory?: boolean;
+  /** Tiền tố URL Base Workflow; bỏ trống ⇒ đọc từ Cài đặt thiết bị. */
+  workflowPrefix?: string;
 }
 
 export interface OpenBaseWorkflowResult {
@@ -184,11 +155,9 @@ export function buildBaseLeaveTitle(params: {
   if (params.isOt) {
     return `${name} - ${dept} - ${dateStr}`;
   }
-  const rawLeave = params.leaveLabel.trim() || "nghỉ phép năm";
-  const normalizedLeave = /^đơn(\s+xin)?\s+/i.test(rawLeave)
-    ? rawLeave.replace(/^đơn(\s+xin)?\s+/i, "Đơn xin ")
-    : `Đơn xin ${rawLeave.charAt(0).toLowerCase()}${rawLeave.slice(1)}`;
-  return `${name} - ${normalizedLeave} - Ngày ${dateStr}`;
+  // D4: "Họ và tên - [Tên loại đơn] - dd/mm/yyyy" — tên loại đơn giữ nguyên văn Base HRM
+  const leave = params.leaveLabel.trim() || "Nghỉ phép năm";
+  return `${name} - ${leave} - ${dateStr}`;
 }
 
 /**
@@ -222,14 +191,14 @@ export function calculateBusinessTripBudget(input: BusinessTripBudgetInput): Bus
   let perDiemUnitLabel = "150.000 VNĐ/ngày";
 
   if (input.tripType === "international") {
-    perDiemUnitLabel = `${FINANCE_POLICY_003.perDiemInternationalUsd} USD/ngày`;
-    perDiemTotalUsd = overnightEligible ? days * FINANCE_POLICY_003.perDiemInternationalUsd : 0;
+    perDiemUnitLabel = `${rank.perDiemInternationalUsd} USD/ngày`;
+    perDiemTotalUsd = overnightEligible ? days * rank.perDiemInternationalUsd : 0;
     perDiemTotalVnd = Math.round(perDiemTotalUsd * usdRate);
   } else {
     const rate =
       input.tripType === "with_expert"
         ? FINANCE_POLICY_003.perDiemWithExpertVnd
-        : FINANCE_POLICY_003.perDiemDomesticVnd;
+        : rank.perDiemDomesticVnd;
     perDiemUnitLabel = `${new Intl.NumberFormat("vi-VN").format(rate)} VNĐ/ngày`;
     perDiemTotalVnd = overnightEligible ? days * rate : 0;
   }
@@ -270,6 +239,11 @@ export function calculateBusinessTripBudget(input: BusinessTripBudgetInput): Bus
   }
   if (days > 15) {
     warnings.push("Chuyến công tác > 15 ngày: phải lập hồ sơ thanh toán theo từng giai đoạn.");
+  }
+  if (input.tripType === "with_expert") {
+    warnings.push(
+      `Đi cùng chuyên gia (Điều 9 mục 2 ${FINANCE_POLICY_003.code}): phụ cấp ${formatVndCurrency(FINANCE_POLICY_003.perDiemWithExpertVnd)}/ngày; ăn uống tối đa ${formatVndCurrency(FINANCE_POLICY_003.mealCapWithExpertVnd)}/ngày (gồm VAT).`,
+    );
   }
 
   return {
@@ -319,6 +293,27 @@ export function computeAdvanceCountdown(
 }
 
 /** Pure helper: Format chuỗi báo cáo kỹ thuật chuẩn Hợp Phát để dán ngay vào Base.vn Workflow. */
+/**
+ * "Hạng mục đã thực hiện" từ biên bản đang soạn ở /reports: nhãn mẫu giữ nguyên văn, chỉ trường đã nhập.
+ * Trường đã đưa sang dòng riêng (áp suất khí, điện áp) bỏ qua qua `excludeIds`. Biên bản trống ⇒ "".
+ */
+export function describeFieldReportWork(input: {
+  title?: string;
+  projectCode?: string;
+  fields: readonly { id: string; label: string }[];
+  values: Readonly<Record<string, string>>;
+  excludeIds?: readonly string[];
+}): string {
+  const items = input.fields
+    .filter((f) => !input.excludeIds?.includes(f.id))
+    .map((f) => [f.label, input.values[f.id]?.trim()] as const)
+    .filter(([, v]) => Boolean(v))
+    .map(([label, v]) => `${label}: ${v}`);
+  const project = input.projectCode?.trim() ? `Mã dự án: ${input.projectCode.trim()}` : "";
+  if (items.length === 0 && !project) return "";
+  return [input.title?.trim(), project, ...items].filter(Boolean).join(" · ");
+}
+
 export function formatBaseTechnicalReport(
   workflowKey: BaseWorkflowKey,
   data?: BasePrefillReportData,
@@ -341,7 +336,7 @@ export function formatBaseTechnicalReport(
   }
   if (data?.airPressureMpa?.trim() || data?.voltage?.trim()) {
     const envStr = [
-      data.airPressureMpa?.trim() ? `Áp suất khí: ${data.airPressureMpa.trim()} MPa` : "",
+      data.airPressureMpa?.trim() ? `Áp suất khí: ${data.airPressureMpa.trim().replace(/\s*MPa\s*$/i, "")} MPa` : "",
       data.voltage?.trim() ? `Điện áp: ${data.voltage.trim()}` : "",
     ]
       .filter(Boolean)
@@ -424,6 +419,17 @@ async function recordBaseCopyHistory(entry: Omit<BaseCopyHistoryRecord, "id" | "
   }
 }
 
+/** Tiền tố URL Base Workflow người dùng cài ở Cài đặt thiết bị ("" nếu chưa cài hoặc IndexedDB lỗi). */
+export async function readWorkflowPrefix(): Promise<string> {
+  if (typeof indexedDB === "undefined") return "";
+  try {
+    const row = await getDb().settings.get(SETTING_KEYS.baseWorkflowUrlPrefix);
+    return typeof row?.value === "string" ? row.value.trim() : "";
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Helper chính: Format báo cáo / tiêu đề / ghi chú chuẩn Hợp Phát → Copy Clipboard (Capacitor/Web)
  * → Lưu vào lịch sử Gần đây → Hiện Toast → Mở cổng Base.vn (giữ phiên đăng nhập Chrome trên Android).
@@ -434,6 +440,7 @@ export async function openBaseWorkflowWithPrefill(
   options?: OpenBaseWorkflowOptions,
 ): Promise<OpenBaseWorkflowResult> {
   const portal = BASE_PORTAL_MAP[workflowKey];
+  const url = resolveBasePortalUrl(portal, options?.workflowPrefix ?? (await readWorkflowPrefix()));
   const copiedText = formatBaseTechnicalReport(workflowKey, prefillData);
   const copied = await copyTextToClipboard(copiedText);
 
@@ -441,7 +448,7 @@ export async function openBaseWorkflowWithPrefill(
     await recordBaseCopyHistory({
       workflowKey,
       workflowLabel: portal.label,
-      url: portal.url,
+      url,
       content: copiedText,
       contextSource: options?.contextSource,
     });
@@ -450,13 +457,13 @@ export async function openBaseWorkflowWithPrefill(
   options?.onToast?.(BASE_COPY_TOAST_MESSAGE);
 
   if (!options?.skipOpenBrowser) {
-    await openExternalBaseUrl(portal.url);
+    await openExternalBaseUrl(url);
   }
 
   return {
     ok: true,
     workflowKey,
-    url: portal.url,
+    url,
     copied,
     copiedText,
     toastMessage: BASE_COPY_TOAST_MESSAGE,
