@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import {
   BASE_HRM_POLICY_2026,
@@ -267,5 +269,80 @@ describe("Gia cố #031 — URL theo tiền tố & cờ dữ liệu", () => {
     const text = formatBaseTechnicalReport("kiem_tra", { airPressureMpa: "0,7 MPa", workDone: work });
     expect(text).toContain("Áp suất khí: 0,7 MPa");
     expect(text).not.toContain("MPa MPa");
+  });
+});
+
+describe("#031 — Bộ workflow n8n (Merge append, 1 lần gọi Gemini, không lộ pro207)", () => {
+  const root = path.resolve(__dirname, "../../..");
+
+  type N8nNode = { id: string; name: string; type: string; parameters: Record<string, unknown> };
+  type N8nConn = { node: string; type: string; index: number };
+  type N8nWorkflow = { nodes: N8nNode[]; connections: Record<string, { main: N8nConn[][] }> };
+
+  const load = (file: string): N8nWorkflow =>
+    JSON.parse(fs.readFileSync(path.join(root, "n8n", file), "utf8")) as N8nWorkflow;
+
+  const briefing = load("morning-ops-briefing-workflow.json");
+  const imap = load("imap-inbox-collector-workflow.json");
+  const CLASSIFY = "Tổng hợp & Phân loại Email + Base.vn";
+  const MERGE = "Gộp Hàng đợi Email & Base.vn";
+
+  it("đã gỡ public/n8n/ (không đóng gói workflow vào APK/Pages)", () => {
+    expect(fs.existsSync(path.join(root, "public", "n8n"))).toBe(false);
+  });
+
+  it("mọi khóa connections đều trỏ tới node có thật & IMAP không còn pro207", () => {
+    for (const wf of [briefing, imap]) {
+      const names = new Set(wf.nodes.map((n) => n.name));
+      for (const [from, conn] of Object.entries(wf.connections)) {
+        expect(names.has(from)).toBe(true);
+        for (const branch of conn.main) for (const c of branch) expect(names.has(c.node)).toBe(true);
+      }
+    }
+    const trigger = imap.nodes.find((n) => n.type === "n8n-nodes-base.emailReadImap");
+    expect(trigger?.name).toBe("IMAP Trigger Hợp Phát (SSL 993)");
+    expect(JSON.stringify(imap)).not.toMatch(/pro207/);
+    expect(JSON.stringify(briefing)).not.toMatch(/pro207/);
+  });
+
+  it("model mặc định gemini-2.5-flash", () => {
+    const raw = JSON.stringify(briefing);
+    expect(raw).toContain("gemini-2.5-flash");
+    expect(raw).not.toContain("gemini-4-hydrogen");
+  });
+
+  it("node Merge (append) gộp 2 nguồn ở input 0/1 trước node Tổng hợp", () => {
+    const merge = briefing.nodes.find((n) => n.name === MERGE);
+    expect(merge?.type).toBe("n8n-nodes-base.merge");
+    expect(merge?.parameters.mode).toBe("append");
+    const c = briefing.connections;
+    expect(c["Đọc Hàng đợi Email 24h (từ Workflow 1)"].main[0]).toEqual([{ node: MERGE, type: "main", index: 0 }]);
+    expect(c["Kéo thẻ Job Base.vn (API mở rộng)"].main[0]).toEqual([{ node: MERGE, type: "main", index: 1 }]);
+    expect(c[MERGE].main[0]).toEqual([{ node: CLASSIFY, type: "main", index: 0 }]);
+    const intoClassify = Object.entries(c).filter(([, v]) => v.main.some((b) => b.some((x) => x.node === CLASSIFY)));
+    expect(intoClassify.map(([k]) => k)).toEqual([MERGE]);
+  });
+
+  it("node Tổng hợp lọc item pass-through và trả đúng 1 item", () => {
+    const node = briefing.nodes.find((n) => n.name === CLASSIFY);
+    const jsCode = String(node?.parameters.jsCode ?? "");
+    const recent = new Date().toISOString();
+    const items = [
+      { json: { geminiModel: "gemini-2.5-flash", telegramChatId: "123", queueSheetId: "abc" } },
+      { json: {} },
+      { json: { subject: "Giao thẻ mở máy HP-01", from: "noreply@base.vn", receivedAt: recent, snippet: "Thẻ mới" } },
+      { json: { title: "Báo giá linh kiện", sender: "khach@example.com", date: recent } },
+    ];
+    const $input = { all: () => items };
+    const $ = () => ({ first: () => ({ json: { geminiModel: "gemini-2.5-flash" } }) });
+    const run = new Function("$input", "$", jsCode) as (
+      i: typeof $input,
+      s: typeof $,
+    ) => Array<{ json: { status: string; geminiModel: string; counts: { base_jobs: number; work_emails: number } } }>;
+    const out = run($input, $);
+    expect(out).toHaveLength(1);
+    expect(out[0].json.counts).toEqual({ base_jobs: 1, work_emails: 1 });
+    expect(out[0].json.status).toBe("ok");
+    expect(out[0].json.geminiModel).toBe("gemini-2.5-flash");
   });
 });

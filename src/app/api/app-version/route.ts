@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 28),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-08T05:50:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 29),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-08T07:30:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Phát hành v2.11.0 (#029 + #030): (1) Phân hệ riêng 'Hồ sơ & Giấy tờ Base.vn' (/base-docs) với 7 cổng Base chính thức, 1 chạm Copy & Mở Chrome Custom Tab (@capacitor/browser + @capacitor/clipboard), Base HRM 2026 (3 chế độ check-in, 12 loại đơn), HSTT HPT-TCKT-QTTT001 & Quy chế 003/TCKT (máy tính công tác phí 460k/300k/5tr, xuất PDF offline PL04/PL05/PL07, đếm ngược 30 ngày hoàn ứng); (2) Nút 'Gửi báo cáo sang Base.vn' tại Trang chủ, Thực địa & Biên bản; (3) Bộ 2 workflow n8n 'Morning Ops Briefing Agent' 07:00 T2–T7 (IMAP Trigger + Scheduler, không cần $env) & thẻ Bản tin sáng 07:00; (4) Nâng Dexie v6 phủ đủ 15 bảng trong sao lưu JSON và bản Web máy tính cài đặt PWA offline.",
+      "Phát hành v2.12.0 (#031 + #032): (1) Hồ sơ Base.vn chốt định mức 003/TCKT theo cấp bậc (NV 150k/460k, Trưởng nhóm 200k/520k, Phó phòng 250k/580k, Trưởng phòng 300k/630k; không hoá đơn lưu trú tối đa 300k/đêm), đi cùng chuyên gia 150k/ngày + ăn uống tối đa 450k/ngày gồm VAT, tiêu đề đơn HRM 1 định dạng gọn; (2) Workflow n8n 07:00 gộp Hàng đợi Email & Base.vn bằng node Merge để 1 lần chạy chỉ gọi Gemini (mặc định gemini-2.5-flash) 1 lần và gửi 1 đợt Telegram, lọc item pass-through; gỡ bản sao public/n8n khỏi APK/Pages (lấy workflow từ thư mục n8n/ trong repo); (3) Thông báo nhắc việc bảo trì trên Android bằng @capacitor/local-notifications (POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, SCHEDULE_EXACT_ALARM, icon thông báo ic_stat_notify).",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:
