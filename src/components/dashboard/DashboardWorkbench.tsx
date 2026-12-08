@@ -19,6 +19,7 @@ import {
   IconExternalLink,
   IconFileText,
   IconFolder,
+  IconMail,
   IconMapPin,
   IconServer,
   IconSettings,
@@ -33,12 +34,13 @@ export function DashboardWorkbench() {
 
   const liveStats = useLiveQuery(async () => {
     const db = getDb();
-    const [techRow, passportCount, openAdvanceCount, reportCount, sessionCount] = await Promise.all([
+    const [techRow, passportCount, openAdvanceCount, reportCount, sessionCount, unreadMailCount] = await Promise.all([
       db.settings.get(SETTING_KEYS.technicianName),
       db.passports.count(),
       db.baseAdvanceTracking.where("status").equals("open").count(),
       db.fieldReports.count(),
       db.calibrationSessions.count(),
+      db.cachedEmails.filter((m) => m.unread && !m.isPromotional).count(),
     ]);
     return {
       technicianName: resolveTechnicianName(typeof techRow?.value === "string" ? techRow.value : ""),
@@ -46,6 +48,7 @@ export function DashboardWorkbench() {
       openAdvanceCount,
       reportCount,
       sessionCount,
+      unreadMailCount,
     };
   }, []);
 
@@ -55,6 +58,7 @@ export function DashboardWorkbench() {
   const openAdvanceCount = liveStats?.openAdvanceCount ?? 0;
   const reportCount = liveStats?.reportCount ?? 0;
   const sessionCount = liveStats?.sessionCount ?? 0;
+  const unreadMailCount = liveStats?.unreadMailCount ?? 0;
 
   const featuredMachines = FEATURED_CODES.map((code) =>
     machinesSeed.cashewCatalog.find((m) => m.code === code),
@@ -99,49 +103,77 @@ export function DashboardWorkbench() {
         </div>
       </section>
 
-      {/* 2. Dải 3 nút tác vụ 1 chạm (min-h-[52px]) — 1 Primary CTA #0056b3 + 2 nút phụ xám nhạt */}
+      {/* 2. Dải nút tác vụ 1 chạm (min-h-[52px]) — 1 Primary CTA #0056b3 + nút phụ xám nhạt + Hộp thư IMAP */}
       <section aria-label="Tác vụ nhanh 1 chạm" className="space-y-2.5">
         {!isCustomer ? (
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              id="btn-dashboard-checkin-field"
-              onClick={() =>
-                void openBaseWorkflowWithPrefill(
-                  "cham_cong",
-                  { locationNote: "" },
-                  {
-                    contextSource: "dashboard-checkin",
-                    onToast: (msg) => {
-                      setBaseToast(msg);
-                      window.setTimeout(() => setBaseToast((prev) => (prev === msg ? null : prev)), 4000);
+          <>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                id="btn-dashboard-checkin-field"
+                onClick={() =>
+                  void openBaseWorkflowWithPrefill(
+                    "cham_cong",
+                    { locationNote: "" },
+                    {
+                      contextSource: "dashboard-checkin",
+                      onToast: (msg) => {
+                        setBaseToast(msg);
+                        window.setTimeout(() => setBaseToast((prev) => (prev === msg ? null : prev)), 4000);
+                      },
                     },
-                  },
-                )
-              }
-              className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl bg-[#0056b3] px-2 py-2.5 text-center text-[12.5px] font-bold text-white transition-transform hover:bg-[#004494] active:scale-[0.98] sm:flex-row sm:gap-2 sm:text-sm"
-            >
-              <IconMapPin size={18} />
-              <span className="leading-tight">Check-in Base</span>
-            </button>
+                  )
+                }
+                className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl bg-[#0056b3] px-2 py-2.5 text-center text-[12.5px] font-bold text-white transition-transform hover:bg-[#004494] active:scale-[0.98] sm:flex-row sm:gap-2 sm:text-sm"
+              >
+                <IconMapPin size={18} />
+                <span className="leading-tight">Check-in Base</span>
+              </button>
+
+              <Link
+                href="/field-lab"
+                className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-2 py-2.5 text-center text-[12.5px] font-bold text-[var(--hp-ink)] transition-transform hover:border-[var(--hp-blue)] active:scale-[0.98] sm:flex-row sm:gap-2 sm:text-sm"
+              >
+                <IconActivity size={18} className="text-[var(--hp-blue)]" />
+                <span className="leading-tight">Canh chỉnh</span>
+              </Link>
+
+              <Link
+                id="btn-dashboard-open-base-docs"
+                href="/base-docs"
+                className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-2 py-2.5 text-center text-[12.5px] font-bold text-[var(--hp-ink)] transition-transform hover:border-[var(--hp-blue)] active:scale-[0.98] sm:flex-row sm:gap-2 sm:text-sm"
+              >
+                <IconFolder size={18} className="text-[var(--hp-blue)]" />
+                <span className="leading-tight">Hồ sơ Base</span>
+              </Link>
+            </div>
 
             <Link
-              href="/field-lab"
-              className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-2 py-2.5 text-center text-[12.5px] font-bold text-[var(--hp-ink)] transition-transform hover:border-[var(--hp-blue)] active:scale-[0.98] sm:flex-row sm:gap-2 sm:text-sm"
+              id="btn-dashboard-open-mail-imap"
+              href="/base-docs?tab=mail"
+              className="hp-panel hp-panel-interactive flex min-h-[52px] items-center justify-between gap-3 px-4 py-2.5 transition-transform active:scale-[0.99]"
             >
-              <IconActivity size={18} className="text-[var(--hp-blue)]" />
-              <span className="leading-tight">Canh chỉnh</span>
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--hp-blue-soft)] text-[var(--hp-blue)]">
+                  <IconMail size={18} />
+                </span>
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-bold text-[var(--hp-ink)]">Hộp thư IMAP Hợp Phát</div>
+                  <div className="truncate text-xs text-[var(--hp-muted)]">
+                    Đọc mail công việc &amp; tạo Bản tin sáng offline
+                  </div>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {unreadMailCount > 0 ? (
+                  <span className="hp-num rounded-full bg-[#0056b3] px-2 py-0.5 text-[11px] font-bold text-white">
+                    {unreadMailCount} mới
+                  </span>
+                ) : null}
+                <IconChevronRight size={17} className="text-[var(--hp-muted)]" />
+              </div>
             </Link>
-
-            <Link
-              id="btn-dashboard-open-base-docs"
-              href="/base-docs"
-              className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-2 py-2.5 text-center text-[12.5px] font-bold text-[var(--hp-ink)] transition-transform hover:border-[var(--hp-blue)] active:scale-[0.98] sm:flex-row sm:gap-2 sm:text-sm"
-            >
-              <IconFolder size={18} className="text-[var(--hp-blue)]" />
-              <span className="leading-tight">Hồ sơ Base</span>
-            </Link>
-          </div>
+          </>
         ) : (
           <div className="grid grid-cols-3 gap-2">
             <Link

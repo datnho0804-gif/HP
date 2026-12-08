@@ -605,6 +605,21 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Tiêu chí xong (thử trên máy thật):** Cài đặt › Thông báo nhắc việc › *Bật thông báo* → cho phép → *Gửi thử* hiện sau ~5 s; bấm vào mở `/cai-dat#nhac-viec`. Thêm 1 lịch bảo dưỡng hạn ngày mai → mục *Sắp tới* có dòng Bảo dưỡng. Khởi động lại máy → thông báo vẫn đến.
 - **Trạng thái:** ✅ **Antigravity đã xong (08/12/2026, `v2.12.0` / `versionCode 29`):** `npm ci && npx cap sync android` đã đăng ký `@capacitor/local-notifications`; `AndroidManifest.xml` khai báo `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`; thêm `res/drawable/ic_stat_notify.xml` (chuông trắng nền trong suốt) + `plugins.LocalNotifications.smallIcon = "ic_stat_notify"`, `iconColor = "#0056B3"` trong `capacitor.config.ts`. Phát hành `Hopphat-TechOps-Pro-v2.12.0.apk`.
 
+**[Chủ dự án → Antigravity] #033 · 08/12/2026 · Tích hợp Hộp thư Email IMAP Hợp Phát (`dat.nguyen@hopphattech.com.vn`) — phát hành `v2.13.0` (`versionCode 30`)**
+- **Yêu cầu:** Tích hợp email `dat.nguyen@hopphattech.com.vn` chuẩn IMAP (`pro207.emailserver.vn:993` SSL/TLS, hỗ trợ `Username` & `IMAP path prefix`, SMTP `465` SSL/TLS, Webmail `:2096`) theo tài liệu `5.1 HPT_ Huong dan cai dat email.pdf` & ảnh chụp điện thoại chủ dự án.
+- **Đã triển khai:**
+  - Native Android Capacitor plugin `HopphatImapPlugin.java` (đăng ký trong `MainActivity.java`) kết nối thẳng SSL/TLS 993 chế độ chỉ đọc (`EXAMINE` + `BODY.PEEK`) + Node TLS client `src/lib/imap-client-node.ts` (chống SSRF IP/port) & route `/api/mail/imap` cho bản Web/Vercel.
+  - Bộ giải mã MIME/RFC 2047 tiếng Việt (`src/lib/imap-parser.ts`), tự phân loại `@base.vn` vs email công việc vs quảng cáo, lưu cache offline Dexie **v8** (`cachedEmails`), tạo Bản tin sáng 07:00 ngay trong app.
+  - UI Tab 5 **Hộp thư IMAP** tại `/base-docs?tab=mail`, lối tắt Trang chủ (`DashboardWorkbench.tsx`), cấu hình gọn tại `/cai-dat#mail-imap`. Mật khẩu lưu cục bộ `mail.imapPassword` thuộc `PRIVATE_SETTING_KEYS` (không bao giờ rời máy qua JSON/QR/Supabase).
+- **Trạng thái:** ✅ **Hoàn tất & phát hành `v2.13.0` (`versionCode 30`)**.
+
+**[Chủ dự án → Antigravity] #034 · 08/12/2026 · Gộp `feat/v2.13.0-native-ui-telegram` + PR #67 (IMAP) & phát hành `v2.14.0` (`versionCode 31`)**
+- **Yêu cầu:** Merge `origin/main` (PR #67 Hộp thư Email IMAP) vào nhánh `feat/v2.13.0-native-ui-telegram`, giữ trọn bộ tính năng cả hai bên (Giao diện Native + Chuông thông báo + Telegram + 70 thiết bị `hopphattech.vn` + Hộp thư Email IMAP Hợp Phát), nâng phiên bản đồng bộ lên `v2.14.0` (`versionCode 31`), kiểm thử đầy đủ, `cap sync android`, merge PR #68 vào `main` và phát hành APK `v2.14.0`.
+- **Đã triển khai:**
+  - Giải quyết sạch 4 xung đột (`db.ts`, `BaseDocsPage.tsx`, `cai-dat/page.tsx`, `DashboardWorkbench.tsx`), giữ nguyên toàn bộ `HopphatMailPanel.tsx`, `imap-client-node.ts`, `imap-parser.ts`, `hopphat-mail-client.ts`, `/api/mail/imap/route.ts`, `HopphatImapPlugin.java`, `MainActivity.java`, Dexie v8 `cachedEmails`, đồng thời bảo vệ cả `telegramBotToken` và `mailImapPassword` trong `PRIVATE_SETTING_KEYS`.
+  - Đồng bộ `v2.14.0` (`versionCode 31`) trên `package.json`, `package-lock.json`, `android/app/build.gradle`, `public/version.json`, `/api/app-version`, `app-updater.ts`, `db.ts`.
+- **Trạng thái:** ✅ **Đang kiểm thử & phát hành `v2.14.0` (`versionCode 31`)**.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.

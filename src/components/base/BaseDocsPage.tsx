@@ -22,19 +22,21 @@ import { TechWorkflowTab } from "@/components/base/tabs/TechWorkflowTab";
 import { HrmLeaveTab } from "@/components/base/tabs/HrmLeaveTab";
 import { HsttFinanceTab } from "@/components/base/tabs/HsttFinanceTab";
 import { HistoryTrackerTab } from "@/components/base/tabs/HistoryTrackerTab";
+import { HopphatMailPanel } from "@/components/mail/HopphatMailPanel";
 
-type BaseDocsTab = "ky-thuat" | "hrm" | "hstt" | "tracking";
+type BaseDocsTab = "ky-thuat" | "hrm" | "hstt" | "tracking" | "mail";
 
 const BASE_DOCS_TABS = [
   { id: "ky-thuat" as const, label: "1. Kỹ thuật", shortLabel: "Kỹ thuật" },
   { id: "hrm" as const, label: "2. Đơn từ HRM", shortLabel: "Đơn từ HRM" },
   { id: "hstt" as const, label: "3. Hồ sơ HSTT", shortLabel: "Hồ sơ HSTT" },
   { id: "tracking" as const, label: "4. Theo dõi & Gần đây", shortLabel: "Theo dõi" },
+  { id: "mail" as const, label: "5. Hộp thư IMAP", shortLabel: "Hộp thư" },
 ] as const;
 
 function parseTab(raw: string | null): BaseDocsTab {
   const v = (raw || "").trim().toLowerCase();
-  if (v === "hrm" || v === "hstt" || v === "tracking" || v === "ky-thuat") return v;
+  if (v === "hrm" || v === "hstt" || v === "tracking" || v === "ky-thuat" || v === "mail") return v;
   return "ky-thuat";
 }
 
@@ -233,9 +235,9 @@ export function BaseDocsPage() {
         </div>
       ) : null}
 
-      {/* 4 Segmented Tabs */}
+      {/* 5 Segmented Tabs */}
       <SegmentedNav
-        ariaLabel="4 phân mục Hồ sơ và Giấy tờ Base.vn"
+        ariaLabel="5 phân mục Hồ sơ, Giấy tờ Base.vn và Hộp thư IMAP"
         items={BASE_DOCS_TABS}
         activeId={activeTab}
         onSelect={setActiveTab}
@@ -270,6 +272,11 @@ export function BaseDocsPage() {
           onToast={showToast}
         />
       ) : null}
+
+      {/* ===================================================================== */}
+      {/* TAB 5: HỘP THƯ IMAP HỢP PHÁT (dat.nguyen@hopphattech.com.vn · 993)    */}
+      {/* ===================================================================== */}
+      {activeTab === "mail" ? <HopphatMailPanel /> : null}
     </div>
   );
 }

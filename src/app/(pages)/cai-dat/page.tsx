@@ -19,10 +19,12 @@ import { BackupRestorePanel } from "@/components/settings/BackupRestorePanel";
 import { AppWatchdogPanel } from "@/components/settings/AppWatchdogPanel";
 import { ReminderSettingsPanel } from "@/components/settings/ReminderSettingsPanel";
 import { TelegramSettingsPanel } from "@/components/settings/TelegramSettingsPanel";
+import { HopphatMailPanel } from "@/components/mail/HopphatMailPanel";
 import { IconCheck, IconChevronRight, IconCopy } from "@/components/ui/NativeIcons";
 
 const SETTINGS_ANCHORS = [
   { href: "#telegram-settings", title: "Gửi nhanh Telegram", desc: "Bot Token, Chat ID & kiểm tra gửi 1 chạm" },
+  { href: "#mail-imap", title: "Hộp thư IMAP Hợp Phát", desc: "dat.nguyen@hopphattech.com.vn · SSL/TLS 993" },
   { href: "#nhac-viec", title: "Thông báo nhắc việc", desc: "Hoàn ứng 30 ngày, chốt HSTT Thứ 5, bảo dưỡng" },
   { href: "#sao-luu", title: "Sao lưu & Khôi phục", desc: "Xuất tệp JSON / QR ngoại tuyến" },
   { href: "#ai", title: "API AI Cloud", desc: "Gắn API Key Gemini, OpenAI, Claude, DeepSeek" },
@@ -129,10 +131,15 @@ export default function SettingsPage() {
       {/* Thông báo nhắc việc trên máy */}
       <ReminderSettingsPanel />
 
+      {/* Hộp thư IMAP Hợp Phát (dat.nguyen@hopphattech.com.vn · pro207.emailserver.vn:993) */}
+      <div id="mail-imap" className="scroll-mt-24">
+        <HopphatMailPanel compact />
+      </div>
+
       {/* Sao lưu & khôi phục dữ liệu */}
       <BackupRestorePanel />
 
-      {/* Cập nhật ứng dụng tự động */}
+      {/* Cập nhật ứng dụng tự động (Android APK + Web PWA) */}
       <AppUpdatePanel />
 
       {/* Giám sát sức khoẻ & Xuất gói chẩn đoán */}

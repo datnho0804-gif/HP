@@ -81,6 +81,7 @@ export const PRIVATE_SETTING_KEYS: ReadonlySet<string> = new Set([
   SETTING_KEYS.employeeBankAccountName,
   SETTING_KEYS.employeeBankAccountNumber,
   SETTING_KEYS.employeeBankName,
+  SETTING_KEYS.mailImapPassword,
 ]);
 
 function isLocalOnlySetting(key: unknown): boolean {

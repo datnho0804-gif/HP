@@ -23,10 +23,11 @@ async function seedPrivate(db: TechOpsDB, who: string) {
 }
 
 describe("Bản sao lưu không mang thông tin riêng tư", () => {
-  it("danh sách riêng tư gồm token API, Telegram Bot Token và thông tin ngân hàng", () => {
+  it("danh sách riêng tư gồm token API, Telegram Bot Token, mật khẩu IMAP và thông tin ngân hàng", () => {
     for (const k of [
       SETTING_KEYS.apiToken,
       SETTING_KEYS.telegramBotToken,
+      SETTING_KEYS.mailImapPassword,
       SETTING_KEYS.employeeBankAccountName,
       SETTING_KEYS.employeeBankAccountNumber,
       SETTING_KEYS.employeeBankName,
