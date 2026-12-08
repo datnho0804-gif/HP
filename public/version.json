@@ -1,9 +1,9 @@
 {
-  "version": "2.15.0",
-  "versionCode": 32,
-  "publishedAt": "2026-12-08T19:00:00Z",
-  "releaseNotes": "Bản phát hành v2.15.0 (versionCode 32) — Giai đoạn 0: (1) Tích hợp Field Lab — Canh chỉnh Chuyên sâu tại /field-lab (Sóng chữ W & canh biên Pixel RC/BS vs BF nối optical-validator.ts, Bản đồ súng hơi 1–8 Dạng Thẳng / Chữ U nối sổ vật tư xe spare-parts-log.ts & Xuất lệnh Base.vn, Sơ đồ khối tủ điện 5 khối tương tác); (2) Android Edge-to-Edge toàn màn hình tràn viền + safe-area Web/CSS + tinh chỉnh Trang chủ 390px; (3) Lớp khóa xác nhận 2 chạm BaseActionConfirmProvider cho 100% thao tác mở Base 2.0, gửi Telegram và xuất/chia sẻ PDF; giữ nguyên 74 ảnh máy thật hopphattech.vn & Hộp thư IMAP Hợp Phát.",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.15.0.apk",
+  "version": "2.16.0",
+  "versionCode": 33,
+  "publishedAt": "2026-12-08T20:45:00Z",
+  "releaseNotes": "Bản phát hành v2.16.0 (versionCode 33) — Giai đoạn 1: (1) Dọn nợ kỹ thuật: gỡ bỏ HptHrmHsttWorkbench.tsx trùng lặp, trên /reports chỉ giữ 7 Biên bản kỹ thuật PDF + thẻ dẫn gọn sang /base-docs; (2) Xây dựng lõi AI Agent có Tool-Calling (AgentKernel — OpenRouter deepseek/deepseek-v4.1-flash-1017 & Gemini API, tự fallback local-rule-engine khi offline) với 6 công cụ Dexie/Base/Telegram bắt buộc 100% đi qua xác nhận 2 chạm BaseActionConfirmProvider; (3) Gắn Thẻ Hành động (Action Card) trực tiếp vào màn hình AI Kỹ sư (/ai-copilot) mở ConfirmSheet duyệt & thực thi ngay.",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.16.0.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false

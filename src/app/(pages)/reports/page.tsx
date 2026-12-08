@@ -306,7 +306,7 @@ export default function ReportsAndPdfPage() {
         ) : null}
       </div>
 
-      {/* 1 dòng điều hướng gọn sang /base-docs (thay cho phần nhúng trùng HptHrmHsttWorkbench) */}
+      {/* Thẻ dẫn gọn sang /base-docs — trên /reports chỉ giữ 7 Biên bản kỹ thuật PDF */}
       {!isCustomer ? (
         <Link
           href="/base-docs"

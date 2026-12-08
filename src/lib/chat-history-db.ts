@@ -4,15 +4,26 @@
  */
 import Dexie, { type EntityTable } from "dexie";
 import type { CopilotMessage } from "@/types/contracts";
+import type { AgentToolCall } from "@/lib/ai/agent-kernel";
 
 export const CHAT_DB_NAME = "HopphatChatDB";
 /** Giữ tối đa N hội thoại gần nhất (xoá bớt cũ nhất để không phình bộ nhớ máy). */
 export const MAX_CONVERSATIONS = 200;
 
+export interface AgentActionCardState {
+  call: AgentToolCall;
+  status: "pending" | "executed" | "cancelled" | "error";
+  resultMessage?: string;
+  route?: string;
+  executedAt?: string;
+}
+
 /** Tin nhắn trong khung chat = CopilotMessage + thông tin hiển thị. */
 export interface ChatUiMessage extends CopilotMessage {
   /** Nhãn công cụ đã dùng (Hopphat Agent nội bộ) */
   toolsUsed?: { tool: string; label: string }[];
+  /** Thẻ Hành động đề xuất bởi AgentKernel (chỉ thực thi sau khi kỹ sư xác nhận 2 chạm) */
+  agentActions?: AgentActionCardState[];
   followUps?: string[];
   model?: string;
   latencyMs?: number;

@@ -12,8 +12,11 @@ import type { ChatAttachment, CopilotCitation, ThinkingEffort } from "@/types/co
 import { MarkdownText } from "@/components/ui/MarkdownText";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { AnswerFeedback } from "@/components/ai/CopilotLearning";
+import { AgentActionCardList } from "@/components/chat/AgentActionCard";
+import { useBaseActionConfirm } from "@/components/providers/BaseActionConfirmProvider";
 import { runCopilotTurn } from "@/lib/copilot-api-client";
 import { runLocalAgentTurn } from "@/lib/ai/local-agent-turn";
+import { agentKernel, executeAgentToolCall, hasActionableIntent } from "@/lib/ai/agent-kernel";
 import { extractMentionedModels } from "@/lib/ai/hopphat-agent";
 import { hasActiveUserAiConfig, loadUserAiConfig, subscribeUserAiConfig } from "@/lib/ai/user-config";
 import { resolveEffectiveAiConfig } from "@/lib/ai/providers";
@@ -26,6 +29,7 @@ import {
 } from "@/lib/chat-attachments";
 import { IMAGE_INPUT_ACCEPT } from "@/lib/image-decode";
 import {
+  type AgentActionCardState,
   type ChatConversation,
   type ChatUiMessage,
   deleteConversation,
@@ -49,10 +53,10 @@ const MODE_META: Record<ChatMode, { label: string; desc: string }> = {
 };
 
 const SUGGESTIONS: { title: string; prompt: string }[] = [
-  { title: "Tính hạ tầng điện & khí", prompt: "Tính dòng điện 3 pha cho 2 máy P-LQL5 và 1 máy LQ4 chạy 10 giờ/ngày" },
+  { title: "Đặt lịch bảo dưỡng", prompt: "Tạo lịch bảo dưỡng máy P-LQL5 xưởng Minh Hưng ngày 15/12" },
+  { title: "Lập phiếu Base 2.0", prompt: "Lập phiếu khắc phục sự cố máy RC7 áp khí 0.35 MPa lỗi sót lụa" },
   { title: "Xử lý sót phế", prompt: "Máy LMS4 vẫn còn sót hạt sâu 3%, nên chỉnh thông số nào trước?" },
   { title: "Tra mã lỗi biến tần", prompt: "Biến tần băng tải báo Err04 khi chạy ổn định, xử lý thế nào?" },
-  { title: "Hướng dẫn hiệu chuẩn", prompt: "Hướng dẫn hiệu chuẩn KIX640 Pro tách hạt dầu giữ hạt LP" },
 ];
 
 interface PendingAttachment {
@@ -249,6 +253,7 @@ function speak(text: string) {
 }
 
 export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPrompt, onOpenApiSettings, onDiscoverDocs }: Props) {
+  const baseConfirm = useBaseActionConfirm();
   const [convId, setConvId] = useState<string | null>(null);
   const [convCreatedAt, setConvCreatedAt] = useState<string>(nowIso());
   const [messages, setMessages] = useState<ChatUiMessage[]>([]);
@@ -259,6 +264,7 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
   const [providerLabel, setProviderLabel] = useState<string | null>(null);
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [toolStatus, setToolStatus] = useState<string | null>(null);
+  const [busyActionCallId, setBusyActionCallId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState<null | "attach" | "mode">(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [pendingDeleteConv, setPendingDeleteConv] = useState<ChatConversation | null>(null);
@@ -396,6 +402,39 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
       const useLocal = mode === "local";
       const t0 = performance.now();
       try {
+        // Yêu cầu hành động tự nhiên (tạo lịch bảo dưỡng, lập phiếu Base, điền biên bản PDF, lưu công thức, lưu ca tự học, gửi Telegram)
+        if (q && hasActionableIntent(q)) {
+          setToolStatus("AI Kỹ sư đang phân tích lệnh & chuẩn bị Thẻ Hành động…");
+          const prevTurns = history
+            .slice(0, -1)
+            .filter((m) => m.content.trim() && !m.error)
+            .slice(-6)
+            .map((m) => ({ role: m.role, content: m.content }));
+          const plan = await agentKernel.planTurn({
+            prompt: q,
+            modelCodeHint: machine,
+            history: prevTurns,
+            userConfig: loadUserAiConfig(),
+            forceOffline: useLocal,
+          });
+          if (plan.toolCalls.length > 0) {
+            const agentActions: AgentActionCardState[] = plan.toolCalls.map((call) => ({
+              call,
+              status: "pending",
+            }));
+            patch((m) => ({
+              ...m,
+              content: plan.reply,
+              agentActions,
+              toolsUsed: plan.toolCalls.map((tc) => ({ tool: tc.name, label: tc.title })),
+              model: plan.fallbackUsed ? `${plan.model} (offline)` : `${plan.provider} · ${plan.model}`,
+              latencyMs: plan.latencyMs,
+              isOfflineFallback: plan.fallbackUsed,
+            }));
+            return;
+          }
+        }
+
         if (useLocal) {
           setToolStatus("Hopphat AI Agent đang tra dữ liệu nội bộ…");
           const prevTurns = history
@@ -488,6 +527,52 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
       }
     },
     [mode, modelCode, onModelChange, persist, providerLabel],
+  );
+
+  const handleExecuteAgentAction = useCallback(
+    async (messageId: string, callId: string) => {
+      const targetMsg = messages.find((m) => m.id === messageId);
+      const targetAction = targetMsg?.agentActions?.find((a) => a.call.id === callId);
+      if (!targetAction || busyActionCallId) return;
+
+      setBusyActionCallId(callId);
+      try {
+        const result = await executeAgentToolCall(targetAction.call, baseConfirm);
+        const nextStatus: AgentActionCardState["status"] = result.confirmed
+          ? result.ok
+            ? "executed"
+            : "error"
+          : "cancelled";
+        const updated = messages.map((m) => {
+          if (m.id !== messageId || !m.agentActions) return m;
+          return {
+            ...m,
+            agentActions: m.agentActions.map((a) =>
+              a.call.id === callId
+                ? {
+                    ...a,
+                    status: nextStatus,
+                    resultMessage: result.summary,
+                    route: result.route,
+                    executedAt: result.confirmed && result.ok ? nowIso() : a.executedAt,
+                  }
+                : a,
+            ),
+          };
+        });
+        setMessages(updated);
+        if (convId) {
+          await persist(convId, updated, convCreatedAt);
+        }
+        if (result.summary) setNotice(result.summary);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Không thể thực thi thao tác.";
+        setNotice(msg);
+      } finally {
+        setBusyActionCallId(null);
+      }
+    },
+    [baseConfirm, busyActionCallId, convCreatedAt, convId, messages, persist],
   );
 
   const send = useCallback(
@@ -892,6 +977,13 @@ export function HopphatChat({ modelCode, onModelChange, modelOptions, externalPr
                           <MarkdownText text={m.content} />
                           {streamingId === m.id ? <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-[var(--hp-blue)] align-middle" /> : null}
                         </div>
+                      ) : null}
+                      {m.agentActions?.length && streamingId !== m.id ? (
+                        <AgentActionCardList
+                          actions={m.agentActions}
+                          busyCallId={busyActionCallId}
+                          onExecute={(callId) => void handleExecuteAgentAction(m.id, callId)}
+                        />
                       ) : null}
                       {m.stopped ? <p className="text-xs italic text-[var(--hp-muted)]">Đã dừng trả lời.</p> : null}
                       {m.error ? (
