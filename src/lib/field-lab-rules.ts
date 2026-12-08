@@ -1,3 +1,14 @@
+import {
+  BF_SPLIT_PIXELS,
+  RC_BS_LEFT_RANGE,
+  RC_BS_RIGHT_RANGE,
+  TOTAL_CCD_PIXELS,
+  WAVE_MAX,
+  WAVE_MIN,
+  validateOpticalSignal,
+} from "@/lib/optical-validator";
+import type { OpticalCheckResult } from "@/types/contracts";
+
 export type FieldLabStatus = "urgent" | "warning" | "stable";
 
 export type OpticalSeriesMode = "RC_BS" | "BF";
@@ -14,13 +25,13 @@ export type ElectricalBlockId =
 export const RED_WAVE_PRESETS = [64, 96, 128, 160, 192] as const;
 
 export const OPTICAL_SPECS = {
-  startMin: 25,
-  startMax: 35,
-  endMin: 989,
-  endMax: 999,
-  targetSum: 1024,
-  bfLeftTarget: 512,
-  bfRightTarget: 513,
+  startMin: RC_BS_LEFT_RANGE.min,
+  startMax: RC_BS_LEFT_RANGE.max,
+  endMin: RC_BS_RIGHT_RANGE.min,
+  endMax: RC_BS_RIGHT_RANGE.max,
+  targetSum: TOTAL_CCD_PIXELS,
+  bfLeftTarget: BF_SPLIT_PIXELS.left,
+  bfRightTarget: BF_SPLIT_PIXELS.right,
 } as const;
 
 export interface OpticalEvaluationInput {
@@ -42,12 +53,21 @@ export interface OpticalEvaluationResult {
   status: FieldLabStatus;
   headline: string;
   guidance: string;
+  validator: OpticalCheckResult;
 }
 
 export function evaluateOpticalCalibration(
   input: OpticalEvaluationInput,
 ): OpticalEvaluationResult {
-  const redWaveValid = input.redWave >= 64 && input.redWave <= 192;
+  const redWaveValid = input.redWave >= WAVE_MIN && input.redWave <= WAVE_MAX;
+  const validator = validateOpticalSignal({
+    series: input.mode === "BF" ? "BF" : "RC-BS",
+    redWave: input.redWave,
+    greenWave: input.redWave,
+    blueWave: input.redWave,
+    pixelLeft: input.mode === "BF" ? input.bfLeft : input.startPixel,
+    pixelRight: input.mode === "BF" ? input.bfRight : input.endPixel,
+  });
 
   if (input.mode === "BF") {
     const leftDiff = input.bfLeft - OPTICAL_SPECS.bfLeftTarget;
@@ -58,17 +78,23 @@ export function evaluateOpticalCalibration(
 
     let status: FieldLabStatus = "stable";
     let headline = "Đạt chuẩn cân bằng 2 nhánh BF (L=512 · R=513)";
-    let guidance = "Sóng xanh dương nhô cao cân đối ở giữa, sẵn sàng lưu vào Base.vn.";
+    let guidance =
+      validator.screwInstructions[0] ||
+      "Sóng xanh dương nhô cao cân đối ở giữa, sẵn sàng lưu vào Base.vn.";
 
     if (!bfAligned || !redWaveValid) {
       if (maxDiff <= 3 && redWaveValid) {
         status = "warning";
         headline = `Lệch nhẹ tâm BF (L=${input.bfLeft} · R=${input.bfRight})`;
-        guidance = "Chỉnh lại giá trị L về 512 và R về 513 trong mục Sóng đầu → Sửa đổi.";
+        guidance =
+          validator.screwInstructions[validator.screwInstructions.length - 1] ||
+          "Chỉnh lại giá trị L về 512 và R về 513 trong mục Sóng đầu → Sửa đổi.";
       } else {
         status = "urgent";
         headline = `Lệch tâm nghiêm trọng BF (L=${input.bfLeft} · R=${input.bfRight})`;
-        guidance = "Kiểm tra lại kính quang học, đèn nền và đưa tâm L=512, R=513 trước khi chạy tải.";
+        guidance =
+          validator.screwInstructions[validator.screwInstructions.length - 1] ||
+          "Kiểm tra lại kính quang học, đèn nền và đưa tâm L=512, R=513 trước khi chạy tải.";
       }
     }
 
@@ -82,6 +108,7 @@ export function evaluateOpticalCalibration(
       status,
       headline,
       guidance,
+      validator,
     };
   }
 
@@ -104,11 +131,13 @@ export function evaluateOpticalCalibration(
       status = "warning";
       headline = `Lệch nhẹ Pixel (Tổng = ${pixelSum}, lệch ${sumDelta > 0 ? `+${sumDelta}` : sumDelta})`;
       guidance =
+        validator.screwInstructions[validator.screwInstructions.length - 1] ||
         "Điều chỉnh nhẹ Điểm đầu (25–35) hoặc Điểm cuối (989–999) để đưa Tổng về đúng 1024.";
     } else {
       status = "urgent";
       headline = `Sai lệch Pixel ngoài ngưỡng (Tổng = ${pixelSum})`;
       guidance =
+        validator.screwInstructions[validator.screwInstructions.length - 1] ||
         "Vào Sóng đầu → Sửa đổi, cân lại Điểm đầu/Cuối về Tổng = 1024 và đặt Sóng đỏ ở mốc chuẩn.";
     }
   }
@@ -123,6 +152,7 @@ export function evaluateOpticalCalibration(
     status,
     headline,
     guidance,
+    validator,
   };
 }
 

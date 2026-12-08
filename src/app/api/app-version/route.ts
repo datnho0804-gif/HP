@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 31),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-08T15:30:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 32),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-08T19:00:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Phát hành v2.14.0 (versionCode 31): Nâng cấp giao diện Native Trang chủ (KPI Dexie, Tác vụ nhanh, Máy gần đây & Hồ sơ nội bộ), Chuông Thông Báo 2 tab Cần xử lý/Tất cả có tick hoàn thành, /base-docs 2 cột gọn trên Desktop, hỗ trợ mở thẳng ứng dụng Base 2.0 (vn.base.next) trên Android APK qua @capacitor/app-launcher, giữ nguyên Hộp thư IMAP Hợp Phát & 74 ảnh máy thật hopphattech.vn.",
+      "Phát hành v2.15.0 (versionCode 32): Tích hợp Field Lab — Canh chỉnh Chuyên sâu (Sóng chữ W/Pixel RC/BS vs BF nối optical-validator.ts, Bản đồ Súng hơi 1–8 Thẳng/Chữ U nối spare-parts-log.ts & Xuất lệnh Base.vn, Sơ đồ khối tủ điện tương tác), Android Edge-to-Edge tràn viền và lớp khóa xác nhận 2 chạm BaseActionConfirmProvider cho 100% thao tác Base.vn/Telegram/PDF; giữ nguyên 74 ảnh thật hopphattech.vn & Hộp thư IMAP Hợp Phát.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

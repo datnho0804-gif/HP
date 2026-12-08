@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { SETTING_KEYS, getDb, newId, setSetting } from "@/lib/db";
+import {
+  DEFAULT_TECHNICIAN_NAME,
+  SETTING_KEYS,
+  getDb,
+  getSetting,
+  newId,
+  resolveTechnicianName,
+  setSetting,
+} from "@/lib/db";
 import {
   buildOpticalBaseSummary,
   buildOpticalWaveformPaths,
@@ -16,6 +24,12 @@ import {
   type EjectorLayoutMode,
   type OpticalSeriesMode,
 } from "@/lib/field-lab-rules";
+import {
+  buildXuatLenhText,
+  recordMovement,
+  suggestValveSeries,
+  upsertSparePartItem,
+} from "@/lib/spare-parts-log";
 import { useBaseActionConfirm } from "@/components/providers/BaseActionConfirmProvider";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import {
@@ -24,6 +38,7 @@ import {
   IconCheck,
   IconCheckCircle,
   IconChevronRight,
+  IconCopy,
   IconCpu,
   IconGauge,
   IconPlus,
@@ -43,8 +58,11 @@ export interface EjectorPartsLogEntry {
   timestamp: string;
   layoutMode: EjectorLayoutMode;
   machineCode: string;
+  customerName?: string;
+  valveSeriesLabel?: string;
   cloggedNozzles: number[];
   note: string;
+  movementId?: string;
 }
 
 export interface FieldLabWorkbenchProps {
@@ -76,14 +94,16 @@ function formatNowShort(): string {
 }
 
 /* ============================================================================
- * TAB 1: OpticalLabTab (Canh Sóng & Pixel)
+ * TAB 1: OpticalLabTab (Canh Sóng & Pixel — nối optical-validator.ts)
  * ========================================================================== */
 function OpticalLabTab({
   defaultMachineCode,
   onSendToBase,
+  onSendTelegram,
 }: {
   defaultMachineCode: string;
   onSendToBase: (summaryText: string, machineLabel: string) => void;
+  onSendTelegram: (summaryText: string, machineLabel: string) => void;
 }) {
   const [seriesMode, setSeriesMode] = useState<OpticalSeriesMode>("RC_BS");
   const [redWave, setRedWave] = useState<number>(128);
@@ -138,6 +158,8 @@ function OpticalLabTab({
       setBfRight(513);
     }
   };
+
+  const machineLabel = seriesMode === "BF" ? "BF1200CJ-2FX" : defaultMachineCode;
 
   return (
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
@@ -246,12 +268,23 @@ function OpticalLabTab({
                   <span>Sóng Đỏ: {redWave}</span>
                 </span>
               </div>
-              <span>{evaluation.status === "stable" ? "Đỉnh giữa đạt chuẩn" : "Cần cân lại tâm"}</span>
+              <span>
+                {evaluation.validator.passed
+                  ? `Đạt chuẩn (${evaluation.validator.activePixelSpan} px)`
+                  : "Cần cân lại tâm / vít nền"}
+              </span>
             </div>
           </div>
 
-          <div className="border-t border-[var(--hp-border)] px-4 py-3 text-[12.5px] leading-relaxed text-[var(--hp-muted)]">
-            {evaluation.guidance}
+          <div className="space-y-1.5 border-t border-[var(--hp-border)] px-4 py-3 text-[12.5px] leading-relaxed text-[var(--hp-muted)]">
+            <p>{evaluation.guidance}</p>
+            {evaluation.validator.issues.length > 0 ? (
+              <ul className="space-y-1 pt-0.5 text-[12px] text-[#dc2626] dark:text-red-400">
+                {evaluation.validator.issues.slice(0, 2).map((iss, idx) => (
+                  <li key={idx}>• {iss.message}</li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         </div>
 
@@ -417,7 +450,7 @@ function OpticalLabTab({
         </div>
       </div>
 
-      {/* Right: 5-step Sóng đầu -> Sửa đổi Guide + Single Primary CTA */}
+      {/* Right: 5-step Sóng đầu -> Sửa đổi Guide + Action Pair (Base.vn + Telegram) */}
       <div className="space-y-4 lg:col-span-5">
         <div className="overflow-hidden rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-panel)]">
           <div className="border-b border-[var(--hp-border)] px-4 py-3.5">
@@ -443,42 +476,60 @@ function OpticalLabTab({
           </ol>
         </div>
 
-        <button
-          type="button"
-          id="btn-fieldlab-optical-send-base"
-          onClick={() =>
-            onSendToBase(
-              buildOpticalBaseSummary(evalInput),
-              seriesMode === "BF" ? "BF1200CJ-2FX" : defaultMachineCode,
-            )
-          }
-          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0056b3] px-4 text-[14px] font-semibold text-white transition-all hover:bg-[#004494] active:scale-[0.98] dark:bg-[#1d6fd1] dark:hover:bg-[#2c7ee0]"
-        >
-          <IconSend size={17} />
-          <span>Gửi kết quả sang Base.vn</span>
-        </button>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+          <button
+            type="button"
+            id="btn-fieldlab-optical-send-base"
+            onClick={() => onSendToBase(buildOpticalBaseSummary(evalInput), machineLabel)}
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0056b3] px-4 text-[14px] font-semibold text-white transition-all hover:bg-[#004494] active:scale-[0.98] dark:bg-[#1d6fd1] dark:hover:bg-[#2c7ee0]"
+          >
+            <IconCopy size={17} />
+            <span>Gửi kết quả sang Base.vn</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-fieldlab-optical-send-telegram"
+            onClick={() => onSendTelegram(buildOpticalBaseSummary(evalInput), machineLabel)}
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-4 text-[14px] font-semibold text-[var(--hp-ink)] transition-all hover:bg-[var(--hp-subpanel)] active:scale-[0.98]"
+          >
+            <IconSend size={17} />
+            <span>Gửi nhanh Telegram</span>
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
 /* ============================================================================
- * TAB 2: EjectorMapTab (Bản đồ Súng hơi 1–8)
+ * TAB 2: EjectorMapTab (Bản đồ Súng hơi 1–8 — nối spare-parts-log.ts + Dexie)
  * ========================================================================== */
 function EjectorMapTab({
   defaultMachineCode,
   partsLogs,
+  pendingMovementCount,
   onLogEjectorParts,
+  onExportXuatLenh,
   onDeleteLog,
 }: {
   defaultMachineCode: string;
   partsLogs: EjectorPartsLogEntry[];
-  onLogEjectorParts: (entry: Omit<EjectorPartsLogEntry, "id" | "timestamp">) => void;
-  onDeleteLog: (id: string) => void;
+  pendingMovementCount: number;
+  onLogEjectorParts: (entry: {
+    layoutMode: EjectorLayoutMode;
+    machineCode: string;
+    customerName: string;
+    cloggedNozzles: number[];
+    note: string;
+  }) => void;
+  onExportXuatLenh: (machineCode: string, customerName: string) => void;
+  onDeleteLog: (entry: EjectorPartsLogEntry) => void;
 }) {
   const [layoutMode, setLayoutMode] = useState<EjectorLayoutMode>("linear");
   const [cloggedSet, setCloggedSet] = useState<number[]>([]);
   const [machineCode, setMachineCode] = useState(defaultMachineCode);
+  const [customerName, setCustomerName] = useState("");
   const [note, setNote] = useState("");
 
   useEffect(() => {
@@ -486,6 +537,7 @@ function EjectorMapTab({
   }, [defaultMachineCode]);
 
   const { topRow, bottomRow } = useMemo(() => getEjectorNumberOrder(layoutMode), [layoutMode]);
+  const valveHint = useMemo(() => suggestValveSeries(machineCode), [machineCode]);
 
   const toggleNozzle = (num: number) => {
     setCloggedSet((prev) =>
@@ -498,6 +550,7 @@ function EjectorMapTab({
     onLogEjectorParts({
       layoutMode,
       machineCode: machineCode.trim() || defaultMachineCode,
+      customerName: customerName.trim(),
       cloggedNozzles: cloggedSet,
       note: note.trim() || "Kẹt/nghẹt lỗ súng, cần vệ sinh khí sạch hoặc thay cuộn van.",
     });
@@ -534,7 +587,7 @@ function EjectorMapTab({
             <div>
               <h2 className="text-[15px] font-semibold text-[var(--hp-ink)]">Sơ đồ đánh số súng hơi (1–8)</h2>
               <p className="text-[12px] text-[var(--hp-muted)]">
-                Chạm trực tiếp vào số súng để đánh dấu lỗ bị kẹt hoặc nghẹt khí
+                Chạm trực tiếp vào số súng để đánh dấu lỗ kẹt &amp; ghi vào sổ vật tư xe (Dexie)
               </p>
             </div>
 
@@ -596,6 +649,13 @@ function EjectorMapTab({
                 <div className="grid grid-cols-4 gap-2">{bottomRow.map((num) => renderNozzleButton(num))}</div>
               </div>
             )}
+
+            {valveHint ? (
+              <div className="rounded-lg border border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)] px-3 py-2 text-[12px] font-medium text-[var(--hp-blue)]">
+                Gợi ý chuẩn linh kiện ({machineCode}): <strong>{valveHint.label}</strong>
+                {valveHint.note ? ` · ${valveHint.note}` : ""}
+              </div>
+            ) : null}
           </div>
 
           <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
@@ -610,12 +670,22 @@ function EjectorMapTab({
               />
             </label>
             <label className="block">
+              <span className="text-[12px] font-medium text-[var(--hp-muted)]">Khách hàng / Xưởng</span>
+              <input
+                type="text"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="VD: Nhà máy Điều Bình Phước"
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3 text-[14px] text-[var(--hp-ink)] focus:border-[#0056b3] focus:outline-none"
+              />
+            </label>
+            <label className="block sm:col-span-2">
               <span className="text-[12px] font-medium text-[var(--hp-muted)]">Ghi chú tình trạng lỗ súng</span>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="VD: Xì khí liên tục, cần thay van"
+                placeholder="VD: Xì khí liên tục, cần thay cụm van LD/LT"
                 className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--hp-border)] bg-[var(--hp-subpanel)] px-3 text-[14px] text-[var(--hp-ink)] focus:border-[#0056b3] focus:outline-none"
               />
             </label>
@@ -649,16 +719,18 @@ function EjectorMapTab({
         </div>
       </div>
 
-      {/* Right: Grouped Inset List of Parts Logs (live from Dexie) */}
-      <div className="lg:col-span-5">
-        <div className="mb-2 flex items-center justify-between px-1">
+      {/* Right: Grouped Inset List of Parts Logs (synced with spare-parts-log.ts + Dexie) */}
+      <div className="space-y-3 lg:col-span-5">
+        <div className="flex items-center justify-between px-1">
           <h2 className="text-[14px] font-semibold text-[var(--hp-ink)]">Nhật ký linh kiện súng hơi</h2>
-          <span className="hp-num text-[12px] text-[var(--hp-muted)]">{partsLogs.length} ghi nhận</span>
+          <span className="hp-num text-[12px] text-[var(--hp-muted)]">
+            {partsLogs.length} ghi nhận
+          </span>
         </div>
 
         {partsLogs.length === 0 ? (
           <div className="rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-panel)] p-6 text-center text-[13px] text-[var(--hp-muted)]">
-            Chưa có ghi nhận lỗ súng kẹt nào trên thiết bị này. Chạm vào số súng bị kẹt bên trái để lưu ngoại tuyến.
+            Chưa có ghi nhận lỗ súng kẹt nào trên thiết bị này. Chạm số súng bị kẹt bên trái để ghi thẳng vào sổ vật tư xe (`sparePartMovements`).
           </div>
         ) : (
           <div className="divide-y divide-[var(--hp-border)] overflow-hidden rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-panel)]">
@@ -673,12 +745,16 @@ function EjectorMapTab({
                   </div>
                   <p className="hp-mono text-[13px] font-semibold text-[#dc2626] dark:text-red-400">
                     Lỗ kẹt/nghẹt: Súng #{log.cloggedNozzles.join(", #")}
+                    {log.valveSeriesLabel ? ` · ${log.valveSeriesLabel}` : ""}
                   </p>
+                  {log.customerName ? (
+                    <p className="text-[12px] font-medium text-[var(--hp-ink)]">{log.customerName}</p>
+                  ) : null}
                   <p className="text-[13px] leading-snug text-[var(--hp-muted)]">{log.note}</p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => onDeleteLog(log.id)}
+                  onClick={() => onDeleteLog(log)}
                   aria-label={`Xoá ghi nhận ${log.machineCode}`}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--hp-muted)] transition-colors hover:bg-red-500/10 hover:text-red-600"
                 >
@@ -688,6 +764,18 @@ function EjectorMapTab({
             ))}
           </div>
         )}
+
+        {pendingMovementCount > 0 ? (
+          <button
+            type="button"
+            id="btn-fieldlab-export-xuat-lenh"
+            onClick={() => onExportXuatLenh(machineCode.trim() || defaultMachineCode, customerName.trim())}
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-[#0056b3]/40 bg-[var(--hp-blue-soft)] px-4 text-[13.5px] font-semibold text-[#0056b3] transition-all hover:bg-[#dcebfa] active:scale-[0.98] dark:text-blue-300"
+          >
+            <IconCopy size={16} />
+            <span>Xuất lệnh vật tư sang Base.vn ({pendingMovementCount} dòng chờ)</span>
+          </button>
+        ) : null}
       </div>
     </div>
   );
@@ -698,8 +786,10 @@ function EjectorMapTab({
  * ========================================================================== */
 function ElectricalTroubleshootTab({
   onOpenBaseIncident,
+  onSendTelegramIncident,
 }: {
   onOpenBaseIncident: (block: ElectricalBlockSpec) => void;
+  onSendTelegramIncident: (block: ElectricalBlockSpec) => void;
 }) {
   const [selectedId, setSelectedId] = useState<ElectricalBlockId>("psu_24_48");
 
@@ -883,29 +973,43 @@ function ElectricalTroubleshootTab({
           </div>
         </div>
 
-        <button
-          type="button"
-          id="btn-fieldlab-electrical-base-incident"
-          onClick={() => onOpenBaseIncident(activeBlock)}
-          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0056b3] px-4 text-[14px] font-semibold text-white transition-all hover:bg-[#004494] active:scale-[0.98] dark:bg-[#1d6fd1] dark:hover:bg-[#2c7ee0]"
-        >
-          <IconSend size={17} />
-          <span>Mở phiếu Khắc phục sự cố Base.vn</span>
-        </button>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <button
+            type="button"
+            id="btn-fieldlab-electrical-send-telegram"
+            onClick={() => onSendTelegramIncident(activeBlock)}
+            className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--hp-border-strong)] bg-[var(--hp-panel)] px-4 text-[14px] font-semibold text-[var(--hp-ink)] transition-all hover:bg-[var(--hp-subpanel)] active:scale-[0.98]"
+          >
+            <IconSend size={17} />
+            <span>Gửi Telegram</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-fieldlab-electrical-base-incident"
+            onClick={() => onOpenBaseIncident(activeBlock)}
+            className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#0056b3] px-4 text-[14px] font-semibold text-white transition-all hover:bg-[#004494] active:scale-[0.98] dark:bg-[#1d6fd1] dark:hover:bg-[#2c7ee0]"
+          >
+            <IconCopy size={17} />
+            <span>Mở sự cố Base.vn</span>
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
 /* ============================================================================
- * MAIN CONTAINER: FieldLabWorkbench (100% Dexie + BaseActionConfirmProvider)
+ * MAIN CONTAINER: FieldLabWorkbench
+ * - Nối optical-validator.ts, spare-parts-log.ts + Dexie
+ * - Bọc 100% nút Base.vn & Telegram qua BaseActionConfirmProvider
  * ========================================================================== */
 export function FieldLabWorkbench({
   defaultMachineCode = "P-LQL5",
   initialSubTab = "optical",
 }: FieldLabWorkbenchProps) {
   const { isCustomer } = useUiPreferences();
-  const { confirmAction, confirmBaseWorkflow } = useBaseActionConfirm();
+  const { confirmAction, confirmBaseWorkflow, confirmTelegramSend } = useBaseActionConfirm();
   const [activeTab, setActiveTab] = useState<FieldLabSubTabId>(initialSubTab);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -913,11 +1017,19 @@ export function FieldLabWorkbench({
     setActiveTab(initialSubTab);
   }, [initialSubTab]);
 
-  const partsLogs =
-    useLiveQuery(async () => {
-      const row = await getDb().settings.get(SETTING_KEYS.fieldLabEjectorLogs);
-      return Array.isArray(row?.value) ? (row.value as EjectorPartsLogEntry[]) : [];
-    }, []) ?? [];
+  const liveData = useLiveQuery(async () => {
+    const db = getDb();
+    const [logsRow, pendingMovements] = await Promise.all([
+      db.settings.get(SETTING_KEYS.fieldLabEjectorLogs),
+      db.sparePartMovements.where("kind").equals("xuat-dung").toArray(),
+    ]);
+    const logs = Array.isArray(logsRow?.value) ? (logsRow.value as EjectorPartsLogEntry[]) : [];
+    const pendingCount = pendingMovements.filter((m) => !m.exportedToXuatLenhAt).length;
+    return { logs, pendingCount };
+  }, []);
+
+  const partsLogs = liveData?.logs ?? [];
+  const pendingMovementCount = liveData?.pendingCount ?? 0;
 
   function showToast(msg: string) {
     setToast(msg);
@@ -935,52 +1047,143 @@ export function FieldLabWorkbench({
     );
   }
 
-  async function handleLogEjectorParts(entry: Omit<EjectorPartsLogEntry, "id" | "timestamp">) {
+  async function handleSendOpticalTelegram(summaryText: string, machineLabel: string) {
+    const res = await confirmTelegramSend(summaryText, `Canh Sóng & Pixel · ${machineLabel}`);
+    if (res) showToast(res.message);
+  }
+
+  async function handleLogEjectorParts(entry: {
+    layoutMode: EjectorLayoutMode;
+    machineCode: string;
+    customerName: string;
+    cloggedNozzles: number[];
+    note: string;
+  }) {
+    const valve = suggestValveSeries(entry.machineCode);
+    const partCode = valve ? `VAN-${valve.series}` : "VAN-SUNG-HP";
+    const partName = valve ? `Van súng hơi ${valve.label}` : "Van súng hơi máy tách màu Hợp Phát";
+
     await confirmAction({
       title: `Ghi nhật ký linh kiện (${entry.machineCode})`,
-      description: "Lưu danh sách lỗ súng bị kẹt/nghẹt vào nhật ký linh kiện ngoại tuyến trên thiết bị.",
+      description:
+        "Lưu vào Nhật ký súng hơi & sổ vật tư xe (sparePartMovements) để sẵn sàng Xuất lệnh Base.vn.",
       previewLines: [
-        `Kiểu bố trí: ${entry.layoutMode === "linear" ? "1–8 Dạng Thẳng" : "1–8 Dạng Chữ U"}`,
-        `Lỗ đánh dấu kẹt: Súng #${entry.cloggedNozzles.join(", #")}`,
+        `Vật tư: ${partCode} — ${partName} (SL: ${entry.cloggedNozzles.length})`,
+        `Bố trí: ${entry.layoutMode === "linear" ? "1–8 Dạng Thẳng" : "1–8 Dạng Chữ U"} · Súng #${entry.cloggedNozzles.join(", #")}`,
+        entry.customerName ? `Khách hàng: ${entry.customerName}` : "Khách hàng: Chưa nhập",
         `Ghi chú: ${entry.note}`,
       ],
-      confirmLabel: "Xác nhận lưu nhật ký",
+      confirmLabel: "Xác nhận thực hiện",
       cancelLabel: "Hủy",
       onConfirm: async () => {
+        const db = getDb();
+        const item = await upsertSparePartItem(db, {
+          code: partCode,
+          name: partName,
+          unit: "cái",
+          series: valve?.series ?? null,
+          minOnVehicle: null,
+          note: `Dùng cho dòng máy ${entry.machineCode}`,
+        });
+        const mvRes = await recordMovement(
+          db,
+          {
+            itemId: item.id,
+            kind: "xuat-dung",
+            qty: entry.cloggedNozzles.length,
+            customerName: entry.customerName || undefined,
+            machineSerial: entry.machineCode,
+            reason: `Field Lab · Súng #${entry.cloggedNozzles.join(", #")} (${entry.layoutMode === "linear" ? "Thẳng" : "Chữ U"})`,
+            note: entry.note,
+          },
+          { allowWarnings: true },
+        );
+
         const nextEntry: EjectorPartsLogEntry = {
           id: newId(),
           timestamp: formatNowShort(),
-          ...entry,
+          layoutMode: entry.layoutMode,
+          machineCode: entry.machineCode,
+          customerName: entry.customerName || undefined,
+          valveSeriesLabel: valve?.label,
+          cloggedNozzles: entry.cloggedNozzles,
+          note: entry.note,
+          movementId: mvRes.ok ? mvRes.movement.id : undefined,
         };
         const updated = [nextEntry, ...partsLogs].slice(0, 50);
-        await setSetting(getDb(), SETTING_KEYS.fieldLabEjectorLogs, updated);
-        showToast(`Đã ghi nhật ký súng #${entry.cloggedNozzles.join(", #")} (${entry.machineCode}).`);
+        await setSetting(db, SETTING_KEYS.fieldLabEjectorLogs, updated);
+        showToast(
+          `Đã ghi sổ vật tư ${partCode} (SL ${entry.cloggedNozzles.length} · Súng #${entry.cloggedNozzles.join(", #")}).`,
+        );
       },
     });
   }
 
-  async function handleDeleteEjectorLog(id: string) {
-    const updated = partsLogs.filter((item) => item.id !== id);
-    await setSetting(getDb(), SETTING_KEYS.fieldLabEjectorLogs, updated);
+  async function handleExportXuatLenh(machineCode: string, customerName: string) {
+    const db = getDb();
+    const [items, allMovements, techNameRaw] = await Promise.all([
+      db.sparePartItems.toArray(),
+      db.sparePartMovements.where("kind").equals("xuat-dung").toArray(),
+      getSetting<string>(db, SETTING_KEYS.technicianName, DEFAULT_TECHNICIAN_NAME),
+    ]);
+    const pending = allMovements.filter((m) => !m.exportedToXuatLenhAt);
+    if (pending.length === 0) return;
+
+    const text = buildXuatLenhText({
+      movements: pending,
+      items,
+      technicianName: resolveTechnicianName(techNameRaw),
+      customerName: customerName || undefined,
+      machine: { modelCode: machineCode },
+      reason: "Thay thế / bảo dưỡng súng hơi từ Field Lab",
+    });
+
+    await confirmBaseWorkflow(
+      "xuat_lenh",
+      { rawText: text, modelCode: machineCode, customerName: customerName || undefined },
+      {
+        contextSource: "field-lab-xuat-lenh",
+        onToast: showToast,
+      },
+    );
   }
 
-  async function handleOpenElectricalIncidentBase(block: ElectricalBlockSpec) {
-    const summaryText = [
+  async function handleDeleteEjectorLog(entry: EjectorPartsLogEntry) {
+    const db = getDb();
+    const updated = partsLogs.filter((item) => item.id !== entry.id);
+    await setSetting(db, SETTING_KEYS.fieldLabEjectorLogs, updated);
+    if (entry.movementId) {
+      await db.sparePartMovements.delete(entry.movementId);
+    }
+  }
+
+  function buildElectricalIncidentText(block: ElectricalBlockSpec): string {
+    return [
       "[KHẮC PHỤC SỰ CỐ TỦ ĐIỆN — FIELD LAB HỢP PHÁT]",
       `Thiết bị: ${defaultMachineCode}`,
       `Khối tủ điện: ${block.title}`,
       `Định mức: ${block.nominalRating}`,
       `Điểm kiểm tra: ${block.commonFaults[0] ?? block.statusNote}`,
     ].join("\n");
+  }
 
+  async function handleOpenElectricalIncidentBase(block: ElectricalBlockSpec) {
     await confirmBaseWorkflow(
       "khac_phuc_su_co",
-      { rawText: summaryText, modelCode: defaultMachineCode },
+      { rawText: buildElectricalIncidentText(block), modelCode: defaultMachineCode },
       {
         contextSource: "field-lab-electrical",
         onToast: showToast,
       },
     );
+  }
+
+  async function handleSendElectricalTelegram(block: ElectricalBlockSpec) {
+    const res = await confirmTelegramSend(
+      buildElectricalIncidentText(block),
+      `Sự cố tủ điện · ${block.shortLabel}`,
+    );
+    if (res) showToast(res.message);
   }
 
   return (
@@ -1028,6 +1231,7 @@ export function FieldLabWorkbench({
         <OpticalLabTab
           defaultMachineCode={defaultMachineCode}
           onSendToBase={(summary, machine) => void handleSendOpticalToBase(summary, machine)}
+          onSendTelegram={(summary, machine) => void handleSendOpticalTelegram(summary, machine)}
         />
       ) : null}
 
@@ -1035,8 +1239,10 @@ export function FieldLabWorkbench({
         <EjectorMapTab
           defaultMachineCode={defaultMachineCode}
           partsLogs={partsLogs}
+          pendingMovementCount={pendingMovementCount}
           onLogEjectorParts={(entry) => void handleLogEjectorParts(entry)}
-          onDeleteLog={(id) => void handleDeleteEjectorLog(id)}
+          onExportXuatLenh={(model, customer) => void handleExportXuatLenh(model, customer)}
+          onDeleteLog={(entry) => void handleDeleteEjectorLog(entry)}
         />
       ) : null}
 
@@ -1048,6 +1254,7 @@ export function FieldLabWorkbench({
         ) : (
           <ElectricalTroubleshootTab
             onOpenBaseIncident={(block) => void handleOpenElectricalIncidentBase(block)}
+            onSendTelegramIncident={(block) => void handleSendElectricalTelegram(block)}
           />
         )
       ) : null}
