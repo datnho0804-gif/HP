@@ -592,7 +592,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `src/types/contracts.ts`, `src/lib/db.ts`, `src/lib/offline-backup.ts`, `src/lib/__tests__/offline-backup.test.ts`, `src/components/settings/BackupRestorePanel.tsx`, `src/data/base-policies.ts`, `src/lib/base-integration.ts`, `src/lib/__tests__/base-integration.test.ts`, `src/components/base/BaseDocsPage.tsx`, `src/components/base/BaseHubSheet.tsx`, `src/app/(pages)/reports/page.tsx`, `src/app/(pages)/field-lab/page.tsx`, `src/app/(pages)/cai-dat/page.tsx`, `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` (#031) | `track-a/backend` · #031 | 08/12/2026 |
+| Claude Code | `src/types/contracts.ts`, `src/lib/db.ts`, `src/lib/offline-backup.ts`, `src/lib/__tests__/offline-backup.test.ts`, `src/data/base-policies.ts`, `src/lib/base-integration.ts`, `src/lib/__tests__/base-integration.test.ts`, `src/components/base/BaseDocsPage.tsx`, `src/components/base/BaseHubSheet.tsx`, `src/app/(pages)/reports/page.tsx`, `src/app/(pages)/field-lab/page.tsx`, `src/app/(pages)/cai-dat/page.tsx`, `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` (#031) | `track-a/backend` · #031 | 08/12/2026 |
 
 ---
 
