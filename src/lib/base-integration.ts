@@ -10,6 +10,14 @@ import {
   type HsttPrefixCode,
 } from "@/data/base-policies";
 import { DEFAULT_TECHNICIAN_NAME, SETTING_KEYS, getDb, newId, nowIso, resolveTechnicianName, setSetting } from "@/lib/db";
+import type {
+  BaseAdvanceRecord,
+  BaseCopyHistoryRecord,
+  MorningBriefingCounts,
+  MorningBriefingRecord,
+} from "@/types/contracts";
+
+export type { BaseAdvanceRecord, BaseCopyHistoryRecord, MorningBriefingCounts, MorningBriefingRecord };
 
 export const BASE_COPY_TOAST_MESSAGE = "Đã copy nội dung báo cáo — chỉ cần Dán vào Base!";
 export const BASE_PROFILE_STORAGE_KEY = "hp.base.employeeProfile.v1";
@@ -35,46 +43,6 @@ export interface BasePrefillReportData {
   sparePartsUsed?: string;
   technicianName?: string;
   locationNote?: string;
-}
-
-export interface BaseCopyHistoryRecord {
-  id: string;
-  workflowKey: BaseWorkflowKey;
-  workflowLabel: string;
-  url: string;
-  content: string;
-  contextSource?: string;
-  createdAt: string;
-}
-
-export interface BaseAdvanceRecord {
-  id: string;
-  documentCode: string;
-  purpose: string;
-  customerOrDestination: string;
-  amountVnd: number;
-  advanceDate: string; // yyyy-mm-dd
-  status: "open" | "settled";
-  settledAt?: string;
-  note?: string;
-  updatedAt: string;
-}
-
-export interface MorningBriefingCounts {
-  p0: number;
-  p1: number;
-  p2: number;
-  emails: number;
-}
-
-export interface MorningBriefingRecord {
-  id: string;
-  date: string;
-  summary: string;
-  fullText: string;
-  counts: MorningBriefingCounts;
-  source?: string;
-  receivedAt: string;
 }
 
 export interface OpenBaseWorkflowOptions {

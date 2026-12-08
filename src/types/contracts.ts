@@ -11,7 +11,7 @@
  *  - Thông số mâu thuẫn giữa các nguồn: status "discrepancy" + DataFlag kind "DISCREPANCY".
  */
 
-export const CONTRACTS_VERSION = "2.5.0" as const;
+export const CONTRACTS_VERSION = "2.6.0" as const;
 
 // ============================================================================
 // 1. Trạng thái dữ liệu
@@ -541,7 +541,10 @@ export type BackupCollection =
   | "guidedPhotos"
   | "hrmHsttRecords"
   | "handbookBookmarks"
-  | "aiInteractions";
+  | "aiInteractions"
+  | "baseCopyHistory"
+  | "baseAdvanceTracking"
+  | "morningBriefings";
 
 export interface SettingEntry {
   key: string;
@@ -563,6 +566,10 @@ export interface BackupData {
   hrmHsttRecords?: HptOfficialFormRecord[];
   handbookBookmarks?: HandbookBookmark[];
   aiInteractions?: AiInteraction[];
+  /** Từ CONTRACTS 2.6.0 (Dexie v6, phân hệ /base-docs) */
+  baseCopyHistory?: BaseCopyHistoryRecord[];
+  baseAdvanceTracking?: BaseAdvanceRecord[];
+  morningBriefings?: MorningBriefingRecord[];
 }
 
 export interface BackupBundle {
@@ -1422,4 +1429,62 @@ export interface LocalKbDocument {
   subsystem?: MachineSubsystem;
   content: string;
   sourceLabel?: string;
+}
+
+// ============================================================================
+// Phân hệ Hồ sơ & Giấy tờ Base.vn (/base-docs) — Dexie v6 (từ CONTRACTS 2.6.0)
+// ============================================================================
+
+/** 7 cổng Base.vn trong `src/data/base-policies.ts` (5 Workflow + Base Request + Base HRM) */
+export type BaseWorkflowKey =
+  | "mo_may"
+  | "giao_may"
+  | "kiem_tra"
+  | "khac_phuc_su_co"
+  | "xuat_lenh"
+  | "de_xuat"
+  | "cham_cong";
+
+/** Bảng `baseCopyHistory`: nội dung đã sao chép để dán vào Base (giữ 30 bản gần nhất) */
+export interface BaseCopyHistoryRecord {
+  id: string;
+  workflowKey: BaseWorkflowKey;
+  workflowLabel: string;
+  url: string;
+  content: string;
+  contextSource?: string;
+  createdAt: string;
+}
+
+/** Bảng `baseAdvanceTracking`: theo dõi tạm ứng đến khi hoàn ứng */
+export interface BaseAdvanceRecord {
+  id: string;
+  documentCode: string;
+  purpose: string;
+  customerOrDestination: string;
+  amountVnd: number;
+  /** yyyy-mm-dd */
+  advanceDate: string;
+  status: "open" | "settled";
+  settledAt?: string;
+  note?: string;
+  updatedAt: string;
+}
+
+export interface MorningBriefingCounts {
+  p0: number;
+  p1: number;
+  p2: number;
+  emails: number;
+}
+
+/** Bảng `morningBriefings`: Bản tin sáng 07:00 (n8n) lưu trên máy */
+export interface MorningBriefingRecord {
+  id: string;
+  date: string;
+  summary: string;
+  fullText: string;
+  counts: MorningBriefingCounts;
+  source?: string;
+  receivedAt: string;
 }

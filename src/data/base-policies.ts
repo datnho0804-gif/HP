@@ -7,14 +7,9 @@
  * Tuyệt đối không bịa đặt thông số ngoài quy định chuẩn Hợp Phát.
  */
 
-export type BaseWorkflowKey =
-  | "mo_may"
-  | "giao_may"
-  | "kiem_tra"
-  | "khac_phuc_su_co"
-  | "xuat_lenh"
-  | "de_xuat"
-  | "cham_cong";
+import type { BaseWorkflowKey } from "@/types/contracts";
+
+export type { BaseWorkflowKey };
 
 export interface BasePortalItem {
   key: BaseWorkflowKey;

@@ -36,6 +36,9 @@ export const ALL_COLLECTIONS: readonly BackupCollection[] = [
   "hrmHsttRecords",
   "handbookBookmarks",
   "aiInteractions",
+  "baseCopyHistory",
+  "baseAdvanceTracking",
+  "morningBriefings",
 ] as const;
 
 export const SUPPORTED_BACKUP_SCHEMA_VERSIONS: readonly (1 | typeof BACKUP_SCHEMA_VERSION)[] = [
@@ -49,6 +52,9 @@ export const BACKUP_COLLECTION_LABELS: Record<BackupCollection, string> = {
   hrmHsttRecords: "Biểu mẫu HRM/HSTT",
   handbookBookmarks: "Đánh dấu Cẩm nang",
   aiInteractions: "Phản hồi AI",
+  baseCopyHistory: "Lịch sử sao chép Base.vn",
+  baseAdvanceTracking: "Theo dõi tạm ứng / hoàn ứng",
+  morningBriefings: "Bản tin sáng 07:00",
   passports: "Hồ sơ máy",
   recipes: "Công thức",
   eforms: "Biểu mẫu E-Form",
@@ -273,6 +279,9 @@ export async function readCollections(db: TechOpsDB, collections: readonly Backu
       case "hrmHsttRecords": data.hrmHsttRecords = await db.hrmHsttRecords.toArray(); break;
       case "handbookBookmarks": data.handbookBookmarks = await db.handbookBookmarks.toArray(); break;
       case "aiInteractions": data.aiInteractions = await db.aiInteractions.toArray(); break;
+      case "baseCopyHistory": data.baseCopyHistory = await db.baseCopyHistory.toArray(); break;
+      case "baseAdvanceTracking": data.baseAdvanceTracking = await db.baseAdvanceTracking.toArray(); break;
+      case "morningBriefings": data.morningBriefings = await db.morningBriefings.toArray(); break;
     }
   }
   return data;
