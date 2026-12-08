@@ -1447,17 +1447,27 @@ export function BaseDocsPage() {
                   Workflow n8n &ldquo;Morning Ops Briefing Agent&rdquo;
                 </h2>
                 <p className="text-xs leading-relaxed text-[#334155]">
-                  Tự động đọc IMAP Hợp Phát (<code className="hp-mono">pro207.emailserver.vn:993</code>), tách việc Base.vn &amp; Email công việc, dùng Gemini lập kế hoạch 6 mục gửi Telegram và đẩy Webhook về Trang chủ app.
+                  Bộ 2 workflow chuẩn n8n (chạy tốt trên cả n8n Cloud &amp; self-host, không cần <code className="hp-mono">$env</code>): Workflow 1 lắng nghe IMAP Hợp Phát (<code className="hp-mono">pro207.emailserver.vn:993</code>) tách việc Base.vn &amp; Email công việc; Workflow 2 chạy 07:00 dùng Gemini lập kế hoạch 6 mục gửi Telegram.
                 </p>
               </div>
-              <a
-                id="btn-download-n8n-workflow"
-                href={assetPath("/n8n/morning-ops-briefing-workflow.json")}
-                download="morning-ops-briefing-workflow.json"
-                className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-xl bg-[#0056b3] px-4 text-sm font-bold text-white hover:bg-[#004494]"
-              >
-                ⬇ Tải morning-ops-briefing-workflow.json
-              </a>
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                <a
+                  id="btn-download-n8n-workflow"
+                  href={assetPath("/n8n/morning-ops-briefing-workflow.json")}
+                  download="morning-ops-briefing-workflow.json"
+                  className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-xl bg-[#0056b3] px-4 text-sm font-bold text-white hover:bg-[#004494]"
+                >
+                  ⬇ Tải Workflow 2 (07:00 Briefing)
+                </a>
+                <a
+                  id="btn-download-n8n-imap"
+                  href={assetPath("/n8n/imap-inbox-collector-workflow.json")}
+                  download="imap-inbox-collector-workflow.json"
+                  className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-xl border border-[#0056b3] bg-white px-4 text-sm font-bold text-[#0056b3] hover:bg-[#dbeafe]"
+                >
+                  ⬇ Tải Workflow 1 (IMAP Trigger)
+                </a>
+              </div>
             </div>
           </section>
         </div>

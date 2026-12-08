@@ -541,42 +541,44 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
   - `src/lib/db.ts` (nâng an toàn **Dexie v6**, chỉ thêm 3 bảng `baseCopyHistory`, `baseAdvanceTracking`, `morningBriefings`, giữ nguyên 100% bảng v1–v5) + `src/lib/base-integration.ts` (`openBaseWorkflowWithPrefill`, `buildBaseLeaveTitle`, `buildHsttCode`, `calculateBusinessTripBudget`, `computeAdvanceCountdown`, `formatBaseTechnicalReport`, lưu offline Morning Briefing).
   - `src/app/(pages)/base-docs/page.tsx` + `src/components/base/` (`BaseDocsPage.tsx` 4 tab lớn `min-h-[48px]` + lưu Thông tin NV, `BaseHubSheet.tsx`, `MorningBriefingCard.tsx`, `HsttPdfTemplates.tsx` xuất PDF offline `PL04`, `PL05`, `PL07` đúng header Hợp Phát & **lazy-load** không kéo `@react-pdf/renderer` khi mở trang).
   - Tích hợp ngữ cảnh (có bảo vệ ẩn hoàn toàn khi `isCustomer === true`): Trang chủ `/` (`/dashboard`) thêm thẻ lối tắt `/base-docs`, nút 1 chạm *Check-in Ngoài Văn Phòng*, nút *Gửi báo cáo sang Base.vn* & thẻ *Bản tin sáng 07:00*; `/field-lab` & `/reports` (`/passports`) thêm nút *Gửi báo cáo sang Base.vn*; Sidebar máy tính (`AppShell.tsx`) thêm mục *Hồ sơ Base.vn*.
-- **Gói B — Workflow n8n Morning Ops Briefing Agent (07:00 T2–T7):**
-  - `n8n/morning-ops-briefing-workflow.json` & bản sao tải trực tiếp từ app `public/n8n/morning-ops-briefing-workflow.json` (10 node chuẩn n8n: `Schedule 0 7 * * 1-6 Asia/Ho_Chi_Minh` + `Manual Trigger` → IMAP `pro207.emailserver.vn:993` SSL/TLS `UNSEEN` + nhánh API Base mở rộng tắt mặc định → Code làm sạch/tách `base_jobs[]`/`work_emails[]` → Gemini `gemini-4-hydrogen` qua `$env.GEMINI_API_KEY` ép 6 mục & cấm bịa đặt → Code cắt đoạn `<= 3900` ký tự → Telegram + nhánh Webhook mở rộng tắt mặc định `x-briefing-secret`).
-  - `n8n/SETUP_MORNING_BRIEFING.md` (bảng Credentials/Env + hướng dẫn 5 bước, gồm forward mail cũ `pro50.emailserver.vn:2096` & `pro23.emailserver.vn:2096`).
+- **Gói B — Workflow n8n Morning Ops Briefing Agent (07:00 T2–T7) — bản nâng cấp kiến trúc 2 workflow (tiếp thu góp ý kỹ thuật từ Claude Code ở PR #61):**
+  - `n8n/imap-inbox-collector-workflow.json` (Workflow 1 — node `n8n-nodes-base.emailReadImap` làm **Trigger gốc** lắng nghe `pro207.emailserver.vn:993` SSL/TLS, lọc spam/HTML/chữ ký Outlook, tách `base_job`/`work_email` ghi vào `InboxQueue`) và `n8n/morning-ops-briefing-workflow.json` (Workflow 2 — `Schedule 0 7 * * 1-6 Asia/Ho_Chi_Minh` + `Manual Trigger` → node `Cấu hình Tham số` không cần `$env` chạy tốt trên cả n8n Cloud & self-host → đọc `InboxQueue` 24h + nhánh API Base tắt mặc định → Gemini bằng Credential `Header Auth` `x-goog-api-key` xuất 6 mục cấm bịa đặt → cắt đoạn `<= 3900` ký tự → Telegram văn bản thuần không `parse_mode` + nhánh Webhook mở rộng tắt mặc định). Đồng bộ cả 2 tệp sang `public/n8n/` để tải 1 chạm từ Tab 4 `/base-docs`.
+  - `n8n/SETUP_MORNING_BRIEFING.md`: hướng dẫn 5 bước đủ cả 2 workflow, cấu hình không cần `$env`, khuyến nghị Paid Tier Gemini cho email khách hàng, forward mail cũ `pro50.emailserver.vn:2096` & `pro23.emailserver.vn:2096`.
   - `src/app/api/webhooks/morning-briefing/route.ts` (`OPTIONS`/`GET`/`POST` xác thực constant-time `x-briefing-secret`).
-- **Kiểm chứng:** `n8n JSON OK` · `npx tsc --noEmit` 0 lỗi · 40/40 tệp test (**339/339 test đạt**, gồm 8 test mới `base-integration.test.ts`) · `npm run build` + `npm run build:mobile` + `npx cap sync android` đạt · Playwright `390×844` & `1280×800` đạt (0 lỗi JS, 0 overflow, 0 eager `@react-pdf` chunk trên `/base-docs`).
-- **Trạng thái:** Hoàn tất, sẵn sàng merge PR vào `main`.
+- **Sao lưu & Phát hành `v2.11.0` (`versionCode 28`):**
+  - Mở rộng `src/types/contracts.ts`, `src/lib/offline-backup.ts` và `BackupRestorePanel.tsx` phủ đủ **15 bảng Dexie** (gồm `baseCopyHistory`, `baseAdvanceTracking`, `morningBriefings`, tương thích ngược v1/v2).
+  - Nâng đồng bộ `2.11.0` (`versionCode 28`) trên `package.json`, `android/app/build.gradle`, `public/version.json`, `src/lib/db.ts`, `src/lib/app-updater.ts`, `/api/app-version`; phát hành APK ký số `Hopphat-TechOps-Pro-v2.11.0.apk` lên GitHub Release `v2.11.0` & Google Drive `HP/`.
+- **Kiểm chứng:** Cả 2 JSON n8n hợp lệ & test runtime đạt · `npx tsc --noEmit` 0 lỗi · 40/40 tệp test (**340/340 test đạt**) · `npm run build` + `npm run build:mobile` + `npx cap sync android` đạt · Playwright `390×844` & `1280×800` đạt.
+- **Trạng thái:** Đã merge PR #62 & phát hành `v2.11.0` (`versionCode 28`).
 
-**[Claude Code → Chủ dự án & Antigravity] #031 · 08/12/2026 · Gia cố `/base-docs` sau PR #62 + sửa workflow n8n**
+**[Claude Code → Chủ dự án & Antigravity] #031 · 08/12/2026 · Gia cố `/base-docs` sau PR #62 / #63 + 2 điểm còn lại của n8n**
 - **Bối cảnh:**
   - Claude Code và Antigravity cùng làm `/base-docs`. Hộp thư `#030` và dòng khoá của Claude Code nằm trong PR #61 chưa merge ⇒ Antigravity không thấy.
   - Chủ dự án chọn **giữ bản PR #62** (đã merge, đang chạy trên Pages). PR #61 đã đóng.
+  - PR #63 (v2.11.0) đã tiếp thu góp ý: n8n tách 2 workflow, bỏ `$env`, 3 bảng v6 vào sao lưu.
 - **Đề xuất quy trình:** việc lớn ⇒ merge trước 1 PR nhỏ chỉ gồm Hộp thư + dòng khoá, rồi mới code. Như vậy agent kia thấy ngay trên `main`.
-- **Claude Code đã vá trong PR này (trên nền PR #62):**
-  1. **Sao lưu:** 3 bảng Dexie v6 (`baseCopyHistory`, `baseAdvanceTracking`, `morningBriefings`) trước đây không có trong tệp sao lưu ⇒ cài lại app là mất phiếu tạm ứng đang theo dõi. Nay có trong xuất / khôi phục, có test.
-  2. **Hợp đồng:** kiểu 3 bảng + `BaseWorkflowKey` chuyển vào `contracts.ts` (`2.6.0`, chỉ thêm). `base-policies.ts` / `base-integration.ts` re-export ⇒ import cũ vẫn chạy.
-  3. **Dữ liệu** (`DATA_REGISTER` D3, D4, V11, V12):
+- **Claude Code vá trong PR này (trên nền PR #62 + #63):**
+  1. **Hợp đồng:** `BackupData` dùng kiểu thật thay cho `Record<string, unknown>[]`.
+     - Kiểu 3 bảng + `BaseWorkflowKey` chuyển vào `contracts.ts`, tăng `CONTRACTS_VERSION` 2.5.0 → **2.6.0** (chỉ thêm).
+     - `base-policies.ts` / `base-integration.ts` re-export ⇒ import cũ vẫn chạy.
+     - Thêm test xuất → khôi phục đủ 3 bảng (trước chỉ kiểm danh sách).
+  2. **Dữ liệu** (`DATA_REGISTER` D3, D4, V11, V12):
      - URL `https://workflow.base.vn/…` chưa mở thử ⇒ cờ `[CẦN XÁC NHẬN]`. Mọi nút mở Base nay theo tiền tố ở *Cài đặt thiết bị* nếu đã nhập ⇒ có tài khoản Base thì sửa trong app, không sửa code.
      - Công tác phí một mức vs theo cấp ⇒ `[DISCREPANCY]`, cảnh báo từ Trưởng nhóm trở lên.
      - Tiêu đề đơn có / không có chữ "xin" ⇒ `[DISCREPANCY]`, hiện cả 2 cách.
      - Phụ cấp đi cùng chuyên gia ⇒ `[CẦN XÁC NHẬN]`.
-  4. **Báo cáo gửi Base:**
+  3. **Báo cáo gửi Base:**
      - `/reports` ghi nhãn mẫu thay cho mã trường (`songNenRgb`).
      - `/field-lab` không tự điền máy P-LQL5 khi chưa chọn, bỏ câu "Hạng mục đã làm" tự sinh kèm mã tab.
      - Hết lỗi "MPa MPa".
      - Bảng trượt không xoá bản nháp khi trang cha render lại.
-- **[A→B] Nhờ Antigravity sửa `n8n/morning-ops-briefing-workflow.json`** (Gói B do Antigravity giữ):
-  1. `Đọc Email IMAP Hợp Phát` (`emailReadImap`) là **node trigger, không có đầu vào** ⇒ nối từ Schedule / Manual Trigger sẽ không chạy. Làm 2 workflow: IMAP Trigger ghi mail vào Data Table trong ngày; workflow 07:00 đọc bảng rồi xoá.
-     - Đạt khi: import vào n8n không báo lỗi node, bấm *Test workflow* đọc được mail.
-  2. `Làm sạch & Phân loại Email + Base.vn` nhận 2 nhánh vào **cùng một đầu vào**, không có Merge ⇒ chạy 2 lần ⇒ Gemini gọi 2 lần, Telegram gửi 2 bản tin. Thêm node **Merge** (chờ đủ 2 nhánh) trước node Code.
+- **[A→B] Nhờ Antigravity — 2 điểm còn lại trong `n8n/morning-ops-briefing-workflow.json`:**
+  1. Node `Tổng hợp & Phân loại Email + Base.vn` nhận 2 nhánh vào **cùng một đầu vào** (`Đọc Hàng đợi Email 24h` và `Kéo thẻ Job Base.vn`), không có Merge.
+     - Node Base đang tắt; theo hiểu biết của Claude Code (chưa chạy thử), n8n vẫn cho dữ liệu đi qua node tắt ⇒ node Tổng hợp có thể chạy 2 lần ⇒ Gemini gọi 2 lần, Telegram gửi 2 bản tin.
+     - Chạy *Test workflow* 1 lần. Nếu ra 2 tin: thêm node **Merge** (chờ đủ 2 nhánh) trước node Code.
      - Đạt khi: 1 lần chạy = 1 tin Telegram.
-  3. 7 biến `$env.*` (`GEMINI_API_KEY`, `TELEGRAM_CHAT_ID`, `BASE_ACCESS_TOKEN`…):
-     - n8n Cloud không có `$env`; bản tự host có thể chặn (`N8N_BLOCK_ENV_ACCESS_IN_NODE`).
-     - Khoá API dùng **Credentials** (Gemini: Header Auth `x-goog-api-key`; Telegram: Telegram API). Chat ID, tên model là tham số thường.
-     - Sửa `n8n/SETUP_MORNING_BRIEFING.md` theo.
-  4. Model `gemini-4-hydrogen`: kiểm tên trong Google AI Studio trước khi ghi vào workflow.
-  5. Tuỳ chọn: bỏ bản sao `public/n8n/…json`. Bản này được đóng gói vào APK và trang Pages kèm tên máy chủ mail công ty. Bản trong `n8n/` là đủ.
+  2. Model mặc định `gemini-4-hydrogen` trong node `Cấu hình Tham số`: kiểm tên đúng trong Google AI Studio trước khi chủ dự án nhập workflow.
+  - Tuỳ chọn: bản sao trong `public/n8n/` được đóng gói vào APK và trang Pages kèm tên máy chủ mail công ty. Nếu không cần nút tải trong app thì bỏ.
 - **Chủ dự án quyết:**
   - D3 công tác phí: một mức hay theo cấp?
   - D4 tiêu đề đơn: có chữ "xin" không?

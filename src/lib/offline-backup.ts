@@ -52,8 +52,8 @@ export const BACKUP_COLLECTION_LABELS: Record<BackupCollection, string> = {
   hrmHsttRecords: "Biểu mẫu HRM/HSTT",
   handbookBookmarks: "Đánh dấu Cẩm nang",
   aiInteractions: "Phản hồi AI",
-  baseCopyHistory: "Lịch sử sao chép Base.vn",
-  baseAdvanceTracking: "Theo dõi tạm ứng / hoàn ứng",
+  baseAdvanceTracking: "Tạm ứng 30 ngày",
+  baseCopyHistory: "Lịch sử copy Base.vn",
   morningBriefings: "Bản tin sáng 07:00",
   passports: "Hồ sơ máy",
   recipes: "Công thức",
@@ -311,10 +311,10 @@ export async function exportBackup(db: TechOpsDB, opts: ExportOptions = {}): Pro
   return createBackupBundle(data, { deviceId: await getDeviceId(db) });
 }
 
-type Row = { updatedAt?: string; createdAt?: string };
+type Row = { updatedAt?: string; createdAt?: string; receivedAt?: string };
 
 function rowTimestamp(row: Row): string {
-  return row.updatedAt ?? row.createdAt ?? "";
+  return row.updatedAt ?? row.createdAt ?? row.receivedAt ?? "";
 }
 
 /** last-write-wins theo updatedAt (hoặc createdAt với bảng như guidedPhotos). */

@@ -1,0 +1,125 @@
+{
+  "name": "Hopphat TechOps Pro — 1. Thu thập Email IMAP & Base.vn (Real-time Trigger)",
+  "nodes": [
+    {
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "nothing",
+        "downloadAttachments": false,
+        "format": "resolved",
+        "options": {
+          "customEmailConfig": "[\"UNSEEN\"]",
+          "forceReconnect": 60
+        }
+      },
+      "id": "node-imap-trigger",
+      "name": "IMAP Trigger Hợp Phát (pro207:993 SSL)",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        180,
+        280
+      ],
+      "credentials": {
+        "imap": {
+          "id": "CONFIGURE_HOPPHAT_IMAP",
+          "name": "Hopphat IMAP (pro207.emailserver.vn:993 SSL)"
+        }
+      },
+      "notes": "Node Trigger gốc của n8n: lắng nghe hộp thư pro207.emailserver.vn:993 (SSL/TLS) ngay khi có email mới trong ngày và tách sẵn việc @base.vn vs email công việc."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Làm sạch HTML/CSS/chữ ký Outlook/chuỗi reply lồng, lọc spam & phân loại @base.vn vs email công việc\nconst SPAM_PATTERNS = [\n  /unsubscribe/i,\n  /hủy đăng ký nhận tin/i,\n  /newsletter/i,\n  /khuyến mãi/i,\n  /quảng cáo/i,\n  /noreply@.*(facebook|linkedin|shopee|lazada|tiktok|grab)/i,\n];\n\nfunction stripHtmlAndNoise(input) {\n  let text = String(input || \"\");\n  text = text.replace(/<style[\\s\\S]*?<\\/style>/gi, \" \");\n  text = text.replace(/<script[\\s\\S]*?<\\/script>/gi, \" \");\n  text = text.replace(/<br\\s*\\/?>/gi, \"\\n\");\n  text = text.replace(/<\\/(p|div|li|tr|h[1-6])>/gi, \"\\n\");\n  text = text.replace(/<[^>]+>/g, \" \");\n  text = text\n    .replace(/&nbsp;/gi, \" \")\n    .replace(/&amp;/gi, \"&\")\n    .replace(/&lt;/gi, \"<\")\n    .replace(/&gt;/gi, \">\")\n    .replace(/&quot;/gi, '\"')\n    .replace(/&#39;/gi, \"'\");\n\n  const cutMarkers = [\n    /\\n\\s*On .+wrote:\\s*\\n/i,\n    /\\n\\s*From:\\s*.+\\n\\s*Sent:\\s*/i,\n    /\\n\\s*-----Original Message-----/i,\n    /\\n\\s*--\\s*\\n/,\n    /\\n\\s*(Trân trọng|Best regards|Thanks & Regards|Kind regards)[,\\s]*\\n/i,\n  ];\n  for (const re of cutMarkers) {\n    const idx = text.search(re);\n    if (idx > 40) text = text.slice(0, idx);\n  }\n\n  return text\n    .split(\"\\n\")\n    .map((line) => line.replace(/[ \\t]+/g, \" \").trim())\n    .filter((line) => line.length > 0 && !/^>/.test(line))\n    .join(\"\\n\")\n    .slice(0, 700);\n}\n\nconst out = [];\nconst now = new Date();\nfor (const item of $input.all()) {\n  const j = item.json || {};\n  const subject = String(j.subject || \"\").trim();\n  const fromRaw = String(j.from?.text || j.from || j.sender || \"\").trim();\n  const bodyRaw = String(j.text || j.textPlain || j.html || j.textHtml || \"\").trim();\n  if (!subject && !bodyRaw) continue;\n\n  const isBaseMail = /@base\\.vn\\b/i.test(fromRaw) || /base\\.vn/i.test(fromRaw) || /\\[Base\\s*(Workflow|Request|HRM)\\]/i.test(subject);\n  const snippet = stripHtmlAndNoise(bodyRaw);\n\n  if (!isBaseMail) {\n    const combined = `${fromRaw}\\n${subject}\\n${snippet}`;\n    if (SPAM_PATTERNS.some((re) => re.test(combined))) continue;\n  }\n\n  out.push({\n    json: {\n      category: isBaseMail ? \"base_job\" : \"work_email\",\n      source: isBaseMail ? \"base_email\" : \"imap_email\",\n      subject: subject.slice(0, 180) || \"(Không có tiêu đề)\",\n      from: fromRaw.slice(0, 140),\n      receivedAt: String(j.date || j.receivedDate || now.toISOString()),\n      snippet,\n      processed: \"pending\",\n    },\n  });\n}\n\nreturn out;\n"
+      },
+      "id": "node-clean-incoming",
+      "name": "Làm sạch & Phân loại Mail đến",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        280
+      ],
+      "notes": "Gỡ HTML/CSS/chữ ký Outlook/chuỗi reply lồng, lọc spam quảng cáo, gán nhãn base_job hoặc work_email và rút gọn <= 700 ký tự."
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "DIEN_GOOGLE_SHEET_ID_HANG_DOI_EMAIL",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "InboxQueue",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-append-queue-sheet",
+      "name": "Ghi vào Hàng đợi (Google Sheets / Data Table)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        740,
+        280
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CONFIGURE_GOOGLE_SHEETS",
+          "name": "Hopphat Google Sheets"
+        }
+      },
+      "notes": "Lưu từng mail sạch vào bảng tạm 'InboxQueue' (cột: category, source, subject, from, receivedAt, snippet, processed). Có thể thay bằng n8n Data Table nếu phiên bản n8n hỗ trợ."
+    }
+  ],
+  "connections": {
+    "IMAP Trigger Hợp Phát (pro207:993 SSL)": {
+      "main": [
+        [
+          {
+            "node": "Làm sạch & Phân loại Mail đến",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Làm sạch & Phân loại Mail đến": {
+      "main": [
+        [
+          {
+            "node": "Ghi vào Hàng đợi (Google Sheets / Data Table)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "versionId": "hopphat-imap-collector-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "hopphat-techops-pro"
+  },
+  "tags": [
+    {
+      "name": "Hopphat TechOps Pro"
+    },
+    {
+      "name": "Morning Briefing 07:00"
+    }
+  ]
+}

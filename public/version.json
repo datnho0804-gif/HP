@@ -1,9 +1,9 @@
 {
-  "version": "2.10.0",
-  "versionCode": 27,
-  "publishedAt": "2026-12-06T09:05:00Z",
-  "releaseNotes": "Bản phát hành v2.10.0 (toàn bộ kiểm toán QA #028 — T1 đến T11): (1) Sao lưu JSON v2 phủ đủ 12 bảng Dexie gồm Biên bản hiện trường, Ảnh dẫn hướng, HRM/HSTT, Đánh dấu Cẩm nang và Phản hồi AI, tương thích ngược v1, tự lược ảnh khi đồng bộ đám mây >4 MB; (2) Chặn số lượng máy [1..20] ở Tính hạ tầng và kiểm tra ô bắt buộc trước khi chốt biên bản hoàn tất; (3) Sắp xếp lại điều hướng: Trang chủ thống nhất về '/', gộp /may vào /machines kèm hệ HMI, dòng van, cờ dữ liệu và nút Mở Wizard hiệu chỉnh, gom đủ 3 công cụ hiệu chỉnh về Canh chỉnh & Lỗi, tinh gọn AI Kỹ sư còn 3 tab (Hỏi đáp · Vision · Bộ nhớ AI) và tập trung cấu hình AI duy nhất tại Cài đặt thiết bị; (4) Thanh tab vuốt ngang 390px, vùng chạm ≥44×44px và nhãn trợ năng đầy đủ trên toàn ứng dụng.",
-  "apkFileName": "Hopphat-TechOps-Pro-v2.10.0.apk",
+  "version": "2.11.0",
+  "versionCode": 28,
+  "publishedAt": "2026-12-08T05:50:00Z",
+  "releaseNotes": "Bản phát hành v2.11.0 (#029 Web PWA Offline + #030 Phân hệ Base.vn & n8n 07:00): (1) Phân hệ riêng 'Hồ sơ & Giấy tờ Base.vn' (/base-docs) nhúng 100% quy định Hợp Phát (7 cổng Base.vn, HRM 2026 gồm 3 chế độ check-in & 12 loại đơn/4 nhóm, HSTT HPT-TCKT-QTTT001 & Quy chế Tài chính 003/TCKT), máy tính công tác phí tự áp trần 460k/300k & cảnh báo chuyển khoản >=5 triệu, xuất PDF offline PL04/PL05/PL07 lazy-load, đếm ngược 30 ngày hoàn ứng và 15 bản copy gần nhất; (2) Tích hợp @capacitor/browser + @capacitor/clipboard mở Base giữ đăng nhập Chrome trên Android và nút ngữ cảnh 'Gửi báo cáo sang Base.vn' từ Trang chủ, Thực địa & Biên bản; (3) Bộ 2 workflow n8n 'Morning Ops Briefing Agent' 07:00 T2–T7 (Workflow 1 IMAP Trigger + Workflow 2 07:00 Gemini 6 mục, chạy cả n8n Cloud lẫn self-host không cần $env) và thẻ Bản tin sáng 07:00; (4) Nâng Dexie v6 (phủ đủ 15 bảng trong sao lưu JSON) và bản máy tính GitHub Pages cài PWA chạy offline.",
+  "apkFileName": "Hopphat-TechOps-Pro-v2.11.0.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false
