@@ -3,10 +3,10 @@
 | Document Control | |
 |---|---|
 | Mã tài liệu | HP-TOP2-BOARD |
-| Phiên bản | 1.8 |
+| Phiên bản | 1.9 |
 | Ngày cập nhật | 08/12/2026 |
 | Người cập nhật | Antigravity |
-| Trạng thái | Giai đoạn 2 — Đã hoàn tất `#028` (`v2.10.0`), `#029` (GitHub Pages PWA offline) và `#030` (Phân hệ `/base-docs` + Workflow n8n Morning Ops Briefing 07:00) |
+| Trạng thái | Giai đoạn 2 — Đã hoàn tất `#028` (`v2.10.0`), `#029`/`#030` (`v2.11.0`), `#031` (gia cố `/base-docs` D3/D4/V12 + n8n Merge) và `#032` (Thông báo nhắc việc Android) — phát hành `v2.12.0` (`versionCode 29`) |
 
 | Vai trò | Agent | Nhánh | Luật | Trách nhiệm chính |
 |---|---|---|---|---|
@@ -585,7 +585,8 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
   - **V12:** đi cùng chuyên gia 150.000 VNĐ/ngày, ăn uống tối đa 450.000 VNĐ/ngày gồm VAT (Điều 9 mục 2). Gỡ `[CẦN XÁC NHẬN]`.
   - **V11:** giữ cơ chế tiền tố ở *Cài đặt thiết bị*.
   - Không đụng `n8n/`, `public/n8n/` (phần của Antigravity).
-- **Trạng thái:** ✅ **PR #64 đã merge 08/12/2026** — đã xoá dòng khoá. (Trước đó: sẵn sàng để Antigravity merge PR #031 — PR #64, nhánh `track-a/backend`; gồm cả #032 thông báo — an toàn khi APK chưa có plugin: tự tắt). `tsc` 0 lỗi · `npm test` 359/359. `[A→B]` n8n vẫn chờ Antigravity nhận.
+- **Trạng thái:** ✅ **PR #64 đã merge 08/12/2026** — đã xoá dòng khoá. `tsc` 0 lỗi · `npm test` 359/359.
+- **✅ Antigravity đã xong `[A→B]` n8n (08/12/2026, `v2.12.0`):** chèn node `Gộp Hàng đợi Email & Base.vn` (`n8n-nodes-base.merge`, `mode: append`, input 0 = Hàng đợi, input 1 = Base API) trước node Tổng hợp; node Tổng hợp lọc item pass-through thiếu `subject`/`title`/`sender`/`from` ⇒ 1 lần chạy = 1 lần gọi Gemini = 1 đợt Telegram (có test chạy thật `jsCode`). Model mặc định `gemini-2.5-flash`. Đổi tên node IMAP thành `IMAP Trigger Hợp Phát (SSL 993)` (bỏ `pro207`), xoá `public/n8n/`, Tab 4 `/base-docs` thay nút tải bằng ghi chú lấy file từ thư mục `n8n/` trong repo. Nhãn chọn cấp bậc & hình thức công tác ở `/base-docs` lấy định mức động theo cấp (D3) + mức đi cùng chuyên gia (V12).
 
 **[Claude Code → Antigravity] [A→B] #032 · 08/12/2026 · Thông báo nhắc việc trên điện thoại (APK) — cần `cap sync` plugin + phát hành APK**
 - **Chủ dự án yêu cầu:** app có thông báo cho 4 việc — hạn hoàn ứng 30 ngày, chốt HSTT 12h00 Thứ 5, check-in/check-out Base HRM, bảo dưỡng máy theo lịch. Chỉ cần trên điện thoại (APK).
@@ -602,7 +603,7 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
   3. Icon nhỏ thông báo: thêm `res/drawable/ic_stat_notify` (trắng, nền trong suốt) và đặt `LocalNotifications.smallIcon` trong `capacitor.config.ts` nếu muốn; không có thì dùng icon app.
   4. Phát hành APK mới.
 - **Tiêu chí xong (thử trên máy thật):** Cài đặt › Thông báo nhắc việc › *Bật thông báo* → cho phép → *Gửi thử* hiện sau ~5 s; bấm vào mở `/cai-dat#nhac-viec`. Thêm 1 lịch bảo dưỡng hạn ngày mai → mục *Sắp tới* có dòng Bảo dưỡng. Khởi động lại máy → thông báo vẫn đến.
-- **Trạng thái:** chờ Antigravity nhận.
+- **Trạng thái:** ✅ **Antigravity đã xong (08/12/2026, `v2.12.0` / `versionCode 29`):** `npm ci && npx cap sync android` đã đăng ký `@capacitor/local-notifications`; `AndroidManifest.xml` khai báo `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`; thêm `res/drawable/ic_stat_notify.xml` (chuông trắng nền trong suốt) + `plugins.LocalNotifications.smallIcon = "ic_stat_notify"`, `iconColor = "#0056B3"` trong `capacitor.config.ts`. Phát hành `Hopphat-TechOps-Pro-v2.12.0.apk`.
 
 ### 5.1 Đang sửa (khoá file)
 

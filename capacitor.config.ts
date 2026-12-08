@@ -14,6 +14,13 @@ const config: CapacitorConfig = {
   android: {
     allowMixedContent: false,
   },
+  plugins: {
+    // #032 — icon trạng thái nền trong suốt (res/drawable/ic_stat_notify.xml), màu nhấn Hợp Phát.
+    LocalNotifications: {
+      smallIcon: "ic_stat_notify",
+      iconColor: "#0056B3",
+    },
+  },
 };
 
 export default config;

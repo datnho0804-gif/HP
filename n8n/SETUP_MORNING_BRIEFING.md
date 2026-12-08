@@ -14,7 +14,7 @@ Bộ tự động hóa gồm **2 workflow phối hợp chuẩn kiến trúc n8n*
 | **SMTP dự phòng** *(khi cần gửi mail)* | Credential `SMTP` | Host: **`pro207.emailserver.vn`** · Port: **`465`** · **SSL/TLS: Bật** | Tuỳ chọn |
 | **Hàng đợi trung gian (`InboxQueue`)** | Credential `Google Sheets OAuth2` + trường `queueSheetId` trong node *Cấu hình Tham số* | Tạo 1 Google Sheet có sheet tên `InboxQueue` (cột: `category`, `source`, `subject`, `from`, `receivedAt`, `snippet`, `processed`) và dán Sheet ID vào cả 2 workflow *(hoặc thay bằng n8n Data Table)* | Có |
 | **Google Gemini API** | Credential `Header Auth` trong node *Gemini AI Lập Kế Hoạch 07:00* | Header Name: **`x-goog-api-key`** · Value: API Key từ [Google AI Studio](https://aistudio.google.com/apikey) *(tuyệt đối không dán cứng vào JSON; **khuyến nghị dùng gói trả phí Paid Tier** để nội dung email khách hàng không bị dùng huấn luyện mô hình)* | Có |
-| **Model Gemini** | Trường `geminiModel` trong node *Cấu hình Tham số* | Mặc định **`gemini-4-hydrogen`** *(kiểm tra tên mã model đang mở trong Google AI Studio — đổi trực tiếp 1 dòng tại node Cấu hình Tham số mà không cần sửa code)* | Có |
+| **Model Gemini** | Trường `geminiModel` trong node *Cấu hình Tham số* | Mặc định **`gemini-2.5-flash`** *(model GA chuẩn trên Google AI Studio; có thể đổi sang model khác đang mở trong AI Studio — đổi trực tiếp 1 dòng tại node Cấu hình Tham số mà không cần sửa code)* | Có |
 | **Telegram Bot & Chat ID** | Credential `Telegram API` + trường `telegramChatId` trong node *Cấu hình Tham số* | Bot Token từ `@BotFather`; lấy `telegramChatId` cá nhân/nhóm qua `@userinfobot` | Có |
 | **Webhook về App (Tuỳ chọn)** | Trường `briefingWebhookUrl` + Credential `Header Auth` (`x-briefing-secret`) | Chỉ bật khi dùng bản Web có server API (VD: Vercel `https://<domain>/api/webhooks/morning-briefing`). Bản APK/GitHub Pages tĩnh dùng kênh Telegram chính (hoặc dán JSON thủ công vào thẻ *Bản tin sáng 07:00*) | Tuỳ chọn |
 | **Base API mở rộng (Tuỳ chọn)** | Node *Kéo thẻ Job Base.vn* (`disabled: true`) + `Header Auth` | Chỉ bật khi được cấp quyền Admin/API Base.vn cho 5 luồng Workflow & Base Request | Tuỳ chọn |
@@ -27,7 +27,7 @@ Bộ tự động hóa gồm **2 workflow phối hợp chuẩn kiến trúc n8n*
 1. Trong n8n → **Add workflow** → menu **`⋮`** → **Import from File**, lần lượt import:
    - **`n8n/imap-inbox-collector-workflow.json`** (Workflow 1 — Thu thập Email).
    - **`n8n/morning-ops-briefing-workflow.json`** (Workflow 2 — Bản tin sáng 07:00).
-2. *(Hoặc tải trực tiếp cả 2 file từ trong app tại **Hồ sơ Base.vn → Tab 4: Theo dõi & Gần đây**.)*
+2. *(App không còn phát hành file qua đường dẫn `/n8n/...`; luôn lấy bản mới nhất từ thư mục **`n8n/`** trong repo — Tab 4 của **Hồ sơ Base.vn** chỉ hiển thị ghi chú hướng dẫn.)*
 
 ### Bước 2: Khai báo Credentials & điền 1 node Cấu hình Tham số
 1. **Workflow 1:** Gắn Credential `IMAP` (`pro207.emailserver.vn`, Port `993`, SSL/TLS) và Credential `Google Sheets` + điền `queueSheetId` của bảng `InboxQueue`.
@@ -41,7 +41,7 @@ Bộ tự động hóa gồm **2 workflow phối hợp chuẩn kiến trúc n8n*
 
 ### Bước 4: Chạy thử lần đầu bằng `Manual Trigger`
 1. Bật **Active** cho **Workflow 1** trước (hoặc thử gửi 1 email mẫu vào hộp thư) để kiểm tra dòng sạch ghi vào `InboxQueue`.
-2. Mở **Workflow 2** → bấm **Test workflow** (`Manual Trigger`) để kiểm tra tuyến Đọc hàng đợi → Gemini → Cắt đoạn `<= 3900` ký tự → Telegram.
+2. Mở **Workflow 2** → bấm **Test workflow** (`Manual Trigger`) để kiểm tra tuyến Đọc hàng đợi + Base API → **Gộp (Merge append)** → Tổng hợp → Gemini (đúng 1 lần gọi) → Cắt đoạn `<= 3900` ký tự → Telegram.
 3. Kiểm tra tin nhắn Telegram nhận được có đủ **6 mục** (Tổng quan 30 giây, Danh sách việc Base, Email quan trọng, Khung giờ 07:30–17:30, Checklist đồ nghề & HRM/HSTT, Nháp phản hồi nhanh) và không bị vỡ định dạng hay cắt ngang câu.
 
 ### Bước 5: Bật công tắc `Active` cho cả 2 Workflow

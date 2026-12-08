@@ -13,7 +13,7 @@
         }
       },
       "id": "node-imap-trigger",
-      "name": "IMAP Trigger Hợp Phát (pro207:993 SSL)",
+      "name": "IMAP Trigger Hợp Phát (SSL 993)",
       "type": "n8n-nodes-base.emailReadImap",
       "typeVersion": 2,
       "position": [
@@ -23,10 +23,10 @@
       "credentials": {
         "imap": {
           "id": "CONFIGURE_HOPPHAT_IMAP",
-          "name": "Hopphat IMAP (pro207.emailserver.vn:993 SSL)"
+          "name": "Hopphat IMAP (SSL 993)"
         }
       },
-      "notes": "Node Trigger gốc của n8n: lắng nghe hộp thư pro207.emailserver.vn:993 (SSL/TLS) ngay khi có email mới trong ngày và tách sẵn việc @base.vn vs email công việc."
+      "notes": "Node Trigger gốc của n8n: lắng nghe hộp thư IMAP Hợp Phát (SSL/TLS, cổng 993 — host khai báo trong Credential) ngay khi có email mới trong ngày và tách sẵn việc @base.vn vs email công việc."
     },
     {
       "parameters": {
@@ -79,22 +79,22 @@
     }
   ],
   "connections": {
-    "IMAP Trigger Hợp Phát (pro207:993 SSL)": {
+    "Làm sạch & Phân loại Mail đến": {
       "main": [
         [
           {
-            "node": "Làm sạch & Phân loại Mail đến",
+            "node": "Ghi vào Hàng đợi (Google Sheets / Data Table)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Làm sạch & Phân loại Mail đến": {
+    "IMAP Trigger Hợp Phát (SSL 993)": {
       "main": [
         [
           {
-            "node": "Ghi vào Hàng đợi (Google Sheets / Data Table)",
+            "node": "Làm sạch & Phân loại Mail đến",
             "type": "main",
             "index": 0
           }

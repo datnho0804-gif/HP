@@ -32,7 +32,6 @@ import {
   type BaseCopyHistoryRecord,
   type BaseEmployeeProfile,
 } from "@/lib/base-integration";
-import { assetPath } from "@/lib/asset-path";
 import { SETTING_KEYS, getDb, newId, nowIso } from "@/lib/db";
 import type { PdfExportResult } from "@/lib/native-pdf-export";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
@@ -430,7 +429,7 @@ export function BaseDocsPage() {
               >
                 {FINANCE_POLICY_003.ranks.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.label} (Trần {formatVndCurrency(r.lodgingWithInvoiceVnd)})
+                    {`${r.label} (PC ${formatVndCurrency(r.perDiemDomesticVnd)}/ngày · Lưu trú ${formatVndCurrency(r.lodgingWithInvoiceVnd)}/đêm)`}
                   </option>
                 ))}
               </select>
@@ -1011,9 +1010,15 @@ export function BaseDocsPage() {
                   onChange={(e) => setTripType(e.target.value as "domestic" | "international" | "with_expert")}
                   className="min-h-[48px] w-full rounded-xl border border-[#cbd5e1] bg-[#f4f6f9] px-3 text-sm"
                 >
-                  <option value="domestic">Trong nước (150.000 VNĐ/ngày)</option>
-                  <option value="with_expert">Đi cùng chuyên gia (150.000 VNĐ/ngày)</option>
-                  <option value="international">Nước ngoài (15 USD/ngày)</option>
+                  <option value="domestic">
+                    {`Trong nước (${formatVndCurrency(getFinanceRank(profile.rankId).perDiemDomesticVnd)}/ngày · ${getFinanceRank(profile.rankId).label})`}
+                  </option>
+                  <option value="with_expert">
+                    {`Đi cùng chuyên gia (${formatVndCurrency(FINANCE_POLICY_003.perDiemWithExpertVnd)}/ngày · ăn uống ≤ ${formatVndCurrency(FINANCE_POLICY_003.mealCapWithExpertVnd)}/ngày gồm VAT)`}
+                  </option>
+                  <option value="international">
+                    {`Nước ngoài (${getFinanceRank(profile.rankId).perDiemInternationalUsd} USD/ngày · ${getFinanceRank(profile.rankId).label})`}
+                  </option>
                 </select>
               </div>
               <div>
@@ -1400,38 +1405,27 @@ export function BaseDocsPage() {
             )}
           </section>
 
-          {/* Download n8n Morning Ops Briefing Workflow JSON */}
+          {/* Hướng dẫn lấy bộ workflow n8n từ thư mục n8n/ trong repo (không phát hành qua /n8n/ nữa) */}
           <section aria-labelledby="n8n-download-heading" className="rounded-2xl border border-[#bfdbfe] bg-[#eff6ff] p-4 sm:p-5 space-y-3">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-1">
-                <div className="text-[11px] font-bold uppercase tracking-wide text-[#0056b3]">
-                  Tự động hóa 07:00 sáng T2–T7
-                </div>
-                <h2 id="n8n-download-heading" className="text-base font-bold text-[#0f172a]">
-                  Workflow n8n &ldquo;Morning Ops Briefing Agent&rdquo;
-                </h2>
-                <p className="text-xs leading-relaxed text-[#334155]">
-                  Bộ 2 workflow chuẩn n8n (chạy tốt trên cả n8n Cloud &amp; self-host, không cần <code className="hp-mono">$env</code>): Workflow 1 lắng nghe IMAP Hợp Phát (<code className="hp-mono">pro207.emailserver.vn:993</code>) tách việc Base.vn &amp; Email công việc; Workflow 2 chạy 07:00 dùng Gemini lập kế hoạch 6 mục gửi Telegram.
-                </p>
+            <div className="space-y-1">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-[#0056b3]">
+                Tự động hóa 07:00 sáng T2–T7
               </div>
-              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <a
-                  id="btn-download-n8n-workflow"
-                  href={assetPath("/n8n/morning-ops-briefing-workflow.json")}
-                  download="morning-ops-briefing-workflow.json"
-                  className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-xl bg-[#0056b3] px-4 text-sm font-bold text-white hover:bg-[#004494]"
-                >
-                  ⬇ Tải Workflow 2 (07:00 Briefing)
-                </a>
-                <a
-                  id="btn-download-n8n-imap"
-                  href={assetPath("/n8n/imap-inbox-collector-workflow.json")}
-                  download="imap-inbox-collector-workflow.json"
-                  className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-xl border border-[#0056b3] bg-white px-4 text-sm font-bold text-[#0056b3] hover:bg-[#dbeafe]"
-                >
-                  ⬇ Tải Workflow 1 (IMAP Trigger)
-                </a>
-              </div>
+              <h2 id="n8n-download-heading" className="text-base font-bold text-[#0f172a]">
+                Workflow n8n &ldquo;Morning Ops Briefing Agent&rdquo;
+              </h2>
+              <p className="text-xs leading-relaxed text-[#334155]">
+                Bộ 2 workflow chuẩn n8n (chạy tốt trên cả n8n Cloud &amp; self-host, không cần <code className="hp-mono">$env</code>): Workflow 1 lắng nghe hộp thư IMAP Hợp Phát (SSL 993) tách việc Base.vn &amp; Email công việc; Workflow 2 chạy 07:00 gộp 2 nguồn rồi gọi Gemini (mặc định <code className="hp-mono">gemini-2.5-flash</code>) đúng 1 lần, lập kế hoạch 6 mục gửi Telegram.
+              </p>
+            </div>
+            <div id="n8n-repo-note" className="rounded-xl border border-[#cbd5e1] bg-white p-3 text-xs leading-relaxed text-[#334155]">
+              <p className="font-bold text-[#0f172a]">Lấy file từ thư mục <code className="hp-mono">n8n/</code> trong repo (app không còn nút tải trực tiếp):</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                <li><code className="hp-mono break-all">n8n/imap-inbox-collector-workflow.json</code> — Workflow 1 (IMAP Trigger)</li>
+                <li><code className="hp-mono break-all">n8n/morning-ops-briefing-workflow.json</code> — Workflow 2 (07:00 Briefing)</li>
+                <li><code className="hp-mono break-all">n8n/SETUP_MORNING_BRIEFING.md</code> — hướng dẫn cài đặt &amp; khai báo credential</li>
+              </ul>
+              <p className="mt-1">Trong n8n chọn <strong>Import from File</strong>, gắn credential IMAP / Gemini / Telegram của Hợp Phát rồi bật Active.</p>
             </div>
           </section>
         </div>
