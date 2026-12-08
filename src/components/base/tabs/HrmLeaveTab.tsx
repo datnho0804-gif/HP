@@ -4,9 +4,9 @@ import { useMemo, useState } from "react";
 import { BASE_HRM_POLICY_2026 } from "@/data/base-policies";
 import {
   buildBaseLeaveTitle,
-  openBaseWorkflowWithPrefill,
   type BaseEmployeeProfile,
 } from "@/lib/base-integration";
+import { useBaseActionConfirm } from "@/components/providers/BaseActionConfirmProvider";
 import { IconExternalLink, IconMapPin } from "@/components/ui/NativeIcons";
 
 function todayIso(): string {
@@ -20,6 +20,7 @@ export interface HrmLeaveTabProps {
 }
 
 export function HrmLeaveTab({ profile, onToast }: HrmLeaveTabProps) {
+  const { confirmBaseWorkflow } = useBaseActionConfirm();
   const [checkinLocation, setCheckinLocation] = useState("");
   const [selectedLeaveId, setSelectedLeaveId] = useState<string>(BASE_HRM_POLICY_2026.leaveTypes[0]!.id);
   const [leaveDate, setLeaveDate] = useState<string>(todayIso());
@@ -81,7 +82,7 @@ export function HrmLeaveTab({ profile, onToast }: HrmLeaveTabProps) {
             type="button"
             id="btn-hrm-checkin-field"
             onClick={() =>
-              void openBaseWorkflowWithPrefill(
+              void confirmBaseWorkflow(
                 "cham_cong",
                 { locationNote: checkinLocation },
                 { contextSource: "base-docs-hrm", onToast },
@@ -96,7 +97,7 @@ export function HrmLeaveTab({ profile, onToast }: HrmLeaveTabProps) {
             type="button"
             id="btn-hrm-checkin-hl"
             onClick={() =>
-              void openBaseWorkflowWithPrefill(
+              void confirmBaseWorkflow(
                 "cham_cong",
                 { rawText: BASE_HRM_POLICY_2026.checkinModes[1]!.notePrefix },
                 { contextSource: "base-docs-hrm", onToast },
@@ -111,7 +112,7 @@ export function HrmLeaveTab({ profile, onToast }: HrmLeaveTabProps) {
             type="button"
             id="btn-hrm-checkin-bp"
             onClick={() =>
-              void openBaseWorkflowWithPrefill(
+              void confirmBaseWorkflow(
                 "cham_cong",
                 { rawText: BASE_HRM_POLICY_2026.checkinModes[2]!.notePrefix },
                 { contextSource: "base-docs-hrm", onToast },
@@ -174,7 +175,7 @@ export function HrmLeaveTab({ profile, onToast }: HrmLeaveTabProps) {
           type="button"
           id="btn-copy-open-hrm-title"
           onClick={() =>
-            void openBaseWorkflowWithPrefill(
+            void confirmBaseWorkflow(
               "cham_cong",
               { rawText: generatedLeaveTitle },
               { contextSource: "base-docs-hrm", onToast },

@@ -11,6 +11,7 @@ import { ReminderScheduler } from "@/components/notifications/ReminderScheduler"
 import { NotificationBellButton } from "@/components/notifications/NotificationBellButton";
 import { useContinuousAi } from "@/components/providers/ContinuousAiProvider";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
+import { BaseActionConfirmProvider } from "@/components/providers/BaseActionConfirmProvider";
 import { IconChevronRight, IconSettings } from "@/components/ui/NativeIcons";
 
 interface PrimaryTab {
@@ -104,7 +105,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const logoUrl = assetPath("/hopphat-logo.png");
 
   return (
-    <div className="min-h-dvh text-[var(--hp-ink)] lg:flex">
+    <BaseActionConfirmProvider>
+      <div className="min-h-dvh text-[var(--hp-ink)] lg:flex">
       {/* Desktop sidebar */}
       <aside
         aria-label="Điều hướng chính"
@@ -222,8 +224,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main column */}
-      <div className="flex min-w-0 flex-1 flex-col pb-[calc(92px+env(safe-area-inset-bottom))] lg:pb-10">
-        {/* Mobile frosted top bar */}
+      <div className="flex min-w-0 flex-1 flex-col pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-10">
+        {/* Mobile frosted top bar — tràn nền lên sát mép trên Status Bar */}
         <header className="hp-glass sticky top-0 z-30 border-b border-[var(--hp-border)] pt-[env(safe-area-inset-top)] lg:hidden">
           <div className="flex min-h-[54px] items-center justify-between gap-2 px-3.5 py-1.5">
             <Link
@@ -261,12 +263,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      {/* Mobile floating 5-tab bar */}
+      {/* Mobile bottom 5-tab bar — tràn nền phủ gọn thanh cử chỉ dưới đáy (không còn dải đen) */}
       <nav
         aria-label="5 phân hệ chính"
-        className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 lg:hidden"
+        className="hp-glass fixed inset-x-0 bottom-0 z-30 border-t border-[var(--hp-border)] px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] lg:hidden"
       >
-        <ul className="hp-glass grid grid-cols-5 rounded-[26px] border border-[var(--hp-border)] p-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.12)]">
+        <ul className="mx-auto grid max-w-xl grid-cols-5">
           {PRIMARY_TABS.map((tab) => {
             const active = isTabActive(pathname, tab);
             return (
@@ -274,7 +276,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-[20px] px-0.5 text-[10.5px] tracking-tight transition-transform active:scale-[0.98] ${
+                  className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-[16px] px-0.5 text-[10.5px] tracking-tight transition-transform active:scale-[0.98] ${
                     active ? "font-bold text-[var(--hp-blue)]" : "font-medium text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"
                   }`}
                 >
@@ -292,6 +294,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </ul>
       </nav>
-    </div>
+      </div>
+    </BaseActionConfirmProvider>
   );
 }

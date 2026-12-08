@@ -28,6 +28,7 @@
     "@capacitor/filesystem": "^8.1.6",
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/share": "^8.0.3",
+    "@capacitor/status-bar": "^8.0.4",
     "@ducanh2912/next-pwa": "^10.2.9",
     "@react-pdf/renderer": "^4.9.2",
     "@supabase/supabase-js": "^2.119.2",

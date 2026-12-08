@@ -6,10 +6,9 @@ import { BASE_WORKFLOW_PORTALS, type BaseWorkflowKey } from "@/data/base-policie
 import {
   formatBaseTechnicalReport,
   loadLocalEmployeeProfile,
-  openBaseWorkflowWithPrefill,
   type BasePrefillReportData,
 } from "@/lib/base-integration";
-import { sendQuickTelegramOrShare } from "@/lib/telegram-client";
+import { useBaseActionConfirm } from "@/components/providers/BaseActionConfirmProvider";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { IconCheck, IconExternalLink, IconSend, IconX } from "@/components/ui/NativeIcons";
 
@@ -38,6 +37,7 @@ export function BaseHubSheet({
   contextSource = "app",
   onSuccessToast,
 }: BaseHubSheetProps) {
+  const { confirmBaseWorkflow, confirmTelegramSend } = useBaseActionConfirm();
   const [workflowKey, setWorkflowKey] = useState<BaseWorkflowKey>(defaultWorkflow);
   const [draftText, setDraftText] = useState("");
   const [toast, setToast] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
@@ -90,7 +90,7 @@ export function BaseHubSheet({
   async function handleCopyAndOpen(forceWeb = false) {
     setSubmitting(true);
     try {
-      await openBaseWorkflowWithPrefill(
+      await confirmBaseWorkflow(
         workflowKey,
         { rawText: draftText },
         {
@@ -112,7 +112,8 @@ export function BaseHubSheet({
     setSendingTg(true);
     try {
       const portalLabel = BASE_WORKFLOW_PORTALS.find((p) => p.key === workflowKey)?.shortLabel ?? "Báo cáo Base.vn";
-      const res = await sendQuickTelegramOrShare(draftText, portalLabel);
+      const res = await confirmTelegramSend(draftText, portalLabel);
+      if (!res) return;
       setToast({ kind: res.ok ? "ok" : "error", text: res.message });
       if (res.ok) onSuccessToast?.(res.message);
     } finally {

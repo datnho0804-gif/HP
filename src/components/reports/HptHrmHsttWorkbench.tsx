@@ -27,6 +27,7 @@ import {
   setSetting,
 } from "@/lib/db";
 import { exportPdfFile, type PdfExportResult } from "@/lib/native-pdf-export";
+import { useBaseActionConfirm } from "@/components/providers/BaseActionConfirmProvider";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
 import type {
   HptHrmFormId,
@@ -56,6 +57,7 @@ export function HptHrmHsttWorkbench({
   sharedEngineerSignature,
   onPdfExported,
 }: Props) {
+  const { confirmFileShare } = useBaseActionConfirm();
   const todayIso = useMemo(() => toIsoDateInput(new Date()), []);
   const todayVn = useMemo(() => formatDateVn(todayIso), [todayIso]);
 
@@ -515,47 +517,58 @@ export function HptHrmHsttWorkbench({
   }
 
   async function handleExportOfficialPdf() {
-    setPdfBusy(true);
-    setStatusNotice(null);
-    try {
-      const rec = buildOfficialRecord();
-      await persistEmployeeProfile();
-      await getDb().hrmHsttRecords.put(rec);
-      setEditingRecordId(rec.id);
+    const rec = buildOfficialRecord();
+    const filePrefix =
+      rec.category === "hrm"
+        ? `${rec.formId.toUpperCase()}_${rec.employeeCode || "NV"}`
+        : rec.documentCode.replace(/\//g, "-");
 
-      const { generateHptOfficialFormPdfBlob } = await import("@/lib/pdf-hrm-hstt");
-      const blob = await generateHptOfficialFormPdfBlob(rec);
+    await confirmFileShare({
+      title: `Xác nhận xuất & chia sẻ PDF ${rec.appendixCode}`,
+      fileName: `${filePrefix}.pdf`,
+      extraLines: [
+        `Biểu mẫu: ${rec.officialTitle}`,
+        `Số chứng từ: ${rec.documentCode}`,
+        `Nhân viên: ${rec.employeeName}`,
+      ],
+      action: async () => {
+        setPdfBusy(true);
+        setStatusNotice(null);
+        try {
+          await persistEmployeeProfile();
+          await getDb().hrmHsttRecords.put(rec);
+          setEditingRecordId(rec.id);
 
-      const filePrefix =
-        rec.category === "hrm"
-          ? `${rec.formId.toUpperCase()}_${rec.employeeCode || "NV"}`
-          : rec.documentCode.replace(/\//g, "-");
+          const { generateHptOfficialFormPdfBlob } = await import("@/lib/pdf-hrm-hstt");
+          const blob = await generateHptOfficialFormPdfBlob(rec);
 
-      const exported = await exportPdfFile(blob, {
-        modelCode: filePrefix,
-        title: `${rec.officialTitle} (${rec.appendixCode})`,
-        subtitle: `${rec.documentCode} · ${rec.employeeName}`,
-        onSaved: (savedInfo) => {
-          onPdfExported(savedInfo);
+          const exported = await exportPdfFile(blob, {
+            modelCode: filePrefix,
+            title: `${rec.officialTitle} (${rec.appendixCode})`,
+            subtitle: `${rec.documentCode} · ${rec.employeeName}`,
+            onSaved: (savedInfo) => {
+              onPdfExported(savedInfo);
+              setStatusNotice(
+                `✓ Đã xuất PDF form chuẩn Hợp Phát tại: ${savedInfo.displayPath} (${savedInfo.sizeKb} KB).`,
+              );
+            },
+          });
+
+          onPdfExported(exported);
+          if (exported.shareWarning) {
+            setStatusNotice(
+              `✓ Đã lưu PDF tại: ${exported.displayPath} (${exported.sizeKb} KB). Mở chia sẻ không thành công: ${exported.shareWarning}`,
+            );
+          }
+        } catch (err) {
           setStatusNotice(
-            `✓ Đã xuất PDF form chuẩn Hợp Phát tại: ${savedInfo.displayPath} (${savedInfo.sizeKb} KB).`,
+            `[!] Lỗi xuất PDF form chuẩn: ${err instanceof Error ? err.message : "Không xác định"}`,
           );
-        },
-      });
-
-      onPdfExported(exported);
-      if (exported.shareWarning) {
-        setStatusNotice(
-          `✓ Đã lưu PDF tại: ${exported.displayPath} (${exported.sizeKb} KB). Mở chia sẻ không thành công: ${exported.shareWarning}`,
-        );
-      }
-    } catch (err) {
-      setStatusNotice(
-        `[!] Lỗi xuất PDF form chuẩn: ${err instanceof Error ? err.message : "Không xác định"}`,
-      );
-    } finally {
-      setPdfBusy(false);
-    }
+        } finally {
+          setPdfBusy(false);
+        }
+      },
+    });
   }
 
   function handleTransferDecisionToTravelOrder() {

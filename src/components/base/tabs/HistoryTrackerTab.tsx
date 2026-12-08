@@ -6,13 +6,12 @@ import {
   computeAdvanceCountdown,
   formatVnDate,
   formatVndCurrency,
-  openBaseWorkflowWithPrefill,
   type BaseAdvanceRecord,
   type BaseCopyHistoryRecord,
   type BaseEmployeeProfile,
 } from "@/lib/base-integration";
 import { getDb, newId, nowIso } from "@/lib/db";
-import { sendQuickTelegramOrShare } from "@/lib/telegram-client";
+import { useBaseActionConfirm } from "@/components/providers/BaseActionConfirmProvider";
 import { MorningBriefingCard } from "@/components/base/MorningBriefingCard";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { IconCheck, IconExternalLink, IconSend, IconTrash } from "@/components/ui/NativeIcons";
@@ -30,6 +29,7 @@ export interface HistoryTrackerTabProps {
 }
 
 export function HistoryTrackerTab({ profile, advances, history, onToast }: HistoryTrackerTabProps) {
+  const { confirmBaseWorkflow, confirmTelegramSend } = useBaseActionConfirm();
   const [newAdvCode, setNewAdvCode] = useState("");
   const [newAdvDestination, setNewAdvDestination] = useState("");
   const [newAdvPurpose, setNewAdvPurpose] = useState("");
@@ -79,8 +79,8 @@ export function HistoryTrackerTab({ profile, advances, history, onToast }: Histo
   async function handleSendEntryTelegram(entry: BaseCopyHistoryRecord) {
     setSendingEntryId(entry.id);
     try {
-      const res = await sendQuickTelegramOrShare(entry.content, entry.workflowLabel);
-      onToast(res.message);
+      const res = await confirmTelegramSend(entry.content, entry.workflowLabel);
+      if (res) onToast(res.message);
     } finally {
       setSendingEntryId(null);
     }
@@ -277,7 +277,7 @@ export function HistoryTrackerTab({ profile, advances, history, onToast }: Histo
                   <button
                     type="button"
                     onClick={() =>
-                      void openBaseWorkflowWithPrefill(
+                      void confirmBaseWorkflow(
                         entry.workflowKey,
                         { rawText: entry.content },
                         { contextSource: "recent-recopy", skipHistory: true, onToast },

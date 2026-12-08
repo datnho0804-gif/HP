@@ -11,10 +11,9 @@ import {
 } from "@/data/base-policies";
 import {
   formatBaseTechnicalReport,
-  openBaseWorkflowWithPrefill,
   type BaseEmployeeProfile,
 } from "@/lib/base-integration";
-import { sendQuickTelegramOrShare } from "@/lib/telegram-client";
+import { useBaseActionConfirm } from "@/components/providers/BaseActionConfirmProvider";
 import { FlagBannerList } from "@/components/ui/DataStatusPrimitives";
 import { IconChevronRight, IconCopy, IconExternalLink, IconSend } from "@/components/ui/NativeIcons";
 
@@ -25,6 +24,7 @@ export interface TechWorkflowTabProps {
 }
 
 export function TechWorkflowTab({ profile, workflowPrefix, onToast }: TechWorkflowTabProps) {
+  const { confirmBaseWorkflow, confirmTelegramSend } = useBaseActionConfirm();
   const [techWorkflow, setTechWorkflow] = useState<BaseWorkflowKey>("mo_may");
   const [techCustomer, setTechCustomer] = useState("");
   const [techModel, setTechModel] = useState("");
@@ -70,8 +70,8 @@ export function TechWorkflowTab({ profile, workflowPrefix, onToast }: TechWorkfl
   async function handleSendTelegram() {
     setSendingTg(true);
     try {
-      const res = await sendQuickTelegramOrShare(techPreview, activePortal.label);
-      onToast(res.message);
+      const res = await confirmTelegramSend(techPreview, activePortal.label);
+      if (res) onToast(res.message);
     } finally {
       setSendingTg(false);
     }
@@ -177,7 +177,7 @@ export function TechWorkflowTab({ profile, workflowPrefix, onToast }: TechWorkfl
             <button
               type="button"
               onClick={() =>
-                void openBaseWorkflowWithPrefill(
+                void confirmBaseWorkflow(
                   techWorkflow,
                   { rawText: techPreview },
                   { contextSource: "base-docs-web", forceWeb: true, onToast },
@@ -348,7 +348,7 @@ export function TechWorkflowTab({ profile, workflowPrefix, onToast }: TechWorkfl
               type="button"
               id="btn-copy-open-tech-report"
               onClick={() =>
-                void openBaseWorkflowWithPrefill(
+                void confirmBaseWorkflow(
                   techWorkflow,
                   { rawText: techPreview },
                   { contextSource: "base-docs", onToast },

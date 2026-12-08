@@ -11,11 +11,11 @@ import {
   buildHsttCode,
   calculateBusinessTripBudget,
   formatVndCurrency,
-  openBaseWorkflowWithPrefill,
   type BaseEmployeeProfile,
 } from "@/lib/base-integration";
 import { getDb, newId, nowIso } from "@/lib/db";
 import type { PdfExportResult } from "@/lib/native-pdf-export";
+import { useBaseActionConfirm } from "@/components/providers/BaseActionConfirmProvider";
 import {
   IconAlertTriangle,
   IconCheck,
@@ -35,6 +35,7 @@ export interface HsttFinanceTabProps {
 }
 
 export function HsttFinanceTab({ profile, onToast, onSwitchToTracking }: HsttFinanceTabProps) {
+  const { confirmBaseWorkflow, confirmFileShare } = useBaseActionConfirm();
   const [hsttPrefix, setHsttPrefix] = useState<HsttPrefixCode>("ĐNTU-CTP");
   const [hsttDate, setHsttDate] = useState<string>(todayIso());
   const [tripDestination, setTripDestination] = useState("");
@@ -93,24 +94,37 @@ export function HsttFinanceTab({ profile, onToast, onSwitchToTracking }: HsttFin
           : kind === "PL05"
             ? buildHsttCode("ĐNTTTU-CTP", profile.employeeCode, hsttDate)
             : `GĐĐ/HPT/${profile.employeeCode.trim().toUpperCase() || "MaNV"}/${hsttDate.replace(/-/g, "").slice(2)}`;
-      const { exportBaseHsttPdf } = await import("@/components/base/HsttPdfTemplates");
-      const info = await exportBaseHsttPdf(
-        {
-          kind,
-          documentCode: codeForKind,
-          date: hsttDate,
-          profile,
-          destination: tripDestination,
-          purpose: tripPurpose,
-          fromDate: tripFromDate,
-          toDate: tripToDate,
-          days: tripDays,
-          nights: tripNights,
-          hasLodgingInvoice,
-          budget: tripBudget,
+
+      const info = await confirmFileShare({
+        title: `Xác nhận xuất & chia sẻ PDF ${kind}`,
+        fileName: `${codeForKind.replace(/\//g, "-")}.pdf`,
+        extraLines: [
+          `Nhân viên: ${profile.fullName}`,
+          `Điểm đến: ${tripDestination || "Nhà máy khách hàng"}`,
+          `Tổng dự tính: ${formatVndCurrency(tripBudget.grandTotalVnd)}`,
+        ],
+        action: async () => {
+          const { exportBaseHsttPdf } = await import("@/components/base/HsttPdfTemplates");
+          return exportBaseHsttPdf(
+            {
+              kind,
+              documentCode: codeForKind,
+              date: hsttDate,
+              profile,
+              destination: tripDestination,
+              purpose: tripPurpose,
+              fromDate: tripFromDate,
+              toDate: tripToDate,
+              days: tripDays,
+              nights: tripNights,
+              hasLodgingInvoice,
+              budget: tripBudget,
+            },
+            (saved) => setPdfResult(saved),
+          );
         },
-        (saved) => setPdfResult(saved),
-      );
+      });
+      if (!info) return;
       setPdfResult(info);
       onToast(`Đã xuất PDF ${kind} (${info.fileName} · ${info.sizeKb} KB).`);
     } finally {
@@ -199,7 +213,7 @@ export function HsttFinanceTab({ profile, onToast, onSwitchToTracking }: HsttFin
             type="button"
             id="btn-copy-open-hstt-code"
             onClick={() =>
-              void openBaseWorkflowWithPrefill(
+              void confirmBaseWorkflow(
                 "de_xuat",
                 { rawText: generatedHsttCode },
                 { contextSource: "base-docs-hstt", onToast },
