@@ -52,6 +52,41 @@ export class TechOpsDB extends Dexie {
   aiInteractions!: EntityTable<AiInteraction, "id">;
   hrmHsttRecords!: EntityTable<HptOfficialFormRecord, "id">;
   handbookBookmarks!: EntityTable<HandbookBookmark, "id">;
+  baseCopyHistory!: EntityTable<{
+    id: string;
+    workflowKey: string;
+    workflowLabel: string;
+    url: string;
+    content: string;
+    contextSource?: string;
+    createdAt: string;
+  }, "id">;
+  baseAdvanceTracking!: EntityTable<{
+    id: string;
+    documentCode: string;
+    purpose: string;
+    customerOrDestination: string;
+    amountVnd: number;
+    advanceDate: string;
+    status: "open" | "settled";
+    settledAt?: string;
+    note?: string;
+    updatedAt: string;
+  }, "id">;
+  morningBriefings!: EntityTable<{
+    id: string;
+    date: string;
+    summary: string;
+    fullText: string;
+    counts: {
+      p0: number;
+      p1: number;
+      p2: number;
+      emails: number;
+    };
+    source?: string;
+    receivedAt: string;
+  }, "id">;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -92,6 +127,13 @@ export class TechOpsDB extends Dexie {
     // v5 — Cẩm nang hiệu chỉnh 2 bước: hướng dẫn đã lưu để mở lại offline (chỉ thêm bảng)
     this.version(5).stores({
       handbookBookmarks: "id, modelCode, updatedAt",
+    });
+
+    // v6 — Phân hệ Base.vn (/base-docs) & Bản tin sáng n8n 07:00 (chỉ thêm bảng, giữ nguyên 100% bảng cũ)
+    this.version(6).stores({
+      baseCopyHistory: "id, workflowKey, createdAt",
+      baseAdvanceTracking: "id, documentCode, advanceDate, status, updatedAt",
+      morningBriefings: "id, date, receivedAt",
     });
   }
 }

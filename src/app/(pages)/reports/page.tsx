@@ -18,6 +18,7 @@ import {
 import { exportPdfFile, reshareSavedPdf, type PdfExportResult } from "@/lib/native-pdf-export";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { SignaturePadCanvas } from "@/components/reports/SignaturePadCanvas";
+import { BaseReportActionButton } from "@/components/base/BaseHubSheet";
 
 const HptHrmHsttWorkbench = dynamic(
   () => import("@/components/reports/HptHrmHsttWorkbench").then((m) => m.HptHrmHsttWorkbench),
@@ -243,6 +244,53 @@ export default function ReportsAndPdfPage() {
   return (
     <div className="space-y-4">
       <h1 className="sr-only">Hồ sơ — 7 Biên bản ký tay xuất PDF</h1>
+
+      {!isCustomer ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#bfdbfe] bg-white px-4 py-3">
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-wide text-[#0056b3]">Base.vn · Đồng bộ biên bản</div>
+            <p className="text-xs text-[#475569]">
+              Copy nhanh thông tin biên bản hiện tại để dán lên Base Workflow hoặc mở phân hệ Hồ sơ Base.vn.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <BaseReportActionButton
+              id="btn-reports-send-base"
+              contextSource="reports"
+              defaultWorkflow={
+                selectedType === "kiem-tra-truoc-vh"
+                  ? "mo_may"
+                  : selectedType === "giao-may" || selectedType === "chay-thu" || selectedType === "nghiem-thu"
+                    ? "giao_may"
+                    : "kiem_tra"
+              }
+              prefill={{
+                customerName,
+                modelCode,
+                serial,
+                technicianName,
+                airPressureMpa: formValues.apSuatKhiMpa || "",
+                voltage: formValues.dienNguon || "",
+                workDone: [
+                  templates.find((t) => t.reportType === selectedType)?.title,
+                  projectCode ? `Mã dự án: ${projectCode}` : "",
+                  ...Object.entries(formValues)
+                    .filter(([, v]) => Boolean(v && v.trim()))
+                    .map(([k, v]) => `${k}: ${v.trim()}`),
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+              }}
+            />
+            <Link
+              href="/base-docs"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#0056b3] px-4 text-xs font-bold text-white hover:bg-[#004494]"
+            >
+              Hồ sơ Base.vn →
+            </Link>
+          </div>
+        </div>
+      ) : null}
 
       {/* 1. 7 OFFLINE HOPPHAT E-FORMS + 2-PARTY SIGNATURE + PDF EXPORT */}
       <section aria-labelledby="seven-eforms-heading" className="space-y-2">
