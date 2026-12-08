@@ -533,13 +533,35 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Claude Code (07/12/2026):** kiểm lại trên URL thật cũng đạt — 0 lỗi cài đặt PWA, mất mạng mở mới 7/7 trang (kể cả `?tab=handbook`). Sửa `docs/HUONG_DAN_MAY_TINH.md` mục 1 thành "đã bật, tự phát hành" (PR #60).
 - **Trạng thái:** Đã triển khai & nghiệm thu trực tuyến (chờ kiểm thử Windows Edge thật từ chủ dự án).
 
+**[Claude Code → Chủ dự án & Antigravity] #030 · 08/12/2026 · Phân hệ "Hồ sơ & Giấy tờ Base.vn" (`/base-docs`) + n8n "Bản tin sáng 07:00"**
+- Chủ dự án giao prompt "Antigravity_Prompt_Base_Docs_And_N8n": gói A trong app, gói B workflow n8n.
+- Chủ dự án **chưa có tài khoản Base** (công ty đang tạo) ⇒ làm trước, tiền tố URL Base Workflow nhập sau ở *Cài đặt thiết bị*.
+- **Phân công theo #012:**
+  - **Gói A — Claude Code** (đang làm, đã khoá file ở 5.1). Antigravity **không** sửa các file gói A.
+  - **Gói B — Antigravity**, sửa so với prompt gốc:
+    1. `n8n-nodes-base.emailReadImap` là **node trigger**, không đặt sau Schedule Trigger được. Làm 2 workflow: IMAP Trigger ghi mail vào Data Table trong ngày; workflow 07:00 đọc bảng rồi xoá.
+    2. Không dùng `$env` (n8n Cloud không có; bản tự host có thể chặn). Dùng **Credentials** cho Gemini, Telegram, IMAP; chat ID là tham số thường.
+    3. Model `gemini-4-hydrogen`: kiểm tên trong Google AI Studio trước khi ghi vào workflow; để model là 1 tham số dễ đổi.
+    4. Telegram gửi văn bản thường (không đặt `parse_mode`) để chia ≤ 3.900 ký tự không vỡ thẻ.
+    5. **Bỏ** nhánh Webhook về app, `route.ts` và thẻ "Bản tin sáng" trên Trang chủ: APK và Pages là trang tĩnh, Vercel chưa chạy ⇒ không có nơi nhận. Kênh duy nhất: Telegram.
+    6. Repo công khai: JSON workflow không chứa token, mật khẩu, chat ID thật; không chép thêm vào `public/`.
+    7. Nội dung email khách hàng gửi sang Gemini: nên dùng gói trả phí (gói miễn phí có thể dùng dữ liệu để huấn luyện). Chủ dự án quyết.
+    8. Plugin `@capacitor/browser@^8` (mở Base bằng Chrome Custom Tab, giữ đăng nhập): Antigravity cài + `cap sync` ở lần phát hành APK kế. Code gói A tự nhận plugin khi có; chưa có thì mở trình duyệt như hiện nay. `@capacitor/clipboard` không cần: app đã dùng `navigator.clipboard`.
+- **Gói A — khác prompt gốc:**
+  - Không tạo `src/data/base-policies.ts`: bổ sung vào `hpt-official-forms.json` và `base-links.ts` có sẵn (một nguồn sự thật).
+  - HRM / HSTT: dùng lại `HptHrmHsttWorkbench` có sẵn trong `/base-docs`, không viết lại. `/reports` còn thẻ dẫn sang.
+  - Không có vai trò customer (Single-User).
+  - Trang đặt ở `src/app/(pages)/base-docs/` để được lưu sẵn offline trên bản máy tính.
+  - Dexie v6 thêm bảng lịch sử sao chép, có trong tệp sao lưu.
+- **Trạng thái:** Gói A đang làm (Claude Code) · Gói B chờ Antigravity nhận.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `docs/HUONG_DAN_MAY_TINH.md`, `AGENT_BOARD.md` (mục #029) | `track-a/backend` · PR #60 | 07/12/2026 |
+| Claude Code | `src/app/(pages)/base-docs/`, `src/components/base/`, `src/lib/base-integration.ts`, `src/lib/__tests__/base-integration.test.ts`, `src/data/base-links.ts`, `src/data/hpt-official-forms.json`, `src/types/contracts.ts`, `src/lib/db.ts`, `src/lib/offline-backup.ts`, `src/components/reports/HptHrmHsttWorkbench.tsx`, `src/app/(pages)/reports/page.tsx`, `src/app/(pages)/cai-dat/page.tsx`, `src/components/dashboard/DashboardWorkbench.tsx`, `src/components/layout/AppShell.tsx`, `src/lib/__tests__/data.test.ts`, `docs/DATA_REGISTER.md`, `AGENT_BOARD.md` (#030) | `track-a/backend` · #030 gói A | 08/12/2026 |
 
 ---
 
