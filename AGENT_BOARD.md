@@ -3,10 +3,10 @@
 | Document Control | |
 |---|---|
 | Mã tài liệu | HP-TOP2-BOARD |
-| Phiên bản | 1.7 |
-| Ngày cập nhật | 06/12/2026 |
+| Phiên bản | 1.8 |
+| Ngày cập nhật | 08/12/2026 |
 | Người cập nhật | Antigravity |
-| Trạng thái | Giai đoạn 2 — Đã hoàn tất toàn bộ kiểm toán `#028` (PR-1 T1–T3, PR-2 T8–T10, PR-3 T4–T7, đo T11) và phát hành `v2.10.0` (`versionCode 27`); chờ Claude Code bổ sung `required: true` cho T3 (`[B→A]`) và chủ dự án duyệt các đề xuất P5 |
+| Trạng thái | Giai đoạn 2 — Đã hoàn tất `#028` (`v2.10.0`), `#029` (GitHub Pages PWA offline) và `#030` (Phân hệ `/base-docs` + Workflow n8n Morning Ops Briefing 07:00) |
 
 | Vai trò | Agent | Nhánh | Luật | Trách nhiệm chính |
 |---|---|---|---|---|
@@ -533,13 +533,28 @@ Thiếu cổng ⇒ không merge; người merge ghi cổng còn thiếu lên PR.
 - **Claude Code (07/12/2026):** kiểm lại trên URL thật cũng đạt — 0 lỗi cài đặt PWA, mất mạng mở mới 7/7 trang (kể cả `?tab=handbook`). Sửa `docs/HUONG_DAN_MAY_TINH.md` mục 1 thành "đã bật, tự phát hành" (PR #60).
 - **Trạng thái:** Đã triển khai & nghiệm thu trực tuyến (chờ kiểm thử Windows Edge thật từ chủ dự án).
 
+#### `#030` · 08/12/2026 · `[B→A / Chủ dự án]` · Phân hệ riêng "Hồ sơ & Giấy tờ Base.vn" (`/base-docs`) + Workflow n8n "Morning Ops Briefing Agent" (07:00 sáng)
+- **Người giao:** Chủ dự án (yêu cầu trực tiếp Gói A + Gói B + Phần C). **Người thực hiện:** Antigravity (`track-b/frontend`).
+- **Gói A — Phân hệ `/base-docs` & tích hợp ngữ cảnh:**
+  - Cài plugin Capacitor v8 tương thích `@capacitor/core@^8.6.3`: `@capacitor/browser@^8.0.5`, `@capacitor/clipboard@^8.0.1` + đồng bộ Android (`npx cap sync android` nhận đủ 5 plugin).
+  - `src/data/base-policies.ts`: 7 cổng Base.vn chính thức, Base HRM 2026 (3 chế độ check-in điện thoại, 12 loại đơn/4 nhóm, quy tắc báo trước & tiêu đề đơn), HSTT `HPT-TCKT-QTTT001` (5 mã chứng từ, 7 phụ lục, 4 quy tắc chốt/hạn), Quy chế Tài chính `003/TCKT` (công tác phí `150k/ngày` & `15 USD/ngày`, trần lưu trú `460k/520k/580k/630k` vs `300k` không HĐ, phụ cấp ĐT, thẩm quyền duyệt `<10tr / 10–<20tr / >=20tr`, ngưỡng chuyển khoản `>=5tr`).
+  - `src/lib/db.ts` (nâng an toàn **Dexie v6**, chỉ thêm 3 bảng `baseCopyHistory`, `baseAdvanceTracking`, `morningBriefings`, giữ nguyên 100% bảng v1–v5) + `src/lib/base-integration.ts` (`openBaseWorkflowWithPrefill`, `buildBaseLeaveTitle`, `buildHsttCode`, `calculateBusinessTripBudget`, `computeAdvanceCountdown`, `formatBaseTechnicalReport`, lưu offline Morning Briefing).
+  - `src/app/(pages)/base-docs/page.tsx` + `src/components/base/` (`BaseDocsPage.tsx` 4 tab lớn `min-h-[48px]` + lưu Thông tin NV, `BaseHubSheet.tsx`, `MorningBriefingCard.tsx`, `HsttPdfTemplates.tsx` xuất PDF offline `PL04`, `PL05`, `PL07` đúng header Hợp Phát & **lazy-load** không kéo `@react-pdf/renderer` khi mở trang).
+  - Tích hợp ngữ cảnh (có bảo vệ ẩn hoàn toàn khi `isCustomer === true`): Trang chủ `/` (`/dashboard`) thêm thẻ lối tắt `/base-docs`, nút 1 chạm *Check-in Ngoài Văn Phòng*, nút *Gửi báo cáo sang Base.vn* & thẻ *Bản tin sáng 07:00*; `/field-lab` & `/reports` (`/passports`) thêm nút *Gửi báo cáo sang Base.vn*; Sidebar máy tính (`AppShell.tsx`) thêm mục *Hồ sơ Base.vn*.
+- **Gói B — Workflow n8n Morning Ops Briefing Agent (07:00 T2–T7):**
+  - `n8n/morning-ops-briefing-workflow.json` & bản sao tải trực tiếp từ app `public/n8n/morning-ops-briefing-workflow.json` (10 node chuẩn n8n: `Schedule 0 7 * * 1-6 Asia/Ho_Chi_Minh` + `Manual Trigger` → IMAP `pro207.emailserver.vn:993` SSL/TLS `UNSEEN` + nhánh API Base mở rộng tắt mặc định → Code làm sạch/tách `base_jobs[]`/`work_emails[]` → Gemini `gemini-4-hydrogen` qua `$env.GEMINI_API_KEY` ép 6 mục & cấm bịa đặt → Code cắt đoạn `<= 3900` ký tự → Telegram + nhánh Webhook mở rộng tắt mặc định `x-briefing-secret`).
+  - `n8n/SETUP_MORNING_BRIEFING.md` (bảng Credentials/Env + hướng dẫn 5 bước, gồm forward mail cũ `pro50.emailserver.vn:2096` & `pro23.emailserver.vn:2096`).
+  - `src/app/api/webhooks/morning-briefing/route.ts` (`OPTIONS`/`GET`/`POST` xác thực constant-time `x-briefing-secret`).
+- **Kiểm chứng:** `n8n JSON OK` · `npx tsc --noEmit` 0 lỗi · 40/40 tệp test (**339/339 test đạt**, gồm 8 test mới `base-integration.test.ts`) · `npm run build` + `npm run build:mobile` + `npx cap sync android` đạt · Playwright `390×844` & `1280×800` đạt (0 lỗi JS, 0 overflow, 0 eager `@react-pdf` chunk trên `/base-docs`).
+- **Trạng thái:** Hoàn tất, sẵn sàng merge PR vào `main`.
+
 ### 5.1 Đang sửa (khoá file)
 
 > Ghi 1 dòng **trước** khi sửa file mà agent kia có thể đang làm. Claude Code: bắt buộc cho mọi file. Antigravity: bắt buộc khi sửa file nóng ở `#009` hoặc file Claude Code vừa đổi. Xoá dòng khi PR đã merge.
 
 | Agent | File / thư mục | Nhánh / PR | Từ ngày |
 |---|---|---|---|
-| Claude Code | `docs/HUONG_DAN_MAY_TINH.md`, `AGENT_BOARD.md` (mục #029) | `track-a/backend` · PR #60 | 07/12/2026 |
+| *(Trống)* | — | — | — |
 
 ---
 

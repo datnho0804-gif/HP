@@ -8,13 +8,17 @@ import baseWorkflows from "@/data/base-workflows.json";
 import machinesSeed from "@/data/machines.json";
 import { SETTING_KEYS, getDb, setSetting } from "@/lib/db";
 import { assetPath } from "@/lib/asset-path";
+import { openBaseWorkflowWithPrefill } from "@/lib/base-integration";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
+import { BaseReportActionButton } from "@/components/base/BaseHubSheet";
+import { MorningBriefingCard } from "@/components/base/MorningBriefingCard";
 
 const FEATURED_CODES = ["P-LQL5", "LMS4", "KIX640 Pro", "CS-AP3/S"] as const;
 
 export function DashboardWorkbench() {
   const { isCustomer } = useUiPreferences();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [baseToast, setBaseToast] = useState<string | null>(null);
   const [showPrefixEditor, setShowPrefixEditor] = useState(false);
   const [prefixDraft, setPrefixDraft] = useState("");
   const [prefixSavedMsg, setPrefixSavedMsg] = useState<string | null>(null);
@@ -50,6 +54,75 @@ export function DashboardWorkbench() {
   return (
     <div className="space-y-5">
       <h1 className="sr-only">Trang chủ</h1>
+
+      {/* Prominent Internal Base.vn Hub + Quick Field Check-in + Morning Ops Briefing 07:00 (HIDDEN FOR CUSTOMER ROLE!) */}
+      {!isCustomer ? (
+        <div className="space-y-3.5">
+          <section
+            id="dashboard-base-docs-banner"
+            aria-labelledby="dashboard-base-docs-heading"
+            className="rounded-2xl border border-[#bfdbfe] bg-white p-4 space-y-3"
+          >
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wide text-[#0056b3]">
+                  Hành chính &amp; Điều phối hiện trường · Base.vn
+                </div>
+                <h2 id="dashboard-base-docs-heading" className="mt-0.5 text-base font-bold text-[#0f172a]">
+                  Hồ sơ &amp; Giấy tờ Base.vn
+                </h2>
+                <p className="text-xs text-[#475569]">
+                  7 cổng Base chính thức, Check-in GPS ngoài văn phòng, 12 đơn HRM, dự toán công tác phí 003/TCKT &amp; xuất PDF PL04/PL05/PL07.
+                </p>
+              </div>
+              <Link
+                id="btn-dashboard-open-base-docs"
+                href="/base-docs"
+                className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-xl bg-[#0056b3] px-4 text-sm font-bold text-white hover:bg-[#004494]"
+              >
+                Mở Hồ sơ Base.vn →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                id="btn-dashboard-checkin-field"
+                onClick={() =>
+                  void openBaseWorkflowWithPrefill(
+                    "cham_cong",
+                    { locationNote: "" },
+                    {
+                      contextSource: "dashboard-checkin",
+                      onToast: (msg) => {
+                        setBaseToast(msg);
+                        window.setTimeout(() => setBaseToast((prev) => (prev === msg ? null : prev)), 4000);
+                      },
+                    },
+                  )
+                }
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#0056b3]/40 bg-[#eaf3fc] px-4 text-sm font-bold text-[#0056b3] hover:bg-[#dcebfa]"
+              >
+                <span>Check-in Ngoài Văn Phòng ↗</span>
+              </button>
+              <BaseReportActionButton
+                id="btn-dashboard-send-base"
+                contextSource="dashboard"
+                className="w-full"
+              />
+            </div>
+
+            {baseToast ? (
+              <div role="status" className="rounded-xl border border-emerald-400/50 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900">
+                ✓ {baseToast}
+              </div>
+            ) : null}
+          </section>
+
+          <MorningBriefingCard />
+        </div>
+      ) : null}
+
       {/* 4 Core Field Modules — Clean Minimal Grid */}
       <section aria-labelledby="modules-grid-heading" className="space-y-2.5">
         <h2 id="modules-grid-heading" className="text-sm font-bold text-[var(--hp-muted)]">

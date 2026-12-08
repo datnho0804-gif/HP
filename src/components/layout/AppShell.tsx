@@ -69,7 +69,7 @@ const PRIMARY_TABS: readonly PrimaryTab[] = [
   },
   {
     href: "/reports",
-    matchPrefixes: ["/reports", "/passports", "/cai-dat"],
+    matchPrefixes: ["/reports", "/passports", "/cai-dat", "/base-docs"],
     label: "Hồ sơ & Biên bản",
     shortLabel: "Hồ sơ",
     icon: () => (
@@ -90,7 +90,7 @@ function isTabActive(pathname: string, tab: PrimaryTab): boolean {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "/";
-  const { online } = useUiPreferences();
+  const { online, isCustomer } = useUiPreferences();
   const { runningNow, hasCloudKey, config: researchCfg } = useContinuousAi();
 
   const technicianName = useLiveQuery(async () => {
@@ -145,8 +145,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav className="space-y-1">
             <div className="hp-kicker px-3 pb-1.5">Phân hệ</div>
             {PRIMARY_TABS.map((tab) => {
-              // Sidebar có mục riêng cho "Hệ thống nội bộ" ⇒ không sáng "Trang chủ" khi đang ở /settings
-              const active = isTabActive(pathname, tab) && !(tab.href === "/" && pathname.startsWith("/settings"));
+              // Sidebar có mục riêng cho "Hệ thống nội bộ" ⇒ không sáng tab chính khi đang ở /settings hoặc /base-docs
+              const active =
+                isTabActive(pathname, tab) &&
+                !(tab.href === "/" && pathname.startsWith("/settings")) &&
+                !(tab.href === "/reports" && (pathname.startsWith("/base-docs") || pathname.startsWith("/cai-dat")));
               return (
                 <Link
                   key={tab.href}
@@ -177,6 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="space-y-1">
               <div className="hp-kicker px-3 pb-1.5">Hệ thống nội bộ</div>
               {[
+                ...(!isCustomer ? [{ href: "/base-docs", label: "Hồ sơ Base.vn", match: "/base-docs" }] : []),
                 { href: "/settings/knowledge", label: "Kho tài liệu HP", match: "/settings" },
                 { href: "/cai-dat", label: "Cài đặt thiết bị", match: "/cai-dat" },
               ].map((item) => {
