@@ -19,6 +19,7 @@ import { BackupRestorePanel } from "@/components/settings/BackupRestorePanel";
 import { AppWatchdogPanel } from "@/components/settings/AppWatchdogPanel";
 import { ReminderSettingsPanel } from "@/components/settings/ReminderSettingsPanel";
 import { TelegramSettingsPanel } from "@/components/settings/TelegramSettingsPanel";
+import { HybridCloudSyncPanel } from "@/components/settings/HybridCloudSyncPanel";
 import { HopphatMailPanel } from "@/components/mail/HopphatMailPanel";
 import { IconCheck, IconChevronRight, IconCopy } from "@/components/ui/NativeIcons";
 
@@ -26,6 +27,7 @@ const SETTINGS_ANCHORS = [
   { href: "#telegram-settings", title: "Gửi nhanh Telegram", desc: "Bot Token, Chat ID & kiểm tra gửi 1 chạm" },
   { href: "#mail-imap", title: "Hộp thư IMAP Hợp Phát", desc: "dat.nguyen@hopphattech.com.vn · SSL/TLS 993" },
   { href: "#nhac-viec", title: "Thông báo nhắc việc", desc: "Hoàn ứng 30 ngày, chốt HSTT Thứ 5, bảo dưỡng" },
+  { href: "#hybrid-cloud", title: "Hybrid Cloud Edge Sync", desc: "Cloudflare Worker URL, Sync Secret & Đồng bộ Vault 2 chiều" },
   { href: "#sao-luu", title: "Sao lưu & Khôi phục", desc: "Xuất tệp JSON / QR ngoại tuyến" },
   { href: "#ai", title: "API AI Cloud", desc: "Gắn API Key Gemini, OpenAI, Claude, DeepSeek" },
   { href: "#device-config", title: "Kỹ sư & Base Workflow", desc: "Tên kỹ sư, tiền tố URL Base & máy chủ API" },
@@ -139,6 +141,9 @@ export default function SettingsPage() {
       <div id="mail-imap" className="scroll-mt-24">
         <HopphatMailPanel compact />
       </div>
+
+      {/* Đồng bộ Hybrid Cloud (Cloudflare Worker + KV 0 đồng) */}
+      <HybridCloudSyncPanel />
 
       {/* Sao lưu & khôi phục dữ liệu */}
       <BackupRestorePanel />
