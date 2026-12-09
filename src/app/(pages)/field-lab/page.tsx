@@ -52,8 +52,14 @@ const VncPasswordHelperPanel = dynamic(
   { ssr: false, loading: TabFallback },
 );
 
+const AmdHmiSimulator = dynamic(
+  () => import("@/components/simulator/AmdHmiSimulator").then((m) => m.AmdHmiSimulator),
+  { ssr: false, loading: TabFallback },
+);
+
 type FieldLabView =
   | "field-lab"
+  | "amd-hmi"
   | "two-step"
   | "wizard"
   | "ai-calibration"
@@ -63,6 +69,9 @@ type FieldLabView =
 
 function parseFieldLabTab(rawTab: string | null, hasModel: boolean): FieldLabView {
   const t = rawTab?.trim().toLowerCase() ?? "";
+  if (t === "amd-hmi" || t === "hmi" || t === "simulator") {
+    return "amd-hmi";
+  }
   if (t === "field-lab" || t === "lab" || t === "optical" || t === "ejector" || t === "electrical") {
     return "field-lab";
   }
@@ -113,6 +122,7 @@ function FieldLabContent() {
 
   const fieldLabTabs = [
     { id: "field-lab" as const, label: "Field Lab (Sóng · Súng · Tủ điện)", shortLabel: "Field Lab" },
+    { id: "amd-hmi" as const, label: "Mô phỏng HMI Linux (AMD 安美达)", shortLabel: "HMI AMD" },
     { id: "two-step" as const, label: "Hiệu chỉnh 2 bước", shortLabel: "Hiệu chỉnh 2 bước" },
     { id: "wizard" as const, label: "Wizard Dual-HMI", shortLabel: "Wizard Dual-HMI", href: wizardHref },
     { id: "ai-calibration" as const, label: "Hiệu chỉnh lặp (AI)", shortLabel: "Hiệu chỉnh lặp (AI)" },
@@ -156,6 +166,13 @@ function FieldLabContent() {
         <FieldLabWorkbench
           defaultMachineCode={modelCode}
           initialSubTab={parseFieldLabSubTab(paramTab)}
+        />
+      ) : null}
+
+      {view === "amd-hmi" ? (
+        <AmdHmiSimulator
+          onAskAiClicked={(_jsonState, suggestedPrompt) => askInAiChat(suggestedPrompt)}
+          onBackClicked={() => setView("field-lab")}
         />
       ) : null}
 
