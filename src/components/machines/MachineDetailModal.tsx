@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { findMachine, inferHmiSystem, inferValveSeries } from "@/data";
 import { assetPath } from "@/lib/asset-path";
+import { isColorSorterModelCode } from "@/lib/sorter3d-model";
 import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { FlagBannerList, HmiSystemBadge, StatusBadge } from "@/components/ui/DataStatusPrimitives";
 
@@ -333,6 +334,16 @@ export function MachineDetailModal({ machine, onClose }: MachineDetailModalProps
           >
             Tính hạ tầng xưởng
           </Link>
+          {isColorSorterModelCode(machine.code, machine.group) ? (
+            <Link
+              id="btn-open-sorter3d-modal"
+              href={`/field-lab?tab=sorter-3d&model=${encodeURIComponent(machine.code)}`}
+              onClick={onClose}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#0B3B75]/40 bg-[#0B3B75]/10 px-3.5 py-2 text-xs font-semibold text-[#0B3B75] transition-colors hover:bg-[#0B3B75] hover:text-white dark:border-blue-400/40 dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-[#0B3B75] dark:hover:text-white sm:text-sm"
+            >
+              Mô phỏng 3D &amp; HMI
+            </Link>
+          ) : null}
           <Link
             href={`/field-lab?tab=ai-calibration&model=${encodeURIComponent(machine.code)}`}
             onClick={onClose}

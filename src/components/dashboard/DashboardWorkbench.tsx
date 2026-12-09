@@ -404,6 +404,27 @@ export function DashboardWorkbench() {
             <span>{baseToast}</span>
           </div>
         ) : null}
+
+        <Link
+          href="/field-lab?tab=sorter-3d"
+          id="btn-dashboard-open-sorter3d"
+          className="mt-3 flex min-h-[58px] items-center justify-between gap-3 rounded-2xl border border-[var(--hp-border)] bg-[var(--hp-panel)] px-4 py-3 text-left transition-all hover:border-[var(--hp-blue-border)] hover:bg-[var(--hp-subpanel)] active:scale-[0.99]"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0B3B75] text-white">
+              <IconActivity size={19} />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-[14px] font-semibold text-[var(--hp-ink)]">
+                Mô phỏng 3D Máy Tách Màu &amp; HMI
+              </p>
+              <p className="truncate text-[12px] text-[var(--hp-muted)]">
+                6 dòng máy AMD (RC5 · NY3-E · BS1200 · BF1200 · P-LQL5 · LM2) · Khí nén thời gian thực
+              </p>
+            </div>
+          </div>
+          <IconChevronRight size={18} className="shrink-0 text-slate-400" />
+        </Link>
       </section>
 
       {/* Morning Ops Briefing 07:00 — auto hides when empty */}

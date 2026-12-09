@@ -135,7 +135,8 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-.hp-mono {
+.hp-mono,
+.font-mono-tech {
   font-family: var(--hp-font-mono);
   font-variant-numeric: tabular-nums;
 }

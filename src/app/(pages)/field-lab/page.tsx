@@ -8,9 +8,16 @@ import { HandbookTwoStepWizard } from "@/components/field-lab/HandbookTwoStepWiz
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
 import { BaseReportActionButton } from "@/components/base/BaseHubSheet";
 import { IconCamera } from "@/components/ui/NativeIcons";
+import { resolveSorterModelIdFromCode } from "@/lib/sorter3d-model";
 
 const TabFallback = () => (
   <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">Đang tải công cụ canh chỉnh &amp; sơ đồ…</div>
+);
+
+const Sorter3dFallback = () => (
+  <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">
+    Đang khởi tạo mô phỏng 3D máy tách màu &amp; màn hình HMI AMD…
+  </div>
 );
 
 const FieldLabWorkbench = dynamic(
@@ -58,6 +65,11 @@ const AmdHmiSimulator = dynamic(
   { ssr: false, loading: TabFallback },
 );
 
+const ColorSorterSimulatorView = dynamic(
+  () => import("@/components/sorter3d/ColorSorterSimulatorView").then((m) => m.ColorSorterSimulatorView),
+  { ssr: false, loading: Sorter3dFallback },
+);
+
 const CashewVisionGraderSheet = dynamic(
   () => import("@/components/field-lab/CashewVisionGraderSheet").then((m) => m.CashewVisionGraderSheet),
   { ssr: false },
@@ -65,6 +77,7 @@ const CashewVisionGraderSheet = dynamic(
 
 type FieldLabView =
   | "field-lab"
+  | "sorter-3d"
   | "amd-hmi"
   | "two-step"
   | "wizard"
@@ -75,6 +88,9 @@ type FieldLabView =
 
 function parseFieldLabTab(rawTab: string | null, hasModel: boolean): FieldLabView {
   const t = rawTab?.trim().toLowerCase() ?? "";
+  if (t === "sorter-3d" || t === "sorter3d" || t === "sim3d" || t === "3d" || t === "mo-phong-3d") {
+    return "sorter-3d";
+  }
   if (t === "amd-hmi" || t === "hmi" || t === "simulator") {
     return "amd-hmi";
   }
@@ -129,6 +145,7 @@ function FieldLabContent() {
 
   const fieldLabTabs = [
     { id: "field-lab" as const, label: "Field Lab (Sóng · Súng · Tủ điện)", shortLabel: "Field Lab" },
+    { id: "sorter-3d" as const, label: "Mô phỏng 3D Máy Tách Màu & HMI", shortLabel: "Mô phỏng 3D" },
     { id: "amd-hmi" as const, label: "Mô phỏng HMI Linux (AMD 安美达)", shortLabel: "HMI AMD" },
     { id: "two-step" as const, label: "Hiệu chỉnh 2 bước", shortLabel: "Hiệu chỉnh 2 bước" },
     { id: "wizard" as const, label: "Wizard Dual-HMI", shortLabel: "Wizard Dual-HMI", href: wizardHref },
@@ -190,6 +207,13 @@ function FieldLabContent() {
         <FieldLabWorkbench
           defaultMachineCode={modelCode}
           initialSubTab={parseFieldLabSubTab(paramTab)}
+        />
+      ) : null}
+
+      {view === "sorter-3d" ? (
+        <ColorSorterSimulatorView
+          initialModelId={resolveSorterModelIdFromCode(paramModel || undefined)}
+          onAskAiClicked={(suggestedPrompt) => askInAiChat(suggestedPrompt)}
         />
       ) : null}
 
