@@ -440,3 +440,158 @@ export function IconShieldAlert({ size = 18, className, ...rest }: NativeIconPro
     </svg>
   );
 }
+
+export function IconVolume2({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+    </svg>
+  );
+}
+
+export function IconVolumeX({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <line x1="22" y1="9" x2="16" y2="15" />
+      <line x1="16" y1="9" x2="22" y2="15" />
+    </svg>
+  );
+}
+
+export function IconCloudFog({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+      <path d="M16 17H7" />
+      <path d="M17 21H9" />
+    </svg>
+  );
+}
+
+export function IconRotateCw({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+    </svg>
+  );
+}
+
+export function IconVideo({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="m22 8-6 4 6 4V8Z" />
+      <rect x="2" y="6" width="14" height="12" rx="2" />
+    </svg>
+  );
+}
+
+export function IconArrowLeft({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="m12 19-7-7 7-7" />
+      <path d="M19 12H5" />
+    </svg>
+  );
+}
+
+export function IconGrid3x3({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+    </svg>
+  );
+}
+
+export function IconHome({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" />
+    </svg>
+  );
+}
+
+export function IconLayers({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <polygon points="12 2 2 7 12 12 22 7 12 2" />
+      <polyline points="2 17 12 22 22 17" />
+      <polyline points="2 12 12 17 22 12" />
+    </svg>
+  );
+}
+
+export function IconMinus({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="M5 12h14" />
+    </svg>
+  );
+}
+
+export function IconPlay({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <polygon points="6 3 20 12 6 21 6 3" />
+    </svg>
+  );
+}
+
+export function IconPower({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="M12 2v10" />
+      <path d="M18.4 6.6a9 9 0 1 1-12.77.04" />
+    </svg>
+  );
+}
+
+export function IconRefreshCw({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+      <path d="M8 16H3v5" />
+    </svg>
+  );
+}
+
+export function IconSlidersHorizontal({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <line x1="21" y1="4" x2="14" y2="4" />
+      <line x1="10" y1="4" x2="3" y2="4" />
+      <line x1="21" y1="12" x2="12" y2="12" />
+      <line x1="8" y1="12" x2="3" y2="12" />
+      <line x1="21" y1="20" x2="16" y2="20" />
+      <line x1="12" y1="20" x2="3" y2="20" />
+      <line x1="14" y1="2" x2="14" y2="6" />
+      <line x1="8" y1="10" x2="8" y2="14" />
+      <line x1="16" y1="18" x2="16" y2="22" />
+    </svg>
+  );
+}
+
+export function IconSquare({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+    </svg>
+  );
+}
+
+export function IconBox({ size = 18, className, ...rest }: NativeIconProps) {
+  return (
+    <svg {...baseProps(size, className)} {...rest}>
+      <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+      <path d="m3.3 7 8.7 5 8.7-5" />
+      <path d="M12 22V12" />
+    </svg>
+  );
+}
+
