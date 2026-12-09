@@ -15,11 +15,11 @@ export async function OPTIONS() {
 export async function GET() {
   const payload = {
     version: process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION,
-    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 35),
-    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-09T02:15:00Z",
+    versionCode: Number(process.env.NEXT_PUBLIC_LATEST_VERSION_CODE || 36),
+    publishedAt: process.env.NEXT_PUBLIC_BUILD_DATE || "2026-12-09T21:55:00Z",
     releaseNotes:
       process.env.NEXT_PUBLIC_RELEASE_NOTES ||
-      "Phát hành lớn v3.0.0 (versionCode 35) — Giai đoạn 3 (Chấm mẫu hạt điều AFI 100% offline, OCR chẩn đoán HMI/Inovance, Mô phỏng HMI Linux AMD 安美达 10 màn hình tại /field-lab) & Giai đoạn 4 (Cloudflare Worker Hybrid Cloud 0 đồng + Đồng bộ Vault 2 chiều optimistic lock 409 tại /cai-dat).",
+      "Phát hành v3.1.0 (versionCode 36) — Tích hợp Mô phỏng 3D 6 dòng máy tách màu AMD + HMI đồng bộ + Web Audio khí nén tại /field-lab?tab=sorter-3d, tối ưu tạm dừng 3D khi ẩn app Android và mở rộng fallback Vision Cloud trực tiếp khi lỗi mạng/máy chủ trên APK.",
     apkFileName: `Hopphat-TechOps-Pro-v${process.env.NEXT_PUBLIC_LATEST_VERSION || APP_VERSION}.apk`,
     apkUrl: process.env.NEXT_PUBLIC_LATEST_APK_URL || "",
     releaseUrl:

@@ -166,6 +166,92 @@ describe("Wave 4 — API Client Helpers, Offline Fallback & Backup Transport", (
     }
   });
 
+  it("analyzeImage falls back directly to Cloud provider Vision when /api/ai/vision fails with network error or HTTP 502/503", async () => {
+    restoreNav = mockNavigatorOnline(true);
+    delete process.env.NEXT_PUBLIC_BUILD_TARGET;
+
+    const providerJson = {
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({
+              summary: "Màn hình HMI báo lỗi áp suất thấp.",
+              suspectedModel: "AMD RC5",
+              errorCodes: ["E05"],
+              observedParameters: [],
+              likelyCauses: ["Tụt áp khí nguồn dưới 0.6 MPa"],
+              recommendedActions: ["Kiểm tra máy nén khí ACOMP"],
+              safetyWarnings: [],
+              confidence: "high",
+            }),
+          },
+        },
+      ],
+    };
+
+    // Case 1: relay /api/ai/vision throws network error ("Failed to fetch" -> "Không kết nối được máy chủ.")
+    const fetchNetworkSpy = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/api/ai/vision")) {
+        throw new TypeError("Failed to fetch");
+      }
+      return new Response(JSON.stringify(providerJson), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+    globalThis.fetch = fetchNetworkSpy as unknown as typeof fetch;
+
+    const netRes = await analyzeImage(
+      {
+        imageBase64: "AAAAAAAAAAAAAAAAAAAAAAAA",
+        mediaType: "image/jpeg",
+        providerConfig: {
+          enabled: true,
+          provider: "openai",
+          apiKey: "sk-test-vision-fallback",
+          model: "gpt-4o-mini",
+          baseUrl: "",
+        },
+      },
+      { baseUrl: "https://broken-relay.invalid" },
+    );
+    expect(netRes.ok).toBe(true);
+    expect(fetchNetworkSpy).toHaveBeenCalledTimes(2);
+    expect(String(fetchNetworkSpy.mock.calls[0]?.[0])).toContain("/api/ai/vision");
+    expect(String(fetchNetworkSpy.mock.calls[1]?.[0])).toContain("api.openai.com");
+
+    // Case 2: relay /api/ai/vision returns HTTP 503 Bad Gateway HTML
+    const fetch503Spy = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/api/ai/vision")) {
+        return new Response("<html>503 Service Unavailable</html>", { status: 503 });
+      }
+      return new Response(JSON.stringify(providerJson), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+    globalThis.fetch = fetch503Spy as unknown as typeof fetch;
+
+    const gwRes = await analyzeImage(
+      {
+        imageBase64: "AAAAAAAAAAAAAAAAAAAAAAAA",
+        mediaType: "image/jpeg",
+        providerConfig: {
+          enabled: true,
+          provider: "openai",
+          apiKey: "sk-test-vision-fallback",
+          model: "gpt-4o-mini",
+          baseUrl: "",
+        },
+      },
+      { baseUrl: "https://broken-relay.invalid" },
+    );
+    expect(gwRes.ok).toBe(true);
+    expect(fetch503Spy).toHaveBeenCalledTimes(2);
+  });
+
   it("runAiResearch returns UPSTREAM_ERROR offline and AI_NOT_CONFIGURED online without BYOK", async () => {
     restoreNav = mockNavigatorOnline(false);
     const offRes = await runAiResearch("Kiểm tra cảm biến màu điều W320");

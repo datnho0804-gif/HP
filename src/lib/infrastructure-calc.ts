@@ -169,3 +169,68 @@ export function calculateInfrastructure(input: InfrastructureCalcInput): Infrast
     warnings,
   };
 }
+
+export type FieldPressureXrayStatus = "stable" | "warning" | "urgent";
+
+export interface FieldPressureXrayEvaluation {
+  supplyStatus: FieldPressureXrayStatus;
+  supplyMessage: string;
+  operatingStatus: FieldPressureXrayStatus;
+  operatingMessage: string;
+  xrayStatus: FieldPressureXrayStatus;
+  xrayMessage: string;
+}
+
+/**
+ * Đánh giá nhanh thông số đo tại hiện trường:
+ *  - Khí nguồn ACOMP: 0,6–0,8 MPa
+ *  - Áp suất vận hành tách màu: 0,25–0,4 MPa
+ *  - Rò rỉ bức xạ X-Ray: < 0,5 µSv/h
+ */
+export function evaluateFieldPressureAndXray(params: {
+  supplyPressureMpa: number;
+  operatingPressureMpa: number;
+  xrayLeakageUSvPerHour: number;
+}): FieldPressureXrayEvaluation {
+  const { supplyPressureMpa, operatingPressureMpa, xrayLeakageUSvPerHour } = params;
+
+  let supplyStatus: FieldPressureXrayStatus = "stable";
+  let supplyMessage = "Đạt chuẩn khí nguồn ACOMP (0,6–0,8 MPa)";
+  if (supplyPressureMpa < 0.6) {
+    supplyStatus = "urgent";
+    supplyMessage = "Áp nguồn thấp (< 0,6 MPa) — Nguy cơ tụt lực van bắn";
+  } else if (supplyPressureMpa > 0.8) {
+    supplyStatus = "warning";
+    supplyMessage = "Áp nguồn cao (> 0,8 MPa) — Cần chỉnh lại van điều áp tổng";
+  }
+
+  let operatingStatus: FieldPressureXrayStatus = "stable";
+  let operatingMessage = "Đạt chuẩn áp vận hành (0,25–0,4 MPa)";
+  if (operatingPressureMpa < 0.25) {
+    operatingStatus = "urgent";
+    operatingMessage = "Áp vận hành dưới 0,25 MPa — Hạt lỗi sẽ bị bắn sót";
+  } else if (operatingPressureMpa > 0.4) {
+    operatingStatus = "warning";
+    operatingMessage = "Áp vận hành vượt 0,4 MPa — Dễ bắn kèm hạt đạt & hao khí";
+  }
+
+  let xrayStatus: FieldPressureXrayStatus = "stable";
+  let xrayMessage = "An toàn bức xạ (< 0,5 µSv/h)";
+  if (xrayLeakageUSvPerHour >= 0.5) {
+    xrayStatus = "urgent";
+    xrayMessage = "Vượt ngưỡng 0,5 µSv/h — Dừng máy & kiểm tra rèm chì ngay";
+  } else if (xrayLeakageUSvPerHour >= 0.35) {
+    xrayStatus = "warning";
+    xrayMessage = "Tiệm cận ngưỡng 0,5 µSv/h — Cần kiểm tra lại độ kín rèm chì";
+  }
+
+  return {
+    supplyStatus,
+    supplyMessage,
+    operatingStatus,
+    operatingMessage,
+    xrayStatus,
+    xrayMessage,
+  };
+}
+
