@@ -1497,7 +1497,7 @@ export class AgentKernel {
 
   constructor(options: AgentKernelOptions = {}) {
     this.defaultOpenRouterModel = options.defaultOpenRouterModel ?? OPENROUTER_DEEPSEEK_MODEL;
-    this.defaultGeminiModel = options.defaultGeminiModel ?? "gemini-2.5-flash";
+    this.defaultGeminiModel = options.defaultGeminiModel ?? "gemini-3.5-flash-lite";
   }
 
   getTools(): readonly AgentToolDefinition[] {

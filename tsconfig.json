@@ -16,12 +16,16 @@
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
     "plugins": [{ "name": "next" }],
-    "paths": { "@/*": ["./src/*"] }
+    "paths": {
+      "@/workers/*": ["./workers/*"],
+      "@/*": ["./src/*"]
+    }
   },
   "include": [
     "next-env.d.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
+    "workers/**/*.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "*.ts",

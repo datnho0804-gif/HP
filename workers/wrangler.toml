@@ -1,0 +1,8 @@
+name = "hopphat-techops-edge"
+main = "hopphat-techops-edge.ts"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "TECHOPS_KV"
+# Điền KV Namespace ID thật khi deploy lên Cloudflare (`npx wrangler kv namespace create TECHOPS_KV`)
+id = ""

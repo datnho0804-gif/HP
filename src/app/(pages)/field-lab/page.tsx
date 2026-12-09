@@ -7,6 +7,7 @@ import { useUiPreferences } from "@/components/providers/UiPreferencesContext";
 import { HandbookTwoStepWizard } from "@/components/field-lab/HandbookTwoStepWizard";
 import { SegmentedNav } from "@/components/ui/SegmentedNav";
 import { BaseReportActionButton } from "@/components/base/BaseHubSheet";
+import { IconCamera } from "@/components/ui/NativeIcons";
 
 const TabFallback = () => (
   <div className="hp-panel p-6 text-sm text-[var(--hp-muted)]">Đang tải công cụ canh chỉnh &amp; sơ đồ…</div>
@@ -55,6 +56,11 @@ const VncPasswordHelperPanel = dynamic(
 const AmdHmiSimulator = dynamic(
   () => import("@/components/simulator/AmdHmiSimulator").then((m) => m.AmdHmiSimulator),
   { ssr: false, loading: TabFallback },
+);
+
+const CashewVisionGraderSheet = dynamic(
+  () => import("@/components/field-lab/CashewVisionGraderSheet").then((m) => m.CashewVisionGraderSheet),
+  { ssr: false },
 );
 
 type FieldLabView =
@@ -110,6 +116,7 @@ function FieldLabContent() {
 
   const [view, setView] = useState<FieldLabView>(() => parseFieldLabTab(paramTab, Boolean(paramModel)));
   const [modelCode, setModelCode] = useState<string>(paramModel || "P-LQL5");
+  const [cashewSheetOpen, setCashewSheetOpen] = useState(false);
 
   useEffect(() => {
     if (paramModel) setModelCode(paramModel);
@@ -146,13 +153,30 @@ function FieldLabContent() {
             Field Lab — Canh chỉnh Chuyên sâu
           </h1>
         </div>
-        <BaseReportActionButton
-          id="btn-fieldlab-send-base"
-          contextSource="field-lab"
-          defaultWorkflow={view === "diagnostics" ? "khac_phuc_su_co" : "kiem_tra"}
-          prefill={paramModel || view === "ai-calibration" ? { modelCode } : {}}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="btn-fieldlab-cashew-afi"
+            onClick={() => setCashewSheetOpen(true)}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--hp-blue-border)] bg-[var(--hp-blue-soft)] px-3.5 text-xs font-bold text-[var(--hp-blue)] transition hover:opacity-90 active:scale-[0.98]"
+          >
+            <IconCamera size={16} />
+            <span>Chấm mẫu hạt điều (AFI Offline)</span>
+          </button>
+          <BaseReportActionButton
+            id="btn-fieldlab-send-base"
+            contextSource="field-lab"
+            defaultWorkflow={view === "diagnostics" ? "khac_phuc_su_co" : "kiem_tra"}
+            prefill={paramModel || view === "ai-calibration" ? { modelCode } : {}}
+          />
+        </div>
       </div>
+
+      <CashewVisionGraderSheet
+        isOpen={cashewSheetOpen}
+        onClose={() => setCashewSheetOpen(false)}
+        machineModel={modelCode}
+      />
 
       <SegmentedNav
         ariaLabel="Phân khu Canh chỉnh và Chẩn đoán"
