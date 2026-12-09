@@ -288,6 +288,19 @@ async function askCopilotRaw(body: CopilotRequest, opts: ApiClientOptions = {}):
   return res;
 }
 
+function isVisionRelayNetworkOrServerFailure(relay: ApiError): boolean {
+  if (relay.message.includes("Đã huỷ yêu cầu")) return false;
+  const msg = relay.message;
+  const err = String(relay.error ?? "");
+  return (
+    err === "NETWORK_ERROR" ||
+    msg.includes("Không kết nối được máy chủ") ||
+    /Failed to fetch|NetworkError|Load failed|NETWORK_ERROR|ECONNREFUSED|ETIMEDOUT/i.test(msg) ||
+    /HTTP\s*(404|405|501|502|503|504)\b/i.test(msg) ||
+    msg.includes("Phản hồi không hợp lệ")
+  );
+}
+
 export async function analyzeImage(body: VisionRequest, opts: ApiClientOptions = {}): Promise<ApiResult<VisionResponse>> {
   if (!isOnline()) {
     const { runLocalVisionFallback } = await import("@/lib/ai/local-rule-engine");
@@ -304,7 +317,7 @@ export async function analyzeImage(body: VisionRequest, opts: ApiClientOptions =
     }
     const payload: VisionRequest = { ...body, providerConfig };
     const relay = await request<VisionResponse>("/api/ai/vision", { method: "POST", body: JSON.stringify(payload) }, resolvedOpts);
-    if (!relay.ok && (relay.message.includes("HTTP 404") || relay.message.includes("HTTP 405") || relay.message.includes("HTTP 501"))) {
+    if (!relay.ok && isVisionRelayNetworkOrServerFailure(relay)) {
       const { callUniversalVision } = await import("@/lib/ai/providers");
       return callUniversalVision(body, providerConfig, resolvedOpts.signal);
     }

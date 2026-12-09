@@ -1,9 +1,9 @@
 {
-  "version": "3.0.0",
-  "versionCode": 35,
-  "publishedAt": "2026-12-09T02:15:00Z",
-  "releaseNotes": "Bản phát hành lớn v3.0.0 (versionCode 35) — Hoàn tất Giai đoạn 3 & Giai đoạn 4: (1) Giai đoạn 3 — Chấm mẫu hạt điều AFI 100% Offline (CashewVisionGraderSheet + phase3-cashew-vision.ts có histogram HSV 16-bin, guard empty_tray/too_full, OCR chẩn đoán HMI/Inovance) & Mô phỏng HMI Linux AMD 安美达 10 màn hình tại /field-lab; (2) Giai đoạn 4 — Hybrid Cloud Edge Worker 0 đồng (Cloudflare Worker + KV optimistic lock version/409 Conflict + lịch sử 50 snapshot + mục cài đặt Đồng bộ Vault 2 chiều tại /cai-dat); (3) Chuẩn hóa defaultGeminiModel sang gemini-3.5-flash-lite tránh lỗi HTTP 404.",
-  "apkFileName": "Hopphat-TechOps-Pro-v3.0.0.apk",
+  "version": "3.1.0",
+  "versionCode": 36,
+  "publishedAt": "2026-12-09T21:55:00Z",
+  "releaseNotes": "Bản phát hành v3.1.0 (versionCode 36): (1) Tích hợp Mô phỏng 3D thời gian thực cho 6 dòng máy tách màu AMD (RC5, NY3-E, BS1200DY-FX, BF1200CJ-FX, P-LQL5, LM2) đồng bộ 2 chiều với màn hình cảm ứng HMI và hệ thống âm thanh khí nén Web Audio 100% offline tại /field-lab?tab=sorter-3d; (2) Tự động tạm dừng vòng lặp dựng hình 3D khi ẩn app trên Android (visibilitychange) giúp tiết kiệm pin, tránh nóng máy và tránh nhảy hạt; (3) Mở rộng fallback gọi thẳng API AI Cloud cho Phân tích ảnh Vision khi relay máy chủ gặp lỗi mạng hoặc HTTP 404/405/501/502/503/504 trên APK.",
+  "apkFileName": "Hopphat-TechOps-Pro-v3.1.0.apk",
   "apkUrl": "",
   "releaseUrl": "https://drive.google.com/drive/folders/1DhQ_uegD8jYavIcW8QSfYq2ZBwr0srGL",
   "mandatory": false

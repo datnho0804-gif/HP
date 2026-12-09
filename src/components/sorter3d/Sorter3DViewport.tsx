@@ -643,6 +643,7 @@ export function Sorter3DViewport({
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
 
     let disposed = false;
+    let pausedByVisibility = false;
     let frameId = 0;
     let lastTimeMs = performance.now();
     let spawnAccumulator = 0;
@@ -659,8 +660,9 @@ export function Sorter3DViewport({
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       const poll = () => {
-        if (disposed) {
+        if (disposed || (typeof document !== 'undefined' && document.hidden)) {
           if (sync) gl.deleteSync(sync);
+          if (!disposed) pausedByVisibility = true;
           return;
         }
         const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
@@ -676,6 +678,10 @@ export function Sorter3DViewport({
 
     const tick = () => {
       if (disposed) return;
+      if (typeof document !== 'undefined' && document.hidden) {
+        pausedByVisibility = true;
+        return;
+      }
 
       const nowMs = performance.now();
       const rawDt = Math.min(0.06, Math.max(0.008, (nowMs - lastTimeMs) / 1000));
@@ -1328,10 +1334,30 @@ export function Sorter3DViewport({
       }
     };
 
+    const onVisibilityChange = () => {
+      if (disposed) return;
+      if (document.hidden) {
+        pausedByVisibility = true;
+        cancelAnimationFrame(frameId);
+        window.clearTimeout(frameId);
+        audioRef.current.updateMachineHum(false, false, 0);
+      } else if (pausedByVisibility) {
+        pausedByVisibility = false;
+        lastTimeMs = performance.now();
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    }
+
     tick();
 
     return () => {
       disposed = true;
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
       cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
       resizeObserver.disconnect();
